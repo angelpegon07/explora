@@ -77,41 +77,40 @@ class PerfilPortalTest extends TestCase
         return $this->get($ruta);
     }
 
-    /**
-     * Ejecuta $fn con una conexión de ESCRITURA a pedigital_test (solo para preparar escenarios; igual que
-     * AutenticacionTest). Falla, no se omite, si faltan las credenciales.
-     */
-    private function conEscrituraEnPedigitalTest(callable $fn): void
-    {
-        if (! env('LEGACY_DB_USER')) {
-            $this->fail('Faltan LEGACY_DB_USER/LEGACY_DB_PASS en .env: son necesarios para preparar escenarios en pedigital_test.');
-        }
-        $cfg = config('database.connections.pedigital');
-        $this->assertStringEndsWith('_test', $cfg['database']);
-        config(['database.connections.pedigital_rw' => array_merge($cfg, ['username' => env('LEGACY_DB_USER'), 'password' => env('LEGACY_DB_PASS')])]);
-        $fn(DB::connection('pedigital_rw'));
-    }
-
     // ------------------------------------------------------------------------------------------------ perfil
 
     /**
-     * Sin sesión: 200 con el aviso y el enlace a la portada; ni formulario, ni historial, ni datos; el script del
-     * perfil (el que pide /api/historial) no se carga; y la respuesta no se puede guardar en ninguna caché.
+     * Lo que NO debe cargar ni usar el perfil rediseñado (ni con sesión ni sin ella).
      */
-    public function test_el_perfil_anonimo_muestra_solo_el_aviso(): void
+    private function assertSinRecursosAntiguos(string $html): void
+    {
+        foreach (['bootstrap', 'fontawesome', 'sweetalert', 'miPerfil/', 'css/style.css', 'onclick='] as $trozo) {
+            $this->assertStringNotContainsString($trozo, $html, "El perfil no debe contener $trozo");
+        }
+        // Sin estilos en línea propios (el único `style=` es el del sprite SVG que emite el layout, 0×0 y oculto).
+        $this->assertSame(1, substr_count($html, 'style="'), 'Solo el sprite del layout puede llevar style=""');
+    }
+
+    /**
+     * Sin sesión: 200 con el hero de invitado y el diálogo de acceso; ni datos, ni historial, ni diálogo de avatar; sin
+     * recursos antiguos; y la respuesta no se puede guardar en ninguna caché.
+     */
+    public function test_el_perfil_anonimo_muestra_solo_el_estado_de_invitado(): void
     {
         $r = $this->paginaCon('/perfil');
         $r->assertOk();
         $html = $r->getContent();
 
-        $this->assertStringContainsString('id="aviso-sesion"', $html);
-        $this->assertStringContainsString('role="alert"', $html);
-        $this->assertStringContainsString('Debe iniciar sesión para ver su perfil.', $html);
-        $this->assertStringContainsString('<a href="/">Ir al inicio</a>', $html);
+        $this->assertStringContainsString('id="vista-invitado"', $html);
+        $this->assertStringContainsString('Tu perfil te espera', $html);
+        $this->assertStringContainsString('id="dlg-login"', $html);
+        $this->assertStringContainsString('id="formLogin"', $html);
+        $this->assertStringContainsString('js/ev/perfil.js', $html);
+        $this->assertSinRecursosAntiguos($html);
 
-        // Nada del formulario, del historial, del modal ni del menú.
-        foreach (['id="nombre"', 'id="usuario"', 'id="grado"', 'id="avatar-preview"', 'id="btn-guardar"', 'id="historial"',
-            'id="historial-body"', 'id="modal-avatar"', 'data-avatar=', 'id="menu-perfil"', 'miPerfil/script.js'] as $trozo) {
+        // Nada de la vista con sesión: ni cabecera, ni estadísticas, ni historial, ni diálogos de avatar o de salida.
+        foreach (['id="vista-sesion"', 'id="pf-name"', 'id="pf-grade"', 'id="hist-body"', 'id="hist-table"', 'id="st-partidas"',
+            'id="dlg-avatar"', 'id="av-grid"', 'name="avatar"', 'id="dlg-salir"', 'id="btn-perfil"'] as $trozo) {
             $this->assertStringNotContainsString($trozo, $html, "El perfil anónimo no debe contener $trozo");
         }
         // Ningún dato de los usuarios de prueba (ni nombre ni login).
@@ -125,8 +124,8 @@ class PerfilPortalTest extends TestCase
     }
 
     /**
-     * Con sesión: la página trae pintados el nombre, el login, el grado seleccionado, el avatar vigente (el del perfil
-     * propio) y tantas opciones de avatar como `avatares_max`; con `Cache-Control: private, no-store`.
+     * Con sesión: la página trae pintados el nombre, el login, el grado (solo lectura, seleccionado), el avatar vigente
+     * y tantos radios de avatar como `avatares_max`; con `Cache-Control: private, no-store`.
      */
     public function test_el_perfil_con_sesion_pinta_los_datos_del_usuario(): void
     {
@@ -137,28 +136,32 @@ class PerfilPortalTest extends TestCase
         $r->assertOk();
         $html = $r->getContent();
 
-        $this->assertMatchesRegularExpression('/id="nombre"[^>]*value="Usuario 1"/', $html);
-        $this->assertMatchesRegularExpression('/id="usuario"[^>]*value="usuario1"/', $html);
-        // Grado 6: solo esa opción está marcada; el aviso «Selecciona tu grado» no.
+        $this->assertMatchesRegularExpression('#<h1 id="pf-name">Usuario 1</h1>#', $html);
+        $this->assertMatchesRegularExpression('#<span id="pf-user">usuario1</span>#', $html);
+        // Grado 6: solo esa opción está marcada, el selector es de solo lectura y no hay «Sin grado».
+        $this->assertMatchesRegularExpression('#<select id="pf-grade" disabled>#', $html);
         $this->assertSame(1, preg_match_all('/<option[^>]*\bselected\b/', $this->bloqueGrado($html)));
-        $this->assertMatchesRegularExpression('/<option value="6" selected>6°<\/option>/', $html);
+        $this->assertMatchesRegularExpression('/<option value="6" selected>Grado 6<\/option>/', $html);
         $this->assertSame(11, preg_match_all('/<option value="\d+"/', $html));
-        $this->assertDoesNotMatchRegularExpression('/<option selected disabled>/', $html);
-        // Avatar vigente.
-        $this->assertMatchesRegularExpression('#id="avatar-preview"#', $html);
-        $this->assertMatchesRegularExpression('#<img\s+src="[^"]*/juegos/images/avatars/7\.png"\s+alt="Avatar" id="avatar-preview"#', $html);
-        // Menú y historial presentes y sin aviso.
-        foreach (['id="menu-perfil"', 'id="historial-body"', 'id="btn-guardar"', 'id="modal-avatar"', 'miPerfil/script.js'] as $trozo) {
+        $this->assertStringNotContainsString('Sin grado', $html);
+        // Avatar vigente en la cabecera y en el diálogo.
+        $this->assertMatchesRegularExpression('#id="pf-avatar" src="[^"]*/juegos/images/avatars/7\.png"#', $html);
+        $this->assertMatchesRegularExpression('#<input class="ev-sr-only" type="radio" name="avatar" value="7" checked>#', $html);
+        // Estructura: estadísticas, historial, diálogos y sin el hero de invitado.
+        foreach (['id="vista-sesion"', 'id="st-partidas"', 'id="hist-body"', 'id="hist-chips"', 'id="dlg-avatar"', 'id="av-save"',
+            'id="dlg-salir"', 'id="salir-ok"', 'js/ev/perfil.js'] as $trozo) {
             $this->assertStringContainsString($trozo, $html);
         }
-        $this->assertStringNotContainsString('id="aviso-sesion"', $html);
+        $this->assertStringNotContainsString('id="vista-invitado"', $html);
+        $this->assertStringNotContainsString('id="dlg-login"', $html);
+        $this->assertSinRecursosAntiguos($html);
 
-        // Lista de avatares = avatares_max (hoy 35), con el contrato [data-avatar] role=button tabindex=0.
+        // Lista de avatares = avatares_max (hoy 35): un radio por avatar, uno solo marcado.
         $max = (int) config('explora.avatares_max');
-        $this->assertSame($max, preg_match_all('/data-avatar="\d+"/', $html));
-        $this->assertStringContainsString('id="avatar_'.$max.'"', $html);
-        $this->assertStringNotContainsString('id="avatar_'.($max + 1).'"', $html);
-        $this->assertSame($max, preg_match_all('/class="avatar_container" role="button" tabindex="0"/', $html));
+        $this->assertSame($max, preg_match_all('/type="radio" name="avatar" value="\d+"/', $html));
+        $this->assertSame(1, preg_match_all('/name="avatar" value="\d+" checked/', $html));
+        $this->assertStringContainsString('value="'.$max.'"', $html);
+        $this->assertStringNotContainsString('name="avatar" value="'.($max + 1).'"', $html);
 
         $cache = (string) $r->headers->get('Cache-Control');
         $this->assertStringContainsString('private', $cache);
@@ -166,13 +169,26 @@ class PerfilPortalTest extends TestCase
     }
 
     /**
-     * Devuelve el HTML del `<select id="grado">`.
+     * Devuelve el HTML del `<select id="pf-grade">`.
      */
     private function bloqueGrado(string $html): string
     {
-        $this->assertSame(1, preg_match('#<select[^>]*id="grado".*?</select>#s', $html, $m));
+        $this->assertSame(1, preg_match('#<select[^>]*id="pf-grade".*?</select>#s', $html, $m));
 
         return $m[0];
+    }
+
+    /**
+     * Un grado ajeno a 1..11 no marca ninguno de los once y deja «Sin grado» seleccionado.
+     */
+    public function test_un_grado_fuera_de_rango_deja_sin_grado(): void
+    {
+        $html = view('perfil.index', ['datos' => [
+            'nombre' => 'Ana', 'usuario' => 'ana', 'grado' => 'Universidad', 'avatar' => 1, 'avatares' => 3,
+        ]])->render();
+
+        $this->assertMatchesRegularExpression('/<option value="" selected>Sin grado<\/option>/', $html);
+        $this->assertSame(1, preg_match_all('/<option[^>]*\bselected\b/', $this->bloqueGrado($html)));
     }
 
     /**
@@ -184,9 +200,9 @@ class PerfilPortalTest extends TestCase
         $cookies = $this->entrar('usuario1');
 
         $html = $this->paginaCon('/perfil', $cookies)->getContent();
-        $this->assertSame(12, preg_match_all('/data-avatar="\d+"/', $html));
-        $this->assertStringContainsString('id="avatar_12"', $html);
-        $this->assertStringNotContainsString('id="avatar_13"', $html);
+        $this->assertSame(12, preg_match_all('/type="radio" name="avatar" value="\d+"/', $html));
+        $this->assertStringContainsString('name="avatar" value="12"', $html);
+        $this->assertStringNotContainsString('name="avatar" value="13"', $html);
     }
 
     /**
@@ -198,7 +214,7 @@ class PerfilPortalTest extends TestCase
         $cookies = $this->entrar('usuario1');
 
         $html = $this->paginaCon('/perfil', $cookies)->getContent();
-        $this->assertMatchesRegularExpression('#src="[^"]*/avatars/1\.png"\s+alt="Avatar" id="avatar-preview"#', $html);
+        $this->assertMatchesRegularExpression('#id="pf-avatar" src="[^"]*/avatars/1\.png"#', $html);
         $this->assertStringNotContainsString('/avatars/99.png', $html);
     }
 
@@ -208,7 +224,7 @@ class PerfilPortalTest extends TestCase
      */
     public function test_el_nombre_con_html_aparece_escapado(): void
     {
-        $this->conEscrituraEnPedigitalTest(function ($db) {
+        $this->conEscrituraEnPedigital(function ($db) {
             $fila = $db->table('users')->where('id', 3)->first(['nombre_usuario', 'grado_usuario']);
             try {
                 $db->table('users')->where('id', 3)->update([
@@ -222,7 +238,7 @@ class PerfilPortalTest extends TestCase
                 $this->assertStringNotContainsString('<img src=x', $html);
                 $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt; &quot;x&quot; &#039;y&#039; &amp; &lt;img src=x onerror=alert(2)&gt;', $html);
                 // De paso, el grado 9 queda seleccionado.
-                $this->assertMatchesRegularExpression('/<option value="9" selected>9°<\/option>/', $html);
+                $this->assertMatchesRegularExpression('/<option value="9" selected>Grado 9<\/option>/', $html);
             } finally {
                 $db->table('users')->where('id', 3)->update([
                     'nombre_usuario' => $fila->nombre_usuario, 'grado_usuario' => $fila->grado_usuario,
@@ -232,8 +248,7 @@ class PerfilPortalTest extends TestCase
     }
 
     /**
-     * Lo mismo sobre la VISTA con datos falsos (sin base de datos): nombre y login con HTML y comillas salen escapados
-     * y no pueden cerrar el atributo `value`.
+     * Lo mismo sobre la VISTA con datos falsos (sin base de datos): nombre y login con HTML y comillas salen escapados.
      */
     public function test_la_vista_escapa_nombre_y_login_con_datos_falsos(): void
     {
@@ -243,26 +258,26 @@ class PerfilPortalTest extends TestCase
         ]])->render();
 
         $this->assertStringNotContainsString('<script>alert(1)', $html);
-        $this->assertStringNotContainsString('value=""><', $html);
         $this->assertSame(2, substr_count($html, '&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;&#039;'));
-        $this->assertSame(4, preg_match_all('/data-avatar="\d+"/', $html));
+        $this->assertSame(4, preg_match_all('/type="radio" name="avatar" value="\d+"/', $html));
     }
 
     /**
      * Una cuenta con estado distinto de ACTIVO, aunque aún conserve la cookie de sesión, se trata como sin sesión: solo
-     * el aviso, sin datos. La página NO cierra la sesión ni escribe en la base (eso lo hace la API).
+     * el estado de invitado, sin datos. La página NO cierra la sesión ni escribe en la base (eso lo hace la API).
      */
     public function test_una_cuenta_inactiva_se_trata_como_sin_sesion(): void
     {
-        $this->conEscrituraEnPedigitalTest(function ($db) {
+        $this->conEscrituraEnPedigital(function ($db) {
             try {
                 $cookies = $this->entrar('usuario2');
-                $this->paginaCon('/perfil', $cookies)->assertSee('id="nombre"', false);
+                $this->paginaCon('/perfil', $cookies)->assertSee('id="pf-name"', false);
 
                 $db->table('users')->where('id', 2)->update(['estado_usuario' => 'INACTIVO']);
                 $perfil = $this->paginaCon('/perfil', $cookies);
-                $perfil->assertOk()->assertSee('Debe iniciar sesión para ver su perfil.');
-                $this->assertStringNotContainsString('id="nombre"', $perfil->getContent());
+                $perfil->assertOk()->assertSee('Tu perfil te espera');
+                $this->assertStringNotContainsString('id="pf-name"', $perfil->getContent());
+                $this->assertStringNotContainsString('id="hist-body"', $perfil->getContent());
                 $this->assertStringNotContainsString('Usuario 2', $perfil->getContent());
                 $this->assertStringContainsString('no-store', (string) $perfil->headers->get('Cache-Control'));
 
@@ -289,14 +304,14 @@ class PerfilPortalTest extends TestCase
         $b = $this->entrar('usuario2');
 
         $paraA = $this->paginaCon('/perfil?id=2&usuario=usuario2&id_usuario=2', $a)->getContent();
-        $this->assertStringContainsString('value="Usuario 1"', $paraA);
-        $this->assertMatchesRegularExpression('#/avatars/5\.png"\s+alt="Avatar" id="avatar-preview"#', $paraA);
+        $this->assertStringContainsString('<h1 id="pf-name">Usuario 1</h1>', $paraA);
+        $this->assertMatchesRegularExpression('#/avatars/5\.png"[^>]*id="pf-avatar"|id="pf-avatar" src="[^"]*/avatars/5\.png"#', $paraA);
         $this->assertStringNotContainsString('Usuario 2', $paraA);
         $this->assertStringNotContainsString('usuario2', $paraA);
 
         $paraB = $this->paginaCon('/perfil?id=1', $b)->getContent();
-        $this->assertStringContainsString('value="Usuario 2"', $paraB);
-        $this->assertMatchesRegularExpression('#/avatars/9\.png"\s+alt="Avatar" id="avatar-preview"#', $paraB);
+        $this->assertStringContainsString('<h1 id="pf-name">Usuario 2</h1>', $paraB);
+        $this->assertMatchesRegularExpression('#id="pf-avatar" src="[^"]*/avatars/9\.png"#', $paraB);
         $this->assertStringNotContainsString('Usuario 1', $paraB);
         $this->assertStringNotContainsString('usuario1', $paraB);
     }
@@ -315,6 +330,20 @@ class PerfilPortalTest extends TestCase
             $this->assertStringNotContainsString($correo, $html);
         }
         $this->assertStringNotContainsString('remember_token', $html);
+    }
+
+    /**
+     * El menú radial del perfil lleva Mapa y Chat a la portada y a «Juegos» sin pestaña nueva; ningún ítem es la página actual.
+     */
+    public function test_el_menu_radial_del_perfil_enlaza_a_la_portada_y_a_juegos(): void
+    {
+        foreach ([[], $this->entrar('usuario1')] as $cookies) {
+            $html = $this->paginaCon('/perfil', $cookies)->getContent();
+            $this->assertStringContainsString('data-ev-radial', $html);
+            $this->assertStringNotContainsString('data-target="#modalOpcionesAtlas"', $html);
+            $this->assertStringNotContainsString('aria-current="page" data-icon', $html);
+            $this->assertMatchesRegularExpression('#id="btn_menu_juegos" class="ev-radial__item" data-icon="game" href="[^"]*/juegos">#', $html);
+        }
     }
 
     // (El cierre de sesión → perfil con aviso se comprueba en el navegador, con la sesión real de archivo: ver
