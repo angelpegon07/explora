@@ -220,6 +220,7 @@
             <button type="button" class="ev-btn ev-btn--ghost ev-btn--icon" data-ev-close aria-label="Cerrar sin guardar"><svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
         </div>
         <div class="ev-dialog__body pf-avdlg__body">
+            <p class="ev-error-text" id="av-error" role="alert" hidden></p>
             <div class="pf-avpreview">
                 <span class="ev-avatar ev-avatar--lg"><img id="av-preview-img" src="{{ asset('juegos/images/avatars/'.$datos['avatar'].'.png') }}" alt="" width="72" height="72"></span>
                 <p class="pf-avpreview__txt"><span class="ev-muted">Seleccionado</span><strong id="av-preview-name">Avatar {{ $datos['avatar'] }}</strong></p>

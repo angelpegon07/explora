@@ -1,151 +1,264 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
-import { iniciarSesionPorApi } from './ayudas.js';
+import { iniciarSesionPorApi, vigilarDialogosNativos } from './ayudas.js';
 
 /**
- * Página «Mi perfil» conectada a la API.
- * CONTRATO (lote D): las opciones de avatar del modal son `[data-avatar]` con role="button" y tabindex="0".
+ * Página «Mi perfil» (rediseño Explora vivo) conectada a la API.
  * El avatar de usuario1 se restaura al final (globalTeardown -> fixtures.php limpiar).
+ * El historial se simula con page.route() para tener datos deterministas (la API real se prueba en otros specs).
  */
 
+/** Partidas de ejemplo en el formato de GET /api/v1/historial. */
+const PARTIDAS = [
+    { nombre_juego: 'Completa la oración', categoria: 'Fauna', nivel: 'Principiante', puntaje: 860, tiempo: 95, fecha: '2026-11-27 14:05:09' },
+    { nombre_juego: 'Sopa de letras', categoria: 'Gastronomía', nivel: 'Experto', puntaje: 940, tiempo: 168, fecha: '2026-11-26 09:30:00' },
+    { nombre_juego: 'Completa la oración', categoria: 'Flora', nivel: 'Experto', puntaje: 905, tiempo: 85, fecha: '2026-11-18 00:15:00' },
+    { nombre_juego: 'Sopa de letras', categoria: 'Fauna', nivel: 'Principiante', puntaje: 700, tiempo: 150, fecha: '2026-11-10 18:45:30' },
+];
+
 /**
- * Abre el modal de avatares y ESPERA a que Bootstrap termine de mostrarlo (evento `shown.bs.modal`).
- *
- * Por qué: al terminar de abrirse, Bootstrap 4 mueve el foco al propio modal. Si la prueba enfoca una opción y pulsa
- * Enter justo antes de ese momento, la tecla llega al modal y no a la opción (un teclista real ya llega con el foco
- * dentro del modal, así que no le afecta). Esperar el evento hace la prueba determinista sin esperas fijas.
- *
+ * Sirve un historial fijo (o un error) en lugar de la API.
  * @param {import('@playwright/test').Page} page
- * @returns {Promise<void>}
+ * @param {any} cuerpo Filas a devolver.
+ * @param {number} [estado] Código HTTP.
  */
-async function abrirModalAvatar(page) {
-    await page.evaluate(() => {
-        // @ts-ignore jQuery y el modal existen en la página
-        window.__avatarMostrado = new Promise((resolver) => window.jQuery('#modal-avatar').one('shown.bs.modal', resolver));
-    });
+async function simularHistorial(page, cuerpo, estado = 200) {
+    await page.route('**/api/v1/historial*', (ruta) => ruta.fulfill({ status: estado, contentType: 'application/json', body: JSON.stringify(cuerpo) }));
+}
+
+/**
+ * Abre el diálogo de avatar y elige el 7 con el teclado (foco en el radio + flechas hasta llegar).
+ * @param {import('@playwright/test').Page} page
+ */
+async function elegirAvatar7(page) {
     await page.getByRole('button', { name: /cambiar avatar/i }).click();
-    await page.evaluate(() => /** @type {any} */ (window).__avatarMostrado);
+    await expect(page.locator('#dlg-avatar')).toBeVisible();
+    const radio = page.locator('#av-grid input[value="7"]');
+    await radio.focus();
+    await page.keyboard.press('Space');
+    await expect(radio).toBeChecked();
+    await expect(page.locator('#av-preview-name')).toHaveText('Avatar 7');
 }
 
-/**
- * Abre el modal de avatar, elige el 7 con el teclado (foco + Enter) y pulsa guardar.
- * @param {import('@playwright/test').Page} page
- */
-async function elegirAvatar7YGuardar(page) {
-    await abrirModalAvatar(page);
-    const opcion = page.locator('[data-avatar="7"]');
-    await expect(opcion).toBeVisible();
-    await opcion.focus();
-    await page.keyboard.press('Enter');
-    // Elegir un avatar debe CERRAR el modal (aunque la elección ocurra mientras aún se abre: Bootstrap 4 ignora
-    // hide() durante esa transición y miPerfil/script.js lo reintenta). Si no se cierra, el botón «Guardar» queda tapado.
-    await expect(page.locator('#modal-avatar')).toBeHidden();
-}
-
-// Comprueba que con sesión la página muestra los datos reales del usuario desde la API.
 test('con sesión muestra el nombre del usuario', async ({ page }) => {
     await iniciarSesionPorApi(page);
     await page.goto('/perfil');
-    await expect(page.locator('#nombre')).toHaveValue('Usuario 1');
+    await expect(page.locator('#pf-name')).toHaveText('Usuario 1');
+    await expect(page.locator('#pf-user')).toHaveText('usuario1');
 });
 
-// Comprueba que las opciones de avatar son operables por teclado y que el cambio se persiste en el servidor.
 test('cambiar avatar con teclado hace PATCH 200 y persiste al recargar', async ({ page }) => {
     await iniciarSesionPorApi(page);
+    await simularHistorial(page, []);
     await page.goto('/perfil');
-    await expect(page.locator('#nombre')).toHaveValue('Usuario 1');
-    await expect(page.getByRole('button', { name: /cambiar avatar/i })).toBeVisible();
-    await abrirModalAvatar(page);
-    const opcion = page.locator('[data-avatar="7"]');
-    await expect(opcion).toHaveAttribute('role', 'button');
-    await expect(opcion).toHaveAttribute('tabindex', '0');
-    await opcion.focus();
-    await page.keyboard.press('Enter');
+    await expect(page.locator('#pf-name')).toHaveText('Usuario 1');
+    await elegirAvatar7(page);
 
     const patch = page.waitForResponse((r) => r.url().endsWith('/api/v1/perfil/avatar') && r.request().method() === 'PATCH');
-    await page.locator('#btn-guardar').click();
+    await page.locator('#av-save').click();
     expect((await patch).status()).toBe(200);
 
+    // El diálogo se cierra y el avatar de la cabecera y de la barra cambian al instante.
+    await expect(page.locator('#dlg-avatar')).toBeHidden();
+    await expect(page.locator('#pf-avatar')).toHaveAttribute('src', /7\.png/);
+    await expect(page.locator('#btn-perfil .js-avatar')).toHaveAttribute('src', /7\.png/);
+
     await page.reload();
-    await expect(page.locator('#avatar-preview')).toHaveAttribute('src', /7\.png$/);
+    await expect(page.locator('#pf-avatar')).toHaveAttribute('src', /7\.png/);
 });
 
-// Comprueba que sin sesión se invita a iniciar sesión y NO se consulta el historial (sería un 401 inútil).
-test('sin sesión muestra aviso con enlace a la portada y no llama a /api/historial', async ({ page }) => {
+test('cancelar el diálogo no cambia el avatar', async ({ page }) => {
+    await iniciarSesionPorApi(page);
+    await simularHistorial(page, []);
+    await page.goto('/perfil');
+    const antes = await page.locator('#pf-avatar').getAttribute('src');
+    await elegirAvatar7(page);
+    await page.getByRole('button', { name: 'Cancelar' }).click();
+    await expect(page.locator('#dlg-avatar')).toBeHidden();
+    await expect(page.locator('#pf-avatar')).toHaveAttribute('src', antes ?? '');
+});
+
+test('sin sesión muestra el estado de invitado y no llama a /api/historial', async ({ page }) => {
     /** @type {string[]} */
     const historial = [];
-    page.on('request', (r) => { if (r.url().includes('/api/historial')) historial.push(r.url()); });
+    page.on('request', (r) => { if (r.url().includes('/historial')) historial.push(r.url()); });
     await page.goto('/perfil');
-    await expect(page.getByText(/iniciar sesión/i).first()).toBeVisible();
-    await expect(page.locator('a[href="/"]').filter({ hasText: /./ }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tu perfil te espera' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /volver a la portada/i })).toBeVisible();
+    await page.waitForLoadState('networkidle');
     expect(historial).toEqual([]);
 });
 
-// Comprueba que si la cookie CSRF desaparece, guardar el avatar no falla en silencio: se avisa de sesión caducada.
-test('sin cookie XSRF al guardar avatar se avisa de sesión caducada', async ({ page }) => {
-    await iniciarSesionPorApi(page);
+test('el invitado inicia sesión desde el diálogo y ve su perfil', async ({ page }) => {
+    await simularHistorial(page, PARTIDAS);
     await page.goto('/perfil');
-    await expect(page.locator('#nombre')).toHaveValue('Usuario 1');
-    // Se espera a que termine la red (p. ej. el historial): cada respuesta de la API vuelve a emitir la cookie
-    // XSRF-TOKEN, y una respuesta tardía la restauraría después de borrarla, haciendo que el guardado SÍ funcione.
-    await page.waitForLoadState('networkidle');
-    await elegirAvatar7YGuardar(page);
-    await page.context().clearCookies({ name: 'XSRF-TOKEN' });
-    await page.locator('#btn-guardar').click();
-    await expect(page.locator('.swal2-popup, [role="alert"]').first()).toContainText(/sesión/i);
+    await page.getByRole('button', { name: 'Iniciar sesión' }).last().click();
+    await page.locator('#usuario').fill('usuario1');
+    await page.locator('#contrasena').fill('password');
+    await page.locator('#btnEnviarLogin').click();
+    await expect(page.locator('#pf-name')).toHaveText('Usuario 1');
 });
 
-// Fase 12: el perfil se pinta en el SERVIDOR; el HTML inicial ya trae los datos, sin esperar a ningún JS.
+test('un login incorrecto muestra el error en el diálogo y no recarga', async ({ page }) => {
+    await page.goto('/perfil');
+    await page.getByRole('button', { name: 'Iniciar sesión' }).last().click();
+    await page.locator('#usuario').fill('usuario1');
+    await page.locator('#contrasena').fill('incorrecta');
+    await page.locator('#btnEnviarLogin').click();
+    await expect(page.locator('#login-resumen')).toBeVisible();
+    await expect(page.locator('#dlg-login')).toBeVisible();
+});
+
+test('sin cookie XSRF al guardar avatar se avisa de sesión caducada', async ({ page }) => {
+    await iniciarSesionPorApi(page);
+    await simularHistorial(page, []);
+    await page.goto('/perfil');
+    await expect(page.locator('#pf-name')).toHaveText('Usuario 1');
+    // Cada respuesta de la API vuelve a emitir la cookie XSRF-TOKEN: se espera a que termine la red antes de borrarla.
+    await page.waitForLoadState('networkidle');
+    await elegirAvatar7(page);
+    await page.context().clearCookies({ name: 'XSRF-TOKEN' });
+    await page.locator('#av-save').click();
+    await expect(page.locator('.ev-toast').first()).toContainText(/sesión/i);
+});
+
 test('el HTML del perfil ya trae los datos del usuario pintados por el servidor', async ({ page }) => {
     await iniciarSesionPorApi(page);
     const html = await (await page.request.get('/perfil')).text();
-    expect(html).toContain('value="Usuario 1"');
-    expect(html).toContain('value="usuario1"');
-    expect(html).toMatch(/<option value="6" selected>/);
+    expect(html).toContain('>Usuario 1</h1>');
+    expect(html).toContain('>usuario1</span>');
+    expect(html).toMatch(/<option value="6" selected>Grado 6<\/option>/);
     // La lista de avatares la genera Blade con config('explora.avatares_max') (35 por defecto).
-    expect((html.match(/data-avatar="\d+"/g) || []).length).toBe(35);
+    expect((html.match(/name="avatar" value="\d+"/g) || []).length).toBe(35);
 });
 
-// Con sesión se pintan el formulario y el menú; con la sesión cerrada, solo el aviso (nada de datos).
-test('con sesión el perfil ofrece menú, formulario e historial y sin sesión solo el aviso', async ({ page }) => {
+test('con sesión el grado es de solo lectura y no hay botón «Guardar cambios»', async ({ page }) => {
     await iniciarSesionPorApi(page);
+    await simularHistorial(page, []);
     await page.goto('/perfil');
-    await expect(page.locator('#menu-perfil')).toBeVisible();
-    await expect(page.locator('#usuario')).toHaveValue('usuario1');
-    await expect(page.locator('#grado')).toHaveValue('6');
-    await expect(page.locator('#avatars-preview [data-avatar]')).toHaveCount(35);
-    await expect(page.locator('#aviso-sesion')).toHaveCount(0);
-
-    await page.context().clearCookies();
-    await page.goto('/perfil');
-    await expect(page.locator('#aviso-sesion')).toBeVisible();
-    await expect(page.locator('#nombre')).toHaveCount(0);
-    await expect(page.locator('#historial-body')).toHaveCount(0);
-    await expect(page.locator('#modal-avatar')).toHaveCount(0);
+    await expect(page.locator('#pf-grade')).toBeDisabled();
+    await expect(page.locator('#pf-grade')).toHaveValue('6');
+    await expect(page.getByText('Guardar cambios')).toHaveCount(0);
+    await expect(page.locator('#vista-invitado')).toHaveCount(0);
 });
 
-// Cerrar sesión desde el perfil (SweetAlert + DELETE /api/sesion) lleva a la portada y /perfil vuelve a mostrar el aviso.
+test('las estadísticas se calculan del historial', async ({ page }) => {
+    await iniciarSesionPorApi(page);
+    await simularHistorial(page, PARTIDAS);
+    await page.goto('/perfil');
+    await expect(page.locator('#st-partidas')).toHaveText('4');
+    await expect(page.locator('#st-mejor')).toHaveText('940');
+    await expect(page.locator('#st-tiempo')).toHaveText('2:05');   // (95+168+85+150)/4 = 124.5 s -> 2:05
+    await expect(page.locator('#st-fav')).toHaveText('Completa la oración');
+    await expect(page.locator('#st-favlbl')).toContainText('2 partidas');
+});
+
+test('el historial se filtra por juego, se ordena por columna y anuncia el cambio', async ({ page }) => {
+    await iniciarSesionPorApi(page);
+    await simularHistorial(page, PARTIDAS);
+    await page.goto('/perfil');
+    const filas = page.locator('#hist-body tr');
+    await expect(filas).toHaveCount(4);
+    // Orden inicial: fecha, más reciente primero.
+    await expect(filas.first().locator('td[data-k="game"]')).toHaveText('Completa la oración');
+    await expect(filas.first().locator('td[data-k="hora"]')).toHaveText('2:05 PM');
+    await expect(filas.nth(2).locator('td[data-k="hora"]')).toHaveText('12:15 AM');
+
+    await page.getByRole('button', { name: /^Sopa de letras/ }).click();
+    await expect(filas).toHaveCount(2);
+    await expect(page.locator('#hist-count')).toContainText('2 partidas');
+    await expect(page.locator('#hist-status')).toContainText('Sopa de letras');
+
+    // Puntaje: primero «mayor primero»; un segundo clic lo invierte.
+    await page.locator('button.pf-th[data-sort="score"]').click();
+    await expect(page.locator('th[data-key="score"]')).toHaveAttribute('aria-sort', 'descending');
+    await expect(filas.first().locator('td[data-k="score"]')).toHaveText('940');
+    await page.locator('button.pf-th[data-sort="score"]').click();
+    await expect(page.locator('th[data-key="score"]')).toHaveAttribute('aria-sort', 'ascending');
+    await expect(filas.first().locator('td[data-k="score"]')).toHaveText('700');
+    await expect(page.locator('th[data-key="date"]')).toHaveAttribute('aria-sort', 'none');
+
+    await page.getByRole('button', { name: /^Todos/ }).click();
+    await expect(filas).toHaveCount(4);
+});
+
+test('sin partidas muestra el estado vacío y estadísticas en cero', async ({ page }) => {
+    await iniciarSesionPorApi(page);
+    await simularHistorial(page, []);
+    await page.goto('/perfil');
+    await expect(page.locator('#hist-empty')).toBeVisible();
+    await expect(page.locator('#hist-wrap')).toBeHidden();
+    await expect(page.locator('#st-partidas')).toHaveText('0');
+    await expect(page.locator('#st-tiempo')).toHaveText('0:00');
+    await expect(page.locator('#st-fav')).toHaveText('—');
+});
+
+test('un error al cargar el historial se muestra sin romper la página', async ({ page }) => {
+    await iniciarSesionPorApi(page);
+    await simularHistorial(page, { message: 'Fallo del servidor' }, 500);
+    await page.goto('/perfil');
+    await expect(page.locator('#hist-empty-title')).toHaveText('No se pudo cargar el historial');
+    await expect(page.locator('#pf-name')).toHaveText('Usuario 1');
+});
+
+test('una sesión caducada al pedir el historial avisa y se recarga una sola vez', async ({ page }) => {
+    await iniciarSesionPorApi(page);
+    await simularHistorial(page, { message: 'No autenticado' }, 401);
+    await page.goto('/perfil');
+    await expect(page.locator('.ev-toast').first()).toContainText(/sesión/i);
+    // El servidor sigue viendo la sesión (solo la API está simulada): tras la recarga NO debe entrar en bucle.
+    await page.waitForNavigation({ timeout: 6000 });
+    await expect(page.locator('.ev-toast').first()).toContainText(/sesión/i);
+    await page.waitForTimeout(3500);
+    await expect(page.locator('#pf-name')).toHaveText('Usuario 1');
+});
+
+test('los nombres de juego con HTML se pintan como texto', async ({ page }) => {
+    const dialogos = vigilarDialogosNativos(page);
+    await iniciarSesionPorApi(page);
+    await simularHistorial(page, [
+        { nombre_juego: '<img src=x onerror=alert(1)>', categoria: '<b>cat</b>', nivel: '<i>n</i>', puntaje: 5, tiempo: 1, fecha: 'sin fecha' },
+    ]);
+    await page.goto('/perfil');
+    await expect(page.locator('#hist-body td[data-k="game"]')).toHaveText('<img src=x onerror=alert(1)>');
+    await expect(page.locator('#hist-body img, #hist-body b, #hist-body i')).toHaveCount(0);
+    await expect(page.locator('#hist-body td[data-k="hora"]')).toHaveText('');
+    expect(dialogos).toEqual([]);
+});
+
 test('cerrar sesión desde el perfil limpia la sesión del servidor y la caché local', async ({ page }) => {
     await iniciarSesionPorApi(page);
+    await simularHistorial(page, []);
     await page.goto('/perfil');
-    await expect(page.locator('#nombre')).toHaveValue('Usuario 1');
-    await page.locator('#link-cerrar-sesion').click();
-    await page.getByRole('button', { name: /cerrar sesión/i }).click();
+    await expect(page.locator('#pf-name')).toHaveText('Usuario 1');
+    await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+    await expect(page.locator('#dlg-salir')).toBeVisible();
+    await page.locator('#salir-ok').click();
     await page.waitForURL((url) => url.pathname === '/');
     expect(await page.evaluate(() => window.localStorage.getItem('usuario'))).toBeNull();
 
     await page.goto('/perfil');
-    await expect(page.locator('#aviso-sesion')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tu perfil te espera' })).toBeVisible();
 });
 
-// Las URL antiguas siguen funcionando: redirigen (301) a las nuevas.
+test('no hay desbordamiento horizontal en móvil ni en escritorio', async ({ page }) => {
+    await iniciarSesionPorApi(page);
+    await simularHistorial(page, PARTIDAS);
+    for (const [ancho, alto] of [[375, 812], [1366, 768]]) {
+        await page.setViewportSize({ width: ancho, height: alto });
+        await page.goto('/perfil');
+        await expect(page.locator('#hist-body tr')).toHaveCount(4);
+        const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(sobra).toBeLessThanOrEqual(0);
+    }
+});
+
 test('/miPerfil.html redirige a /perfil', async ({ request }) => {
     const r = await request.get('/miPerfil.html', { maxRedirects: 0 });
     expect(r.status()).toBe(301);
     expect(new URL(r.headers()['location'], 'http://x').pathname).toBe('/perfil');
 });
 
-// Datos personales: nada de caché (ni al volver con «atrás» tras cerrar sesión).
 test('el perfil se envía con Cache-Control private, no-store', async ({ request }) => {
     const r = await request.get('/perfil');
     expect(r.headers()['cache-control']).toMatch(/no-store/);
