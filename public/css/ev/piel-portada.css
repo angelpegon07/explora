@@ -1,0 +1,510 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-portada.css
+   Piezas NUEVAS de la portada (`/`) tomadas de la maqueta docs/mockups/explora-vivo/portada.html + portada.css
+   (tanda 1): barra superior de píldoras y aviso inicial de pantalla completa; panel «Categorías» (tanda 2); diálogo y
+   preferencias de accesibilidad (§7 y §8: tamaño del texto, modo dislexia, contraste alto). La piel de Mapplic (incluidos
+   los controles del mapa que viven en la barra) está en piel-mapplic.css.
+
+   ÁMBITO: todo cuelga de `.ev-piel` (<body> de la portada). Usa SOLO tokens --ev-* (tokens.css), de modo que el
+   tema claro/oscuro (`:root[data-theme]` o prefers-color-scheme) se aplica solo.
+   NO usa components.css/base.css (chocan con Bootstrap 4): se copia, acotado, lo necesario del vidrio y de los
+   botones. Se carga DESPUÉS de piel-mapplic.css y piel-ficha.css.
+   ========================================================================== */
+
+/* Altura de las píldoras y margen al borde (como --pv-top-h / --pv-edge de la maqueta) */
+.ev-piel {
+  --pv-top-h: 48px;                 /* 44 px de botón + 2 px de relleno por lado */
+  --pv-edge: 16px;                  /* como la maqueta (--ev-space-4) */
+}
+
+/* Anillo de foco de tres capas (el mismo patrón de piel-mapplic.css §0): solo con teclado. */
+.ev-piel .pv-pill a:focus-visible,
+.ev-piel .pv-round:focus-visible,
+.ev-piel .pv-actions__map a:focus-visible,
+.ev-piel .pv-btn:focus-visible,
+.ev-piel .pv-welcome__never input:focus-visible {
+  outline: 3px solid transparent;   /* visible en modo de alto contraste */
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge) !important;   /* !important: vence a los box-shadow de Bootstrap/mapplic.css */
+}
+
+/* ==========================================================================
+   1. Barra superior: dos píldoras de vidrio (marca a la izquierda, controles a la derecha)
+   Solo las píldoras reciben eventos: el mapa se puede arrastrar entre ellas.
+   ========================================================================== */
+.ev-piel .pv-top {
+  position: fixed;
+  z-index: 600;                     /* sobre Mapplic (barra lateral, tarjeta) y el menú radial; bajo el panel de accesibilidad */
+  top: 8px;
+  left: var(--pv-edge);
+  right: var(--pv-edge);
+  display: flex;
+  align-items: flex-start;          /* todas las píldoras arrancan a 8 px del borde (como la maqueta) */
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+.ev-piel .pv-top > * { pointer-events: auto; }
+
+.ev-piel .pv-pill {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--pv-top-h);
+  padding: 2px;
+  border: 1px solid var(--ev-glass-border);
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-glass-bg);              /* `.ev-glass` de la maqueta */
+  box-shadow: var(--ev-shadow-sm);             /* sombra pequeña: el vidrio no pesa sobre el mapa (maqueta `.pv-pill`) */
+  -webkit-backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+}
+
+/* Marca: misma píldora que la maqueta (portada.css §4) sin el botón «Tablero»: relleno 4×8 px, alto 46 px (44 + borde) y logo
+   completo de 36 px. En ventanas estrechas (≤ 720 px) la maqueta cambia al isotipo de 32 px; se respeta igual. */
+.ev-piel .pv-brand { min-height: 44px; padding: 4px 8px; gap: 4px; }
+.ev-piel .pv-logo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.ev-piel .pv-logo img { width: 36px; height: 36px; object-fit: contain; }
+.ev-piel .pv-logo .pv-logo__iso { display: none; width: 32px; height: 32px; }
+@media (max-width: 720px) {
+  .ev-piel .pv-logo .pv-logo__full { display: none; }
+  .ev-piel .pv-logo .pv-logo__iso { display: block; }
+}
+
+/* Grupos de la píldora derecha: controles del mapa | separador | preferencias */
+.ev-piel .pv-actions__map,
+.ev-piel .pv-actions__prefs { display: flex; align-items: center; gap: 0; }
+.ev-piel .pv-sep {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin-inline: 4px;
+  background: var(--ev-border-strong);
+}
+/* Sin controles del mapa (Mapplic aún no los ha creado o falló la carga) no se muestra el separador. */
+.ev-piel .pv-actions__map:empty + .pv-sep { display: none; }
+
+/* Botón redondo de 44 px (accesibilidad y tema): mismo aspecto que los controles del mapa movidos a la barra */
+.ev-piel .pv-round {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;           /* anula el azul/posición absoluta de .btn-accesibilidad (utilidad.css) */
+  color: var(--ev-text);
+  cursor: pointer;
+  transform: none;
+  left: auto;
+  top: auto;
+  transition: background-color var(--ev-dur-base) var(--ev-ease-in-out);
+}
+@media (hover: hover) {
+  .ev-piel .pv-round:hover { background-color: var(--ev-tint-hover); }
+}
+.ev-piel .pv-round:active { background-color: var(--ev-tint-press); }
+/* Estado «menú abierto» del botón de accesibilidad */
+.ev-piel .pv-round[aria-expanded="true"] { background-color: var(--ev-tint-press); }
+
+/* Icono del sprite inline (los <symbol> llevan su propio trazo con currentColor) */
+.ev-piel .pv-ico { width: 22px; height: 22px; flex: none; color: inherit; }
+
+/* ==========================================================================
+   2. Aviso inicial «Explora a pantalla completa» (toast de vidrio bajo la barra, arriba a la derecha)
+   No bloquea ni oscurece el mapa; no tapa el menú radial (abajo a la derecha).
+   ========================================================================== */
+.ev-piel .pv-welcome {
+  position: fixed;
+  z-index: 590;                      /* justo bajo la barra superior */
+  right: var(--pv-edge);
+  top: calc(8px + var(--pv-top-h) + 8px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  box-sizing: border-box;
+  width: min(330px, calc(100vw - 2 * var(--pv-edge)));
+  padding: 10px 14px;
+  border: 1px solid var(--ev-glass-border);
+  border-radius: 22px;
+  background: var(--ev-glass-bg-strong);
+  box-shadow: var(--ev-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+}
+.ev-piel .pv-welcome[hidden] { display: none; }
+.ev-piel .pv-welcome.is-in { animation: pv-welcome-in 520ms var(--ev-spring) backwards; }
+.ev-piel .pv-welcome.is-out { animation: pv-welcome-out 220ms var(--ev-ease-in-out) forwards; }
+.ev-piel .pv-welcome__title {
+  flex: 1 1 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 600 0.9375rem/1.2 var(--ev-font-display);
+  color: var(--ev-text);
+}
+.ev-piel .pv-welcome__title .pv-ico { width: 18px; height: 18px; color: var(--ev-primary-text); }
+.ev-piel .pv-welcome__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ev-piel .pv-welcome__never {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: 0 0 0 auto;
+  font-size: 0.8125rem;
+  font-weight: var(--ev-fw-medium);
+  color: var(--ev-text-soft);
+  cursor: pointer;
+}
+.ev-piel .pv-welcome__never input { width: 16px; height: 16px; margin: 0; accent-color: var(--ev-primary); }
+
+/* Botones del aviso (como .ev-btn --sm de la maqueta) */
+.ev-piel .pv-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 2px solid transparent;
+  border-radius: var(--ev-radius-pill);
+  font: 600 0.875rem/1 var(--ev-font-display);
+  cursor: pointer;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel .pv-btn--primary { background: var(--ev-primary); color: var(--ev-on-primary); box-shadow: 0 3px 0 var(--ev-primary-edge); }
+.ev-piel .pv-btn--secondary { background: var(--ev-surface); border-color: var(--ev-primary-text); color: var(--ev-primary-text); }
+.ev-piel .pv-btn--ghost { background: transparent; color: var(--ev-text-soft); }
+@media (hover: hover) {
+  .ev-piel .pv-btn:hover { transform: translateY(-1px); }
+  .ev-piel .pv-btn--ghost:hover { background: var(--ev-tint-hover); }
+}
+.ev-piel .pv-btn:active { transform: translateY(1px); }
+
+@keyframes pv-welcome-in { from { opacity: 0; transform: translateY(-12px) scale(.96); } }
+@keyframes pv-welcome-out { to { opacity: 0; transform: translateY(-8px) scale(.97); } }
+
+/* ==========================================================================
+   3. Movimiento reducido y respaldo sin backdrop-filter
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel .pv-welcome.is-in,
+  .ev-piel .pv-welcome.is-out { animation: none; }
+  .ev-piel .pv-btn,
+  .ev-piel .pv-round { transition: none; }
+  .ev-piel .pv-btn:hover,
+  .ev-piel .pv-btn:active { transform: none; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ev-piel .pv-pill,
+  .ev-piel .pv-welcome { background: var(--ev-surface); }
+}
+
+/* ==========================================================================
+   4. (Retirado) Panel de accesibilidad heredado #menuAccesibilidad: la portada usa ahora el diálogo de §8.
+   ========================================================================== */
+
+/* ==========================================================================
+   5. Buscador en la barra y botón «Categorías» (portada tanda 2)
+   El buscador (.mapplic-search-form de Mapplic) llega a #pv-buscador movido por categorias-portada.js; su aspecto interior
+   está en piel-mapplic.css §2. El botón del panel va dentro de .mapplic-sidebar (piel-mapplic.css §2).
+   ========================================================================== */
+.ev-piel .pv-search {
+  flex: 0 1 320px;
+  min-width: 0;
+  margin-left: auto;                /* empuja buscador y botones a la derecha; el logo queda a la izquierda */
+}
+.ev-piel .pv-search:empty { display: none; }
+
+.ev-piel .pv-cats__head { display: flex; flex: none; min-width: 0; }   /* min-width: 0: el contenido (nowrap) no ensancha el panel */
+.ev-piel .pv-cats__toggle {
+  /* = `.ev-btn.ev-btn--ghost.ev-btn--sm.pv-cats__toggle` de la maqueta (components.css + portada.css §5): fuente de títulos
+     (Fredoka) 600, 14 px, interlineado 1.2, borde transparente de 2 px, relleno 4×8×4×12 y alto mínimo 38 px. */
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 38px;
+  padding: 4px 8px 4px 12px;
+  border: 2px solid transparent;
+  border-radius: var(--ev-radius-pill);
+  background: transparent;
+  color: var(--ev-text);
+  font-family: var(--ev-font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* Mismas transiciones que `.ev-btn` de la maqueta (components.css §.ev-btn): el botón sube 2 px al pasar el ratón (resorte,
+   200 ms), se hunde al pulsar (translateY 2 px + escala .98, 120 ms) y una capa `::before` aparece con opacidad (120 ms) en vez de
+   animar el color. `.ev-btn--sm::after` amplía el área táctil a 44 px sin cambiar el aspecto. */
+.ev-piel .pv-cats__toggle {
+  position: relative;
+  isolation: isolate;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel .pv-cats__toggle::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ev-tint-hover);
+  opacity: 0;
+  transition: opacity var(--ev-dur-fast) var(--ev-ease-out);
+}
+.ev-piel .pv-cats__toggle::after { content: ""; position: absolute; inset: -4px -2px; }
+@media (hover: hover) {
+  .ev-piel .pv-cats__toggle:hover { transform: translateY(-2px); }
+  .ev-piel .pv-cats__toggle:hover::before { opacity: 1; }
+}
+.ev-piel .pv-cats__toggle:active { transform: translateY(2px) scale(0.98); transition-duration: var(--ev-dur-fast); }
+.ev-piel .pv-cats__toggle:active::before { opacity: 1; }
+.ev-piel .pv-cats__toggle:focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge) !important;
+}
+.ev-piel .pv-cats__dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--ev-text-muted); }
+/* El punto, «Categorías» y la flecha NUNCA se encogen ni se recortan (`flex: none`); solo el nombre de la categoría activa
+   cede espacio: ocupa el resto (`flex: 1 1 auto; min-width: 0`), alineado a la derecha, en una línea y con puntos suspensivos.
+   categorias-portada.js pone su nombre completo en `title` y deja el texto íntegro en el DOM (accesible). */
+.ev-piel .pv-cats__label { flex: none; font-family: var(--ev-font-display); font-weight: 600; }
+.ev-piel .pv-cats__cur {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ev-text-soft);
+  font-size: 0.8125rem;
+  font-weight: var(--ev-fw-medium);
+}
+.ev-piel .pv-cats__chev { flex: none; width: 18px; height: 18px; transform: rotate(90deg); transition: transform var(--ev-dur-base) var(--ev-spring); }
+.ev-piel .pv-cats__toggle[aria-expanded="true"] .pv-cats__chev { transform: rotate(-90deg); }
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel .pv-cats__chev { transition: none; }
+}
+
+/* ==========================================================================
+   6. Animaciones del panel «Categorías» (como la maqueta, portada.css §5 y components.css `.ev-chip`)
+   Al abrir el panel (la lista pasa de display:none a visible) cada chip repite `ev-rise` (360 ms, curva elástica) con 30 ms de
+   retardo por chip (`--i`); el chip elegido «rebota» (460 ms). La flecha de la cabecera gira con transición (arriba).
+   ========================================================================== */
+/* La entrada va en una clase del panel (.ev-entra, la pone categorias-portada.js al abrir y la quita al terminar): si fuera la
+   animación permanente del chip, al quitarle `.is-bounce` volvería a empezar (y a ocultarlo durante su retardo). */
+.ev-piel .mapplic-sidebar.ev-entra .pv-cats__todas,
+.ev-piel .mapplic-sidebar.ev-entra .mapplic-list-category > a {
+  animation: ev-rise 360ms var(--ev-spring) backwards;
+  animation-delay: calc(var(--i, 0) * 30ms);
+}
+.ev-piel .pv-cats__todas.is-bounce,
+.ev-piel .mapplic-list-category > a.is-bounce { animation: ev-bounce 460ms var(--ev-spring); }
+.ev-piel .pv-cats__todas { transition: transform var(--ev-dur-base) var(--ev-spring); }
+.ev-piel .pv-cats__todas::before { transition: transform var(--ev-dur-base) var(--ev-spring); }
+@media (hover: hover) {
+  .ev-piel .pv-cats__todas:hover { transform: translateY(-2px); }
+  .ev-piel .pv-cats__todas[aria-pressed="false"]:hover::before { transform: scale(1.35); }
+}
+.ev-piel .pv-cats__todas:active { transform: scale(0.95); }
+@keyframes ev-rise { from { opacity: 0; transform: translateY(14px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes ev-bounce { 0% { transform: scale(1); } 35% { transform: scale(0.92); } 70% { transform: scale(1.06); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel .mapplic-sidebar.ev-entra .pv-cats__todas,
+  .ev-piel .mapplic-sidebar.ev-entra .mapplic-list-category > a,
+  .ev-piel .pv-cats__todas.is-bounce,
+  .ev-piel .mapplic-list-category > a.is-bounce { animation: none; }
+}
+
+/* ==========================================================================
+   7. Preferencias de accesibilidad (maqueta portada.css §1): las pone js/ev/accesibilidad-portada.js en <html>
+   (y el script inline del <head> de inicio.blade.php antes del primer pintado). Van FUERA de `.ev-piel` porque redefinen
+   tokens en :root. El tamaño del texto no necesita reglas: es el `font-size` (en %) de <html>.
+   ========================================================================== */
+/* Modo dislexia: pila tipográfica abierta + más aire entre letras y palabras */
+:root[data-ev-dislexia="1"] {
+  --ev-font-body: "Verdana", "Tahoma", "Trebuchet MS", "Segoe UI", sans-serif;
+  --ev-font-display: "Verdana", "Tahoma", "Trebuchet MS", "Segoe UI", sans-serif;
+}
+:root[data-ev-dislexia="1"] body { letter-spacing: 0.04em; word-spacing: 0.12em; line-height: 1.8; }
+:root[data-ev-dislexia="1"] h1,
+:root[data-ev-dislexia="1"] h2,
+:root[data-ev-dislexia="1"] h3 { letter-spacing: 0.02em; }
+
+/* Contraste alto: solo recoloca tokens con otros tokens (vale en claro y oscuro; va después de tokens.css y gana por orden) */
+:root[data-ev-contraste="1"] {
+  --ev-text-soft: var(--ev-text);
+  --ev-text-muted: var(--ev-text);
+  --ev-border: var(--ev-text);
+  --ev-border-strong: var(--ev-text);
+  --ev-glass-bg: var(--ev-surface);
+  --ev-glass-bg-strong: var(--ev-surface);
+  --ev-glass-border: var(--ev-text);
+}
+
+/* ==========================================================================
+   8. Diálogo de accesibilidad (<dialog class="pv-dlg">, partials/dialogo-accesibilidad)
+   = `.ev-dialog` de la maqueta (components.css §8) + `.pv-a11y` (portada.css §10). La portada no carga components.css
+   (no convive con Bootstrap), por eso se reescribe aquí con prefijo pv- y se anulan los márgenes de Bootstrap en <p>/<h2>.
+   ========================================================================== */
+.ev-piel .pv-dlg {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(86dvh, 720px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-xl);
+  background: var(--ev-surface);
+  color: var(--ev-text);
+  box-shadow: var(--ev-shadow-lg);
+  font-family: var(--ev-font-body);
+  overflow: hidden;
+}
+.ev-piel .pv-dlg[open] {
+  display: flex;
+  flex-direction: column;
+  animation: pv-dlg-in var(--ev-dur-slow) var(--ev-spring) both;
+}
+/* `.is-closing` la pone EV.closeDialog (js/ev/ui.js), que espera a `animationend` antes de cerrar. */
+.ev-piel .pv-dlg.is-closing { animation: pv-dlg-out var(--ev-dur-base) var(--ev-ease-in-out) both; }
+.ev-piel .pv-dlg::backdrop {
+  background: var(--ev-scrim);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: pv-fade-in var(--ev-dur-base) var(--ev-ease-out) both;
+}
+.ev-piel .pv-dlg.is-closing::backdrop { animation: pv-fade-out var(--ev-dur-base) var(--ev-ease-in-out) both; }
+.ev-piel .pv-dlg p,
+.ev-piel .pv-dlg h2 { margin: 0; }
+.ev-piel .pv-dlg__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 8px 24px;
+}
+.ev-piel .pv-dlg__title { font: 600 var(--ev-fs-h3)/var(--ev-lh-heading) var(--ev-font-display); color: var(--ev-text); }
+.ev-piel .pv-dlg__title:focus { outline: none; }  /* recibe el foco al abrir (tabindex=-1): no es un control */
+.ev-piel .pv-dlg__body { padding: 8px 24px 20px; overflow-y: auto; color: var(--ev-text-soft); }
+.ev-piel .pv-dlg__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 16px 24px 24px;
+  border-top: 1px solid var(--ev-border);
+  background: var(--ev-surface-2);
+}
+.ev-piel .pv-dlg__footer .pv-btn { min-height: var(--ev-tap); padding: 8px 24px; font-size: 1.0625rem; }
+
+/* Filas */
+.ev-piel .pv-a11y { display: flex; flex-direction: column; gap: 4px; }
+.ev-piel .pv-a11y__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--ev-border);
+}
+.ev-piel .pv-a11y__row:last-child { border-bottom: 0; }
+.ev-piel .pv-a11y__row > div:first-child { flex: 1 1 190px; min-width: 0; }
+.ev-piel .pv-a11y__label { color: var(--ev-text); font-weight: var(--ev-fw-bold); font-size: var(--ev-fs-body); }
+.ev-piel .pv-a11y__hint { color: var(--ev-text-muted); font-size: var(--ev-fs-caption); }
+.ev-piel .pv-a11y__sesion { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Selector de tamaño: «A−» [100 %] «A+» (botones secundarios redondos de 44 px) */
+.ev-piel .pv-stepper { flex: none; display: flex; align-items: center; gap: 8px; }
+.ev-piel .pv-stepper__btn {
+  display: grid;
+  place-items: center;
+  width: var(--ev-tap);
+  height: var(--ev-tap);
+  padding: 0;
+  border: 2px solid var(--ev-primary-text);
+  border-radius: 50%;
+  background: var(--ev-surface);
+  color: var(--ev-primary-text);
+  box-shadow: 0 3px 0 var(--ev-border), var(--ev-shadow-sm);
+  cursor: pointer;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+@media (hover: hover) {
+  .ev-piel .pv-stepper__btn:hover:not(:disabled) { transform: translateY(-2px); background: var(--ev-primary-soft); }
+}
+.ev-piel .pv-stepper__btn:active:not(:disabled) { transform: translateY(2px) scale(0.98); }
+.ev-piel .pv-stepper__btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.ev-piel .pv-stepper__out { min-width: 4.2ch; text-align: center; color: var(--ev-text); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.ev-piel .pv-stepper__a { font-family: var(--ev-font-display); font-weight: 600; font-size: 1.25rem; line-height: 1; }
+.ev-piel .pv-stepper__a--sm { font-size: 0.9375rem; }
+
+/* Casilla (= `.ev-check` de la maqueta): cuadro de 26 px con marca animada; área táctil de 44 px */
+.ev-piel .pv-check { display: inline-flex; align-items: center; justify-content: center; min-width: var(--ev-tap); min-height: var(--ev-tap); margin: 0; cursor: pointer; }
+.ev-piel .pv-check input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-content: center;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-xs);
+  background: var(--ev-surface);
+  cursor: pointer;
+}
+.ev-piel .pv-check input::before {
+  content: "";
+  width: 12px;
+  height: 7px;
+  border-left: 3px solid var(--ev-on-primary);
+  border-bottom: 3px solid var(--ev-on-primary);
+  transform: translateY(-1px) rotate(-45deg) scale(0);
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel .pv-check input:checked { background: var(--ev-primary); border-color: var(--ev-primary); }
+.ev-piel .pv-check input:checked::before { transform: translateY(-1px) rotate(-45deg) scale(1); }
+
+/* Variante de botón «acento» (Sol), como `.ev-btn--accent` */
+.ev-piel .pv-btn--accent { background: var(--ev-accent); color: var(--ev-on-accent); box-shadow: 0 3px 0 var(--ev-accent-edge); }
+
+/* Foco visible de los controles del diálogo (mismo anillo que el resto de la piel) */
+.ev-piel .pv-dlg :is(button, input):focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+
+@keyframes pv-dlg-in { from { opacity: 0; transform: translateY(24px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes pv-dlg-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(12px) scale(0.96); } }
+@keyframes pv-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pv-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel .pv-dlg[open],
+  .ev-piel .pv-dlg.is-closing,
+  .ev-piel .pv-dlg::backdrop { animation: none; }
+  .ev-piel .pv-stepper__btn,
+  .ev-piel .pv-check input::before { transition: none; }
+}

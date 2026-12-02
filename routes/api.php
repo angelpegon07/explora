@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\HistorialController;
 use App\Http\Controllers\Api\PerfilAvatarController;
 use App\Http\Controllers\Api\PreguntasDepartamentoController;
 use App\Http\Controllers\Api\RankingController;
+use App\Http\Controllers\Api\ResumenDepartamentoController;
 use App\Http\Controllers\Api\ResultadoJuegoController;
 use App\Http\Controllers\Api\SesionController;
 use App\Http\Middleware\AvisoDeprecacionApi;
@@ -40,6 +41,9 @@ $rutas = function () {
         Route::get('{id}/preguntas', PreguntasDepartamentoController::class)
             ->middleware(CacheLecturaPublica::class)
             ->where('id', '[0-9]{1,9}')->name('departamentos.preguntas');
+        // Resumen ligero para la tarjeta del mapa de la portada; tiene su propia caché en el servicio (config explora.resumen_cache_ttl).
+        Route::get('{id}/resumen', ResumenDepartamentoController::class)
+            ->where('id', '[0-9]{1,9}')->name('departamentos.resumen');
     });
 
     /*

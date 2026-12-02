@@ -1,0 +1,180 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * Catálogo de los siete juegos del portal (`/juegos`): ÚNICA fuente de los datos que el portal muestra.
+ *
+ * Qué contiene cada juego
+ *  - `slug`          carpeta de `public/juegos/juegos/<slug>/` (la lista cerrada vive en `config/juegos.php`; la prueba
+ *                    `CatalogoJuegosTest` comprueba que ambas coinciden).
+ *  - `id`            identificador corto para ids del DOM (pestañas del ranking, `data-id` de las tarjetas).
+ *  - `corto`         etiqueta breve para la pestaña del ranking (los siete títulos largos no caben en una fila).
+ *  - `titulo`        nombre que ve la persona (puede diferir del texto que el juego envía a la API).
+ *  - `descripcion`   frase de la tarjeta, ajustada a lo que el juego hace de verdad.
+ *  - `fondo`         imagen de fondo de la tarjeta (ruta bajo `public/`).
+ *  - `ilustracion`   ilustración centrada sobre el fondo (ruta bajo `public/`) o null; `ancha` indica que es apaisada.
+ *  - `alt`           texto alternativo de la ilustración. Es '' a propósito: el título de la tarjeta ya nombra el juego,
+ *                    así que fondo e ilustración son DECORATIVAS (un alt descriptivo repetiría el nombre al leerla).
+ *  - `niveles`       niveles REALES que ofrece el juego, comprobados en su código (ver abajo). «Normal» es la etiqueta
+ *                    que usa la API para los juegos que NO tienen niveles (banderas).
+ *  - `ranking`       cómo consultar `GET /api/v1/ranking`, que exige `juego`, `nivel` y `categoria` (no existe un
+ *                    ranking «global» por juego): `modos` (valores de `juego` que envía el juego a la API, con su
+ *                    etiqueta; banderas tiene dos) y `categorias` (valores exactos de `categoria`).
+ *
+ * Niveles verificados en el código de cada juego (public/juegos/juegos/<slug>/…):
+ *  - laberinto (js/js2.js `seleccionar_nivel`): Principiante, Experto.
+ *  - puzzle (script.js `seleccionar_nivel`): Principiante, Intermedio, Experto.
+ *  - sopa_letras (juego.js `selectNivel`): Principiante, Experto.
+ *  - arrastra (game.js `selectNivel`): Principiante, Experto.
+ *  - juego_ahorcado (ahorcado.js `seleccionarNivel`): Principiante, Experto.
+ *  - completa (script.js `seleccionarNivel`): Principiante, Experto.
+ *  - banderas-color (script.js): sin niveles; guarda siempre «Normal».
+ * Por tanto SOLO «Puzzle» tiene «Intermedio» y SOLO banderas «Normal»; el resto: Principiante y Experto.
+ *
+ * Las categorías están copiadas de los JSON/JS de cada juego (el valor es el `nombre` que el juego envía a la API);
+ * `CatalogoJuegosTest` las compara con esos archivos para detectar desajustes.
+ */
+class CatalogoJuegos
+{
+    /** Etiqueta de «sin niveles» (la que guarda la API para los juegos de banderas). */
+    public const NIVEL_NORMAL = 'Normal';
+
+    /**
+     * Categorías compartidas por laberinto, completa, sopa de letras y ahorcado (mismos nombres en sus JSON).
+     *
+     * @var list<string>
+     */
+    private const CATEGORIAS_GENERALES = [
+        'Mapa Político de Colombia',
+        'Evolución de la Bandera de Colombia',
+        'Parques Nacionales de Colombia',
+        'Hidrografía de Colombia',
+        'Etnias de Colombia',
+        'Relieve de Colombia',
+        'Clima de Colombia',
+    ];
+
+    /**
+     * Los siete juegos en el orden de las tarjetas.
+     *
+     * @return list<array{slug:string,id:string,corto:string,titulo:string,descripcion:string,fondo:string,ilustracion:?string,ancha:bool,alt:string,niveles:list<string>,url:string,ranking:array{modos:list<array{juego:string,etiqueta:string}>,categorias:list<string>}}>
+     */
+    public static function todos(): array
+    {
+        $dosNiveles = ['Principiante', 'Experto'];
+
+        $juegos = [
+            [
+                'slug' => 'laberinto', 'id' => 'navega', 'corto' => 'Navega', 'titulo' => 'Navega y aprende',
+                'descripcion' => 'Guía tu nave por el laberinto espacial y responde las preguntas para llegar a cada estación.',
+                'fondo' => 'juegos/juegos/laberinto/css/fondo.webp', 'ilustracion' => null, 'ancha' => false,
+                'niveles' => $dosNiveles,
+                'ranking' => ['modos' => [['juego' => 'laberinto', 'etiqueta' => 'Navega y aprende']], 'categorias' => self::CATEGORIAS_GENERALES],
+            ],
+            [
+                'slug' => 'banderas-color', 'id' => 'banderas', 'corto' => 'Banderas', 'titulo' => 'Conoce las banderas',
+                'descripcion' => 'Pinta las banderas de los departamentos de Colombia o adivina a cuál pertenece cada una.',
+                'fondo' => 'juegos/juegos/banderas-color/assets/fondo.png', 'ilustracion' => 'juegos/images/pinta.png', 'ancha' => false,
+                'niveles' => [self::NIVEL_NORMAL],
+                'ranking' => [
+                    'modos' => [
+                        ['juego' => 'Pinta la bandera', 'etiqueta' => 'Pinta la bandera'],
+                        ['juego' => 'Adivina la bandera', 'etiqueta' => 'Adivina la bandera'],
+                    ],
+                    'categorias' => ['Categoría Única'],
+                ],
+            ],
+            [
+                'slug' => 'puzzle', 'id' => 'puzzle', 'corto' => 'Rompecabezas', 'titulo' => 'Rompecabezas',
+                'descripcion' => 'Elige una categoría y arma el rompecabezas pieza por pieza.',
+                'fondo' => 'juegos/juegos/puzzle/img/fondo.png', 'ilustracion' => 'juegos/images/arma.png', 'ancha' => false,
+                'niveles' => ['Principiante', 'Intermedio', 'Experto'],
+                'ranking' => [
+                    'modos' => [['juego' => 'Rompecabezas', 'etiqueta' => 'Rompecabezas']],
+                    'categorias' => ['Mapa de Colombia', 'Etnias de Colombia', 'Geografía de Colombia', 'Fauna y Flora de Colombia'],
+                ],
+            ],
+            [
+                'slug' => 'sopa_letras', 'id' => 'sopa', 'corto' => 'Sopa', 'titulo' => 'Sopa de letras',
+                'descripcion' => 'Encuentra en la sopa de letras las palabras de cada categoría antes de que se acabe el tiempo.',
+                'fondo' => 'juegos/juegos/sopa_letras/images/fondo.webp', 'ilustracion' => 'juegos/images/sopa.png', 'ancha' => false,
+                'niveles' => $dosNiveles,
+                'ranking' => ['modos' => [['juego' => 'Sopa de letras', 'etiqueta' => 'Sopa de letras']], 'categorias' => self::CATEGORIAS_GENERALES],
+            ],
+            [
+                'slug' => 'arrastra', 'id' => 'ubica', 'corto' => 'Ubica', 'titulo' => 'Ubica los puntos',
+                'descripcion' => 'Arrastra cada lugar hasta su sitio exacto en el mapa de Colombia.',
+                'fondo' => 'juegos/juegos/arrastra/img/fondo.png', 'ilustracion' => 'juegos/images/drag.png', 'ancha' => false,
+                'niveles' => $dosNiveles,
+                'ranking' => [
+                    'modos' => [['juego' => 'Arrastra y suelta', 'etiqueta' => 'Ubica los puntos']],
+                    'categorias' => ['Etnias de Colombia', 'Capitales de Colombia', 'Parques Naturales de Colombia', 'Sitios Turísticos de Colombia'],
+                ],
+            ],
+            [
+                'slug' => 'juego_ahorcado', 'id' => 'ahorcado', 'corto' => 'Palabra', 'titulo' => 'Adivina la palabra',
+                'descripcion' => 'Sigue las pistas y descubre la palabra letra a letra antes de agotar tus intentos.',
+                'fondo' => 'juegos/juegos/juego_ahorcado/fondo.webp', 'ilustracion' => 'juegos/images/cruci.png', 'ancha' => true,
+                'niveles' => $dosNiveles,
+                'ranking' => ['modos' => [['juego' => 'Ahorcado', 'etiqueta' => 'Adivina la palabra']], 'categorias' => self::CATEGORIAS_GENERALES],
+            ],
+            [
+                'slug' => 'completa', 'id' => 'completa', 'corto' => 'Completa', 'titulo' => 'Completa la oración',
+                'descripcion' => 'Completa cada oración sobre Colombia con la palabra correcta.',
+                'fondo' => 'juegos/juegos/completa/fondo.webp', 'ilustracion' => 'juegos/images/completa.png', 'ancha' => false,
+                'niveles' => $dosNiveles,
+                'ranking' => ['modos' => [['juego' => 'Completa la oración', 'etiqueta' => 'Completa la oración']], 'categorias' => self::CATEGORIAS_GENERALES],
+            ],
+        ];
+
+        return array_map(static function (array $j): array {
+            $j['alt'] = '';
+            $j['url'] = asset('juegos/juegos/'.$j['slug']).'/'; // barra final: el juego carga sus archivos con rutas relativas a ella
+
+            return $j;
+        }, $juegos);
+    }
+
+    /**
+     * Niveles distintos que aparecen en el catálogo, en el orden de dificultad (para los chips del filtro).
+     *
+     * @return list<string>
+     */
+    public static function nivelesDisponibles(): array
+    {
+        $presentes = array_unique(array_merge(...array_column(self::todos(), 'niveles')));
+        $orden = ['Principiante', 'Intermedio', 'Experto', self::NIVEL_NORMAL];
+
+        return array_values(array_intersect($orden, $presentes));
+    }
+
+    /**
+     * Cantidad de niveles de DIFICULTAD distintos (la etiqueta «Normal» significa «sin niveles» y no cuenta).
+     *
+     * @return int Con los datos actuales, 3 (Principiante, Intermedio, Experto).
+     */
+    public static function totalNiveles(): int
+    {
+        return count(array_filter(self::nivelesDisponibles(), static fn (string $n): bool => $n !== self::NIVEL_NORMAL));
+    }
+
+    /**
+     * Cantidad de avatares disponibles: los archivos `N.png` de 1 a `explora.avatares_max` que existen en
+     * `public/juegos/images/avatars/` (misma fuente que usa el perfil y la API; `lugar1.png`… no cuentan).
+     *
+     * @return int Número de avatares con imagen.
+     */
+    public static function totalAvatares(): int
+    {
+        $maximo = (int) config('explora.avatares_max', 35);
+        $total = 0;
+        for ($i = 1; $i <= $maximo; $i++) {
+            if (is_file(public_path("juegos/images/avatars/$i.png"))) {
+                $total++;
+            }
+        }
+
+        return $total;
+    }
+}

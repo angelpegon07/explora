@@ -176,7 +176,9 @@ class ServidorDesarrolloTest extends TestCase
             $this->assertSame(200, $codigo, $ruta);
             $this->assertStringContainsString('text/html', $tipo, $ruta);
             $this->assertStringContainsString('<title>Juegos Educativos Explora</title>', $cuerpo, $ruta);
-            $this->assertStringContainsString('id="btn-iniciar" style="display: block;"', $cuerpo, $ruta);
+            // Sin sesión el botón «Iniciar sesión» no lleva el atributo `hidden` (el rediseño ya no usa `style="display:…"`).
+            $this->assertMatchesRegularExpression('/<button type="button" id="btn-iniciar"(?:(?!>)[^>])*>/', $cuerpo, $ruta);
+            $this->assertDoesNotMatchRegularExpression('/id="btn-iniciar"[^>]*\shidden/', $cuerpo, $ruta);
         }
 
         [$codigo, , $cuerpo] = $this->pedir('/perfil');

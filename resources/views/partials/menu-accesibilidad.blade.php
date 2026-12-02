@@ -1,5 +1,6 @@
 {{--
-    Menú de accesibilidad (#menuAccesibilidad): tamaño de texto, modo dislexia y tutorial.
+    Menú de accesibilidad (#menuAccesibilidad): tamaño de texto, modo dislexia y tutorial. Lo usan los mapas temáticos;
+    la portada usa en su lugar el diálogo de Explora vivo (partials/dialogo-accesibilidad).
 
     Parámetro:
       $tutorial (string)  argumento de iniciarTour() (driver/tutorial.js): cada mapa tiene su propio recorrido.

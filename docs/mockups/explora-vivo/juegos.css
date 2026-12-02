@@ -1,0 +1,261 @@
+/* ==========================================================================
+   EXPLORA VIVO · juegos.css  (portal de juegos)
+   Componentes propios con prefijo jv-. Solo tokens --ev-*.
+   Movimiento: únicamente transform y opacity; todo respeta reduced-motion.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Barra superior de vidrio
+   -------------------------------------------------------------------------- */
+.jv-top {
+  position: sticky;
+  top: 0;
+  z-index: var(--ev-z-sticky);
+  border-radius: 0;
+  border-width: 0 0 1px;
+  padding-top: env(safe-area-inset-top, 0px);
+}
+.jv-top__row { display: flex; align-items: center; gap: var(--ev-space-3); min-height: 64px; padding-block: var(--ev-space-2); }
+.jv-top__spacer { flex: 1; min-width: 0; }
+.jv-brand { display: flex; align-items: center; gap: var(--ev-space-3); color: inherit; text-decoration: none; font: 600 1.375rem/1 var(--ev-font-display); border-radius: var(--ev-radius-pill); }
+.jv-brand img { width: 40px; height: 40px; border-radius: 50%; }
+.jv-session { display: flex; align-items: center; gap: var(--ev-space-2); }
+.jv-me { display: inline-flex; align-items: center; gap: var(--ev-space-2); min-height: var(--ev-tap); padding: 0 var(--ev-space-2); border-radius: var(--ev-radius-pill); color: var(--ev-text); font-weight: var(--ev-fw-bold); text-decoration: none; }
+.jv-me[hidden], .jv-session [hidden] { display: none !important; }
+@media (max-width: 480px) {
+  .jv-brand__name { display: none; }
+  .jv-top__row { gap: var(--ev-space-2); }
+  .jv-top .ev-btn--sm { padding-inline: var(--ev-space-3); }
+  .jv-top .ev-btn--icon.ev-btn--sm { padding: 0; }
+  .jv-me__label { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   2. Hero: mapa atenuado, nubes y parallax
+   -------------------------------------------------------------------------- */
+.jv-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: clamp(32px, 6vw, 72px) clamp(36px, 5vw, 56px);
+}
+.jv-hero__scene { position: absolute; inset: 0; z-index: -1; overflow: hidden; background: var(--ev-bg); }
+.jv-hero__map {
+  position: absolute;
+  left: 0;
+  top: -8%;
+  width: 100%;
+  height: 116%;
+  object-fit: cover;
+  object-position: 62% 42%;
+  opacity: 0.6;
+  /* --jv-py lo actualiza juegos.js al desplazar (parallax suave) */
+  transform: translate3d(0, var(--jv-py, 0px), 0) scale(1.04);
+  will-change: transform;
+}
+/* Velo de lectura: texto sobre el mapa siempre con contraste AA */
+.jv-hero__scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(to top, var(--ev-bg) 0%, transparent 22%),
+    linear-gradient(90deg,
+      color-mix(in srgb, var(--ev-bg) 94%, transparent) 0%,
+      color-mix(in srgb, var(--ev-bg) 82%, transparent) 42%,
+      color-mix(in srgb, var(--ev-bg) 22%, transparent) 100%);
+}
+@media (max-width: 760px) {
+  .jv-hero__scene::after {
+    background:
+      linear-gradient(to top, var(--ev-bg) 0%, transparent 18%),
+      color-mix(in srgb, var(--ev-bg) 84%, transparent);
+  }
+}
+
+.jv-cloud {
+  position: absolute;
+  z-index: 0;
+  color: #FFFFFF;
+  opacity: 0.9;
+  pointer-events: none;
+  animation: jv-drift 38s ease-in-out infinite alternate;
+}
+.jv-cloud--1 { width: 170px; top: 10%; right: 22%; animation-duration: 42s; }
+.jv-cloud--2 { width: 112px; top: 52%; right: 8%; animation-duration: 33s; animation-delay: -12s; }
+.jv-cloud--3 { width: 220px; top: 24%; right: -2%; animation-duration: 55s; animation-delay: -20s; opacity: 0.75; }
+@keyframes jv-drift {
+  from { transform: translate3d(-40px, 0, 0); }
+  to { transform: translate3d(70px, 6px, 0); }
+}
+:root[data-theme="dark"] .jv-cloud { opacity: 0.16; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .jv-cloud { opacity: 0.16; } }
+@media (prefers-reduced-motion: reduce) {
+  .jv-cloud { animation: none !important; }
+  .jv-hero__map { transform: scale(1.04) !important; }
+}
+
+.jv-hero__inner { display: grid; gap: var(--ev-space-7); align-items: center; grid-template-columns: minmax(0, 1fr) auto; }
+.jv-hero__copy { max-width: 640px; }
+.jv-hero__copy .ev-display { margin-top: var(--ev-space-2); }
+.jv-hero__lead { margin-top: var(--ev-space-4); font-size: var(--ev-fs-h4); line-height: 1.5; color: var(--ev-text-soft); max-width: 46ch; }
+.jv-hero__cta { margin-top: var(--ev-space-6); gap: var(--ev-space-4); }
+
+.jv-stats { display: grid; gap: var(--ev-space-3); margin: 0; padding: 0; list-style: none; }
+.jv-stat { display: flex; align-items: baseline; gap: var(--ev-space-3); min-width: 190px; padding: var(--ev-space-3) var(--ev-space-5); }
+.jv-stat__num { font-size: 2.5rem; font-weight: 700; line-height: 1; color: var(--ev-primary-text); min-width: 2ch; }
+.jv-stat__label { font-weight: var(--ev-fw-bold); color: var(--ev-text-soft); }
+
+@media (max-width: 860px) {
+  .jv-hero__inner { grid-template-columns: 1fr; }
+  .jv-stats { grid-template-columns: repeat(3, 1fr); }
+  .jv-stat { flex-direction: column; align-items: center; gap: var(--ev-space-1); min-width: 0; padding: var(--ev-space-3) var(--ev-space-2); text-align: center; }
+  .jv-stat__num { font-size: 2rem; }
+  .jv-cloud--1 { right: 30%; top: 4%; width: 110px; }
+  .jv-cloud--2 { top: 70%; }
+  .jv-cloud--3 { width: 150px; }
+}
+@media (max-width: 420px) {
+  .jv-hero__cta .ev-btn { flex: 1 1 100%; }
+}
+
+/* --------------------------------------------------------------------------
+   3. Banner de invitado
+   -------------------------------------------------------------------------- */
+.jv-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-4);
+  margin-top: var(--ev-space-2);
+  padding: var(--ev-space-4) var(--ev-space-5);
+  border: 2px solid var(--ev-accent-edge);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-accent-soft);
+  box-shadow: var(--ev-shadow-sm);
+}
+.jv-banner[hidden] { display: none; }
+.jv-banner__icon { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--ev-accent); color: var(--ev-on-accent); }
+.jv-banner__icon .ev-icon { width: 28px; height: 28px; }
+.jv-banner__text { flex: 1; min-width: 0; }
+.jv-banner__title { font: 600 var(--ev-fs-h4)/1.25 var(--ev-font-display); color: var(--ev-text); }
+.jv-banner__text .ev-soft { color: var(--ev-text-soft); margin-top: 2px; }
+@media (max-width: 640px) {
+  .jv-banner { flex-wrap: wrap; }
+  .jv-banner__text { flex-basis: calc(100% - 68px); }
+  .jv-banner .ev-btn { width: 100%; }
+}
+
+/* --------------------------------------------------------------------------
+   4. Secciones, filtros y rejilla de juegos
+   -------------------------------------------------------------------------- */
+.jv-section { padding-top: var(--ev-space-10); scroll-margin-top: 76px; }
+.jv-section__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--ev-space-4); margin-bottom: var(--ev-space-6); }
+.jv-filters { display: grid; gap: var(--ev-space-2); max-width: 100%; }
+.jv-chips { max-width: 100%; }
+.jv-chips .ev-chip::before { display: none; }
+.jv-chips .ev-chip[aria-pressed="true"]::before { display: block; }
+@media (max-width: 640px) {
+  .jv-filters { width: 100%; }
+  .jv-chips { flex-wrap: nowrap; overflow-x: auto; padding: 4px var(--ev-space-1) var(--ev-space-2); margin-inline: calc(var(--ev-space-1) * -1); scrollbar-width: none; }
+  .jv-chips::-webkit-scrollbar { display: none; }
+  .jv-chips .ev-chip { flex: none; }
+}
+
+.jv-grid {
+  display: grid;
+  gap: var(--ev-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+}
+.jv-grid__item { display: flex; min-width: 0; transition: opacity var(--ev-dur-slow) var(--ev-ease-out); }
+.jv-grid__item.is-dim { opacity: 0.4; }
+.jv-card { width: 100%; }
+.jv-card .ev-card__body { flex: 1; }
+.jv-card .ev-card__meta { margin-top: auto; }
+.jv-card .ev-card__footer { padding-top: 0; }
+.jv-card__go { pointer-events: none; }
+.jv-card:hover .jv-card__go::before, .jv-card:focus-visible .jv-card__go::before { opacity: 1; }
+.jv-card:active { transform: translateY(-1px) scale(0.99); }
+
+/* Ilustración sobre el fondo real de cada juego */
+.jv-media { background: var(--ev-primary-soft); }
+.jv-media > .jv-media__icon {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 0;
+  width: auto;
+  height: 68%;
+  max-width: 64%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(20, 33, 61, 0.35));
+}
+.jv-media > .jv-media__icon--wide { height: auto; width: 62%; max-width: 62%; border-radius: var(--ev-radius-sm); }
+
+/* Entrada escalonada: la clase la pone juegos.js (sin JS todo queda visible) */
+.jv-reveal { opacity: 0; transform: translateY(18px); }
+.jv-reveal.is-in {
+  animation: ev-pop-in var(--ev-dur-slower) var(--ev-spring) both;
+  animation-delay: calc(var(--ev-i, 0) * 70ms);
+}
+
+/* --------------------------------------------------------------------------
+   5. Ranking Top 5
+   -------------------------------------------------------------------------- */
+.jv-rank { display: grid; gap: var(--ev-space-5); grid-template-columns: minmax(0, 1fr) 320px; align-items: start; }
+.jv-rank__panel { padding: var(--ev-space-5) var(--ev-space-6) var(--ev-space-5); min-width: 0; }
+.jv-rank__tabs { display: flex; max-width: 100%; }
+.jv-rank__tabs .ev-tabs { max-width: 100%; }
+.jv-rank .ev-tabpanel { padding-top: var(--ev-space-4); }
+.jv-rank .ev-tabpanel:not([hidden]) { animation: jv-panel-in var(--ev-dur-slow) var(--ev-ease-out) both; }
+@keyframes jv-panel-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.jv-rank__game { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ev-space-2); margin-bottom: var(--ev-space-1); }
+.jv-rank__game h3 { font-size: var(--ev-fs-h4); }
+.jv-rt { margin-top: 0; }
+.jv-rt td { padding-block: var(--ev-space-2); }
+.jv-rt .ev-ranking__player { font-size: 1rem; }
+.jv-grade-sm { display: none; font-weight: var(--ev-fw-regular); color: var(--ev-text-muted); }
+.jv-rt td:nth-child(3) { color: var(--ev-text-soft); white-space: nowrap; }
+
+.jv-rank__aside { padding: var(--ev-space-5) var(--ev-space-6); }
+.jv-tips { display: grid; gap: var(--ev-space-4); margin: var(--ev-space-4) 0 0; padding: 0; list-style: none; }
+.jv-tips li { display: flex; gap: var(--ev-space-3); align-items: flex-start; color: var(--ev-text-soft); font-size: var(--ev-fs-small); line-height: 1.5; }
+.jv-tips strong { color: var(--ev-text); }
+.jv-tips__ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--ev-primary-soft); color: var(--ev-primary-text); }
+.jv-tips__ic .ev-icon { width: 20px; height: 20px; }
+
+/* Estado vacío con esqueleto */
+.jv-empty { display: grid; gap: var(--ev-space-4); }
+.jv-empty__rows { display: grid; gap: var(--ev-space-2); }
+.jv-empty__row { display: flex; align-items: center; gap: var(--ev-space-3); padding: var(--ev-space-3) var(--ev-space-4); border: 1px dashed var(--ev-border-strong); border-radius: var(--ev-radius-md); }
+.jv-empty__row .ev-skeleton--text { flex: 1; margin-block: 0; }
+.jv-empty__row .ev-skeleton--text:last-child { flex: 0 0 56px; }
+.jv-empty__msg { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ev-space-3); }
+.jv-empty__msg p { color: var(--ev-text-soft); max-width: 44ch; }
+.jv-empty__msg strong { display: block; color: var(--ev-text); font: 600 var(--ev-fs-h4)/1.25 var(--ev-font-display); }
+
+@media (max-width: 960px) {
+  .jv-rank { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .jv-rank__panel { padding: var(--ev-space-4); }
+  .jv-rt th.jv-hide-sm, .jv-rt td:nth-child(3) { display: none; }
+  .jv-grade-sm { display: inline; }
+  .jv-rt th, .jv-rt td { padding-inline: var(--ev-space-2); }
+  .jv-rt td { padding-block: var(--ev-space-2); }
+}
+
+/* --------------------------------------------------------------------------
+   6. Pie y diálogo de acceso
+   -------------------------------------------------------------------------- */
+.jv-footer { margin-top: var(--ev-space-11); padding-block: var(--ev-space-6) 132px; border-top: 1px solid var(--ev-border); }
+.jv-footer__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ev-space-3); }
+.jv-footer__row p { max-width: 62ch; }
+@media (max-width: 640px) { .jv-footer { padding-bottom: 112px; } }
+
+.jv-login { display: flex; flex-direction: column; min-height: 0; }
+.jv-login .ev-dialog__body { gap: var(--ev-space-4); }
+.ev-error-text[hidden] { display: none; }

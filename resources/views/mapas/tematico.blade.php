@@ -32,7 +32,7 @@
     @include('partials.modal-tipo-mapa')
     @include('partials.multimedia')
     @include('partials.test-aviso')
-    @include('partials.menu-circular')
+    @include('partials.menu-radial')
     @include('partials.menu-accesibilidad', ['tutorial' => $mapa['tutorial']])
     @include('partials.final')
 @endsection

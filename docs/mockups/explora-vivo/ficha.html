@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Explora vivo · Ficha de Antioquia</title>
+  <meta name="description" content="Ficha de un departamento sobre el mapa: datos rápidos, pestañas de lectura, galería y un test interactivo.">
+  <meta name="color-scheme" content="light dark">
+  <!-- Fuentes SOLO para la maqueta. En la implementación real se autoalojan (ver README). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="radial.css">
+  <link rel="stylesheet" href="ficha.css">
+</head>
+<body class="pvf-body">
+  <a class="ev-skip" href="#ficha">Saltar a la ficha</a>
+
+  <!-- Fondo: el mapa de la portada, atenuado -->
+  <div class="pvf-map" aria-hidden="true"><img src="/assets/maps/colombia.webp" alt="" decoding="async"></div>
+
+  <header class="pvf-top ev-glass ev-glass--strong">
+    <a class="ev-btn ev-btn--ghost ev-btn--sm" href="index.html"><svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-back"/></svg>Tablero</a>
+    <a class="ev-btn ev-btn--ghost ev-btn--sm" href="portada.html"><svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-map"/></svg>Mapa</a>
+    <span class="pvf-top__spacer"></span>
+    <span class="pvf-top__demo" role="group" aria-label="Estados de la maqueta">
+      <button type="button" class="ev-btn ev-btn--secondary ev-btn--sm" data-pvf-sim="load">Simular carga</button>
+      <button type="button" class="ev-btn ev-btn--secondary ev-btn--sm" data-pvf-sim="error">Simular error</button>
+    </span>
+    <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon" data-ev-theme-toggle aria-pressed="false" aria-label="Cambiar a tema oscuro">
+      <svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-moon"/></svg>
+    </button>
+  </header>
+
+  <main class="pvf-main">
+    <h1 class="ev-sr-only">Ficha del departamento de Antioquia sobre el mapa de Colombia</h1>
+    <button type="button" class="ev-btn ev-btn--lg pvf-reopen" id="pvf-reopen" hidden>
+      <svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-pin"/></svg>Abrir la ficha de Antioquia
+    </button>
+  </main>
+
+  <!-- ====================================================================
+       Ficha: panel derecho (escritorio) / hoja inferior arrastrable (móvil)
+       ==================================================================== -->
+  <aside class="ev-sheet pvf-sheet is-open" id="ficha" role="dialog" aria-modal="false" aria-labelledby="ficha-t">
+    <button type="button" class="ev-sheet__handle pvf-grab" id="pvf-grab" aria-label="Ampliar o reducir la ficha" aria-expanded="false">
+      <span class="pvf-grab__bar" aria-hidden="true"></span>
+    </button>
+
+    <!-- Cabecera: imagen, nombre, capital, pantalla completa y cerrar -->
+    <header class="ev-sheet__header pvf-head">
+      <span class="pvf-head__thumb" aria-hidden="true"><img src="/assets/maps/antioquia.webp" alt="" width="56" height="52"></span>
+      <div class="pvf-head__titles">
+        <h2 class="ev-sheet__title" id="ficha-t" tabindex="-1" autofocus>Antioquia</h2>
+        <p class="pvf-head__sub">Capital: Medellín</p>
+      </div>
+      <div class="pvf-head__btns">
+        <button type="button" class="ev-btn ev-btn--ghost ev-btn--icon" id="pvf-expand" aria-pressed="false" aria-label="Ampliar la ficha a pantalla completa">
+          <svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-fullscreen"/></svg>
+        </button>
+        <button type="button" class="ev-btn ev-btn--ghost ev-btn--icon ev-sheet__close" data-ev-close aria-label="Cerrar la ficha">
+          <svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-close"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Estados de la maqueta -->
+    <div class="pvf-demo" role="group" aria-label="Estados de la maqueta">
+      <span class="pvf-demo__label">Estados:</span>
+      <button type="button" class="ev-btn ev-btn--secondary ev-btn--sm" data-pvf-sim="load">Simular carga</button>
+      <button type="button" class="ev-btn ev-btn--secondary ev-btn--sm" data-pvf-sim="error">Simular error</button>
+    </div>
+
+    <div class="ev-sheet__body pvf-body" id="pvf-body">
+
+      <!-- Estado: cargando -->
+      <div class="pvf-skel" id="pvf-skel" hidden aria-hidden="true">
+        <div class="ev-skeleton ev-skeleton--media"></div>
+        <div class="pvf-skel__facts"><div class="ev-skeleton"></div><div class="ev-skeleton"></div><div class="ev-skeleton"></div><div class="ev-skeleton"></div></div>
+        <div class="ev-skeleton ev-skeleton--title"></div>
+        <div class="ev-skeleton ev-skeleton--text"></div>
+        <div class="ev-skeleton ev-skeleton--text"></div>
+        <div class="ev-skeleton ev-skeleton--text" style="width:80%"></div>
+        <div class="ev-skeleton ev-skeleton--text" style="width:65%"></div>
+      </div>
+
+      <!-- Estado: error amable -->
+      <div class="pvf-error" id="pvf-error" hidden role="alert">
+        <span class="pvf-error__icon" aria-hidden="true"><svg class="ev-icon ev-icon--lg"><use href="icons.svg#i-info"/></svg></span>
+        <h3 class="pvf-error__title">No pudimos abrir la ficha</h3>
+        <p>Parece que la conexión se cortó un momento. No pasa nada: tu avance está a salvo. Inténtalo de nuevo.</p>
+        <button type="button" class="ev-btn" id="pvf-retry"><svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-refresh"/></svg>Reintentar</button>
+      </div>
+
+      <!-- Contenido -->
+      <div id="pvf-content">
+        <figure class="pvf-hero">
+          <img src="/assets/maps/antioquia.webp" alt="Mapa ilustrado de Antioquia con un arriero, montañas, casas campesinas y un tren." width="600" height="554">
+          <figcaption class="pvf-hero__cap"><span class="ev-badge ev-badge--solid" data-cat="1">Departamento</span><span class="ev-badge ev-badge--solid">Región Andina</span></figcaption>
+        </figure>
+
+        <dl class="pvf-facts" aria-label="Datos rápidos">
+          <div class="pvf-fact"><dt><span aria-hidden="true">👥</span>Población</dt><dd>Más de 6 millones</dd></div>
+          <div class="pvf-fact"><dt><span aria-hidden="true">☁️</span>Clima</dt><dd>De cálido a frío</dd></div>
+          <div class="pvf-fact"><dt><span aria-hidden="true">🌡️</span>Temperatura</dt><dd>Entre 8 y 30 °C aprox.</dd></div>
+          <div class="pvf-fact"><dt><span aria-hidden="true">📐</span>Extensión</dt><dd>Cerca de 63 mil km²</dd></div>
+        </dl>
+        <p class="pvf-note"><svg class="ev-icon ev-icon--sm" aria-hidden="true"><use href="icons.svg#i-info"/></svg>Datos de ejemplo, no verificados.</p>
+
+        <div class="pvf-tabs">
+          <div class="ev-tabs" role="tablist" aria-label="Secciones de la ficha">
+            <button class="ev-tab" role="tab" id="tab-resumen" aria-controls="pn-resumen" aria-selected="true" type="button">Resumen</button>
+            <button class="ev-tab" role="tab" id="tab-geografia" aria-controls="pn-geografia" aria-selected="false" tabindex="-1" type="button">Geografía</button>
+            <button class="ev-tab" role="tab" id="tab-historia" aria-controls="pn-historia" aria-selected="false" tabindex="-1" type="button">Historia</button>
+            <button class="ev-tab" role="tab" id="tab-cultura" aria-controls="pn-cultura" aria-selected="false" tabindex="-1" type="button">Cultura</button>
+            <button class="ev-tab" role="tab" id="tab-gastronomia" aria-controls="pn-gastronomia" aria-selected="false" tabindex="-1" type="button">Gastronomía</button>
+            <button class="ev-tab" role="tab" id="tab-fauna" aria-controls="pn-fauna" aria-selected="false" tabindex="-1" type="button">Fauna y flora</button>
+            <button class="ev-tab" role="tab" id="tab-economia" aria-controls="pn-economia" aria-selected="false" tabindex="-1" type="button">Economía</button>
+            <button class="ev-tab" role="tab" id="tab-test" aria-controls="pn-test" aria-selected="false" tabindex="-1" type="button">Test</button>
+          </div>
+        </div>
+
+        <!-- Resumen -->
+        <div class="ev-tabpanel pvf-prose" role="tabpanel" id="pn-resumen" aria-labelledby="tab-resumen" tabindex="0">
+          <h3>Un departamento de montañas y ríos</h3>
+          <p>Antioquia está en el noroeste de Colombia. Su territorio sube y baja entre dos cordilleras, la Occidental y la Central, y llega hasta el mar Caribe por el golfo de Urabá. Por eso, en un mismo viaje se pasa de valles templados a páramos fríos y a tierras calientes.</p>
+          <p>Su capital es Medellín, que está en el valle de Aburrá. A las personas de Antioquia se les conoce como «paisas»: tienen un acento muy particular y se sienten orgullosas de sus tradiciones y de su trabajo.</p>
+          <blockquote class="pvf-quote">
+            <p>Una tierra de montañas, de arrieros y de mucho café.</p>
+            <footer>Texto de ejemplo para la maqueta</footer>
+          </blockquote>
+          <h3>Para recordar</h3>
+          <ul>
+            <li>La capital es <strong>Medellín</strong>.</li>
+            <li>Hace parte de la región Andina, pero tiene costa en el Caribe.</li>
+            <li>Sus subregiones tienen paisajes y costumbres muy distintos.</li>
+          </ul>
+          <h3>Galería</h3>
+          <ul class="pvf-gallery" role="list" aria-label="Galería de imágenes">
+            <li><button type="button" class="pvf-thumb" data-i="0"><img src="/assets/maps/antioquia.webp" alt="Mapa ilustrado de Antioquia" loading="lazy"><span class="ev-sr-only">Ampliar imagen</span></button></li>
+            <li><button type="button" class="pvf-thumb" data-i="1"><img src="/assets/maps/valle_cauca.webp" alt="Mapa ilustrado del Valle del Cauca" loading="lazy"><span class="ev-sr-only">Ampliar imagen</span></button></li>
+            <li><button type="button" class="pvf-thumb" data-i="2"><img src="/assets/maps/narino.webp" alt="Mapa ilustrado de Nariño" loading="lazy"><span class="ev-sr-only">Ampliar imagen</span></button></li>
+            <li><button type="button" class="pvf-thumb" data-i="3"><img src="/assets/maps/guajira.webp" alt="Mapa ilustrado de La Guajira" loading="lazy"><span class="ev-sr-only">Ampliar imagen</span></button></li>
+            <li><button type="button" class="pvf-thumb" data-i="4"><img src="/assets/juegos/images/coordilleras.png" alt="Las tres cordilleras de los Andes colombianos" loading="lazy"><span class="ev-sr-only">Ampliar imagen</span></button></li>
+            <li><button type="button" class="pvf-thumb" data-i="5"><img src="/assets/juegos/images/ficha1.png" alt="Ilustración de una ficha del juego de memoria" loading="lazy"><span class="ev-sr-only">Ampliar imagen</span></button></li>
+          </ul>
+        </div>
+
+        <!-- Geografía -->
+        <div class="ev-tabpanel pvf-prose" role="tabpanel" id="pn-geografia" aria-labelledby="tab-geografia" tabindex="0" hidden>
+          <h3>Un relieve para todos los gustos</h3>
+          <p>Antioquia reúne montañas, cañones, valles, selvas húmedas y una franja de costa. Los ríos Cauca y Magdalena recorren o bordean parte de su territorio, y sus aguas alimentan embalses que producen energía para buena parte del país.</p>
+          <blockquote class="pvf-quote"><p>Subir una montaña aquí es cambiar de clima en pocas horas.</p><footer>Texto de ejemplo para la maqueta</footer></blockquote>
+          <h3>Subregiones</h3>
+          <ul>
+            <li><strong>Valle de Aburrá:</strong> el valle donde está Medellín y otros nueve municipios.</li>
+            <li><strong>Urabá:</strong> zona de costa, selva y cultivos de banano.</li>
+            <li><strong>Oriente:</strong> lagos, embalses, flores y turismo.</li>
+            <li><strong>Suroeste:</strong> montañas cubiertas de cafetales.</li>
+          </ul>
+        </div>
+
+        <!-- Historia -->
+        <div class="ev-tabpanel pvf-prose" role="tabpanel" id="pn-historia" aria-labelledby="tab-historia" tabindex="0" hidden>
+          <h3>De los primeros pueblos a hoy</h3>
+          <p>Mucho antes de la llegada de los españoles, estas montañas estaban habitadas por pueblos indígenas que trabajaban el oro y la cerámica y cultivaban maíz y otros alimentos.</p>
+          <p>Medellín fue fundada como villa en el siglo XVII y creció poco a poco. En el siglo XIX, muchas familias campesinas se desplazaron hacia el sur en lo que se llama la colonización antioqueña, y fundaron pueblos del actual Eje Cafetero.</p>
+          <h3>Línea de tiempo (ejemplo)</h3>
+          <ol class="pvf-steps">
+            <li><strong>Antes del siglo XVI</strong><span>Pueblos indígenas habitan las montañas y los valles.</span></li>
+            <li><strong>Siglo XVII</strong><span>Se funda la villa de Medellín.</span></li>
+            <li><strong>Siglo XIX</strong><span>La colonización antioqueña abre nuevas tierras hacia el sur.</span></li>
+          </ol>
+        </div>
+
+        <!-- Cultura -->
+        <div class="ev-tabpanel pvf-prose" role="tabpanel" id="pn-cultura" aria-labelledby="tab-cultura" tabindex="0" hidden>
+          <h3>Tradiciones que se ven y se escuchan</h3>
+          <p>La cultura antioqueña tiene mucho de campo y de montaña. Los arrieros llevaban mercancías con mulas por caminos difíciles, y todavía hoy son símbolo de esfuerzo y de ingenio.</p>
+          <ul>
+            <li><strong>Feria de las Flores:</strong> cada año, en Medellín, los silleteros desfilan con enormes arreglos florales a la espalda.</li>
+            <li><strong>El carriel:</strong> el bolso de cuero que acompaña al traje tradicional.</li>
+            <li><strong>La trova:</strong> versos improvisados con humor, cantados con guitarra.</li>
+          </ul>
+          <blockquote class="pvf-quote"><p>Las tradiciones se heredan, pero también se inventan cada día.</p><footer>Texto de ejemplo para la maqueta</footer></blockquote>
+        </div>
+
+        <!-- Gastronomía -->
+        <div class="ev-tabpanel pvf-prose" role="tabpanel" id="pn-gastronomia" aria-labelledby="tab-gastronomia" tabindex="0" hidden>
+          <h3>Sabores de la montaña</h3>
+          <p>La bandeja paisa es el plato más conocido: lleva frijoles, arroz, carne, chicharrón, huevo, plátano maduro, aguacate y arepa. Es un plato grande, pensado para quienes pasaban el día trabajando en el campo.</p>
+          <h3>Otros sabores</h3>
+          <ul>
+            <li>Arepa antioqueña, de maíz blanco.</li>
+            <li>Mazamorra con leche.</li>
+            <li>Buñuelos y natilla en diciembre.</li>
+          </ul>
+        </div>
+
+        <!-- Fauna y flora -->
+        <div class="ev-tabpanel pvf-prose" role="tabpanel" id="pn-fauna" aria-labelledby="tab-fauna" tabindex="0" hidden>
+          <h3>Mucha vida en poco espacio</h3>
+          <p>Como el territorio sube desde el nivel del mar hasta las cumbres, conviven ecosistemas muy distintos: selvas cálidas, bosques de niebla y páramos. En ellos viven aves, anfibios, mamíferos y miles de plantas, entre ellas muchas orquídeas.</p>
+          <blockquote class="pvf-quote"><p>Cada piso térmico tiene sus propias plantas y animales.</p><footer>Texto de ejemplo para la maqueta</footer></blockquote>
+        </div>
+
+        <!-- Economía -->
+        <div class="ev-tabpanel pvf-prose" role="tabpanel" id="pn-economia" aria-labelledby="tab-economia" tabindex="0" hidden>
+          <h3>Del campo a la industria</h3>
+          <p>La economía de Antioquia combina el campo y la ciudad. Entre sus actividades están el café, las flores, el banano de Urabá, la ganadería, la minería, la energía hidroeléctrica, la industria textil y los servicios.</p>
+          <ul>
+            <li><strong>Campo:</strong> café, flores, banano, ganado.</li>
+            <li><strong>Industria:</strong> textiles, alimentos, construcción.</li>
+            <li><strong>Servicios:</strong> comercio, salud, educación y turismo.</li>
+          </ul>
+        </div>
+
+        <!-- Test -->
+        <div class="ev-tabpanel" role="tabpanel" id="pn-test" aria-labelledby="tab-test" tabindex="0" hidden>
+          <section class="pvf-quiz" aria-labelledby="qz-title">
+            <h3 class="pvf-quiz__title" id="qz-title">Test: ¿cuánto sabes de Colombia?</h3>
+
+            <div id="qz-play">
+              <div class="pvf-quiz__meta">
+                <span id="qz-count" class="ev-num">Pregunta 1 de 5</span>
+                <span class="ev-badge ev-badge--accent"><svg class="ev-icon ev-icon--sm" aria-hidden="true"><use href="icons.svg#i-star"/></svg><span id="qz-score" class="ev-num">0 aciertos</span></span>
+              </div>
+              <div class="ev-progress ev-progress--success" id="qz-progress" role="progressbar" aria-label="Progreso del test" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="ev-progress__bar"></span></div>
+
+              <div class="pvf-q" id="qz-card">
+                <h4 class="pvf-q__text" id="qz-q" tabindex="-1"></h4>
+                <div class="pvf-opts" id="qz-opts" role="group" aria-labelledby="qz-q"></div>
+                <div class="pvf-q__explain" id="qz-explain" hidden>
+                  <span class="pvf-q__explain-icon" aria-hidden="true"></span>
+                  <p><strong id="qz-verdict"></strong> <span id="qz-why"></span></p>
+                </div>
+                <div class="pvf-q__next">
+                  <p class="pvf-q__hint">Atajos: teclas 1 a 4 para responder, Enter para seguir.</p>
+                  <button type="button" class="ev-btn" id="qz-next" hidden>Siguiente <svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-arrow"/></svg></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pvf-result" id="qz-result" hidden>
+              <div class="pvf-stars" id="qz-stars" role="img" aria-label=""></div>
+              <h4 class="pvf-result__title" id="qz-result-title" tabindex="-1">¡Muy bien!</h4>
+              <p class="pvf-result__text" id="qz-result-text"></p>
+              <div class="pvf-result__actions">
+                <button type="button" class="ev-btn" id="qz-repeat"><svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-refresh"/></svg>Repetir</button>
+                <button type="button" class="ev-btn ev-btn--secondary" id="qz-back">Volver al resumen</button>
+              </div>
+            </div>
+            <p class="ev-sr-only" id="qz-live" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie fijo -->
+    <footer class="ev-sheet__footer pvf-foot">
+      <button type="button" class="ev-btn pvf-foot__main" id="pvf-do-test"><svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-test"/></svg>Hacer el test de Antioquia</button>
+      <button type="button" class="ev-btn ev-btn--secondary" id="pvf-share" aria-label="Compartir">
+        <svg class="ev-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg><span class="pvf-foot__share-text">Compartir</span>
+      </button>
+    </footer>
+  </aside>
+
+  <!-- Visor de imágenes -->
+  <dialog class="ev-dialog pvf-lightbox" id="pvf-lightbox" aria-labelledby="pvf-lb-title">
+    <div class="ev-dialog__header">
+      <h2 class="ev-dialog__title" id="pvf-lb-title" tabindex="-1">Galería</h2>
+      <button type="button" class="ev-btn ev-btn--ghost ev-btn--icon" data-ev-close aria-label="Cerrar la galería"><svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-close"/></svg></button>
+    </div>
+    <div class="ev-dialog__body pvf-lb">
+      <figure class="pvf-lb__fig">
+        <img id="pvf-lb-img" src="" alt="">
+        <figcaption id="pvf-lb-cap" class="ev-caption ev-muted"></figcaption>
+      </figure>
+    </div>
+    <div class="ev-dialog__footer pvf-lb__nav">
+      <button type="button" class="ev-btn ev-btn--secondary" id="pvf-lb-prev"><svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-back"/></svg>Anterior</button>
+      <span class="ev-num ev-soft" id="pvf-lb-count" aria-live="polite">1 de 6</span>
+      <button type="button" class="ev-btn ev-btn--secondary" id="pvf-lb-next">Siguiente<svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-arrow"/></svg></button>
+    </div>
+  </dialog>
+
+  <!-- Menú radial «girasol» (radial.css / radial.js): botón naranja + seis accesos en arco -->
+  <div class="ev-radial" data-ev-radial data-side="left">
+    <div class="ev-radial__scrim" aria-hidden="true"></div>
+    <div class="ev-radial__anchor">
+      <div class="ev-radial__halo ev-radial__halo--outer" aria-hidden="true"></div>
+      <div class="ev-radial__halo ev-radial__halo--inner" aria-hidden="true"></div>
+      <button type="button" class="ev-radial__fab" aria-expanded="false" aria-controls="ev-radial-nav" aria-label="Abrir menú de opciones">
+        <span class="ev-radial__face"><svg class="ev-radial__plus" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M14 5v18M5 14h18"/></svg></span>
+      </button>
+      <nav class="ev-radial__nav" id="ev-radial-nav" aria-label="Menú de opciones" inert aria-hidden="true">
+        <ul class="ev-radial__list">
+        <li class="ev-radial__li"><a class="ev-radial__item" href="portada.html"><img class="ev-radial__img" data-src="/assets/img/general.png" data-icon="map" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Mapa</span></a></li>
+        <li class="ev-radial__li"><a class="ev-radial__item" href="juegos.html"><img class="ev-radial__img" data-src="/assets/img/juegos.png" data-icon="game" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Juegos</span></a></li>
+        <li class="ev-radial__li"><a class="ev-radial__item" href="ficha.html#test"><img class="ev-radial__img" data-src="/assets/img/test.png" data-icon="test" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Test</span></a></li>
+        <li class="ev-radial__li"><a class="ev-radial__item" href="#" data-ev-radial-toast="Disponible en la versión real"><img class="ev-radial__img" data-src="/assets/img/chat.png" data-icon="chat" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Chat</span></a></li>
+        <li class="ev-radial__li"><a class="ev-radial__item" href="#" data-ev-radial-toast="Disponible en la versión real"><img class="ev-radial__img" data-src="/assets/img/linea.png" data-icon="timeline" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Línea de tiempo</span></a></li>
+        <li class="ev-radial__li"><a class="ev-radial__item" href="#" data-ev-radial-toast="Disponible en la versión real"><img class="ev-radial__img" data-src="/assets/img/maquina.png" data-icon="trip" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Viaja y explora</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <script src="mockup.js"></script>
+  <script src="radial.js"></script>
+  <script src="ficha.js"></script>
+</body>
+</html>

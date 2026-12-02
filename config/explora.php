@@ -95,6 +95,12 @@ return [
     'ranking_cache_ttl' => (int) env('EXPLORA_RANKING_CACHE_TTL', 30),
 
     /*
+     * Caché del servidor del resumen de departamento (tarjeta del mapa; ver App\Support\ResumenDepartamento): segundos que se
+     * conserva (0 = desactivada). Los datos casi nunca cambian, por eso el valor por defecto es de una hora. No se cachean los 404.
+     */
+    'resumen_cache_ttl' => (int) env('EXPLORA_RESUMEN_CACHE_TTL', 3600),
+
+    /*
      * CSP en MODO INFORME (Fase 17F-C; ver App\Http\Middleware\CabecerasSeguridad): true = se envía la cabecera
      * `Content-Security-Policy-Report-Only` (el navegador solo registra en consola lo que una CSP bloquearía; NO bloquea
      * nada). false = no se envía. Variable de entorno CSP_REPORT_ONLY.

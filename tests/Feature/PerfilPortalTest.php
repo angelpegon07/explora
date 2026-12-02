@@ -268,8 +268,9 @@ class PerfilPortalTest extends TestCase
 
                 // El portal también la trata como anónima.
                 $portal = $this->paginaCon('/juegos', $cookies)->getContent();
-                $this->assertMatchesRegularExpression('/id="btn-iniciar" style="display: block;"/', $portal);
-                $this->assertMatchesRegularExpression('/id="btn-perfil" class="btn btn-outline-warning"/', str_replace('style="display: none;" ', '', $portal));
+                $this->assertFalse($this->estaOculto($portal, 'btn-iniciar'));
+                $this->assertTrue($this->estaOculto($portal, 'btn-perfil'));
+                $this->assertTrue($this->estaOculto($portal, 'btn-cerrar'));
             } finally {
                 $db->table('users')->where('id', 2)->update(['estado_usuario' => 'ACTIVO']);
             }
@@ -322,8 +323,30 @@ class PerfilPortalTest extends TestCase
     // ------------------------------------------------------------------------------------------------ portal
 
     /**
-     * Anónimo: «Iniciar sesión» visible; «Mi Perfil» y «Salir» ocultos; enlaces al perfil y a la portada; caché
-     * privada y revalidable.
+     * Devuelve la etiqueta de apertura del elemento con ese id (para inspeccionar sus atributos).
+     *
+     * @param  string  $html  Documento.
+     * @param  string  $id  Valor del atributo id.
+     */
+    private function etiquetaDe(string $html, string $id): string
+    {
+        $this->assertSame(1, preg_match('/<[a-z0-9]+\b[^>]*\bid="'.preg_quote($id, '/').'"[^>]*>/i', $html, $m), "No se encontró #$id");
+
+        return $m[0];
+    }
+
+    /**
+     * true si el elemento lleva el atributo booleano `hidden` (el rediseño ya no usa `style="display:…"`).
+     */
+    private function estaOculto(string $html, string $id): bool
+    {
+        return preg_match('/\shidden(\s|=|>|\/)/', $this->etiquetaDe($html, $id)) === 1;
+    }
+
+    /**
+     * Anónimo: «Iniciar sesión» y el aviso de invitado visibles; «Mi Perfil» y «Salir» ocultos (atributo `hidden`);
+     * enlace al perfil y a la portada; siete tarjetas con su enlace; sin el antiguo modal «Selecciona el tipo de
+     * juego»; caché privada y revalidable.
      */
     public function test_el_portal_anonimo_muestra_iniciar_sesion(): void
     {
@@ -332,12 +355,19 @@ class PerfilPortalTest extends TestCase
         $html = $r->getContent();
 
         $this->assertStringContainsString('<title>Juegos Educativos Explora</title>', $html);
-        $this->assertMatchesRegularExpression('/<a href="'.preg_quote(url('/perfil'), '/').'" style="display: none;" id="btn-perfil"/', $html);
-        $this->assertMatchesRegularExpression('/id="btn-cerrar" aria-label="Cerrar sesión" style="display: none;"/', $html);
-        $this->assertMatchesRegularExpression('/id="btn-iniciar" style="display: block;"/', $html);
-        $this->assertStringContainsString('<a href="/" class="btn btn-outline-danger">', $html);
-        $this->assertSame(6, substr_count($html, 'class="puzzle-piece'));
-        $this->assertStringContainsString('id="myModal"', $html);
+        $this->assertTrue($this->estaOculto($html, 'btn-perfil'));
+        $this->assertTrue($this->estaOculto($html, 'btn-cerrar'));
+        $this->assertFalse($this->estaOculto($html, 'btn-iniciar'));
+        $this->assertFalse($this->estaOculto($html, 'banner-invitado'), 'El aviso de invitado debe verse sin sesión');
+        $this->assertStringContainsString('href="'.url('/perfil').'"', $this->etiquetaDe($html, 'btn-perfil'));
+        $this->assertMatchesRegularExpression('/<a class="jv-brand" href="'.preg_quote(url('/'), '/').'"/', $html);
+
+        // Siete tarjetas (ya no hay modal de tipos de juego ni fichas que giran).
+        $this->assertSame(7, substr_count($html, 'ev-card--juego'));
+        $this->assertStringNotContainsString('id="myModal"', $html);
+        $this->assertStringNotContainsString('puzzle-piece', $html);
+        $this->assertStringNotContainsString('Selecciona el tipo de juego', $html);
+        $this->assertStringNotContainsString('btn-outline-danger', $html);
 
         $cache = (string) $r->headers->get('Cache-Control');
         $this->assertStringContainsString('private', $cache);
@@ -345,7 +375,8 @@ class PerfilPortalTest extends TestCase
     }
 
     /**
-     * Con sesión: «Mi Perfil» y «Salir» visibles y «Iniciar sesión» oculto, ya en el HTML (sin esperar al JS).
+     * Con sesión: «Mi Perfil» y «Salir» visibles; «Iniciar sesión» y el aviso de invitado ocultos, ya en el HTML (sin
+     * esperar al JS).
      */
     public function test_el_portal_con_sesion_muestra_perfil_y_salir(): void
     {
@@ -353,9 +384,10 @@ class PerfilPortalTest extends TestCase
         $r->assertOk();
         $html = $r->getContent();
 
-        $this->assertMatchesRegularExpression('/<a href="'.preg_quote(url('/perfil'), '/').'" style="display: block;" id="btn-perfil"/', $html);
-        $this->assertMatchesRegularExpression('/id="btn-cerrar" aria-label="Cerrar sesión" style="display: block;"/', $html);
-        $this->assertMatchesRegularExpression('/id="btn-iniciar" style="display: none;"/', $html);
+        $this->assertFalse($this->estaOculto($html, 'btn-perfil'));
+        $this->assertFalse($this->estaOculto($html, 'btn-cerrar'));
+        $this->assertTrue($this->estaOculto($html, 'btn-iniciar'));
+        $this->assertTrue($this->estaOculto($html, 'banner-invitado'), 'El aviso de invitado no debe verse con sesión');
         // El portal no muestra datos personales: solo el estado de la sesión.
         $this->assertStringNotContainsString('Usuario 1', $html);
         $this->assertStringNotContainsString('usuario1', $html);
@@ -364,7 +396,7 @@ class PerfilPortalTest extends TestCase
 
     /**
      * `/juegos/` (con barra) llega a la misma ruta de Laravel sin redirigir, y el portal carga sus recursos con URL
-     * absolutas (las relativas del HTML original ya no resolverían desde `/juegos`).
+     * absolutas (las relativas del HTML original ya no resolverían desde `/juegos`) y enlaza a cada juego con barra final.
      */
     public function test_el_portal_responde_con_barra_final_y_usa_urls_absolutas(): void
     {
@@ -376,7 +408,23 @@ class PerfilPortalTest extends TestCase
             $this->assertMatchesRegularExpression('#^(https?://|\#|/$)#i', $u, "URL no absoluta en el portal: $u");
         }
         $this->assertStringContainsString(asset('juegos/juegos/laberinto').'/', $html);
-        $this->assertStringContainsString(asset('juegos/js/anio-pie.js').'?v=', $html);
+        $this->assertStringContainsString(asset('js/ev/portal-juegos.js').'?v=', $html);
+        $this->assertStringContainsString(asset('css/ev/portal-juegos.css').'?v=', $html);
+    }
+
+    /**
+     * El portal rediseñado NO carga nada del portal antiguo ni Bootstrap (`base.css` jamás convive con él).
+     */
+    public function test_el_portal_no_carga_bootstrap_ni_los_recursos_antiguos(): void
+    {
+        $html = $this->paginaCon('/juegos')->getContent();
+
+        foreach (['bootstrap', 'juegos/css/styles.css', 'juegos/css/clouds.css', 'librerias/aos', 'juegos/js/main.js', 'juegos/js/clouds.js', 'sweetalert2', 'iniciarSesion.js', 'anio-pie.js'] as $recurso) {
+            $this->assertStringNotContainsString($recurso, $html, "El portal no debe cargar $recurso");
+        }
+        foreach (['fuentes.css', 'base.css', 'components.css', 'radial.css', 'portal-juegos.css', 'ui.js', 'radial.js', 'explora-api.js'] as $recurso) {
+            $this->assertStringContainsString($recurso, $html, "El portal debe cargar $recurso");
+        }
     }
 
     // ----------------------------------------------------------------------------- redirecciones y plantillas
@@ -402,7 +450,7 @@ class PerfilPortalTest extends TestCase
         $this->assertFileDoesNotExist(public_path('juegos/index.html'));
 
         $html = $this->get('/')->getContent();
-        $this->assertStringContainsString('id="btn_menu_juegos" href="'.url('/juegos').'"', $html);
+        $this->assertStringContainsString('id="btn_menu_juegos" class="ev-radial__item" data-icon="game" href="'.url('/juegos').'"', $html);
         $this->assertStringNotContainsString('juegos/index.html', $html);
     }
 

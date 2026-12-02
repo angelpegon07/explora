@@ -30,3 +30,22 @@ test('historial muestra el HTML hostil como texto literal', async ({ page }) => 
     expect(await page.evaluate(() => /** @type {any} */ (window).__xss)).toBeUndefined();
     expect(dialogos).toEqual([]);
 });
+
+// El resumen del departamento (tarjeta del mapa) se pinta con textContent: una respuesta hostil de la API se ve como texto.
+test('el resumen de la tarjeta del mapa muestra el HTML hostil como texto literal', async ({ page }) => {
+    const dialogos = vigilarDialogosNativos(page);
+    const hostil = '<img src=x onerror="window.__xss=1">';
+    await page.route('**/api/v1/departamentos/*/resumen', (ruta) => ruta.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: 14, nombre: hostil, capital: hostil, poblacion: '1', clima: '<b>x</b>', temperatura: '2', extension: '3', extracto: hostil }),
+    }));
+    await page.goto('/');
+    await expect(page.locator('.mapplic-list-location a').first()).toBeAttached({ timeout: 15000 });
+    await page.evaluate(() => /** @type {any} */ (window).jQuery('.mapplic-list-location[link-id="cundinamarca"] a').trigger('click'));
+    const resumen = page.locator('.mapplic-tooltip:not(.mapplic-hovertip) .ev-resumen__extracto');
+    await expect(resumen).toContainText('<img', { timeout: 10000 });
+    await expect(page.locator('.ev-resumen img, .ev-resumen b')).toHaveCount(0);
+    expect(await page.evaluate(() => /** @type {any} */ (window).__xss)).toBeUndefined();
+    expect(dialogos).toEqual([]);
+});

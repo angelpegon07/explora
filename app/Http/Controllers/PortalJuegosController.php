@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\CatalogoJuegos;
 use App\Support\SesionServidor;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -9,10 +10,11 @@ use Illuminate\Http\Response;
 /**
  * Portal de juegos (`GET /juegos`), renderizado en el servidor (Fase 12).
  *
- * Reemplaza al antiguo `public/juegos/index.html`. La única parte dinámica es la barra superior: el servidor decide
- * qué botones se ven según la SESIÓN DE SERVIDOR (con sesión y cuenta activa: «Mi Perfil» y «Salir»; sin ella:
- * «Iniciar sesión»), de modo que no hay parpadeo al cargar. `mapplic/js/iniciarSesion.js` sigue actualizando esos
- * botones después de iniciar o cerrar sesión desde la propia página.
+ * Reemplaza al antiguo `public/juegos/index.html` (rediseño «Explora vivo», Fase Juegos). Pasa a la vista:
+ *  - `haySesion`: el servidor decide qué botones de la barra se ven (con sesión y cuenta activa: «Mi Perfil» y «Salir»;
+ *    sin ella: «Iniciar sesión» y el aviso de invitado), de modo que no hay parpadeo al cargar. `public/js/ev/portal-juegos.js`
+ *    los actualiza después de iniciar o cerrar sesión desde la propia página;
+ *  - `juegos`, `niveles`, `totalNiveles`, `totalAvatares`: los datos del catálogo ({@see CatalogoJuegos}).
  *
  * No muestra datos del usuario (ni nombre ni avatar): solo un booleano.
  */
@@ -33,7 +35,13 @@ class PortalJuegosController extends Controller
     public function __invoke(Request $request): Response
     {
         return response()
-            ->view('juegos.portal', ['haySesion' => SesionServidor::usuarioActivo($request) !== null])
+            ->view('juegos.portal', [
+                'haySesion' => SesionServidor::usuarioActivo($request) !== null,
+                'juegos' => CatalogoJuegos::todos(),
+                'niveles' => CatalogoJuegos::nivelesDisponibles(),
+                'totalNiveles' => CatalogoJuegos::totalNiveles(),
+                'totalAvatares' => CatalogoJuegos::totalAvatares(),
+            ])
             ->header('Cache-Control', self::CACHE_CONTROL);
     }
 }

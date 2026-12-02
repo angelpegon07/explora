@@ -1,0 +1,133 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/base.css
+   ---------------------------------------------------------------------------
+   PROPÓSITO: reset mínimo y estilos base del documento (body, encabezados,
+   img, a, foco global de tres capas, ::selection, .ev-sr-only, .ev-skip,
+   números tabulares) y el recorte global de animaciones con
+   prefers-reduced-motion.
+
+   CÓMO SE CARGA: SOLO en páginas ya migradas al sistema Explora vivo,
+   después de tokens.css (necesita sus variables).
+
+   QUÉ NO HACER: NUNCA cargar este archivo junto a Bootstrap (ni en páginas
+   antiguas): estiliza elementos globales (*, body, h1-h4, a, :focus...) y
+   chocaría con Bootstrap alterando toda la página.
+
+   Copia fiel de las secciones 4 (regla con `*`) y 5 de
+   docs/mockups/explora-vivo/tokens.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Reduced motion: anula animaciones y transiciones en todos los elementos.
+   (Las variables --ev-dur-* a ~0 están en tokens.css.)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Reset mínimo y estilos base del documento
+   -------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--ev-bg);
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: var(--ev-fs-body);
+  font-weight: var(--ev-fw-regular);
+  line-height: var(--ev-lh-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden; /* red de seguridad: nunca scroll horizontal */
+}
+
+h1, h2, h3, h4, h5, h6, p, ul, ol, dl, figure, blockquote { margin: 0; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+
+h1, h2, h3, h4 {
+  font-family: var(--ev-font-display);
+  font-weight: 600;
+  line-height: var(--ev-lh-heading);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h1 { font-size: var(--ev-fs-h1); }
+h2 { font-size: var(--ev-fs-h2); }
+h3 { font-size: var(--ev-fs-h3); }
+h4 { font-size: var(--ev-fs-h4); }
+p { text-wrap: pretty; }
+
+img, svg, video, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:disabled { cursor: not-allowed; }
+[hidden] { display: none !important; }
+
+a { color: var(--ev-info-text); text-underline-offset: 0.2em; text-decoration-thickness: 0.08em; }
+a:hover { text-decoration-thickness: 0.14em; }
+
+::selection { background: var(--ev-accent); color: var(--ev-on-accent); }
+
+/* Números tabulares para temporizadores, puntajes y tablas */
+.ev-tabular, time, output { font-variant-numeric: tabular-nums; }
+
+/* Foco global: anillo de 3 px con separación de 2 px en TODOS los controles.
+   Anillo = hueco (color del fondo) 2 px + anillo Sol/Mar 3 px + filete exterior
+   1 px de tinta. El filete garantiza ≥3:1 incluso con el amarillo sobre crema.
+   El outline transparente mantiene el foco visible en modo de alto contraste. */
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge) !important;
+}
+/* Los campos de texto muestran el anillo también con el ratón */
+input:focus-visible, textarea:focus-visible, select:focus-visible { border-color: transparent; }
+
+/* Utilidad: oculto visualmente pero accesible */
+.ev-sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Enlace de salto */
+.ev-skip {
+  position: fixed;
+  left: var(--ev-space-4);
+  top: var(--ev-space-2);
+  z-index: var(--ev-z-tooltip);
+  padding: var(--ev-space-2) var(--ev-space-4);
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-accent);
+  color: var(--ev-on-accent);
+  font-weight: var(--ev-fw-bold);
+  transform: translateY(-200%);
+}
+.ev-skip:focus { transform: translateY(0); }

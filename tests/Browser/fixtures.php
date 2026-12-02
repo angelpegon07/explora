@@ -111,6 +111,20 @@ switch ($accion) {
                 'categoria' => 'E2E-XSS-HIST', 'jugador' => 'E2E-Usuario', 'avatar' => '1.png', 'grado' => '6',
                 'puntaje' => 1, 'tiempo' => 1, 'id_usuario' => 1, 'fecha' => '01-01-2026 10:00:00',
             ],
+            // (c) Ranking del PORTAL de juegos (tests/Browser/portal-juegos.spec.js): una combinación REAL que la interfaz sí
+            // ofrece (Completa la oración · Principiante · Mapa Político de Colombia). Los puntajes (9999 y 9998) quedan
+            // por encima de cualquier partida real, así que siempre salen en el Top 5; la segunda fila lleva HTML hostil
+            // en el nombre para comprobar que el portal lo muestra como texto.
+            [
+                'nombre_juego' => 'Completa la oración', 'nivel' => 'Principiante', 'categoria' => 'Mapa Político de Colombia',
+                'jugador' => 'E2E-Portal Ana', 'avatar' => '5.png', 'grado' => '7',
+                'puntaje' => 9999, 'tiempo' => 75, 'id_usuario' => 0, 'fecha' => '01-01-2026 10:00:00',
+            ],
+            [
+                'nombre_juego' => 'Completa la oración', 'nivel' => 'Principiante', 'categoria' => 'Mapa Político de Colombia',
+                'jugador' => 'E2E-<img src=x onerror="window.__xss=3">', 'avatar' => '8.png', 'grado' => '4',
+                'puntaje' => 9998, 'tiempo' => 90, 'id_usuario' => 0, 'fecha' => '01-01-2026 10:00:00',
+            ],
         ]);
         echo 'Fixtures E2E sembrados.'.PHP_EOL;
         break;

@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Explora vivo · Portal de juegos</title>
+  <meta name="description" content="Portal de juegos educativos de Explora: siete juegos, tres niveles y un Top 5 por juego.">
+  <meta name="color-scheme" content="light dark">
+  <!-- Fuentes SOLO para la maqueta. En la implementación real se autoalojan (ver README). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="components.css">
+  <link rel="stylesheet" href="radial.css">
+  <link rel="stylesheet" href="juegos.css">
+</head>
+<body class="jv-page">
+  <a class="ev-skip" href="#contenido">Saltar al contenido</a>
+
+  <!-- ===== Barra superior de vidrio ===== -->
+  <header class="jv-top ev-glass ev-glass--strong">
+    <div class="ev-container jv-top__row">
+      <a class="jv-brand" href="portada.html" aria-label="Explora, ir a la portada">
+        <img src="/assets/img/logo.png" alt="" width="40" height="40">
+        <span class="jv-brand__name">Explora</span>
+      </a>
+      <a class="ev-btn ev-btn--ghost ev-btn--sm jv-top__back" href="index.html">
+        <svg class="ev-icon ev-icon--sm" aria-hidden="true"><use href="icons.svg#i-back"/></svg> Tablero
+      </a>
+      <div class="jv-top__spacer"></div>
+
+      <!-- Estado de sesión: invitado / con sesión (se alterna desde juegos.js) -->
+      <div class="jv-session" data-session="guest">
+        <button type="button" class="ev-btn ev-btn--sm" data-ev-open-dialog="dlg-login" data-when="guest">
+          <svg class="ev-icon ev-icon--sm" aria-hidden="true"><use href="icons.svg#i-user"/></svg> Iniciar sesión
+        </button>
+        <a class="jv-me" href="perfil.html" data-when="user" hidden>
+          <span class="ev-avatar ev-avatar--sm"><img id="top-avatar" src="/assets/juegos/images/avatars/12.png" alt="" width="32" height="32"></span>
+          <span class="jv-me__label">Mi Perfil</span>
+        </a>
+        <button type="button" class="ev-btn ev-btn--ghost ev-btn--sm" id="btn-salir" data-when="user" hidden>Salir</button>
+      </div>
+
+      <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon ev-btn--sm" data-ev-theme-toggle aria-pressed="false" aria-label="Cambiar a tema oscuro">
+        <svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-moon"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="contenido">
+
+    <!-- ===== Hero ===== -->
+    <section class="jv-hero" aria-labelledby="t-hero">
+      <div class="jv-hero__scene" aria-hidden="true">
+        <img class="jv-hero__map" src="/assets/maps/colombia.webp" alt="" width="1600" height="1100" fetchpriority="high">
+        <svg class="jv-cloud jv-cloud--1" viewBox="0 0 200 80"><path fill="currentColor" d="M40 72a26 26 0 0 1 3-52 34 34 0 0 1 64-8 30 30 0 0 1 46 22 24 24 0 0 1 4 38z"/></svg>
+        <svg class="jv-cloud jv-cloud--2" viewBox="0 0 200 80"><path fill="currentColor" d="M40 72a26 26 0 0 1 3-52 34 34 0 0 1 64-8 30 30 0 0 1 46 22 24 24 0 0 1 4 38z"/></svg>
+        <svg class="jv-cloud jv-cloud--3" viewBox="0 0 200 80"><path fill="currentColor" d="M40 72a26 26 0 0 1 3-52 34 34 0 0 1 64-8 30 30 0 0 1 46 22 24 24 0 0 1 4 38z"/></svg>
+      </div>
+      <div class="ev-container jv-hero__inner">
+        <div class="jv-hero__copy">
+          <p class="ev-eyebrow">Juegos educativos Explora</p>
+          <h1 class="ev-display" id="t-hero">¡Juega y aprende Colombia!</h1>
+          <p class="jv-hero__lead">Siete juegos para recorrer el país, descubrir su cultura y competir con tus compañeros. Elige tu nivel y sube al Top 5.</p>
+          <div class="ev-cluster jv-hero__cta">
+            <a class="ev-btn ev-btn--lg" href="#juegos">Jugar ahora <svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-arrow"/></svg></a>
+            <a class="ev-btn ev-btn--secondary ev-btn--lg" href="#ranking"><svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-trophy"/></svg> Ver ranking</a>
+          </div>
+        </div>
+        <ul class="jv-stats" role="list">
+          <li class="jv-stat ev-glass ev-glass--strong">
+            <span class="jv-stat__num ev-num" data-count="7" aria-hidden="true">7</span>
+            <span class="jv-stat__label"><span class="ev-sr-only">7 </span>juegos</span>
+          </li>
+          <li class="jv-stat ev-glass ev-glass--strong">
+            <span class="jv-stat__num ev-num" data-count="3" aria-hidden="true">3</span>
+            <span class="jv-stat__label"><span class="ev-sr-only">3 </span>niveles</span>
+          </li>
+          <li class="jv-stat ev-glass ev-glass--strong">
+            <span class="jv-stat__num ev-num" data-count="35" aria-hidden="true">35</span>
+            <span class="jv-stat__label"><span class="ev-sr-only">35 </span>avatares</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="ev-container">
+
+      <!-- ===== Banner para invitados ===== -->
+      <aside class="jv-banner" id="banner-invitado" aria-label="Aviso para invitados">
+        <span class="jv-banner__icon" aria-hidden="true"><svg class="ev-icon ev-icon--lg"><use href="icons.svg#i-star"/></svg></span>
+        <div class="jv-banner__text">
+          <p class="jv-banner__title">Inicia sesión para guardar tu progreso</p>
+          <p class="ev-small ev-soft">Tus puntajes entran al ranking y tu historial te espera en cualquier dispositivo.</p>
+        </div>
+        <button type="button" class="ev-btn ev-btn--accent" data-ev-open-dialog="dlg-login">Iniciar sesión</button>
+      </aside>
+
+      <!-- ===== Juegos ===== -->
+      <section class="jv-section" id="juegos" aria-labelledby="t-juegos">
+        <header class="jv-section__head">
+          <div>
+            <p class="ev-eyebrow">7 juegos</p>
+            <h2 id="t-juegos">Elige tu aventura</h2>
+          </div>
+          <div class="jv-filters">
+            <p class="ev-label" id="lbl-nivel">Filtrar por nivel</p>
+            <div class="ev-chips jv-chips" role="group" aria-labelledby="lbl-nivel" id="filtro-nivel" data-ev-single>
+              <button type="button" class="ev-chip" aria-pressed="true" data-nivel="todos">Todos</button>
+              <button type="button" class="ev-chip" aria-pressed="false" data-nivel="principiante">Principiante</button>
+              <button type="button" class="ev-chip" aria-pressed="false" data-nivel="intermedio">Intermedio</button>
+              <button type="button" class="ev-chip" aria-pressed="false" data-nivel="experto">Experto</button>
+              <button type="button" class="ev-chip" aria-pressed="false" data-nivel="normal">Normal</button>
+            </div>
+          </div>
+        </header>
+        <p class="ev-sr-only" id="filtro-estado" role="status" aria-live="polite"></p>
+
+        <ul class="jv-grid" role="list" id="rejilla">
+          <!-- 1 Laberinto -->
+          <li class="jv-grid__item" data-niveles="principiante intermedio experto" data-id="navega">
+            <a class="ev-card ev-card--interactive ev-card--juego jv-card" href="#" data-demo="Navega y aprende">
+              <span class="ev-card__media jv-media">
+                <img class="jv-media__bg" src="/assets/juegos/juegos/laberinto/css/finall.webp" alt="" width="480" height="300" loading="lazy">
+                <span class="ev-card__play" aria-hidden="true"><svg class="ev-icon"><use href="icons.svg#i-play"/></svg></span>
+              </span>
+              <span class="ev-card__body">
+                <span class="ev-card__title">Navega y aprende</span>
+                <span class="ev-card__text">Guía tu nave por el laberinto espacial y responde para abrir cada puerta.</span>
+                <span class="ev-card__meta"><span class="ev-badge ev-badge--success">Principiante</span><span class="ev-badge ev-badge--accent">Intermedio</span><span class="ev-badge ev-badge--danger">Experto</span></span>
+              </span>
+              <span class="ev-card__footer"><span class="ev-btn ev-btn--sm jv-card__go">Jugar</span></span>
+            </a>
+          </li>
+          <!-- 2 Banderas -->
+          <li class="jv-grid__item" data-niveles="normal" data-id="banderas">
+            <a class="ev-card ev-card--interactive ev-card--juego jv-card" href="#" data-demo="Conoce las banderas">
+              <span class="ev-card__media jv-media">
+                <img class="jv-media__bg" src="/assets/juegos/juegos/banderas-color/assets/fondo.png" alt="" width="480" height="300" loading="lazy">
+                <img class="jv-media__icon" src="/assets/juegos/images/pinta.png" alt="" width="200" height="200" loading="lazy">
+                <span class="ev-card__play" aria-hidden="true"><svg class="ev-icon"><use href="icons.svg#i-play"/></svg></span>
+              </span>
+              <span class="ev-card__body">
+                <span class="ev-card__title">Conoce las banderas</span>
+                <span class="ev-card__text">Pinta cada bandera con sus colores y descubre a qué país pertenece.</span>
+                <span class="ev-card__meta"><span class="ev-badge ev-badge--primary">Normal</span></span>
+              </span>
+              <span class="ev-card__footer"><span class="ev-btn ev-btn--sm jv-card__go">Jugar</span></span>
+            </a>
+          </li>
+          <!-- 3 Puzzle -->
+          <li class="jv-grid__item" data-niveles="principiante intermedio experto" data-id="puzzle">
+            <a class="ev-card ev-card--interactive ev-card--juego jv-card" href="#" data-demo="Rompecabezas">
+              <span class="ev-card__media jv-media">
+                <img class="jv-media__bg" src="/assets/juegos/juegos/puzzle/img/fondo.png" alt="" width="480" height="300" loading="lazy">
+                <img class="jv-media__icon" src="/assets/juegos/images/arma.png" alt="" width="200" height="200" loading="lazy">
+                <span class="ev-card__play" aria-hidden="true"><svg class="ev-icon"><use href="icons.svg#i-play"/></svg></span>
+              </span>
+              <span class="ev-card__body">
+                <span class="ev-card__title">Rompecabezas</span>
+                <span class="ev-card__text">Arma el mapa pieza por pieza antes de que se acabe el tiempo.</span>
+                <span class="ev-card__meta"><span class="ev-badge ev-badge--success">Principiante</span><span class="ev-badge ev-badge--accent">Intermedio</span><span class="ev-badge ev-badge--danger">Experto</span></span>
+              </span>
+              <span class="ev-card__footer"><span class="ev-btn ev-btn--sm jv-card__go">Jugar</span></span>
+            </a>
+          </li>
+          <!-- 4 Sopa de letras -->
+          <li class="jv-grid__item" data-niveles="principiante intermedio experto" data-id="sopa">
+            <a class="ev-card ev-card--interactive ev-card--juego jv-card" href="#" data-demo="Sopa de letras">
+              <span class="ev-card__media jv-media">
+                <img class="jv-media__bg" src="/assets/juegos/juegos/sopa_letras/images/fondo.webp" alt="" width="480" height="300" loading="lazy">
+                <img class="jv-media__icon" src="/assets/juegos/images/sopa.png" alt="" width="200" height="200" loading="lazy">
+                <span class="ev-card__play" aria-hidden="true"><svg class="ev-icon"><use href="icons.svg#i-play"/></svg></span>
+              </span>
+              <span class="ev-card__body">
+                <span class="ev-card__title">Sopa de letras</span>
+                <span class="ev-card__text">Encuentra las palabras escondidas sobre la cultura colombiana.</span>
+                <span class="ev-card__meta"><span class="ev-badge ev-badge--success">Principiante</span><span class="ev-badge ev-badge--accent">Intermedio</span><span class="ev-badge ev-badge--danger">Experto</span></span>
+              </span>
+              <span class="ev-card__footer"><span class="ev-btn ev-btn--sm jv-card__go">Jugar</span></span>
+            </a>
+          </li>
+          <!-- 5 Ubica los puntos -->
+          <li class="jv-grid__item" data-niveles="principiante intermedio experto" data-id="ubica">
+            <a class="ev-card ev-card--interactive ev-card--juego jv-card" href="#" data-demo="Ubica los puntos">
+              <span class="ev-card__media jv-media">
+                <img class="jv-media__bg" src="/assets/juegos/juegos/arrastra/img/fondo.png" alt="" width="480" height="300" loading="lazy">
+                <img class="jv-media__icon" src="/assets/juegos/images/drag.png" alt="" width="200" height="200" loading="lazy">
+                <span class="ev-card__play" aria-hidden="true"><svg class="ev-icon"><use href="icons.svg#i-play"/></svg></span>
+              </span>
+              <span class="ev-card__body">
+                <span class="ev-card__title">Ubica los puntos</span>
+                <span class="ev-card__text">Arrastra cada lugar hasta su sitio exacto en el mapa de Colombia.</span>
+                <span class="ev-card__meta"><span class="ev-badge ev-badge--success">Principiante</span><span class="ev-badge ev-badge--accent">Intermedio</span><span class="ev-badge ev-badge--danger">Experto</span></span>
+              </span>
+              <span class="ev-card__footer"><span class="ev-btn ev-btn--sm jv-card__go">Jugar</span></span>
+            </a>
+          </li>
+          <!-- 6 Ahorcado -->
+          <li class="jv-grid__item" data-niveles="principiante intermedio experto" data-id="ahorcado">
+            <a class="ev-card ev-card--interactive ev-card--juego jv-card" href="#" data-demo="Adivina la palabra">
+              <span class="ev-card__media jv-media">
+                <img class="jv-media__bg" src="/assets/juegos/juegos/juego_ahorcado/fondo.webp" alt="" width="480" height="300" loading="lazy">
+                <img class="jv-media__icon jv-media__icon--wide" src="/assets/juegos/images/cruci.png" alt="" width="300" height="160" loading="lazy">
+                <span class="ev-card__play" aria-hidden="true"><svg class="ev-icon"><use href="icons.svg#i-play"/></svg></span>
+              </span>
+              <span class="ev-card__body">
+                <span class="ev-card__title">Adivina la palabra</span>
+                <span class="ev-card__text">Descubre la palabra letra a letra sin agotar tus intentos.</span>
+                <span class="ev-card__meta"><span class="ev-badge ev-badge--success">Principiante</span><span class="ev-badge ev-badge--accent">Intermedio</span><span class="ev-badge ev-badge--danger">Experto</span></span>
+              </span>
+              <span class="ev-card__footer"><span class="ev-btn ev-btn--sm jv-card__go">Jugar</span></span>
+            </a>
+          </li>
+          <!-- 7 Completa la oración (jugable en la maqueta) -->
+          <li class="jv-grid__item" data-niveles="principiante intermedio experto" data-id="completa">
+            <a class="ev-card ev-card--interactive ev-card--juego jv-card" href="juego.html">
+              <span class="ev-card__media jv-media">
+                <img class="jv-media__bg" src="/assets/juegos/juegos/completa/fondo.webp" alt="" width="480" height="300" loading="lazy">
+                <img class="jv-media__icon" src="/assets/juegos/images/completa.png" alt="" width="200" height="200" loading="lazy">
+                <span class="ev-card__play" aria-hidden="true"><svg class="ev-icon"><use href="icons.svg#i-play"/></svg></span>
+              </span>
+              <span class="ev-card__body">
+                <span class="ev-card__title">Completa la oración</span>
+                <span class="ev-card__text">Elige la palabra correcta para completar cada frase. ¡Jugable en esta maqueta!</span>
+                <span class="ev-card__meta"><span class="ev-badge ev-badge--success">Principiante</span><span class="ev-badge ev-badge--accent">Intermedio</span><span class="ev-badge ev-badge--danger">Experto</span></span>
+              </span>
+              <span class="ev-card__footer"><span class="ev-btn ev-btn--sm jv-card__go">Jugar</span></span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ===== Ranking Top 5 ===== -->
+      <section class="jv-section" id="ranking" aria-labelledby="t-ranking">
+        <header class="jv-section__head">
+          <div>
+            <p class="ev-eyebrow">Los mejores de la semana</p>
+            <h2 id="t-ranking">Top 5</h2>
+          </div>
+        </header>
+        <div class="jv-rank">
+          <div class="jv-rank__panel ev-glass ev-glass--strong">
+            <div class="jv-rank__tabs">
+              <div class="ev-tabs" role="tablist" aria-label="Ranking por juego" id="tabs-ranking">
+                <button class="ev-tab" role="tab" id="tab-completa" aria-controls="panel-completa" aria-selected="true">Completa</button>
+                <button class="ev-tab" role="tab" id="tab-navega" aria-controls="panel-navega" aria-selected="false" tabindex="-1">Navega</button>
+                <button class="ev-tab" role="tab" id="tab-banderas" aria-controls="panel-banderas" aria-selected="false" tabindex="-1">Banderas</button>
+                <button class="ev-tab" role="tab" id="tab-puzzle" aria-controls="panel-puzzle" aria-selected="false" tabindex="-1">Rompecabezas</button>
+                <button class="ev-tab" role="tab" id="tab-sopa" aria-controls="panel-sopa" aria-selected="false" tabindex="-1">Sopa</button>
+                <button class="ev-tab" role="tab" id="tab-ahorcado" aria-controls="panel-ahorcado" aria-selected="false" tabindex="-1">Palabra</button>
+                <button class="ev-tab" role="tab" id="tab-ubica" aria-controls="panel-ubica" aria-selected="false" tabindex="-1">Ubica</button>
+              </div>
+            </div>
+            <!-- Los paneles se generan en juegos.js a partir de datos de ejemplo -->
+            <div id="paneles-ranking"></div>
+          </div>
+
+          <aside class="jv-rank__aside ev-glass ev-glass--strong" aria-labelledby="t-puntos">
+            <h3 class="ev-h4" id="t-puntos">¿Cómo se ganan puntos?</h3>
+            <ul class="jv-tips" role="list">
+              <li><span class="jv-tips__ic" aria-hidden="true"><svg class="ev-icon"><use href="icons.svg#i-check-circle"/></svg></span><span><strong>Acierta</strong> y suma puntos base en cada pregunta.</span></li>
+              <li><span class="jv-tips__ic" aria-hidden="true"><svg class="ev-icon"><use href="icons.svg#i-clock"/></svg></span><span><strong>Sé rápido</strong>: cada segundo que sobra es un bono.</span></li>
+              <li><span class="jv-tips__ic" aria-hidden="true"><svg class="ev-icon"><use href="icons.svg#i-star"/></svg></span><span><strong>Sube de nivel</strong>: experto vale más que principiante.</span></li>
+            </ul>
+          </aside>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="jv-footer">
+    <div class="ev-container jv-footer__row">
+      <p class="ev-small ev-muted">Explora · Juegos educativos de Colombia. Maqueta de la identidad «Explora vivo»; los nombres y puntajes son de ejemplo.</p>
+      <a class="ev-btn ev-btn--ghost ev-btn--sm" href="index.html">← Tablero</a>
+    </div>
+  </footer>
+
+  <!-- ===== Navegación de producto ===== -->
+  <!-- Menú radial «girasol» (radial.css / radial.js): botón naranja + seis accesos en arco -->
+  <div class="ev-radial" data-ev-radial>
+    <div class="ev-radial__scrim" aria-hidden="true"></div>
+    <div class="ev-radial__anchor">
+      <div class="ev-radial__halo ev-radial__halo--outer" aria-hidden="true"></div>
+      <div class="ev-radial__halo ev-radial__halo--inner" aria-hidden="true"></div>
+      <button type="button" class="ev-radial__fab" aria-expanded="false" aria-controls="ev-radial-nav" aria-label="Abrir menú de opciones">
+        <span class="ev-radial__face"><svg class="ev-radial__plus" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><path d="M14 5v18M5 14h18"/></svg></span>
+      </button>
+      <nav class="ev-radial__nav" id="ev-radial-nav" aria-label="Menú de opciones" inert aria-hidden="true">
+        <ul class="ev-radial__list">
+        <li class="ev-radial__li"><a class="ev-radial__item" href="portada.html"><img class="ev-radial__img" data-src="/assets/img/general.png" data-icon="map" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Mapa</span></a></li>
+        <li class="ev-radial__li"><a class="ev-radial__item" href="juegos.html" aria-current="page"><img class="ev-radial__img" data-src="/assets/img/juegos.png" data-icon="game" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Juegos</span></a></li>
+        <li class="ev-radial__li"><a class="ev-radial__item" href="ficha.html#test"><img class="ev-radial__img" data-src="/assets/img/test.png" data-icon="test" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Test</span></a></li>
+        <li class="ev-radial__li"><a class="ev-radial__item" href="#" data-ev-radial-toast="Disponible en la versión real"><img class="ev-radial__img" data-src="/assets/img/chat.png" data-icon="chat" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Chat</span></a></li>
+        <li class="ev-radial__li"><a class="ev-radial__item" href="#" data-ev-radial-toast="Disponible en la versión real"><img class="ev-radial__img" data-src="/assets/img/linea.png" data-icon="timeline" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Línea de tiempo</span></a></li>
+        <li class="ev-radial__li"><a class="ev-radial__item" href="#" data-ev-radial-toast="Disponible en la versión real"><img class="ev-radial__img" data-src="/assets/img/maquina.png" data-icon="trip" alt="" width="120" height="120" decoding="async"><span class="ev-radial__label">Viaja y explora</span></a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+
+  <!-- ===== Diálogo de inicio de sesión (de ejemplo) ===== -->
+  <dialog class="ev-dialog" id="dlg-login" aria-labelledby="login-title" aria-describedby="login-desc">
+    <form class="jv-login" id="form-login" novalidate>
+      <div class="ev-dialog__header">
+        <h2 class="ev-dialog__title" id="login-title">Iniciar sesión</h2>
+        <button type="button" class="ev-btn ev-btn--ghost ev-btn--icon" data-ev-close aria-label="Cerrar"><svg class="ev-icon" aria-hidden="true"><use href="icons.svg#i-close"/></svg></button>
+      </div>
+      <div class="ev-dialog__body ev-stack">
+        <p id="login-desc">Es un formulario de ejemplo: escribe cualquier usuario (3 letras o más) y una contraseña de 4 caracteres o más.</p>
+        <p class="ev-error-text" id="login-resumen" role="alert" hidden></p>
+        <div class="ev-field">
+          <label class="ev-label" for="login-user">Usuario</label>
+          <input class="ev-input" id="login-user" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" aria-describedby="login-user-msg" required>
+          <span class="ev-error-text" id="login-user-msg" hidden></span>
+        </div>
+        <div class="ev-field">
+          <label class="ev-label" for="login-pass">Contraseña</label>
+          <input class="ev-input" id="login-pass" name="clave" type="password" autocomplete="current-password" aria-describedby="login-pass-msg" required>
+          <span class="ev-error-text" id="login-pass-msg" hidden></span>
+        </div>
+      </div>
+      <div class="ev-dialog__footer">
+        <button type="button" class="ev-btn ev-btn--ghost" data-ev-close>Cancelar</button>
+        <button type="submit" class="ev-btn" id="login-submit">Entrar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="mockup.js"></script>
+  <script src="radial.js"></script>
+  <script src="juegos.js"></script>
+</body>
+</html>

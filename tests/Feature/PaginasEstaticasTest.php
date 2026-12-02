@@ -150,14 +150,14 @@ class PaginasEstaticasTest extends TestCase
     }
 
     /**
-     * El menú circular (portada y mapas) enlaza a las URL canónicas CON barra y ya no a `index.html`.
+     * El menú radial (portada y mapas) enlaza a las URL canónicas CON barra y ya no a `index.html`.
      */
     public function test_el_menu_circular_enlaza_a_las_urls_canonicas(): void
     {
         foreach (['/', '/climatico', '/etnias'] as $pagina) {
             $html = $this->pedir($pagina)->getContent();
-            $this->assertStringContainsString('id="btn_menu_linea_tiempo" href="'.url('/lineaTiempo').'/" target="_blank"', $html, $pagina);
-            $this->assertStringContainsString('id="btn_menu_viaja_ped" href="'.url('/ViajaPED').'/" target="_blank"', $html, $pagina);
+            $this->assertStringContainsString('id="btn_menu_linea_tiempo" class="ev-radial__item" data-icon="timeline" href="'.url('/lineaTiempo').'/" target="_blank"', $html, $pagina);
+            $this->assertStringContainsString('id="btn_menu_viaja_ped" class="ev-radial__item" data-icon="trip" href="'.url('/ViajaPED').'/" target="_blank"', $html, $pagina);
             $this->assertStringNotContainsString('lineaTiempo/index.html', $html, $pagina);
             $this->assertStringNotContainsString('ViajaPED/index.html', $html, $pagina);
         }

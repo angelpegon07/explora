@@ -27,6 +27,89 @@ function idSeguro(valor) {
 }
 
 /**
+ * Categoría del lugar en los JSON de Mapplic (`category`) -> pestaña de la ficha y, si el elemento tiene
+ * sub-pestañas, selector de su lista. La pestaña se localiza por su texto (no por su posición) para no
+ * depender del orden del menú. Las categorías ausentes de este mapa (departamentos «hidden», etc.) no
+ * cambian la pestaña: queda Descripción.
+ */
+var PESTANA_POR_CATEGORIA = {
+    festividades:        { pestana: 'Festividades', lista: '#navFestividades' },
+    sitios_interes:      { pestana: 'Sitios',       lista: '#navSitios' },
+    etnias:              { pestana: 'Etnografía',   lista: '#navEtnias' },
+    fauna:               { pestana: 'Fauna y flora', lista: '#navFauna' },
+    flora:               { pestana: 'Fauna y flora', lista: '#navFlora' },
+    personajes_celebres: { pestana: 'Personajes',   lista: '#navPersonajes' },
+    gastronomia:         { pestana: 'Gastronomía' },
+    economia:            { pestana: 'Economía' },
+    'música y danza':    { pestana: 'Cultura' },
+    artesanias:          { pestana: 'Cultura' }
+};
+
+/**
+ * Normaliza un texto para compararlo: minúsculas, sin tildes y con cualquier signo/espacio colapsado.
+ * @param {string} texto
+ * @returns {string}
+ */
+function normalizarTexto(texto) {
+    return String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/**
+ * Alias título del lugar (JSON de Mapplic) -> nombre del elemento en la ficha, para los pocos casos en que el
+ * nombre de la ficha trae una errata. Claves y valores YA normalizados con normalizarTexto().
+ *
+ * PARCHE TEMPORAL: la errata «Mentro de Medellín» está en la BD, tabla `departamento_sitios_list`, columna
+ * `nombre` (departamento 2, Antioquia). Cuando se corrija allí, BORRAR esta entrada (y el mapa si queda vacío).
+ */
+var ALIAS_ELEMENTO_FICHA = {
+    'metro de medellin': 'mentro de medellin'
+};
+
+/**
+ * Deja activa en la ficha la pestaña de la categoría del lugar y, si existe, el elemento concreto.
+ *
+ * El id del lugar en Mapplic (p. ej. "semana_santa_pamplona") no tiene relación con los ids numéricos de la ficha;
+ * la única correspondencia fiable es el TÍTULO (el JSON de Mapplic y la ficha comparten el nombre, que aquí se
+ * compara sin tildes ni mayúsculas dentro del departamento ya cargado). Si no hay coincidencia (unos pocos lugares
+ * con nombre distinto) se queda en la pestaña de la categoría. Reutiliza el mecanismo de mapa-comun.js: el clic en el
+ * `a.list-group-item` correspondiente; las sub-pestañas usan la API de Bootstrap 4 (`.tab('show')`).
+ *
+ * @param {string} categoria Categoría del lugar (`category` del JSON de Mapplic).
+ * @param {string} lugar     Título del lugar.
+ * @returns {jQuery|null} Enlace de la sub-pestaña activada, o null si solo se activó la pestaña (o ninguna).
+ */
+function activarPestanaFicha(categoria, lugar) {
+    // Siempre se parte de Descripción: el modal se reutiliza y, si no, recordaría la pestaña de la apertura anterior.
+    $('div.bhoechie-tab-menu > div.list-group > a').first().trigger('click');
+
+    var destino = PESTANA_POR_CATEGORIA[categoria];
+    if (!destino) return null;   // departamento u otra categoría sin pestaña: se queda en Descripción
+
+    var objetivo = normalizarTexto(destino.pestana);
+    var $menu = $('div.bhoechie-tab-menu > div.list-group > a').filter(function () {
+        return normalizarTexto($(this).text()) === objetivo;
+    }).first();
+    if (!$menu.length) return null;
+    $menu.trigger('click');   // enlazarControlesMapa() activa el menú y su contenido
+
+    if (!destino.lista || !lugar) return null;
+    var buscado = normalizarTexto(lugar);
+    var $enlaces = $(destino.lista + ' a.nav-link');
+    var porNombre = function (nombre) {
+        return $enlaces.filter(function () {
+            return normalizarTexto($(this).text()) === nombre;
+        }).first();
+    };
+    var $enlace = porNombre(buscado);
+    // Sin coincidencia directa se prueba el alias (ver ALIAS_ELEMENTO_FICHA).
+    if (!$enlace.length && ALIAS_ELEMENTO_FICHA[buscado]) $enlace = porNombre(ALIAS_ELEMENTO_FICHA[buscado]);
+    if (!$enlace.length) return null;
+    $enlace.tab('show');
+    return $enlace;
+}
+
+/**
  * Abre la ficha del departamento indicado en el atributo `id-departamento`
  * del elemento. Muestra un diálogo de carga que se cierra SIEMPRE (éxito o fallo).
  * @param {HTMLElement} element Elemento con el atributo `id-departamento`.
@@ -34,6 +117,11 @@ function idSeguro(valor) {
  */
 function verMas(element){
     var id_departamento = $(element).attr("id-departamento");
+    // Lugar de origen (solo lo informa la tarjeta de Mapplic; el botón creado a mano no lo lleva y abre Descripción).
+    var destino = {
+        categoria: $(element).attr("data-categoria") || '',
+        lugar: $(element).attr("data-lugar") || ''
+    };
 
     // Solo se aceptan enteros positivos: el id viaja en la ruta de la API.
     if (!/^[1-9][0-9]*$/.test(String(id_departamento))) {
@@ -60,6 +148,29 @@ function verMas(element){
         .done(function (data) {
             Swal.close();
             mostrarDescripcion(data);
+            var $elemento = activarPestanaFicha(destino.categoria, destino.lugar);
+            if ($elemento && $elemento.length) {
+                // Con el modal ya visible (antes no hay medidas) se acerca el elemento activo: Fauna/Flora y listas largas desplazan.
+                $('#modal_sitios').one('shown.bs.modal', function () {
+                    var panel = $($elemento.attr('href'))[0];
+                    // 1) Vertical: primero el panel (puede mover el scroll del modal en ambos ejes, por eso inline:'nearest').
+                    if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                    // 2) Horizontal: DESPUÉS se centra la píldora activa en su fila con un cálculo explícito. scrollIntoView
+                    //    en la propia píldora no bastaba (con scroll-snap y el modal animado la dejaba bajo el degradado).
+                    var fila = $elemento.closest('ul.nav')[0];
+                    if (fila) {
+                        var rf = fila.getBoundingClientRect();
+                        var rp = $elemento[0].getBoundingClientRect();
+                        var destinoScroll = fila.scrollLeft + (rp.left + rp.width / 2) - (rf.left + rf.width / 2);
+                        // Acotado al recorrido real de la fila; sin animación si el usuario pide menos movimiento.
+                        var reducido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                        fila.scrollTo({
+                            left: Math.max(0, Math.min(destinoScroll, fila.scrollWidth - fila.clientWidth)),
+                            behavior: reducido ? 'auto' : 'smooth'
+                        });
+                    }
+                });
+            }
             $('#modal_sitios').modal('show');
         })
         .fail(function (xhr) {

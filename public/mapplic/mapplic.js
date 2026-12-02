@@ -138,6 +138,23 @@
 				self.map.append(this.el);
 			}
 
+			// Explora: contenido de la tarjeta. Pone la `description` del JSON (texto propio de la ubicación) y, si la ubicación es
+			// un DEPARTAMENTO de la portada, la sustituye por el resumen de la API (public/js/ev/resumen-departamento.js, que se
+			// carga después de este archivo; si no está, no pasa nada). Si la petición falla se restaura el texto original.
+			this.describir = function(location) {
+				var s = this;
+				this.desc.html(location.description);
+				if (window.ExploraResumenDepartamento) {
+					window.ExploraResumenDepartamento.aplicar({
+						contenedor: this.desc[0],
+						ubicacion: location,
+						// La altura cambia (esqueleto -> datos): position() recalcula el lugar y el max-height de la tarjeta.
+						alPintar: function() { if (s.location) s.position(); },
+						alFallar: function() { s.desc.html(location.description); if (s.location) s.position(); }
+					});
+				}
+			}
+
 			this.set = function(location) {
 				if (location) {
 					var s = this;
@@ -156,13 +173,15 @@
 					else this.imagenes.hide();
 
 					this.title.text(location.title);
-					this.desc.html(location.description);
+					this.describir(location);
 					this.content[0].scrollTop = 0;
 
 					if(location.video) this.video.attr('link-video', location.video).show();
 					else this.video.hide();
 
 					this.click.attr('id-departamento', location.id_departamento);
+					// Explora: categoría y título del lugar para que verMas() abra la pestaña/elemento de la ficha que corresponde.
+					this.click.attr({ 'data-categoria': location.category || '', 'data-lugar': location.title || '' });
 
 					if(location.imagenes || location.video || location.audio){
 						document.getElementById("opciones_multimedia").style.display = "flex";
@@ -205,7 +224,7 @@
 					else this.imagenes.hide();
 
 					this.title.text(location.title);
-					this.desc.html(location.description);
+					this.describir(location);
 
 					// Shift
 					var pinselect = $('.mapplic-pin[data-location="' + location.id + '"]');
@@ -220,6 +239,8 @@
 					});
 
 					this.click.attr('id-departamento', location.id_departamento);
+					// Explora: categoría y título del lugar para que verMas() abra la pestaña/elemento de la ficha que corresponde.
+					this.click.attr({ 'data-categoria': location.category || '', 'data-lugar': location.title || '' });
 					
 					if(location.imagenes || location.video || location.audio){
 						document.getElementById("opciones_multimedia").style.display = "flex";
@@ -246,11 +267,28 @@
 						mt = -this.el.outerHeight() - this.shift,
 						ml = -this.el.outerWidth() / 2;
 
+					// Explora: la tarjeta nunca debe salirse del mapa. Se limita el alto del contenido desplazable
+					// (.mapplic-tooltip-content) al espacio libre del lado (encima o debajo del punto) con más sitio.
+					// Se reservan 32 px para el botón «Ver mas», que sobresale por el borde inferior de la tarjeta.
+					this.content.css('max-height', '');
+					var natural = this.el.outerHeight(),
+						reservaBoton = 32,
+						arriba = margenSuperiorTapado(),
+						libreArriba = cy - this.shift - 8 - arriba,
+						libreAbajo = self.container.height() - cy - 10 - 8;
+					if (natural + reservaBoton > libreArriba && natural + reservaBoton > libreAbajo) {
+						var chrome = natural - this.content.outerHeight(),
+							libre = Math.max(libreArriba, libreAbajo);
+						this.content.css('max-height', Math.max(80, libre - chrome - reservaBoton) + 'px');
+						mt = -this.el.outerHeight() - this.shift;
+					}
+
 					if (self.o.smartip) {
 						var verticalPos = 0.5;
 
 						// Top check
-						if (Math.abs(mt) > cy) {
+						// Explora: `arriba` reserva el alto de la barra superior de la portada, que flota sobre el mapa.
+						if (Math.abs(mt) > cy - arriba) {
 							mt = 8 + 2;
 							this.el.addClass('mapplic-bottom');
 						}
@@ -697,7 +735,7 @@
 			this.update = function(scale) {
 				this.zoomin.removeClass('mapplic-disabled');
 				this.zoomout.removeClass('mapplic-disabled');
-				if (scale == self.fitscale) this.zoomout.addClass('mapplic-disabled');
+				if (scale <= escalaMinima() + 1e-9) this.zoomout.addClass('mapplic-disabled');   // Explora: mínimo real (contain en la portada)
 				else if (scale == self.o.maxscale) this.zoomin.addClass('mapplic-disabled');
 			}
 		}
@@ -747,6 +785,25 @@
 		}
 
 		// Functions
+		// Explora: dispara una sola vez `explora:mapa-listo` (CustomEvent en document) cuando el mapa del nivel inicial está
+		// dibujado: SVG insertado y su imagen embebida descargada (o fallida: no se bloquea la página por eso).
+		// `detail.cargaMs` = ms desde el inicio de la navegación. `contenedor` es el div .mapplic-map-image con el SVG.
+		var mapaAvisado = false;
+		var avisarMapaListo = function(contenedor) {
+			var emitir = function() {
+				if (mapaAvisado) return;
+				mapaAvisado = true;
+				document.dispatchEvent(new CustomEvent('explora:mapa-listo', { detail: { cargaMs: Math.round(performance.now()) } }));
+			};
+			var imagen = $('image', contenedor).first();
+			var href = imagen.attr('href') || imagen.attr('xlink:href');
+			if (!href) { emitir(); return; }
+			var sonda = new Image();   // misma URL: el navegador reutiliza la descarga que ya hizo el <image> del SVG
+			sonda.onload = sonda.onerror = emitir;
+			sonda.src = href;
+			if (sonda.complete) emitir();
+		};
+
 		var processData = function(data) {
 			self.data = data;
 			var nrlevels = 0;
@@ -842,6 +899,12 @@
 									showLocation(id, 1500);
 									e.preventDefault();
 								});
+
+								// Explora: «mapa listo». Solo para el nivel que se muestra al entrar (en la portada, Colombia): se espera a que
+								// cargue la ilustración raster que el SVG lleva dentro (<image>, colombia.webp, ~1,8 MB) y se avisa con
+								// `explora:mapa-listo` en document (lo escucha js/ev/cargando-mapa.js). El primer encuadre (resize → moveTo) ya
+								// se aplicó antes, en processData, de modo que el mapa está colocado cuando llega el aviso.
+								if (value.id === shownLevel) avisarMapaListo(this);
 							}).appendTo(layer);
 							break;
 
@@ -967,6 +1030,16 @@
 				else {
 					if (wr < hr) self.fitscale = wr;
 					else self.fitscale = hr;
+				}
+
+				// Explora (opción `alejar`, solo la portada): además del encuadre que CUBRE (fitscale, el inicial y el de «Reencuadrar»)
+				// se permite alejar hasta el encuadre «contain»: el mapa ENTERO dentro del espacio libre (sin la barra superior de
+				// píldoras ni, si está abierto, el panel «Categorías» de la izquierda). El primer cálculo parte del encuadre que cubre.
+				if (self.o.alejar) {
+					var libreAncho = self.container.width() - espacioTapadoIzquierda(),
+						libreAlto = self.container.height() - alturaBarraSuperior() - MARGEN_INFERIOR;
+					self.containscale = Math.min(libreAncho / self.contentWidth, libreAlto / self.contentHeight);
+					if (!self.alejarIniciado) { self.alejarIniciado = true; self.scale = self.fitscale; }
 				}
 
 				self.scale = normalizeScale(self.scale);
@@ -1254,8 +1327,11 @@
 			}else{
 				$.each(self.data.levels, function(index, layer) {
 					if (layer.id == id) {
+						// Explora: se pasa tooltip=true para que el cambio de capa NO cierre la tarjeta. Este temporizador
+						// (1550 ms) se dispara justo después de que el de más abajo (duration=1500) muestre la tarjeta, y con
+						// «false» switchLevel() llamaba a tooltip.hide() y la tarjeta se cerraba sola al instante.
 						setTimeout(()=>{
-							switchLevel(layer.id, false);
+							switchLevel(layer.id, true);
 						}, 1550)
 						return false;
 					}
@@ -1301,6 +1377,12 @@
 		var normalizeX = function(x) {
 			var minX = self.container.width() - self.contentWidth * self.scale;
 
+			// Explora: si el mapa (alejado) cabe en el espacio libre a la derecha del panel, queda CENTRADO ahí y no se puede arrastrar.
+			if (self.o.alejar) {
+				var izq = espacioTapadoIzquierda(), libre = self.container.width() - izq, ancho = self.contentWidth * self.scale;
+				if (ancho <= libre + 1e-6) return izq + (libre - ancho) / 2;
+			}
+
 			if (minX < 0) {
 				if (x > 0) x = 0;
 				else if (x < minX) x = minX;
@@ -1313,6 +1395,12 @@
 		var normalizeY = function(y) {
 			var minY = self.container.height() - self.contentHeight * self.scale;
 
+			// Explora: ídem en vertical, bajo la barra superior de píldoras y con un margen inferior.
+			if (self.o.alejar) {
+				var arriba = alturaBarraSuperior(), libre = self.container.height() - arriba - MARGEN_INFERIOR, alto = self.contentHeight * self.scale;
+				if (alto <= libre + 1e-6) return arriba + (libre - alto) / 2;
+			}
+
 			if (minY < 0) {
 				if (y >= 0) y = 0;
 				else if (y < minY) y = minY;
@@ -1323,7 +1411,8 @@
 		}
 
 		var normalizeScale = function(scale) {
-			if (scale < self.fitscale) scale = self.fitscale;
+			var minimo = escalaMinima();   // Explora: fitscale (cubre) o, en la portada, el encuadre «contain» si es menor
+			if (scale < minimo) scale = minimo;
 			else if (scale > self.o.maxscale) scale = self.o.maxscale;
 
 			if (self.zoombuttons) self.zoombuttons.update(scale);
@@ -1337,10 +1426,50 @@
 
 			self.scale = normalizeScale(self.fitscale * s);
 
-			self.x = normalizeX(self.container.width() * 0.5 - self.scale * self.contentWidth * x);
+			// Explora: en la portada la barra lateral (panel «Categorías») flota SOBRE el mapa a todo el ancho; el lugar se
+			// centra en el espacio que queda libre a su derecha para que ni el punto ni su tarjeta queden tapados.
+			var tapado = espacioTapadoIzquierda();
+			self.x = normalizeX(tapado + (self.container.width() - tapado) * 0.5 - self.scale * self.contentWidth * x);
 			self.y = normalizeY(self.container.height() * ry - self.scale * self.contentHeight * y);
 
 			moveTo(self.x, self.y, self.scale, duration, easing);
+		}
+
+		// Explora: ancho (px) del borde izquierdo del contenedor que tapa la barra lateral cuando está flotando sobre el
+		// mapa (position fixed/absolute) y con su lista visible. 0 en el resto de casos (barra en el flujo, plegada u oculta,
+		// o si el espacio libre sería demasiado estrecho), de modo que los mapas temáticos se comportan como siempre.
+		// Explora: px del borde superior del contenedor que tapa la barra superior de píldoras de la portada (#pv-top, flota
+		// sobre el mapa) más 20 px de aire para el botón de cierre de la tarjeta, que sobresale. 0 si no existe (mapas temáticos).
+		var margenSuperiorTapado = function() {
+			var barra = document.getElementById('pv-top');
+			if (!barra) return 0;
+			return Math.max(0, barra.getBoundingClientRect().bottom - self.container[0].getBoundingClientRect().top) + 20;
+		}
+
+		// Explora: margen libre que se deja bajo el mapa alejado (px).
+		var MARGEN_INFERIOR = 12;
+
+		// Explora: escala mínima permitida. Normal: fitscale (el mapa cubre el contenedor). Con la opción `alejar` (portada): la
+		// menor entre fitscale y el encuadre «contain» calculado en el manejador de resize (`self.containscale`).
+		var escalaMinima = function() {
+			return (self.o.alejar && self.containscale) ? Math.min(self.fitscale, self.containscale) : self.fitscale;
+		}
+
+		// Explora: px del borde superior del contenedor ocupados por la barra superior de píldoras (#pv-top) + 8 px de aire.
+		// 0 si no existe (mapas temáticos).
+		var alturaBarraSuperior = function() {
+			var barra = document.getElementById('pv-top');
+			if (!barra) return 0;
+			return Math.max(0, barra.getBoundingClientRect().bottom - self.container[0].getBoundingClientRect().top) + 8;
+		}
+
+		var espacioTapadoIzquierda = function() {
+			if (!self.sidebar || !self.sidebar.el) return 0;
+			var panel = self.sidebar.el;
+			var pos = panel.css('position');
+			if ((pos !== 'fixed' && pos !== 'absolute') || panel.hasClass('is-collapsed') || !$('.mapplic-list-container', panel).is(':visible')) return 0;
+			var tapado = panel[0].getBoundingClientRect().right - self.container[0].getBoundingClientRect().left;
+			return (tapado > 0 && self.container.width() - tapado >= 400) ? tapado : 0;
 		}
 
 		var moveTo = function(x, y, scale, d, easing) {

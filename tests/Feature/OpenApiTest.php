@@ -427,6 +427,17 @@ class OpenApiTest extends TestCase
         }
     }
 
+    /** Resumen del departamento 2: la respuesta real cumple el esquema `ResumenDepartamento` y sus claves coinciden con las documentadas. */
+    public function test_el_resumen_real_cumple_el_esquema(): void
+    {
+        $j = $this->getJson('/api/v1/departamentos/2/resumen')->assertOk()->json();
+        $esquema = $this->esquema('ResumenDepartamento');
+
+        $this->assertEqualsCanonicalizing(array_keys($esquema['properties']), array_keys($j));
+        $this->assertSame([], $this->validar($j, $esquema));
+        $this->assertLessThanOrEqual($esquema['properties']['extracto']['maxLength'], mb_strlen($j['extracto']));
+    }
+
     /** Preguntas del departamento 2: claves del quiz, de cada pregunta y de cada opción dentro de lo documentado. */
     public function test_las_preguntas_reales_cumplen_el_esquema(): void
     {

@@ -1,5 +1,6 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
+import { esperarFinTutorialAutomatico } from './helpers/tutorial.js';
 
 /**
  * Accesibilidad por teclado (Fase 17F): lo que las pruebas de PHP no pueden comprobar porque necesita un navegador real.
@@ -23,21 +24,29 @@ test('el enlace «Saltar al contenido» es el primer foco y lleva al contenido p
     expect(enfocado).toBe(true);
 });
 
-test('un role="button" visible (indicador de scroll del portal) se activa con Enter y con Espacio', async ({ page }) => {
-    // Las tarjetas `.card-juego` están dentro de un modal oculto: se prueba con el indicador, que es visible y hace scroll.
-    for (const tecla of ['Enter', ' ']) {
-        await page.goto('/juegos');
-        const indicador = page.locator('.scroll-indicator[role="button"]');
-        await indicador.focus();
-        await expect(indicador).toBeFocused();
-        const antes = await page.evaluate(() => window.scrollY);
-        await page.keyboard.press(tecla);
-        await expect.poll(() => page.evaluate(() => window.scrollY), { message: `scroll tras ${JSON.stringify(tecla)}` }).toBeGreaterThan(antes);
-    }
+test('el portal de juegos se opera con teclado: el CTA del hero lleva a #juegos con Enter y el filtro de nivel con Espacio', async ({ page }) => {
+    // Sustituye a la prueba del antiguo indicador de scroll `role="button"` (ya no existe: el hero tiene enlaces y botones nativos).
+    await page.goto('/juegos');
+    const cta = page.getByRole('link', { name: /jugar ahora/i });
+    await cta.focus();
+    await expect(cta).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#juegos$/);
+    await expect.poll(() => page.evaluate(() => {
+        const r = /** @type {HTMLElement} */ (document.getElementById('juegos')).getBoundingClientRect();
+        return r.top < window.innerHeight / 2;
+    })).toBe(true);
+
+    // Los chips son <button>: Espacio (y Enter) los activan sin ayuda de teclado.js.
+    const chip = page.getByRole('button', { name: 'Experto', exact: true });
+    await chip.focus();
+    await page.keyboard.press(' ');
+    await expect(chip).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('el menú de accesibilidad actualiza aria-expanded y se cierra con Escape devolviendo el foco', async ({ page }) => {
     await page.goto('/');
+    await esperarFinTutorialAutomatico(page);
     const boton = page.locator('#btn_menu_accesibilidad');
     await expect(boton).toHaveAttribute('aria-label', /accesibilidad/i);
     await expect(boton).toHaveAttribute('aria-expanded', 'false');
@@ -52,6 +61,7 @@ test('el menú de accesibilidad actualiza aria-expanded y se cierra con Escape d
 
 test('el foco por teclado en el botón del menú de accesibilidad es visible (no outline:none)', async ({ page }) => {
     await page.goto('/');
+    await esperarFinTutorialAutomatico(page);
     const boton = page.locator('#btn_menu_accesibilidad');
     // Una pulsación de teclado previa hace que el navegador trate el foco siguiente como «por teclado» (:focus-visible).
     await page.keyboard.press('Tab');

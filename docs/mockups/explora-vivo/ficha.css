@@ -1,0 +1,413 @@
+/* ==========================================================================
+   EXPLORA VIVO · ficha.css
+   Estilos propios de la ficha (prefijo pvf-). Solo usan tokens --ev-*.
+   No modifica components.css. Solo se anima transform y opacity.
+
+   Índice
+    1. Preferencias de accesibilidad compartidas con la portada
+    2. Fondo y barra superior
+    3. Hoja de la ficha (escritorio y móvil)
+    4. Cabecera, estados de la maqueta y pie
+    5. Contenido: héroe, datos rápidos, pestañas, texto, galería
+    6. Estados: cargando y error
+    7. Test (quiz)
+    8. Visor de imágenes
+    9. Animaciones
+   ========================================================================== */
+
+/* ==========================================================================
+   1. Preferencias de accesibilidad (las fija la portada; aquí solo se aplican)
+   ========================================================================== */
+:root[data-pv-dyslexia="1"] {
+  --ev-font-body: "Verdana", "Tahoma", "Trebuchet MS", "Segoe UI", sans-serif;
+  --ev-font-display: "Verdana", "Tahoma", "Trebuchet MS", "Segoe UI", sans-serif;
+}
+:root[data-pv-dyslexia="1"] body { letter-spacing: 0.04em; word-spacing: 0.12em; }
+:root[data-pv-contrast="1"] {
+  --ev-text-soft: var(--ev-text);
+  --ev-text-muted: var(--ev-text);
+  --ev-border: var(--ev-text);
+  --ev-glass-bg: var(--ev-surface);
+  --ev-glass-bg-strong: var(--ev-surface);
+  --ev-glass-border: var(--ev-text);
+}
+
+/* ==========================================================================
+   2. Fondo y barra superior
+   ========================================================================== */
+body.pvf-body { overflow: hidden; height: 100vh; height: 100dvh; min-height: 0; background: #CFEFF0; }
+.pvf-map { position: fixed; inset: 0; overflow: hidden; }
+.pvf-map img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: 40% 38%;
+  filter: saturate(0.75) blur(1.5px);
+}
+/* Velo que atenúa el mapa para que la ficha sea la protagonista */
+.pvf-map::after { content: ""; position: absolute; inset: 0; background: rgba(255, 248, 236, 0.42); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pvf-map::after { background: rgba(10, 18, 36, 0.62); } }
+:root[data-theme="dark"] .pvf-map::after { background: rgba(10, 18, 36, 0.62); }
+:root[data-theme="light"] .pvf-map::after { background: rgba(255, 248, 236, 0.42); }
+
+.pvf-top {
+  position: fixed;
+  z-index: var(--ev-z-sticky);
+  top: var(--ev-space-3);
+  left: var(--ev-space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-1);
+  padding: var(--ev-space-2) var(--ev-space-3);
+  border-radius: var(--ev-radius-pill);
+  animation: pvf-drop 480ms var(--ev-spring) backwards;
+}
+.pvf-top__spacer { width: var(--ev-space-2); }
+.pvf-main { position: fixed; inset: 0; display: grid; place-items: end center; padding: var(--ev-space-6); pointer-events: none; }  /* abajo al centro: el FAB del menú radial ocupa la esquina inferior izquierda */
+.pvf-reopen { pointer-events: auto; animation: pvf-rise 420ms var(--ev-spring) backwards; }
+.pvf-reopen[hidden] { display: none; }
+
+/* ==========================================================================
+   3. Hoja de la ficha
+   ========================================================================== */
+.pvf-sheet {
+  width: min(480px, calc(100vw - 2 * var(--ev-space-4)));
+  top: var(--ev-space-3);
+  bottom: var(--ev-space-3);
+  overflow: hidden;
+  will-change: transform;
+}
+.pvf-sheet.is-expanded { width: calc(100vw - 2 * var(--ev-space-4)); }
+.pvf-sheet.is-expanded .pvf-body > *,
+.pvf-sheet.is-expanded .pvf-head,
+.pvf-sheet.is-expanded .pvf-demo { max-width: 760px; margin-inline: auto; width: 100%; }
+.pvf-sheet.is-expanded .pvf-foot { justify-content: center; }
+.pvf-sheet.is-expanded .pvf-foot > * { max-width: 420px; }
+.pvf-body { padding: var(--ev-space-2) var(--ev-space-6) var(--ev-space-6); scroll-padding-top: 64px; }
+
+/* Móvil: la hoja ocupa casi toda la pantalla y su pie lleva botones en la esquina inferior; el menú radial
+   (FAB) se oculta mientras la hoja está abierta y reaparece al cerrarla. Arriba siguen «Tablero» y «Mapa». */
+@media (max-width: 720px) {
+  body:has(.pvf-sheet.is-open) .ev-radial { display: none; }
+}
+
+/* Asa: franja de 32 px de alto para agarrarla fácil (solo móvil) */
+.pvf-grab {
+  display: none;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ev-radius-xl) var(--ev-radius-xl) 0 0;
+  background: transparent;
+  touch-action: none;
+  cursor: grab;
+}
+.pvf-grab__bar { display: block; width: 44px; height: 5px; margin: 14px auto 0; border-radius: var(--ev-radius-pill); background: var(--ev-border-strong); }
+.pvf-sheet.is-dragging .pvf-grab { cursor: grabbing; }
+
+@media (max-width: 720px) {
+  .pvf-sheet {
+    top: auto;
+    bottom: 0;
+    height: 92dvh;
+    max-height: none;
+    width: auto;
+    left: 0;
+    right: 0;
+  }
+  .pvf-sheet.is-open { transform: translateY(var(--pvf-y, 0px)); }
+  .pvf-sheet.is-dragging, .pvf-sheet.is-dragging .pvf-foot { transition: none; }
+  /* En la posición parcial la parte baja de la hoja queda fuera de pantalla: el pie se
+     contrarresta con la misma transformación para seguir pegado al borde inferior,
+     y el cuerpo gana relleno para que el final del texto no quede escondido. */
+  .pvf-foot { transform: translateY(calc(var(--pvf-y, 0px) * -1)); transition: transform var(--ev-dur-slow) var(--ev-spring); background: var(--ev-surface); }
+  .pvf-body { padding-bottom: calc(var(--pvf-y, 0px) + var(--ev-space-5)); }
+  .pvf-demo__label { display: none; }
+  .pvf-grab { display: block; }
+  .pvf-sheet.is-expanded { width: auto; }
+  .pvf-body { padding-inline: var(--ev-space-4); }
+  .pvf-top { left: var(--ev-space-2); top: var(--ev-space-2); }
+  .pvf-main { padding: var(--ev-space-4); place-items: start center; padding-top: 80px; }
+}
+
+/* ==========================================================================
+   4. Cabecera, estados de la maqueta y pie
+   ========================================================================== */
+.pvf-head { align-items: center; gap: var(--ev-space-3); padding: var(--ev-space-4) var(--ev-space-3) var(--ev-space-2) var(--ev-space-5); }
+.pvf-head__thumb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--ev-radius-md);
+  background: linear-gradient(135deg, var(--ev-primary-soft), var(--ev-accent-soft));
+  border: 1px solid var(--ev-border);
+  overflow: hidden;
+}
+.pvf-head__thumb img { width: 88%; height: 88%; object-fit: contain; }
+.pvf-head__titles { flex: 1; min-width: 0; }
+.pvf-head__titles .ev-sheet__title { font-size: var(--ev-fs-h3); line-height: 1.1; }
+.pvf-head__sub { margin-top: 2px; color: var(--ev-text-soft); font-size: var(--ev-fs-small); line-height: 1.3; }
+.pvf-head__btns { flex: none; display: flex; gap: 2px; }
+#ficha-t:focus-visible { border-radius: var(--ev-radius-xs); }
+
+.pvf-top__demo { display: flex; gap: var(--ev-space-2); margin-right: var(--ev-space-1); }
+/* En escritorio los estados viven en la barra superior; en móvil, dentro de la hoja */
+.pvf-demo {
+  flex: none;
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ev-space-2);
+  margin: 0 var(--ev-space-5) var(--ev-space-2);
+  padding: var(--ev-space-1) var(--ev-space-3);
+  border: 1.5px dashed var(--ev-border-strong);
+  border-radius: var(--ev-radius-md);
+  background: var(--ev-surface-2);
+}
+.pvf-demo__label { color: var(--ev-text-soft); font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-bold); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.pvf-foot { gap: var(--ev-space-3); }
+.pvf-foot__main { flex: 1 1 auto; min-width: 0; }
+.pvf-foot .ev-btn { padding-inline: var(--ev-space-5); }
+@media (max-width: 720px) {
+  .pvf-top__demo { display: none; }
+  .pvf-demo { display: flex; }
+  .pvf-head { padding-left: var(--ev-space-4); padding-top: var(--ev-space-1); }
+  .pvf-demo { margin-inline: var(--ev-space-4); }
+  .pvf-foot { padding: var(--ev-space-3) var(--ev-space-4) var(--ev-space-3); }
+  .pvf-foot .ev-btn { padding-inline: var(--ev-space-4); }
+  .pvf-foot__share-text { display: none; }
+  #pvf-share { width: var(--ev-tap); padding: 0; flex: none; }
+}
+
+/* ==========================================================================
+   5. Contenido
+   ========================================================================== */
+.pvf-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  max-height: 140px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--ev-radius-lg);
+  background: linear-gradient(135deg, var(--ev-primary-soft), var(--ev-accent-soft));
+  border: 1px solid var(--ev-border);
+}
+.pvf-hero > img { position: absolute; inset: 0; margin: auto; width: auto; height: 92%; max-width: 90%; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(20, 33, 61, 0.22)); }
+.pvf-hero__cap { position: absolute; left: var(--ev-space-3); bottom: var(--ev-space-3); display: flex; flex-wrap: wrap; gap: var(--ev-space-2); }
+@media (max-width: 720px) { .pvf-hero { aspect-ratio: 2 / 1; max-height: 150px; } }
+
+.pvf-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ev-space-2); margin: var(--ev-space-3) 0 0; padding: 0; }
+.pvf-fact { padding: var(--ev-space-2) var(--ev-space-3); border: 1px solid var(--ev-border); border-radius: var(--ev-radius-md); background: var(--ev-surface-2); }
+.pvf-fact dt { display: flex; align-items: center; gap: var(--ev-space-2); color: var(--ev-text-soft); font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-bold); text-transform: uppercase; letter-spacing: 0.05em; }
+.pvf-fact dd { margin: 2px 0 0; font: 600 1.0625rem/1.25 var(--ev-font-display); color: var(--ev-text); }
+.pvf-note { display: flex; align-items: center; gap: var(--ev-space-1); margin-top: var(--ev-space-2); color: var(--ev-text-muted); font-size: var(--ev-fs-caption); }
+
+/* Pestañas pegajosas dentro del cuerpo con scroll */
+.pvf-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin: var(--ev-space-4) calc(var(--ev-space-6) * -1) 0;
+  padding: var(--ev-space-2) var(--ev-space-6) var(--ev-space-2);
+  background: var(--ev-surface);
+  border-bottom: 1px solid var(--ev-border);
+}
+.pvf-tabs .ev-tabs { display: flex; width: 100%; }
+/* Degradado en los bordes cuando hay más pestañas por desplazar */
+.pvf-tabs.is-more-right .ev-tabs { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.pvf-tabs.is-more-left .ev-tabs { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+.pvf-tabs.is-more-left.is-more-right .ev-tabs { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+@media (max-width: 720px) { .pvf-tabs { margin-inline: calc(var(--ev-space-4) * -1); padding-inline: var(--ev-space-4); } }
+
+/* Texto largo legible: medida ≈ 65 caracteres, interlineado generoso */
+.pvf-prose { max-width: 65ch; font-size: 1.0625rem; line-height: 1.75; color: var(--ev-text); }
+.pvf-prose > * + * { margin-top: var(--ev-space-4); }
+.pvf-prose h3 { margin-top: var(--ev-space-6); font-size: var(--ev-fs-h4); color: var(--ev-primary-text); }
+.pvf-prose h3:first-child { margin-top: 0; }
+.pvf-prose p { color: var(--ev-text-soft); }
+.pvf-prose ul, .pvf-prose ol { padding-left: 1.25em; color: var(--ev-text-soft); }
+.pvf-prose li + li { margin-top: var(--ev-space-2); }
+.pvf-prose li::marker { color: var(--ev-primary-bright); font-weight: var(--ev-fw-bold); }
+.pvf-prose strong { color: var(--ev-text); }
+.pvf-quote {
+  position: relative;
+  padding: var(--ev-space-4) var(--ev-space-5) var(--ev-space-4) var(--ev-space-6);
+  border-left: 6px solid var(--ev-accent);
+  border-radius: 0 var(--ev-radius-md) var(--ev-radius-md) 0;
+  background: var(--ev-accent-soft);
+}
+.pvf-quote p { color: var(--ev-text); font: 500 1.25rem/1.4 var(--ev-font-display); }
+.pvf-quote footer { margin-top: var(--ev-space-2); color: var(--ev-accent-text); font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-bold); }
+.pvf-steps { list-style: none; padding: 0 !important; counter-reset: paso; }
+.pvf-steps li { position: relative; display: grid; gap: 2px; padding: var(--ev-space-3) var(--ev-space-4) var(--ev-space-3) 3.25rem; border: 1px solid var(--ev-border); border-radius: var(--ev-radius-md); background: var(--ev-surface-2); counter-increment: paso; }
+.pvf-steps li::before { content: counter(paso); position: absolute; left: var(--ev-space-3); top: 50%; display: grid; place-items: center; width: 32px; height: 32px; margin-top: -16px; border-radius: 50%; background: var(--ev-primary); color: var(--ev-on-primary); font: 600 1rem/1 var(--ev-font-display); }
+.pvf-steps span { color: var(--ev-text-soft); font-size: var(--ev-fs-small); line-height: 1.5; }
+
+.pvf-gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--ev-space-2); margin: 0; padding: 0 !important; list-style: none; }
+.pvf-gallery li { margin: 0 !important; }
+.pvf-thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: var(--ev-space-1);
+  overflow: hidden;
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  background: linear-gradient(135deg, var(--ev-primary-soft), var(--ev-accent-soft));
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.pvf-thumb img { width: 100%; height: 100%; object-fit: contain; }
+@media (hover: hover) { .pvf-thumb:hover { transform: translateY(-3px) scale(1.03); } }
+.pvf-thumb:active { transform: scale(0.96); }
+
+/* ==========================================================================
+   6. Estados: cargando y error
+   ========================================================================== */
+.pvf-skel { display: flex; flex-direction: column; gap: var(--ev-space-3); }
+.pvf-skel__facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ev-space-2); }
+.pvf-skel__facts .ev-skeleton { height: 64px; border-radius: var(--ev-radius-md); }
+.pvf-skel .ev-skeleton--media { aspect-ratio: 16 / 8; }
+.pvf-error { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-3); padding: var(--ev-space-8) var(--ev-space-4); text-align: center; color: var(--ev-text-soft); }
+.pvf-error[hidden], .pvf-skel[hidden] { display: none; }
+.pvf-error__icon { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; background: var(--ev-accent-soft); color: var(--ev-accent-text); animation: pvf-pop 520ms var(--ev-spring) backwards; }
+.pvf-error__title { color: var(--ev-text); font: 600 var(--ev-fs-h3)/1.2 var(--ev-font-display); }
+.pvf-error p { max-width: 36ch; }
+
+/* ==========================================================================
+   7. Test (quiz)
+   ========================================================================== */
+.pvf-quiz { display: flex; flex-direction: column; gap: var(--ev-space-4); }
+.pvf-quiz__title { font: 600 var(--ev-fs-h4)/1.25 var(--ev-font-display); }
+.pvf-quiz__meta { display: flex; align-items: center; justify-content: space-between; gap: var(--ev-space-3); margin-bottom: var(--ev-space-2); font-weight: var(--ev-fw-bold); color: var(--ev-text-soft); }
+.pvf-q { display: flex; flex-direction: column; gap: var(--ev-space-4); }
+.pvf-q.is-in { animation: pvf-rise 380ms var(--ev-spring) backwards; }
+.pvf-q__text { font: 600 var(--ev-fs-h4)/1.3 var(--ev-font-display); color: var(--ev-text); letter-spacing: 0; }
+.pvf-q__text:focus-visible { border-radius: var(--ev-radius-xs); }
+.pvf-opts { display: flex; flex-direction: column; gap: var(--ev-space-3); }
+.pvf-opts[data-kind="tf"] { flex-direction: row; }
+.pvf-opts[data-kind="tf"] .pvf-opt { flex: 1; }
+
+/* Botón de opción grande: neutro · hover · seleccionada · correcta · incorrecta */
+.pvf-opt {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-3);
+  width: 100%;
+  min-height: 60px;
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-md);
+  background: var(--ev-surface);
+  color: var(--ev-text);
+  font: 700 1.0625rem/1.3 var(--ev-font-body);
+  text-align: left;
+  box-shadow: 0 3px 0 var(--ev-border);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.pvf-opt::before { /* capa de estado: se anima su opacidad */
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ev-primary-soft);
+  opacity: 0;
+  transition: opacity var(--ev-dur-fast) var(--ev-ease-out);
+}
+@media (hover: hover) {
+  .pvf-opt:hover:not([aria-disabled="true"]) { transform: translateY(-2px); border-color: var(--ev-primary-text); }
+  .pvf-opt:hover:not([aria-disabled="true"])::before { opacity: 1; }
+}
+.pvf-opt:active:not([aria-disabled="true"]) { transform: translateY(2px) scale(0.985); box-shadow: 0 1px 0 var(--ev-border); }
+.pvf-opt[aria-disabled="true"] { cursor: default; }
+.pvf-opt__key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-xs);
+  background: var(--ev-surface-2);
+  color: var(--ev-text-soft);
+  font: 600 0.9375rem/1 var(--ev-font-display);
+}
+.pvf-opt__text { flex: 1; min-width: 0; }
+.pvf-opt__mark { flex: none; display: none; }
+.pvf-opt__mark .ev-icon { width: 1.75em; height: 1.75em; }
+/* Seleccionada (la que eligió la persona): borde grueso y etiqueta «Tu respuesta» */
+.pvf-opt.is-selected { border-width: 3px; padding: calc(var(--ev-space-3) - 1px) calc(var(--ev-space-4) - 1px); }
+.pvf-opt.is-selected .pvf-opt__text::after { content: " · tu respuesta"; font-weight: var(--ev-fw-medium); font-size: var(--ev-fs-small); color: var(--ev-text-soft); }
+.pvf-opts[data-kind="tf"] .pvf-opt.is-selected .pvf-opt__text::after { content: none; }
+/* Correcta: color + icono de verificación */
+.pvf-opt.is-correct { border-color: var(--ev-success-text); background: var(--ev-success-soft); box-shadow: 0 3px 0 var(--ev-success-edge); }
+.pvf-opt.is-correct .pvf-opt__key { background: var(--ev-success); border-color: var(--ev-success); color: var(--ev-on-success); }
+.pvf-opt.is-correct .pvf-opt__mark { display: block; color: var(--ev-success-text); animation: pvf-pop 420ms var(--ev-spring) backwards; }
+/* Incorrecta: color + icono de equis */
+.pvf-opt.is-wrong { border-color: var(--ev-danger-text); background: var(--ev-danger-soft); box-shadow: 0 3px 0 var(--ev-danger-edge); }
+.pvf-opt.is-wrong .pvf-opt__key { background: var(--ev-danger); border-color: var(--ev-danger); color: var(--ev-on-danger); }
+.pvf-opt.is-wrong .pvf-opt__mark { display: block; color: var(--ev-danger-text); animation: pvf-pop 420ms var(--ev-spring) backwards; }
+.pvf-opt.is-shake { animation: pvf-shake 420ms var(--ev-ease-in-out); }
+/* Las demás opciones se apagan un poco al responder */
+.pvf-opts.is-answered .pvf-opt:not(.is-correct):not(.is-wrong) { opacity: 0.6; box-shadow: none; }
+
+.pvf-q__explain { display: flex; gap: var(--ev-space-3); padding: var(--ev-space-3) var(--ev-space-4); border-radius: var(--ev-radius-md); border: 1.5px solid var(--ev-border-strong); background: var(--ev-surface-2); color: var(--ev-text); font-size: var(--ev-fs-small); line-height: 1.55; animation: pvf-rise 320ms var(--ev-spring) backwards; }
+.pvf-q__explain[hidden] { display: none; }
+.pvf-q__explain.is-correct { border-color: var(--ev-success-text); background: var(--ev-success-soft); }
+.pvf-q__explain.is-wrong { border-color: var(--ev-danger-text); background: var(--ev-danger-soft); }
+.pvf-q__explain.is-correct strong { color: var(--ev-success-text); }
+.pvf-q__explain.is-wrong strong { color: var(--ev-danger-text); }
+.pvf-q__next { display: flex; align-items: center; justify-content: space-between; gap: var(--ev-space-3); min-height: var(--ev-tap); }
+.pvf-q__hint { color: var(--ev-text-muted); font-size: var(--ev-fs-caption); }
+.pvf-q__next .ev-btn { margin-left: auto; }
+@media (hover: none) { .pvf-q__hint { display: none; } }
+
+/* Resultados */
+.pvf-result { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-3); padding: var(--ev-space-6) var(--ev-space-4); text-align: center; border: 1px solid var(--ev-border); border-radius: var(--ev-radius-lg); background: var(--ev-surface-2); }
+.pvf-result[hidden] { display: none; }
+.pvf-result:not([hidden]) { animation: pvf-rise 420ms var(--ev-spring) backwards; }
+.pvf-stars { display: flex; gap: var(--ev-space-1); }
+.pvf-star { width: 48px; height: 48px; fill: none; stroke: var(--ev-border-strong); stroke-width: 1.6; stroke-linejoin: round; }
+.pvf-star.is-on { fill: var(--ev-accent); stroke: var(--ev-accent-edge); stroke-width: 1.4; animation: pvf-star 520ms var(--ev-spring) backwards; animation-delay: calc(var(--i, 0) * 130ms + 150ms); }
+.pvf-result__title { font: 600 var(--ev-fs-h3)/1.2 var(--ev-font-display); }
+.pvf-result__title:focus-visible { border-radius: var(--ev-radius-xs); }
+.pvf-result__text { color: var(--ev-text-soft); }
+.pvf-result__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ev-space-3); margin-top: var(--ev-space-2); }
+
+/* ==========================================================================
+   8. Visor de imágenes
+   ========================================================================== */
+.pvf-lightbox { width: min(720px, calc(100vw - 2 * var(--ev-space-4))); }
+.pvf-lb { padding-top: 0; }
+.pvf-lb__fig { display: grid; gap: var(--ev-space-2); justify-items: center; text-align: center; }
+.pvf-lb__fig img { width: 100%; max-height: min(56dvh, 480px); object-fit: contain; border-radius: var(--ev-radius-md); background: linear-gradient(135deg, var(--ev-primary-soft), var(--ev-accent-soft)); }
+.pvf-lb__nav { justify-content: space-between; align-items: center; }
+@media (max-width: 420px) { .pvf-lb__nav .ev-btn { padding-inline: var(--ev-space-4); } }
+
+/* ==========================================================================
+   9. Animaciones (solo transform y opacity)
+   ========================================================================== */
+@keyframes pvf-drop { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pvf-rise { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes pvf-pop { from { opacity: 0; transform: scale(0.4); } to { opacity: 1; transform: scale(1); } }
+@keyframes pvf-star { from { opacity: 0; transform: scale(0.2) rotate(-40deg); } to { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes pvf-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}

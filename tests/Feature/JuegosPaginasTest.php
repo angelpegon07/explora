@@ -175,9 +175,9 @@ class JuegosPaginasTest extends TestCase
             $this->assertStringContainsString(url("/juegos/juegos/$slug/"), $html, $slug);
             $this->assertStringNotContainsString("/juegos/juegos/$slug/index.html", $html, $slug);
         }
-        // 5 enlaces <a href> y 2 onclick (arrastra y completa).
-        $this->assertSame(5, preg_match_all('#<a href="[^"]*/juegos/juegos/[a-z_-]+/"#', $html));
-        $this->assertSame(2, preg_match_all("#location\\.href = '[^']*/juegos/juegos/[a-z_-]+/'#", $html));
+        // Siete tarjetas, una por juego, cada una un enlace directo (ya no hay modal con «location.href» para dos de ellos).
+        $this->assertSame(7, preg_match_all('#<a class="ev-card [^"]*" href="[^"]*/juegos/juegos/[a-z_-]+/"#', $html));
+        $this->assertStringNotContainsString('location.href', $html);
     }
 
     /**

@@ -25,7 +25,6 @@
     <link rel="stylesheet" href="{{ asset_v('bootstrap/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset_v('vendor/fontawesome/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset_v('css/chat.css') }}">
-    <link rel="stylesheet" href="{{ asset_v('mapplic/menu.css') }}">
     <link rel="stylesheet" href="{{ asset_v('mapplic/quiz.css') }}">
     <link rel="stylesheet" href="{{ asset_v('vendor/sweetalert2/sweetalert2.min.css') }}">
     <script src="{{ asset_v('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>

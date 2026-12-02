@@ -165,4 +165,28 @@ class AccesibilidadBasicaTest extends TestCase
         // El layout base lo carga en todas las páginas.
         $this->assertStringContainsString('css/accesibilidad.css', $this->html('/'));
     }
+
+    /**
+     * Portal de juegos rediseñado: un solo `<h1>`, un solo `<main>` que es el destino del enlace de salto, ilustraciones
+     * decorativas con `alt` vacío (sin el viejo «Banderas» repetido), pestañas y filtro con los roles/estados ARIA
+     * correctos y una región `role="status"` para anunciar el filtro.
+     */
+    public function test_el_portal_tiene_estructura_accesible(): void
+    {
+        $html = $this->html('/juegos');
+
+        $this->assertSame(1, preg_match_all('/<h1\b/', $html), 'Debe haber un único <h1>');
+        $this->assertSame(1, preg_match_all('/<main\b/', $html), 'Debe haber un único <main>');
+        $this->assertMatchesRegularExpression('/<main id="contenido-principal" tabindex="-1">/', $html);
+        $this->assertStringNotContainsString('alt="Banderas"', $html);
+        $this->assertMatchesRegularExpression('/<img class="jv-media__bg"[^>]*\salt=""/', $html);
+
+        $this->assertStringContainsString('role="tablist"', $html);
+        $this->assertSame(7, preg_match_all('/role="tab"/', $html));
+        $this->assertSame(7, preg_match_all('/role="tabpanel"/', $html));
+        $this->assertMatchesRegularExpression('/id="filtro-nivel"[^>]*data-ev-single/', $html);
+        $this->assertMatchesRegularExpression('/id="filtro-estado" role="status" aria-live="polite"/', $html);
+        $this->assertSame(1, preg_match_all('/aria-current="page"/', $html), 'Solo «Juegos» es la página actual del menú radial');
+        $this->assertDoesNotMatchRegularExpression('/\sonclick=|\sonsubmit=/', $html, 'Sin manejadores en línea (CSP)');
+    }
 }

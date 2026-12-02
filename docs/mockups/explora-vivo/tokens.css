@@ -1,0 +1,563 @@
+/* ==========================================================================
+   EXPLORA VIVO · tokens.css
+   Contrato de diseño: color, tipografía, forma, profundidad, movimiento.
+   Todo lo demás (components.css y las maquetas) usa SOLO estas variables.
+
+   Modos: claro por defecto; oscuro con prefers-color-scheme y con
+   <html data-theme="dark"> (manual). <html data-theme="light"> fuerza claro.
+
+   RAZONES DE CONTRASTE (WCAG 2.x, calculadas con script; mínimos: 4.5:1 texto
+   normal, 3:1 texto grande y componentes de UI). Par → razón.
+   --- CLARO ---
+   Texto sobre fondo                                    #14213D / #FFF8EC            15.13:1  (min 4.5)
+   Texto sobre superficie                               #14213D / #FFFFFF            15.97:1  (min 4.5)
+   Texto suave sobre superficie                         #3E4A66 / #FFFFFF             8.84:1  (min 4.5)
+   Texto atenuado sobre fondo                           #5A6580 / #FFF8EC             5.51:1  (min 4.5)
+   Texto atenuado sobre superficie                      #5A6580 / #FFFFFF             5.82:1  (min 4.5)
+   Botón primario (texto/fondo)                         #FFFFFF / #0A7F72             4.89:1  (min 4.5)
+   Enlace/texto Selva sobre superficie                  #09665C / #FFFFFF             6.85:1  (min 4.5)
+   Texto Selva sobre primary-soft                       #09665C / #E6F7F4             6.19:1  (min 4.5)
+   Botón Sol (texto/fondo)                              #14213D / #FFC83D            10.33:1  (min 4.5)
+   Texto Sol-oscuro sobre accent-soft                   #7A5600 / #FFF1C9             5.91:1  (min 4.5)
+   Botón Mar (texto/fondo)                              #FFFFFF / #1F66BD             5.69:1  (min 4.5)
+   Enlace Mar sobre superficie                          #1F66BD / #FFFFFF             5.69:1  (min 4.5)
+   Enlace Mar sobre fondo                               #1F66BD / #FFF8EC             5.38:1  (min 4.5)
+   Texto Mar sobre info-soft                            #1F66BD / #E3EFFC             4.88:1  (min 4.5)
+   Botón Coral (texto/fondo)                            #FFFFFF / #C2412E             5.14:1  (min 4.5)
+   Texto Coral sobre superficie                         #B33A28 / #FFFFFF             5.91:1  (min 4.5)
+   Texto Coral sobre danger-soft                        #B33A28 / #FDE8E4             5.02:1  (min 4.5)
+   Botón Éxito (texto/fondo)                            #FFFFFF / #1B7F48             5.03:1  (min 4.5)
+   Texto Éxito sobre superficie                         #176F3E / #FFFFFF             6.21:1  (min 4.5)
+   Texto Éxito sobre success-soft                       #176F3E / #DFF5E8             5.43:1  (min 4.5)
+   UI: borde de campo sobre superficie                  #7C8AA5 / #FFFFFF             3.48:1  (min 3)
+   UI: borde de campo sobre fondo                       #7C8AA5 / #FFF8EC             3.30:1  (min 3)
+   UI: anillo de foco sobre fondo                       #FFC83D / #FFF8EC             1.46:1  (min 1)
+   UI: borde exterior del foco sobre fondo              #14213D / #FFF8EC            15.13:1  (min 3)
+   UI: Selva brillante sobre superficie                 #0E9F8E / #FFFFFF             3.30:1  (min 3)
+   UI: Mar brillante sobre superficie                   #2B7FDB / #FFFFFF             4.07:1  (min 3)
+   UI: Coral brillante sobre superficie                 #F0624D / #FFFFFF             3.20:1  (min 3)
+   UI: Éxito brillante sobre superficie                 #2FB36B / #FFFFFF             2.70:1  (min 2.5)
+   Chip activo: texto sobre fondo (peor de 11)          #FFFFFF / texto de categoría  5.89:1  (min 4.5)
+   Categoría 1: texto/fondo suave Departamentos         #4956BC / #E8E9FB             5.23:1  (min 4.5)
+   Categoría 2: texto/fondo suave Etnias                #88553A / #F3E9E3             5.16:1  (min 4.5)
+   Categoría 3: texto/fondo suave Sitios de interés     #0C6B8D / #DDF0F5             5.10:1  (min 4.5)
+   Categoría 4: texto/fondo suave Gastronomía           #A53D3F / #FAE5E4             5.21:1  (min 4.5)
+   Categoría 5: texto/fondo suave Festividades          #A03785 / #F7E4F1             5.13:1  (min 4.5)
+   Categoría 6: texto/fondo suave Música y danza        #7647BE / #EFE6FA             5.09:1  (min 4.5)
+   Categoría 7: texto/fondo suave Personajes célebres   #776027 / #F5EEDF             5.21:1  (min 4.5)
+   Categoría 8: texto/fondo suave Artesanías            #8D5429 / #FCECDF             5.30:1  (min 4.5)
+   Categoría 9: texto/fondo suave Fauna                 #426D2A / #E8F1E0             5.24:1  (min 4.5)
+   Categoría 10: texto/fondo suave Flora                #1C724E / #E0F1E7             5.02:1  (min 4.5)
+   Categoría 11: texto/fondo suave Economía             #386296 / #E4EBF3             5.21:1  (min 4.5)
+   --- OSCURO ---
+   Texto sobre fondo                                    #F4F1E8 / #0F1A2E            15.40:1  (min 4.5)
+   Texto sobre superficie                               #F4F1E8 / #182540            13.50:1  (min 4.5)
+   Texto suave sobre superficie                         #D3D8E6 / #182540            10.70:1  (min 4.5)
+   Texto atenuado sobre fondo                           #A9B4CC / #0F1A2E             8.35:1  (min 4.5)
+   Texto atenuado sobre superficie                      #A9B4CC / #182540             7.32:1  (min 4.5)
+   Botón primario (texto/fondo)                         #0F1A2E / #26AE9D             6.31:1  (min 4.5)
+   Enlace/texto Selva sobre superficie                  #55C3B5 / #182540             7.16:1  (min 4.5)
+   Texto Selva sobre primary-soft                       #55C3B5 / #16394A             5.74:1  (min 4.5)
+   Botón Sol (texto/fondo)                              #14213D / #FFC83D            10.33:1  (min 4.5)
+   Texto Sol-oscuro sobre accent-soft                   #FFD76E / #4A4128             7.31:1  (min 4.5)
+   Botón Mar (texto/fondo)                              #0F1A2E / #7DB8FF             8.42:1  (min 4.5)
+   Enlace Mar sobre superficie                          #7DB8FF / #182540             7.38:1  (min 4.5)
+   Enlace Mar sobre fondo                               #7DB8FF / #0F1A2E             8.42:1  (min 4.5)
+   Texto Mar sobre info-soft                            #7DB8FF / #1B3560             5.90:1  (min 4.5)
+   Botón Coral (texto/fondo)                            #14213D / #FF8A78             6.97:1  (min 4.5)
+   Texto Coral sobre superficie                         #FF8A78 / #182540             6.65:1  (min 4.5)
+   Texto Coral sobre danger-soft                        #FF8A78 / #4B2A3A             5.41:1  (min 4.5)
+   Botón Éxito (texto/fondo)                            #14213D / #4CCB82             7.74:1  (min 4.5)
+   Texto Éxito sobre superficie                         #5CD68F / #182540             8.33:1  (min 4.5)
+   Texto Éxito sobre success-soft                       #5CD68F / #1B4540             5.82:1  (min 4.5)
+   UI: borde de campo sobre superficie                  #7F90B5 / #182540             4.76:1  (min 3)
+   UI: borde de campo sobre fondo                       #7F90B5 / #0F1A2E             5.43:1  (min 3)
+   UI: anillo de foco sobre fondo                       #7DB8FF / #0F1A2E             8.42:1  (min 3)
+   UI: borde exterior del foco sobre fondo              #7DB8FF / #0F1A2E             8.42:1  (min 3)
+   UI: Selva brillante sobre superficie                 #26AE9D / #182540             5.53:1  (min 3)
+   UI: Mar brillante sobre superficie                   #5AA2F5 / #182540             5.75:1  (min 3)
+   UI: Coral brillante sobre superficie                 #FF8A78 / #182540             6.65:1  (min 3)
+   UI: Éxito brillante sobre superficie                 #4CCB82 / #182540             7.38:1  (min 3)
+   Chip activo: texto sobre fondo (peor de 11)          #0F1A2E / texto de categoría  8.27:1  (min 4.5)
+   Categoría 1: texto/fondo suave Departamentos         #AFB6F0 / #2A376D             5.77:1  (min 4.5)
+   Categoría 2: texto/fondo suave Etnias                #D3B09B / #40373E             5.70:1  (min 4.5)
+   Categoría 3: texto/fondo suave Sitios de interés     #83C8DB / #144462             5.53:1  (min 4.5)
+   Categoría 4: texto/fondo suave Gastronomía           #EBA29E / #4E2F40             5.65:1  (min 4.5)
+   Categoría 5: texto/fondo suave Festividades          #E29ECB / #492C59             5.59:1  (min 4.5)
+   Categoría 6: texto/fondo suave Música y danza        #C8ABEC / #38316B             5.77:1  (min 4.5)
+   Categoría 7: texto/fondo suave Personajes célebres   #D8BF83 / #454135             5.68:1  (min 4.5)
+   Categoría 8: texto/fondo suave Artesanías            #F1B37D / #523D36             5.52:1  (min 4.5)
+   Categoría 9: texto/fondo suave Fauna                 #A9CB86 / #2C4737             5.61:1  (min 4.5)
+   Categoría 10: texto/fondo suave Flora                #8DCEA9 / #1A4746             5.67:1  (min 4.5)
+   Categoría 11: texto/fondo suave Economía             #9EB7D3 / #233A5D             5.54:1  (min 4.5)
+   Nota: el anillo de foco claro (Sol #FFC83D) solo da 1.46:1 sobre crema; por eso lleva
+   un filete exterior de tinta (15.1:1) y un hueco interior: el conjunto cumple ≥3:1.
+   En categorías: texto sobre fondo suave ≥5.0:1 (claro) y ≥5.5:1 (oscuro); borde/icono ≥3:1.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Valores fijos (no cambian con el tema): paleta cruda y escalas
+   -------------------------------------------------------------------------- */
+:root {
+  /* Selva (primario, teal-verde) — escala 50-900 */
+  --ev-selva-50:  #E6F7F4;
+  --ev-selva-100: #C2EBE4;
+  --ev-selva-200: #8FD9CE;
+  --ev-selva-300: #55C3B5;
+  --ev-selva-400: #26AE9D;
+  --ev-selva-500: #0E9F8E; /* color de marca; decorativo/íconos grandes */
+  --ev-selva-600: #0A7F72; /* fondo de botón con texto blanco (4.89:1) */
+  --ev-selva-700: #09665C;
+  --ev-selva-800: #0A4F48;
+  --ev-selva-900: #0A3A36;
+
+  /* Sol (acento, amarillo bandera) */
+  --ev-sol-100: #FFF1C9;
+  --ev-sol-300: #FFE08A;
+  --ev-sol-500: #FFC83D;
+  --ev-sol-600: #D9A21A;
+  --ev-sol-800: #7A5600;
+
+  /* Mar (información/enlaces, azul) */
+  --ev-mar-100: #E3EFFC;
+  --ev-mar-300: #7DB8FF;
+  --ev-mar-500: #2B7FDB;
+  --ev-mar-600: #1F66BD;
+  --ev-mar-700: #174E94;
+
+  /* Coral (error/peligro/«incorrecto») */
+  --ev-coral-100: #FDE8E4;
+  --ev-coral-300: #FF8A78;
+  --ev-coral-500: #F0624D;
+  --ev-coral-600: #C2412E;
+  --ev-coral-700: #9E3322;
+
+  /* Selva-éxito (acierto) */
+  --ev-exito-100: #DFF5E8;
+  --ev-exito-300: #4CCB82;
+  --ev-exito-500: #2FB36B;
+  --ev-exito-600: #1B7F48;
+  --ev-exito-700: #146036;
+
+  /* Tinta marino y cremas */
+  --ev-tinta-900: #14213D;
+  --ev-tinta-700: #3E4A66;
+  --ev-tinta-500: #5A6580;
+  --ev-crema-50:  #FFF8EC;
+  --ev-crema-100: #FBEFD9;
+
+  /* Medallas del ranking */
+  --ev-oro:    #FFC83D;
+  --ev-plata:  #C9D2E0;
+  --ev-bronce: #E0A06A;
+
+  /* ---------- Tipografía ---------- */
+  --ev-font-display: "Fredoka", "Nunito", ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --ev-font-body: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  /* Escala fluida (≈ 360 px → 1280 px). Cuerpo mínimo 16 px. */
+  --ev-fs-display: clamp(2.5rem, 1.55rem + 4.2vw, 4.5rem);
+  --ev-fs-h1: clamp(2rem, 1.5rem + 2.2vw, 3rem);
+  --ev-fs-h2: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+  --ev-fs-h3: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+  --ev-fs-h4: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+  --ev-fs-body: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --ev-fs-small: 0.875rem;
+  --ev-fs-caption: 0.8125rem;
+
+  --ev-lh-tight: 1.15;
+  --ev-lh-heading: 1.25;
+  --ev-lh-body: 1.65;
+  --ev-fw-regular: 400;
+  --ev-fw-medium: 600;
+  --ev-fw-bold: 800;
+
+  /* ---------- Radios ---------- */
+  --ev-radius-xs: 8px;
+  --ev-radius-sm: 12px;
+  --ev-radius-md: 16px;
+  --ev-radius-lg: 24px;
+  --ev-radius-xl: 32px;
+  --ev-radius-pill: 999px;
+
+  /* ---------- Espaciado (base 4 px) ---------- */
+  --ev-space-1: 4px;
+  --ev-space-2: 8px;
+  --ev-space-3: 12px;
+  --ev-space-4: 16px;
+  --ev-space-5: 20px;
+  --ev-space-6: 24px;
+  --ev-space-7: 32px;
+  --ev-space-8: 40px;
+  --ev-space-9: 48px;
+  --ev-space-10: 64px;
+  --ev-space-11: 80px;
+  --ev-space-12: 96px;
+
+  --ev-gutter: clamp(16px, 4vw, 32px); /* margen lateral de página (≥16 px) */
+  --ev-container: 1200px;
+  --ev-tap: 44px;                       /* área táctil mínima */
+
+  /* ---------- Movimiento ---------- */
+  --ev-dur-fast: 120ms;
+  --ev-dur-base: 200ms;
+  --ev-dur-slow: 320ms;
+  --ev-dur-slower: 480ms;
+  --ev-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ev-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ev-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* rebote suave */
+
+  /* ---------- Capas (z-index) ---------- */
+  --ev-z-base: 0;
+  --ev-z-raised: 10;
+  --ev-z-sticky: 100;
+  --ev-z-dock: 200;
+  --ev-z-sheet: 300;
+  --ev-z-dialog: 400;
+  --ev-z-toast: 500;
+  --ev-z-tooltip: 600;
+
+  /* ---------- Vidrio ---------- */
+  --ev-glass-blur: 16px;
+  --ev-glass-saturate: 1.4;
+
+  color-scheme: light;
+}
+
+/* --------------------------------------------------------------------------
+   2. Color semántico — MODO CLARO (por defecto)
+   -------------------------------------------------------------------------- */
+:root {
+  --ev-bg: #FFF8EC;
+  --ev-bg-2: #FBEFD9;
+  --ev-surface: #FFFFFF;
+  --ev-surface-2: #FBF4E6;
+  --ev-text: #14213D;
+  --ev-text-soft: #3E4A66;
+  --ev-text-muted: #5A6580;
+  --ev-border: #E6DCC8;
+  --ev-border-strong: #7C8AA5;
+  --ev-primary: #0A7F72;
+  --ev-primary-edge: #09665C;
+  --ev-on-primary: #FFFFFF;
+  --ev-primary-text: #09665C;
+  --ev-primary-soft: #E6F7F4;
+  --ev-primary-bright: #0E9F8E;
+  --ev-accent: #FFC83D;
+  --ev-accent-edge: #D9A21A;
+  --ev-on-accent: #14213D;
+  --ev-accent-soft: #FFF1C9;
+  --ev-accent-text: #7A5600;
+  --ev-info: #1F66BD;
+  --ev-info-edge: #174E94;
+  --ev-on-info: #FFFFFF;
+  --ev-info-text: #1F66BD;
+  --ev-info-soft: #E3EFFC;
+  --ev-info-bright: #2B7FDB;
+  --ev-danger: #C2412E;
+  --ev-danger-edge: #9E3322;
+  --ev-on-danger: #FFFFFF;
+  --ev-danger-text: #B33A28;
+  --ev-danger-soft: #FDE8E4;
+  --ev-danger-bright: #F0624D;
+  --ev-success: #1B7F48;
+  --ev-success-edge: #146036;
+  --ev-on-success: #FFFFFF;
+  --ev-success-text: #176F3E;
+  --ev-success-soft: #DFF5E8;
+  --ev-success-bright: #2FB36B;
+  --ev-focus: #FFC83D;
+  --ev-focus-edge: #14213D;
+  --ev-focus-gap: #FFF8EC;
+  --ev-cat-on: #FFFFFF;
+  --ev-cat-1-soft: #E8E9FB; --ev-cat-1-strong: #5865E0; --ev-cat-1-text: #4956BC; /* Departamentos */
+  --ev-cat-2-soft: #F3E9E3; --ev-cat-2-strong: #A8643A; --ev-cat-2-text: #88553A; /* Etnias */
+  --ev-cat-3-soft: #DDF0F5; --ev-cat-3-strong: #0A93B8; --ev-cat-3-text: #0C6B8D; /* Sitios de interés */
+  --ev-cat-4-soft: #FAE5E4; --ev-cat-4-strong: #D9473F; --ev-cat-4-text: #A53D3F; /* Gastronomía */
+  --ev-cat-5-soft: #F7E4F1; --ev-cat-5-strong: #C73E9A; --ev-cat-5-text: #A03785; /* Festividades */
+  --ev-cat-6-soft: #EFE6FA; --ev-cat-6-strong: #8A4FD8; --ev-cat-6-text: #7647BE; /* Música y danza */
+  --ev-cat-7-soft: #F5EEDF; --ev-cat-7-strong: #AD821C; --ev-cat-7-text: #776027; /* Personajes célebres */
+  --ev-cat-8-soft: #FCECDF; --ev-cat-8-strong: #CF6F20; --ev-cat-8-text: #8D5429; /* Artesanías */
+  --ev-cat-9-soft: #E8F1E0; --ev-cat-9-strong: #5A9621; --ev-cat-9-text: #426D2A; /* Fauna */
+  --ev-cat-10-soft: #E0F1E7; --ev-cat-10-strong: #1E9654; --ev-cat-10-text: #1C724E; /* Flora */
+  --ev-cat-11-soft: #E4EBF3; --ev-cat-11-strong: #3F6FA8; --ev-cat-11-text: #386296; /* Economía */
+  --ev-shadow-sm: 0 1px 2px rgba(20,33,61,.08), 0 2px 6px rgba(20,33,61,.06);
+  --ev-shadow-md: 0 4px 12px rgba(20,33,61,.10), 0 10px 24px rgba(20,33,61,.08);
+  --ev-shadow-lg: 0 12px 28px rgba(20,33,61,.14), 0 28px 56px rgba(20,33,61,.12);
+  --ev-shadow-glow: 0 8px 24px rgba(14,159,142,.38);
+  --ev-glass-bg: rgba(255,255,255,.68);
+  --ev-glass-bg-strong: rgba(255,255,255,.86);
+  --ev-glass-border: rgba(255,255,255,.7);
+  --ev-glass-shadow: 0 8px 32px rgba(20,33,61,.16);
+  --ev-scrim: rgba(20,33,61,.5);
+  --ev-tint-hover: rgba(20,33,61,.07);
+  --ev-tint-press: rgba(20,33,61,.14);
+  --ev-tint-solid: rgba(0,0,0,.12);
+}
+
+/* --------------------------------------------------------------------------
+   3. MODO OSCURO — automático (si el usuario no forzó claro)…
+   -------------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ev-bg: #0F1A2E;
+    --ev-bg-2: #0B1424;
+    --ev-surface: #182540;
+    --ev-surface-2: #1F2F52;
+    --ev-text: #F4F1E8;
+    --ev-text-soft: #D3D8E6;
+    --ev-text-muted: #A9B4CC;
+    --ev-border: #2C3D63;
+    --ev-border-strong: #7F90B5;
+    --ev-primary: #26AE9D;
+    --ev-primary-edge: #0E8577;
+    --ev-on-primary: #0F1A2E;
+    --ev-primary-text: #55C3B5;
+    --ev-primary-soft: #16394A;
+    --ev-primary-bright: #26AE9D;
+    --ev-accent: #FFC83D;
+    --ev-accent-edge: #C99A1C;
+    --ev-on-accent: #14213D;
+    --ev-accent-soft: #4A4128;
+    --ev-accent-text: #FFD76E;
+    --ev-info: #7DB8FF;
+    --ev-info-edge: #4F8FDB;
+    --ev-on-info: #0F1A2E;
+    --ev-info-text: #7DB8FF;
+    --ev-info-soft: #1B3560;
+    --ev-info-bright: #5AA2F5;
+    --ev-danger: #FF8A78;
+    --ev-danger-edge: #D9604D;
+    --ev-on-danger: #14213D;
+    --ev-danger-text: #FF8A78;
+    --ev-danger-soft: #4B2A3A;
+    --ev-danger-bright: #FF8A78;
+    --ev-success: #4CCB82;
+    --ev-success-edge: #2E9E5E;
+    --ev-on-success: #14213D;
+    --ev-success-text: #5CD68F;
+    --ev-success-soft: #1B4540;
+    --ev-success-bright: #4CCB82;
+    --ev-focus: #7DB8FF;
+    --ev-focus-edge: #7DB8FF;
+    --ev-focus-gap: #0F1A2E;
+    --ev-cat-on: #0F1A2E;
+    --ev-cat-1-soft: #2A376D; --ev-cat-1-strong: #747FE6; --ev-cat-1-text: #AFB6F0; /* Departamentos */
+    --ev-cat-2-soft: #40373E; --ev-cat-2-strong: #B27651; --ev-cat-2-text: #D3B09B; /* Etnias */
+    --ev-cat-3-soft: #144462; --ev-cat-3-strong: #1999BC; --ev-cat-3-text: #83C8DB; /* Sitios de interés */
+    --ev-cat-4-soft: #4E2F40; --ev-cat-4-strong: #DD5C56; --ev-cat-4-text: #EBA29E; /* Gastronomía */
+    --ev-cat-5-soft: #492C59; --ev-cat-5-strong: #CD55A6; --ev-cat-5-text: #E29ECB; /* Festividades */
+    --ev-cat-6-soft: #38316B; --ev-cat-6-strong: #9E6DDE; --ev-cat-6-text: #C8ABEC; /* Música y danza */
+    --ev-cat-7-soft: #454135; --ev-cat-7-strong: #B7881A; --ev-cat-7-text: #D8BF83; /* Personajes célebres */
+    --ev-cat-8-soft: #523D36; --ev-cat-8-strong: #E8791C; --ev-cat-8-text: #F1B37D; /* Artesanías */
+    --ev-cat-9-soft: #2C4737; --ev-cat-9-strong: #5E9E1F; --ev-cat-9-text: #A9CB86; /* Fauna */
+    --ev-cat-10-soft: #1A4746; --ev-cat-10-strong: #2CA35F; --ev-cat-10-text: #8DCEA9; /* Flora */
+    --ev-cat-11-soft: #233A5D; --ev-cat-11-strong: #6088B7; --ev-cat-11-text: #9EB7D3; /* Economía */
+    --ev-shadow-sm: 0 1px 2px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25);
+    --ev-shadow-md: 0 4px 12px rgba(0,0,0,.40), 0 10px 24px rgba(0,0,0,.30);
+    --ev-shadow-lg: 0 12px 28px rgba(0,0,0,.50), 0 28px 56px rgba(0,0,0,.40);
+    --ev-shadow-glow: 0 8px 24px rgba(38,174,157,.40);
+    --ev-glass-bg: rgba(24,37,64,.66);
+    --ev-glass-bg-strong: rgba(24,37,64,.88);
+    --ev-glass-border: rgba(255,255,255,.14);
+    --ev-glass-shadow: 0 8px 32px rgba(0,0,0,.45);
+    --ev-scrim: rgba(5,10,20,.66);
+    --ev-tint-hover: rgba(255,255,255,.08);
+    --ev-tint-press: rgba(255,255,255,.16);
+    --ev-tint-solid: rgba(0,0,0,.14);
+  }
+}
+
+/* …y manual con <html data-theme="dark"> */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ev-bg: #0F1A2E;
+  --ev-bg-2: #0B1424;
+  --ev-surface: #182540;
+  --ev-surface-2: #1F2F52;
+  --ev-text: #F4F1E8;
+  --ev-text-soft: #D3D8E6;
+  --ev-text-muted: #A9B4CC;
+  --ev-border: #2C3D63;
+  --ev-border-strong: #7F90B5;
+  --ev-primary: #26AE9D;
+  --ev-primary-edge: #0E8577;
+  --ev-on-primary: #0F1A2E;
+  --ev-primary-text: #55C3B5;
+  --ev-primary-soft: #16394A;
+  --ev-primary-bright: #26AE9D;
+  --ev-accent: #FFC83D;
+  --ev-accent-edge: #C99A1C;
+  --ev-on-accent: #14213D;
+  --ev-accent-soft: #4A4128;
+  --ev-accent-text: #FFD76E;
+  --ev-info: #7DB8FF;
+  --ev-info-edge: #4F8FDB;
+  --ev-on-info: #0F1A2E;
+  --ev-info-text: #7DB8FF;
+  --ev-info-soft: #1B3560;
+  --ev-info-bright: #5AA2F5;
+  --ev-danger: #FF8A78;
+  --ev-danger-edge: #D9604D;
+  --ev-on-danger: #14213D;
+  --ev-danger-text: #FF8A78;
+  --ev-danger-soft: #4B2A3A;
+  --ev-danger-bright: #FF8A78;
+  --ev-success: #4CCB82;
+  --ev-success-edge: #2E9E5E;
+  --ev-on-success: #14213D;
+  --ev-success-text: #5CD68F;
+  --ev-success-soft: #1B4540;
+  --ev-success-bright: #4CCB82;
+  --ev-focus: #7DB8FF;
+  --ev-focus-edge: #7DB8FF;
+  --ev-focus-gap: #0F1A2E;
+  --ev-cat-on: #0F1A2E;
+  --ev-cat-1-soft: #2A376D; --ev-cat-1-strong: #747FE6; --ev-cat-1-text: #AFB6F0; /* Departamentos */
+  --ev-cat-2-soft: #40373E; --ev-cat-2-strong: #B27651; --ev-cat-2-text: #D3B09B; /* Etnias */
+  --ev-cat-3-soft: #144462; --ev-cat-3-strong: #1999BC; --ev-cat-3-text: #83C8DB; /* Sitios de interés */
+  --ev-cat-4-soft: #4E2F40; --ev-cat-4-strong: #DD5C56; --ev-cat-4-text: #EBA29E; /* Gastronomía */
+  --ev-cat-5-soft: #492C59; --ev-cat-5-strong: #CD55A6; --ev-cat-5-text: #E29ECB; /* Festividades */
+  --ev-cat-6-soft: #38316B; --ev-cat-6-strong: #9E6DDE; --ev-cat-6-text: #C8ABEC; /* Música y danza */
+  --ev-cat-7-soft: #454135; --ev-cat-7-strong: #B7881A; --ev-cat-7-text: #D8BF83; /* Personajes célebres */
+  --ev-cat-8-soft: #523D36; --ev-cat-8-strong: #E8791C; --ev-cat-8-text: #F1B37D; /* Artesanías */
+  --ev-cat-9-soft: #2C4737; --ev-cat-9-strong: #5E9E1F; --ev-cat-9-text: #A9CB86; /* Fauna */
+  --ev-cat-10-soft: #1A4746; --ev-cat-10-strong: #2CA35F; --ev-cat-10-text: #8DCEA9; /* Flora */
+  --ev-cat-11-soft: #233A5D; --ev-cat-11-strong: #6088B7; --ev-cat-11-text: #9EB7D3; /* Economía */
+  --ev-shadow-sm: 0 1px 2px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.25);
+  --ev-shadow-md: 0 4px 12px rgba(0,0,0,.40), 0 10px 24px rgba(0,0,0,.30);
+  --ev-shadow-lg: 0 12px 28px rgba(0,0,0,.50), 0 28px 56px rgba(0,0,0,.40);
+  --ev-shadow-glow: 0 8px 24px rgba(38,174,157,.40);
+  --ev-glass-bg: rgba(24,37,64,.66);
+  --ev-glass-bg-strong: rgba(24,37,64,.88);
+  --ev-glass-border: rgba(255,255,255,.14);
+  --ev-glass-shadow: 0 8px 32px rgba(0,0,0,.45);
+  --ev-scrim: rgba(5,10,20,.66);
+  --ev-tint-hover: rgba(255,255,255,.08);
+  --ev-tint-press: rgba(255,255,255,.16);
+  --ev-tint-solid: rgba(0,0,0,.14);
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+
+/* --------------------------------------------------------------------------
+   4. Reduced motion: duraciones ~0 (los componentes NO usan parallax/confeti
+   cuando se cumple esta consulta; mockup.js también lo comprueba).
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ev-dur-fast: 1ms;
+    --ev-dur-base: 1ms;
+    --ev-dur-slow: 1ms;
+    --ev-dur-slower: 1ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   5. Reset mínimo y estilos base del documento
+   -------------------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--ev-bg);
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: var(--ev-fs-body);
+  font-weight: var(--ev-fw-regular);
+  line-height: var(--ev-lh-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden; /* red de seguridad: nunca scroll horizontal */
+}
+
+h1, h2, h3, h4, h5, h6, p, ul, ol, dl, figure, blockquote { margin: 0; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+
+h1, h2, h3, h4 {
+  font-family: var(--ev-font-display);
+  font-weight: 600;
+  line-height: var(--ev-lh-heading);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+h1 { font-size: var(--ev-fs-h1); }
+h2 { font-size: var(--ev-fs-h2); }
+h3 { font-size: var(--ev-fs-h3); }
+h4 { font-size: var(--ev-fs-h4); }
+p { text-wrap: pretty; }
+
+img, svg, video, canvas { display: block; max-width: 100%; }
+img { height: auto; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:disabled { cursor: not-allowed; }
+[hidden] { display: none !important; }
+
+a { color: var(--ev-info-text); text-underline-offset: 0.2em; text-decoration-thickness: 0.08em; }
+a:hover { text-decoration-thickness: 0.14em; }
+
+::selection { background: var(--ev-accent); color: var(--ev-on-accent); }
+
+/* Números tabulares para temporizadores, puntajes y tablas */
+.ev-tabular, time, output { font-variant-numeric: tabular-nums; }
+
+/* Foco global: anillo de 3 px con separación de 2 px en TODOS los controles.
+   Anillo = hueco (color del fondo) 2 px + anillo Sol/Mar 3 px + filete exterior
+   1 px de tinta. El filete garantiza ≥3:1 incluso con el amarillo sobre crema.
+   El outline transparente mantiene el foco visible en modo de alto contraste. */
+:focus { outline: none; }
+:focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge) !important;
+}
+/* Los campos de texto muestran el anillo también con el ratón */
+input:focus-visible, textarea:focus-visible, select:focus-visible { border-color: transparent; }
+
+/* Utilidad: oculto visualmente pero accesible */
+.ev-sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Enlace de salto */
+.ev-skip {
+  position: fixed;
+  left: var(--ev-space-4);
+  top: var(--ev-space-2);
+  z-index: var(--ev-z-tooltip);
+  padding: var(--ev-space-2) var(--ev-space-4);
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-accent);
+  color: var(--ev-on-accent);
+  font-weight: var(--ev-fw-bold);
+  transform: translateY(-200%);
+}
+.ev-skip:focus { transform: translateY(0); }

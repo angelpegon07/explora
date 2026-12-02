@@ -60,8 +60,13 @@ for (i = 0; i < acc.length; i++) {
 // Modal de pantalla completa
 // ---------------------------------------------------------------------------------------------------------------
 
-/** Muestra el modal que sugiere activar la pantalla completa (#myModal). */
+/**
+ * Muestra el modal que sugiere activar la pantalla completa (#myModal).
+ * La portada ya no tiene un modal: su #myModal es un aviso no bloqueante (partials/aviso-pantalla-completa, gestionado
+ * por js/ev/aviso-inicio.js), así que solo se abre si el elemento es realmente un modal de Bootstrap (`.modal`).
+ */
 function mostrarModal(params) {
+    if (!$('#myModal').hasClass('modal')) return;
     $('#myModal').modal("show")
 }
 
@@ -80,7 +85,8 @@ function pantallaCompleta() {
         document.documentElement.msRequestFullscreen();
     }
 
-    $('#myModal').modal("hide")
+    // Solo si #myModal es un modal de Bootstrap (en la portada es un aviso que cierra aviso-inicio.js).
+    if ($('#myModal').hasClass('modal')) $('#myModal').modal("hide")
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -190,10 +196,19 @@ function cerrarVideo() {
 /**
  * Abre o cierra el menú de accesibilidad y mantiene `aria-expanded` del botón #btn_menu_accesibilidad (Fase 17F-C).
  *
+ * En la portada (Explora vivo) no hay panel heredado #menuAccesibilidad sino un <dialog> (partials/dialogo-accesibilidad):
+ * se delega en window.ExploraAccesibilidad (js/ev/accesibilidad-portada.js), que también mantiene aria-expanded.
+ *
  * @param {boolean} [forzarAbierto] true abre y false cierra; sin argumento alterna (comportamiento de siempre).
  */
 function toggleMenuAccesibilidad(forzarAbierto) {
     const menu = document.getElementById('menuAccesibilidad');
+    if (!menu) {
+        if (window.ExploraAccesibilidad) {
+            window.ExploraAccesibilidad.alternar(forzarAbierto);
+        }
+        return;
+    }
     const abierto = typeof forzarAbierto === 'boolean'
         ? menu.classList.toggle('activo', forzarAbierto)
         : menu.classList.toggle('activo');

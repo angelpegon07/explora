@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 import { iniciarSesionPorApi } from './ayudas.js';
 
 /**
- * Portal de juegos (`/juegos`, Fase 12): la barra superior se pinta en el SERVIDOR según la sesión real, y
- * mapplic/js/iniciarSesion.js solo la mantiene al día. Incluye las redirecciones de las URL antiguas.
+ * Portal de juegos (`/juegos`, Fase 12; rediseño «Explora vivo» en la Fase Juegos): la barra superior se pinta en el
+ * SERVIDOR según la sesión real, y public/js/ev/portal-juegos.js (diálogo de acceso propio, misma API) la mantiene al día. Incluye las redirecciones de las URL antiguas.
  */
 
 // Sin sesión: «Iniciar sesión» visible; «Mi Perfil» y «Salir» ocultos.
@@ -23,21 +23,32 @@ test('el portal con sesión muestra perfil y salir y oculta iniciar sesión', as
     await expect(page.locator('#btn-cerrar')).toBeVisible();
     await expect(page.locator('#btn-iniciar')).toBeHidden();
     await expect(page.locator('#btn-perfil')).toHaveAttribute('href', /\/perfil$/);
-    // «Volver» lleva a la portada del sitio.
-    await expect(page.getByRole('link', { name: /volver/i })).toHaveAttribute('href', '/');
+    // «Volver al mapa» (pie) y el logo de la barra llevan a la portada del sitio.
+    await expect(page.getByRole('link', { name: /volver al mapa/i })).toHaveAttribute('href', /^http:\/\/127\.0\.0\.1:\d+\/?$/);
+    await expect(page.getByRole('link', { name: /Explora, ir a la portada/ })).toHaveAttribute('href', /^http:\/\/127\.0\.0\.1:\d+\/?$/);
 });
 
-// Sin parpadeo: el HTML que envía el servidor YA trae el estado correcto (no depende del JS ni de localStorage).
+// Sin parpadeo: el HTML que envía el servidor YA trae el estado correcto (atributo `hidden`; no depende del JS ni de localStorage).
 test('el HTML inicial del portal ya trae el estado de la sesión', async ({ page }) => {
+    /** @param {string} html @param {string} id */
+    const oculto = (html, id) => {
+        const m = html.match(new RegExp(`<[a-z]+\\b[^>]*\\bid="${id}"[^>]*>`, 'i'));
+        expect(m, `no se encontró #${id}`).not.toBeNull();
+        return /\shidden(\s|=|>)/.test(/** @type {RegExpMatchArray} */ (m)[0]);
+    };
+
     const anonimo = await (await page.request.get('/juegos')).text();
-    expect(anonimo).toMatch(/id="btn-iniciar" style="display: block;"/);
-    expect(anonimo).toMatch(/id="btn-perfil"[^>]*>/);
-    expect(anonimo).toMatch(/style="display: none;" id="btn-perfil"/);
+    expect(oculto(anonimo, 'btn-iniciar')).toBe(false);
+    expect(oculto(anonimo, 'btn-perfil')).toBe(true);
+    expect(oculto(anonimo, 'btn-cerrar')).toBe(true);
+    expect(oculto(anonimo, 'banner-invitado')).toBe(false);
 
     await iniciarSesionPorApi(page);
     const conSesion = await (await page.request.get('/juegos')).text();
-    expect(conSesion).toMatch(/id="btn-iniciar" style="display: none;"/);
-    expect(conSesion).toMatch(/style="display: block;" id="btn-perfil"/);
+    expect(oculto(conSesion, 'btn-iniciar')).toBe(true);
+    expect(oculto(conSesion, 'btn-perfil')).toBe(false);
+    expect(oculto(conSesion, 'btn-cerrar')).toBe(false);
+    expect(oculto(conSesion, 'banner-invitado')).toBe(true);
 });
 
 // El servidor manda: un localStorage «sucio» (usuario guardado pero sin sesión real) no deja visibles perfil y salir.
@@ -72,26 +83,89 @@ for (const [nombre, fallo] of /** @type {const} */ ([
     });
 }
 
-// Iniciar sesión desde el propio portal actualiza la barra sin recargar.
+// Iniciar sesión desde el propio portal (diálogo propio, misma API) actualiza la barra y el aviso sin recargar.
 test('iniciar sesión desde el portal actualiza la barra', async ({ page }) => {
     await page.goto('/juegos');
     // Se espera a que termine el GET /api/sesion inicial: si su 401 llegara DESPUÉS del inicio de sesión, ExploraApi
     // limpiaría la caché local y la barra volvería a «Iniciar sesión» (carrera irreal para una persona, real para un test).
     await page.waitForLoadState('networkidle');
+    await expect(page.locator('#banner-invitado')).toBeVisible();
     await page.locator('#btn-iniciar').click();
+    const dialogo = page.locator('#dlg-login');
+    await expect(dialogo).toBeVisible();
+    await expect(dialogo).toHaveAccessibleName('Iniciar sesión');
     await page.locator('#usuario').fill('usuario1');
     await page.locator('#contrasena').fill('password');
     await page.locator('#btnEnviarLogin').click();
     await expect(page.locator('#btn-perfil')).toBeVisible();
     await expect(page.locator('#btn-cerrar')).toBeVisible();
     await expect(page.locator('#btn-iniciar')).toBeHidden();
+    await expect(page.locator('#banner-invitado')).toBeHidden();
+    await expect(dialogo).toBeHidden();
+    // La sesión es real: el servidor la reconoce y la caché local guarda el login.
+    expect((await page.request.get('/api/sesion')).status()).toBe(200);
+    expect(await page.evaluate(() => window.localStorage.getItem('usuario'))).toBe('usuario1');
 });
 
-// Las seis fichas y el modal de «Ubica los puntos» siguen ahí; el pie muestra el año (script estático).
-test('el portal conserva fichas, modal y año del pie', async ({ page }) => {
+// Credenciales erróneas: el mensaje del servidor aparece en el diálogo (role=alert) y no se inicia sesión.
+test('un inicio de sesión fallido muestra el error y deja el diálogo abierto', async ({ page }) => {
     await page.goto('/juegos');
-    await expect(page.locator('.puzzle-piece')).toHaveCount(6);
-    await expect(page.locator('#myModal')).toBeAttached();
+    await page.waitForLoadState('networkidle');
+    await page.locator('#btn-iniciar').click();
+    await page.locator('#usuario').fill('usuario1');
+    await page.locator('#contrasena').fill('clave-equivocada');
+    await page.locator('#btnEnviarLogin').click();
+    await expect(page.locator('#login-resumen')).toBeVisible();
+    await expect(page.locator('#login-resumen')).not.toHaveText('');
+    await expect(page.locator('#dlg-login')).toBeVisible();
+    await expect(page.locator('#btn-iniciar')).toBeVisible();
+    expect((await page.request.get('/api/sesion')).status()).toBe(401);
+});
+
+// Campos vacíos: aviso sin llamar a la API.
+test('el diálogo de inicio de sesión pide usuario y contraseña', async ({ page }) => {
+    await page.goto('/juegos');
+    await page.waitForLoadState('networkidle');
+    await page.locator('#btn-iniciar').click();
+    await page.locator('#btnEnviarLogin').click();
+    await expect(page.locator('#login-resumen')).toHaveText(/usuario y contraseña/i);
+    await expect(page.locator('#usuario')).toBeFocused();
+    // Escape cierra el diálogo y el foco vuelve al botón que lo abrió.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#dlg-login')).toBeHidden();
+    await expect(page.locator('#btn-iniciar')).toBeFocused();
+});
+
+// Cerrar sesión: confirmación accesible (diálogo propio) y DELETE real; la barra y el aviso vuelven al estado de invitado.
+test('cerrar sesión pide confirmación, cierra la sesión del servidor y actualiza la barra', async ({ page }) => {
+    await iniciarSesionPorApi(page);
+    await page.goto('/juegos');
+    await page.waitForLoadState('networkidle');
+    await expect(page.locator('#banner-invitado')).toBeHidden();
+
+    await page.locator('#btn-cerrar').click();
+    const confirmacion = page.locator('#dlg-salir');
+    await expect(confirmacion).toBeVisible();
+    // Cancelar no cierra nada.
+    await confirmacion.getByRole('button', { name: /cancelar/i }).click();
+    await expect(confirmacion).toBeHidden();
+    await expect(page.locator('#btn-perfil')).toBeVisible();
+
+    await page.locator('#btn-cerrar').click();
+    await page.locator('#btnConfirmarSalir').click();
+    await expect(page.locator('#btn-iniciar')).toBeVisible();
+    await expect(page.locator('#btn-perfil')).toBeHidden();
+    await expect(page.locator('#btn-cerrar')).toBeHidden();
+    await expect(page.locator('#banner-invitado')).toBeVisible();
+    expect((await page.request.get('/api/sesion')).status()).toBe(401);
+    expect(await page.evaluate(() => window.localStorage.getItem('usuario'))).toBeNull();
+});
+
+// Siete tarjetas de juego y el pie con el año (escrito por el servidor).
+test('el portal muestra siete tarjetas, sin el modal antiguo, y el año del pie', async ({ page }) => {
+    await page.goto('/juegos');
+    await expect(page.locator('.ev-card--juego')).toHaveCount(7);
+    await expect(page.locator('#myModal')).toHaveCount(0);
     await expect(page.locator('#year')).toHaveText(String(new Date().getFullYear()));
 });
 
@@ -109,7 +183,7 @@ test('/juegos/index.html redirige a /juegos y /juegos/ responde 200', async ({ r
     await page.goto('/juegos/juegos/puzzle/');
     await page.goto('/juegos/index.html');
     await expect(page).toHaveURL(/\/juegos$/);
-    await expect(page.locator('.puzzle-piece')).toHaveCount(6);
+    await expect(page.locator('.ev-card--juego')).toHaveCount(7);
 });
 
 // Carpetas sin index no se listan (403 en Apache, 404 en el router de desarrollo).
@@ -129,7 +203,7 @@ test('el botón volver de un juego va directo a /juegos (sin redirección 301)',
     await page.goto('/juegos/juegos/puzzle/');
     await page.locator('#btn_salir').evaluate((boton) => /** @type {HTMLElement} */ (boton).click());
     await expect(page).toHaveURL(/\/juegos$/);
-    await expect(page.locator('.puzzle-piece')).toHaveCount(6);
+    await expect(page.locator('.ev-card--juego')).toHaveCount(7);
 
     expect(respuestas.filter((r) => r.includes('index.html'))).toEqual([]);
 });

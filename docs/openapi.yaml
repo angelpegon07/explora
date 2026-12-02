@@ -103,6 +103,40 @@ paths:
         '404': {$ref: '#/components/responses/NoEncontrado404Preguntas'}
         '429': {$ref: '#/components/responses/DemasiadasSolicitudes429'}
         '500': {$ref: '#/components/responses/ErrorInterno500'}
+  /departamentos/{id}/resumen:
+    get:
+      operationId: obtenerResumenDepartamento
+      tags: [Departamentos]
+      summary: Resumen ligero de un departamento
+      description: |
+        Datos rápidos para la tarjeta del mapa de la portada: capital, población, clima, temperatura y extensión (las
+        mismas columnas que la ficha muestra en su cabecera) y un `extracto` de la descripción. Todo es TEXTO PLANO: sin
+        HTML, sin imágenes `data:` y con entidades decodificadas. El extracto mide como máximo 281 caracteres: se corta
+        en un límite de palabra a los 280 y termina en «…» si hubo recorte. No carga las secciones de la ficha. Se guarda en
+        la caché del servidor (`explora.resumen_cache_ttl`, 3600 s por defecto; los 404 no se guardan).
+      parameters:
+        - $ref: '#/components/parameters/IdDepartamento'
+      responses:
+        '200':
+          description: Resumen del departamento.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ResumenDepartamento'}
+              examples:
+                cesar:
+                  summary: Cesar (id 11)
+                  value:
+                    id: 11
+                    nombre: Cesar
+                    capital: Valledupar
+                    poblacion: '1260500'
+                    clima: tropical
+                    temperatura: Entre 24° y 30° C
+                    extension: 22.905 km²
+                    extracto: El departamento del Cesar, ubicado en el noreste de Colombia, es una región que combina riqueza cultural, histórica y natural…
+        '404': {$ref: '#/components/responses/NoEncontrado404'}
+        '429': {$ref: '#/components/responses/DemasiadasSolicitudes429'}
+        '500': {$ref: '#/components/responses/ErrorInterno500'}
   /ranking:
     get:
       operationId: obtenerRanking
@@ -562,6 +596,18 @@ components:
         nombre: {$ref: '#/components/schemas/ValorCrudo'}
         destacada: {$ref: '#/components/schemas/ValorCrudo'}
         contenido: {$ref: '#/components/schemas/ValorCrudo'}
+    ResumenDepartamento:
+      type: object
+      required: [id, nombre, capital, poblacion, clima, temperatura, extension, extracto]
+      properties:
+        id: {type: integer, description: 'Id del departamento (`list_departamentos.id`).'}
+        nombre: {type: [string, 'null'], description: 'Nombre (`list_departamentos.nombre`).'}
+        capital: {type: [string, 'null'], description: 'Capital (`list_departamentos.capital`).'}
+        poblacion: {type: [string, 'null'], description: 'Habitantes tal como los guarda `departamento_descripcion.poblacion`.'}
+        clima: {type: [string, 'null'], description: 'Clima (`departamento_descripcion.clima`).'}
+        temperatura: {type: [string, 'null'], description: 'Rango de temperatura (`departamento_descripcion.temperatura`).'}
+        extension: {type: [string, 'null'], description: 'Extensión (`departamento_descripcion.extension`).'}
+        extracto: {type: string, maxLength: 281, description: 'Texto plano del inicio de `departamento_descripcion.contenido`; vacío si no hay texto.'}
     Preguntas:
       type: object
       required: [preguntas, departamento]

@@ -1,0 +1,1090 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-ficha.css
+   «Piel» Explora vivo sobre la ficha del departamento, el test (quiz), la pantalla
+   final, los visores multimedia, el lightbox de imágenes y los avisos de SweetAlert2
+   de la portada (`/`). Fase «Ficha» (continúa a piel-mapplic.css, Fase Portada).
+
+   PROPÓSITO
+     Cambiar SOLO el aspecto (color, tipografía, radios, sombras, foco) de lo que ya
+     existe: el marcado de los parciales y el JS (verMas.js, quiz.js, mapa-comun.js,
+     inicio.js) NO se tocan, así que ids, clases y pruebas siguen viendo el mismo DOM.
+     Referencia visual: docs/mockups/explora-vivo/ficha.css y components.css
+     (.pvf-head, .ev-tabs, .ev-chip, .pvf-prose, .pvf-fact, .pvf-opt, .pvf-result,
+     .ev-btn, .ev-dialog).
+
+   ÁMBITO
+     TODAS las reglas cuelgan de `.ev-piel` (clase de <body> en inicio.blade.php): los
+     mapas temáticos no la llevan y no cambian. SweetAlert2 también cuelga de ella porque
+     inserta su contenedor en <body>. Se carga DESPUÉS de piel-mapplic.css y de las hojas
+     viejas (style.css, mapplic.css, quiz.css, utilidad.css, bootstrap), con @push('estilos').
+
+   DEPENDENCIAS
+     css/ev/tokens.css (variables --ev-*; modo oscuro por tokens) y css/ev/fuentes.css
+     (Fredoka y Nunito). No usa base.css ni components.css (chocan con Bootstrap 4).
+
+   QUÉ NO HACER
+     · No cambiar `display` de lo que el JS muestra/oculta (#modal_sitios, #contenedorTest,
+       #contenedorVideo, #contenedorImagenes, .containerImagenContenido, #final,
+       #loadbar, #quiz, #boton_comenzar): la visibilidad la gobiernan Bootstrap/jQuery/inline.
+     · No cambiar z-index de #contenedorTest (45345345345345), .containerImagenContenido
+       (99990000) ni .swal2-container: se ha comprobado que no hay solape real.
+     · Solo se anima transform y opacity (nunca color, sombra ni tamaño).
+     · !important SOLO donde hay que vencer un estilo en línea (style="…" del parcial o del
+       HTML que inyecta el JS) o un !important de las hojas viejas; cada uso lleva su
+       comentario «!important:».
+
+   Índice
+    0. Anillo de foco de tres capas (todos los controles de esta hoja)
+    1. Ficha #modal_sitios: superficie, cerrar, menú, títulos, prosa, datos rápidos
+    2. Test #contenedorTest: panel, cabecera, enunciado, opciones, búho, carga
+    3. Pantalla final #final
+    4. Visores multimedia (#contenedorVideo, #contenedorImagenes) y botón cerrar común
+    5. Lightbox .containerImagenContenido
+    6. SweetAlert2
+    7. Movimiento reducido
+   ========================================================================== */
+
+/* ==========================================================================
+   0. Anillo de foco de tres capas (hueco + anillo Sol + filete de tinta)
+   El mismo patrón de piel-mapplic.css §0 y radial.css §0. Solo con teclado
+   (:focus-visible); el outline transparente lo mantiene visible en alto contraste.
+   !important en el box-shadow: vence a los `box-shadow` de :hover/:focus/.active de
+   Bootstrap 4, de quiz.css (outline #ffbf00 + sombra) y a la sombra de estado de las
+   opciones del quiz (que se declara con más especificidad que un :focus-visible simple).
+   ========================================================================== */
+.ev-piel #modal_sitios .cerrar_modal:focus-visible,
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a:focus-visible,
+.ev-piel #modal_sitios .nav-link:focus-visible,
+.ev-piel #contenedorTest a[aria-label="Cerrar"]:focus-visible,
+.ev-piel #contenedorTest button.opcion-quiz:focus-visible,
+.ev-piel #contenedorTest #boton_comenzar:focus-visible,
+.ev-piel #contenedorTest .alert a:focus-visible,
+.ev-piel #final .btn:focus-visible,
+.ev-piel #contenedorVideo a[aria-label="Cerrar"]:focus-visible,
+.ev-piel #contenedorImagenes a[aria-label="Cerrar"]:focus-visible,
+.ev-piel #contenedorImagenes .carousel-control-prev:focus-visible .carousel-control-prev-icon,
+.ev-piel #contenedorImagenes .carousel-control-next:focus-visible .carousel-control-next-icon,
+.ev-piel #video_punto:focus-visible,
+.ev-piel .containerImagenContenido .cerrar_modal:focus-visible,
+.ev-piel .swal2-styled:focus-visible,
+.ev-piel .swal2-close:focus-visible,
+.ev-piel .swal2-popup .btn:focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge) !important;   /* !important: ver nota de §0 */
+}
+/* Los controles del carrusel no llevan outline propio en Bootstrap (`:focus{outline:0}`):
+   se quita también el del enlace para que el anillo lo dibuje solo el icono redondo. */
+.ev-piel #contenedorImagenes .carousel-control-prev:focus-visible,
+.ev-piel #contenedorImagenes .carousel-control-next:focus-visible { outline: 0; }
+
+/* ==========================================================================
+   1. Ficha #modal_sitios (la rellena verMas.js; las pestañas las conmuta mapa-comun.js)
+   ========================================================================== */
+
+/* --- 1.1 Superficie ---------------------------------------------------------
+   utilidad.css fija `.modal-xl{max-width:85% !important}` y `.modal{overflow:hidden !important}`
+   (se respeta el segundo). El ancho pasa a min(1100px, 100vw - 48px). La separación
+   vertical baja de 1.75rem a 12px: la ficha mide ~80vh + cabeceras y en pantallas
+   bajas el `overflow:hidden` del modal recortaba su pie. */
+.ev-piel #modal_sitios { font-family: var(--ev-font-body); }
+.ev-piel #modal_sitios .modal-dialog {
+  max-width: min(1100px, calc(100vw - 48px)) !important;   /* !important: vence al `.modal-xl{max-width:85% !important}` de utilidad.css */
+  /* La ficha ocupa SIEMPRE el alto de la ventana menos 12 px por arriba y por abajo: lo que no cabe
+     se desplaza dentro del menú y del panel de contenido (§1.1b), nunca la página ni se recorta.
+     `100vh` de respaldo para navegadores sin `dvh` (en móvil `dvh` excluye la barra del navegador). */
+  height: calc(100vh - 24px);
+  height: calc(100dvh - 24px);
+  min-height: 0;                          /* Bootstrap: `.modal-dialog-centered{min-height:calc(100% - 1rem)}` */
+  margin-top: 12px;
+  margin-bottom: 12px;
+}
+.ev-piel #modal_sitios .modal-content {
+  overflow: hidden;                       /* recorta las esquinas del menú lateral con el radio xl */
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-xl);
+  background-color: var(--ev-surface);
+  box-shadow: var(--ev-shadow-lg);
+  color: var(--ev-text);
+}
+.ev-piel #modal_sitios .modal-body { background-color: transparent; }
+/* style.css pinta el contenedor de blanco con opacity .97 y radio de 4 px: ahora lo da .modal-content. */
+.ev-piel #modal_sitios .bhoechie-tab-container {
+  border-radius: 0;
+  background-color: transparent;
+  opacity: 1;
+}
+
+/* --- 1.1b Cadena de alturas: el panel de contenido y el menú desplazan por dentro --------------
+   Todos los ancestros desde .modal-content hasta .card-body pasan a flex en columna con `min-height:0`
+   (sin él un hijo flex no puede encogerse por debajo de su contenido y el scroll nunca aparece). Solo se
+   declara `display` en los contenedores de la ficha (nunca en `.modal`, que gobierna Bootstrap) y en
+   `.bhoechie-tab-content.active` (los inactivos conservan el `display:none` de style.css). */
+.ev-piel #modal_sitios .modal-content {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.ev-piel #modal_sitios .modal-body,
+.ev-piel #modal_sitios .modal-body > .container,
+.ev-piel #modal_sitios .modal-body > .container > .row {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ev-piel #modal_sitios .modal-body > .container > .row { flex-wrap: nowrap; }
+.ev-piel #modal_sitios .bhoechie-tab-container {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  min-height: 0;
+}
+.ev-piel #modal_sitios .bhoechie-tab-menu {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ev-piel #modal_sitios .bhoechie-tab {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ev-piel #modal_sitios .bhoechie-tab > #nombreDepartamento { flex: none; }
+.ev-piel #modal_sitios .bhoechie-tab > .bhoechie-tab-content.active {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ev-piel #modal_sitios .bhoechie-tab > .bhoechie-tab-content.active > div {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ev-piel #modal_sitios .bhoechie-tab-content > div > h4 { flex: none; }
+/* La altura en línea del panel (`height: 80vh; overflow-y: auto`) deja de mandar: ahora ocupa el espacio
+   restante de la ficha y es el único desplazamiento del contenido. !important: vence al `height` en línea. */
+.ev-piel #modal_sitios .bhoechie-tab-content .card-body {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+/* --- 1.2 Cerrar: círculo de 44 px (como #modalOpcionesAtlas en piel-mapplic.css §7) ---
+   style.css (.cerrar_modal) lo pinta rojo, de 50 px y sobresaliendo de la esquina, todo con
+   !important. Aquí queda DENTRO de la tarjeta (el modal recorta lo que sobresale). */
+.ev-piel #modal_sitios .cerrar_modal,
+.ev-piel .containerImagenContenido .cerrar_modal {
+  width: var(--ev-tap);
+  height: var(--ev-tap);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: 50%;
+  background-color: var(--ev-surface) !important;   /* !important: vence al rojo con !important de style.css */
+  box-shadow: var(--ev-shadow-md);
+  color: var(--ev-text) !important;                 /* !important: vence al `color:white !important` de style.css */
+  font-family: var(--ev-font-body);
+  font-size: 1.5rem;
+  font-weight: var(--ev-fw-bold);
+  line-height: 1;
+  cursor: pointer;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel #modal_sitios .cerrar_modal {
+  right: 12px;                            /* style.css: -9px / -12px (sobresalía) */
+  top: 12px;
+}
+/* El lightbox lleva `right`/`top` en línea (1 % / 4 %): se respetan. */
+@media (hover: hover) {
+  .ev-piel #modal_sitios .cerrar_modal:hover,
+  .ev-piel .containerImagenContenido .cerrar_modal:hover {
+    border: 2px solid var(--ev-danger);               /* style.css lo cambiaba a 4px blanco: movía el centro */
+    background-color: var(--ev-danger-soft) !important;   /* !important: vence al :hover con !important de style.css */
+    transform: scale(1.08);
+  }
+}
+.ev-piel #modal_sitios .cerrar_modal:active,
+.ev-piel .containerImagenContenido .cerrar_modal:active { transform: scale(0.95); }
+
+/* --- 1.3 Menú de pestañas: lista vertical de píldoras tipo .ev-tab (16 entradas) ---
+   Cada <a> lleva `padding: .15rem 1.25rem` en línea (se respeta: da 20 px laterales) y
+   mapplic.css le impone `height:6.2vh !important` (quedaba apretado o enorme según la
+   pantalla). La lista tiene scroll propio para que las 16 entradas quepan siempre. */
+.ev-piel #modal_sitios .bhoechie-tab-menu {
+  padding: var(--ev-space-5) var(--ev-space-3) var(--ev-space-3) var(--ev-space-4);
+  border-right: 1px solid var(--ev-border);
+  background-color: var(--ev-surface-2);
+}
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group {
+  padding: 8px;                           /* aire para que el anillo de foco (6 px) no lo recorte el scroll */
+  margin: -8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item {
+  flex: none;
+  min-height: var(--ev-tap);
+  height: auto !important;                /* !important: vence al `height:6.2vh !important` de mapplic.css */
+  margin: 0 0 4px;
+  border: 0;
+  border-radius: var(--ev-radius-pill);
+  background-color: transparent;
+  background-image: none;
+  color: var(--ev-text-soft);
+  font-family: var(--ev-font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;                  /* Bootstrap subraya `a:hover` */
+  white-space: normal;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+/* Los iconos de Font Awesome heredan el color de la píldora (style.css los pintaba #5A55A3). */
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a .fa,
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a .fas,
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a .far {
+  background-color: transparent;
+  color: currentColor;
+}
+@media (hover: hover) {
+  .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item:not(.active):hover {
+    background-color: var(--ev-tint-hover);
+    color: var(--ev-text);
+    transform: translateX(2px);
+  }
+}
+/* Activa: fondo primary-soft + texto primary-text (6.19:1) + barra indicadora a la izquierda,
+   para que no dependa solo del color. Sustituye el azul de Bootstrap y la flecha `a.active:after`
+   de style.css (que sobresalía hacia el contenido). */
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active,
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active .fa {
+  background-color: var(--ev-primary-soft);
+  background-image: none;
+  color: var(--ev-primary-text);
+}
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active .fa { background-color: transparent; }
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 4px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--ev-primary-bright);
+}
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active::after { content: none; }
+
+/* --- 1.4 Títulos (llevan `color:#55518a` en línea en el parcial) ---------------- */
+.ev-piel #modal_sitios #nombreDepartamento {
+  color: var(--ev-text) !important;           /* !important: vence al color en línea #55518a */
+  font-family: var(--ev-font-display);
+  font-size: var(--ev-fs-h3);
+  font-weight: 600;
+  line-height: var(--ev-lh-heading);
+}
+.ev-piel #modal_sitios .bhoechie-tab-content h4 {
+  color: var(--ev-primary-text) !important;   /* !important: vence al color en línea #55518a */
+  font-family: var(--ev-font-display);
+  font-size: var(--ev-fs-h4);
+  font-weight: 600;
+  line-height: var(--ev-lh-heading);
+}
+.ev-piel #modal_sitios .bhoechie-tab-content h5,
+.ev-piel #modal_sitios .bhoechie-tab-content .card-title {
+  margin: var(--ev-space-5) 0 var(--ev-space-2);
+  color: var(--ev-text);
+  font-family: var(--ev-font-display);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: var(--ev-lh-heading);
+}
+
+/* --- 1.5 Contenido: tipografía de prosa (.pvf-prose) --------------------------
+   El panel conserva su `height:80vh; overflow-y:auto` en línea. El HTML editorial viene
+   de la API (verMas.js lo inyecta con .html()): se estiliza por elemento, sin tocarlo. */
+.ev-piel #modal_sitios .bhoechie-tab-content {
+  padding: 0 var(--ev-space-5) 0 var(--ev-space-5);
+  background-color: transparent;
+  color: var(--ev-text-soft);
+}
+.ev-piel #modal_sitios .bhoechie-tab-content .card-body {
+  padding: var(--ev-space-3) var(--ev-space-4) var(--ev-space-6) 0;
+  font-family: var(--ev-font-body);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  scrollbar-width: thin;
+}
+.ev-piel #modal_sitios .bhoechie-tab-content p,
+.ev-piel #modal_sitios .bhoechie-tab-content li:not(.nav-item) { max-width: 70ch; }   /* medida de lectura cómoda */
+.ev-piel #modal_sitios .bhoechie-tab-content p { margin: 0 0 var(--ev-space-4); }
+.ev-piel #modal_sitios .bhoechie-tab-content strong,
+.ev-piel #modal_sitios .bhoechie-tab-content b { color: var(--ev-text); }
+.ev-piel #modal_sitios .bhoechie-tab-content ul,
+.ev-piel #modal_sitios .bhoechie-tab-content ol { padding-left: 1.25em; }
+.ev-piel #modal_sitios .bhoechie-tab-content li:not(.nav-item) + li:not(.nav-item) { margin-top: var(--ev-space-2); }   /* sin tocar las píldoras (.nav-item) */
+.ev-piel #modal_sitios .bhoechie-tab-content li::marker {
+  color: var(--ev-primary-bright);
+  font-weight: var(--ev-fw-bold);
+}
+.ev-piel #modal_sitios .bhoechie-tab-content a:not(.nav-link) {
+  color: var(--ev-info-text);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+/* Normalización del HTML editorial: la API entrega texto pegado desde Word/CKEditor con estilos EN LÍNEA
+   (`<span style="font-size:11pt"><span style="font-family:Arial,sans-serif">`, `text-align:justify`,
+   `margin-left/right` en cm). Sin esto la prosa sale en Arial 11pt, justificada con huecos y con sangrías
+   que rompen la medida de lectura. Solo se anulan esas tres propiedades y SOLO dentro de la ficha
+   (contenido de pestañas y paneles de pestañas internas). No se tocan los tamaños/familias de h1-h6 ni
+   de imágenes, ni `text-align:center` (los párrafos que centran imágenes se conservan: el selector exige
+   «justify» en el estilo). !important: vence a un estilo en línea, que de otro modo gana siempre. */
+.ev-piel #modal_sitios :is(.bhoechie-tab-content, .tab-pane) [style*="font-family"]:not(:is(h1, h2, h3, h4, h5, h6, img)) {
+  font-family: inherit !important;
+}
+.ev-piel #modal_sitios :is(.bhoechie-tab-content, .tab-pane) :is(span, p, li, td, th)[style*="font-size"] {
+  font-size: inherit !important;
+}
+.ev-piel #modal_sitios :is(.bhoechie-tab-content, .tab-pane) :is(p, div, li, td, th)[style*="justify"] {
+  text-align: start !important;
+}
+.ev-piel #modal_sitios :is(.bhoechie-tab-content, .tab-pane) :is(p, div)[style*="margin-left"],
+.ev-piel #modal_sitios :is(.bhoechie-tab-content, .tab-pane) :is(p, div)[style*="margin-right"] {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+/* Tablas legibles (las inyecta el HTML editorial). */
+.ev-piel #modal_sitios .bhoechie-tab-content table {
+  max-width: 100%;
+  margin: 0 0 var(--ev-space-4);
+  border-collapse: collapse;
+  color: var(--ev-text);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.ev-piel #modal_sitios .bhoechie-tab-content th,
+.ev-piel #modal_sitios .bhoechie-tab-content td {
+  padding: var(--ev-space-2) var(--ev-space-3);
+  border: 1px solid var(--ev-border);
+  vertical-align: top;
+}
+.ev-piel #modal_sitios .bhoechie-tab-content th {
+  background-color: var(--ev-surface-2);
+  font-family: var(--ev-font-display);
+  font-weight: 600;
+  text-align: left;
+}
+/* Imágenes: radio md. style.css les da `transition: all` y zoom al pasar (se conserva el zoom,
+   pero solo se anima transform). */
+.ev-piel #modal_sitios .bhoechie-tab-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--ev-radius-md);
+  transition: transform var(--ev-dur-slow) var(--ev-ease-out);
+}
+
+/* --- 1.6 Pestañas internas inyectadas por verMas.js (etnias, fauna, flora, festividades,
+   sitios, personajes; y Bandera/Escudo) = .ev-chip ---------------------------------
+   Los <a> llevan `style="border: 2px solid #62aeff; font-size: 11pt; height: 100%; display:flex…"`
+   en línea y `.rounded-0 {border-radius:0 !important}` de Bootstrap: por eso estos !important.
+   La lista llevaba `.bg-light` (`background … !important`) y .nav-justified/.nav-fill. */
+/* Fila horizontal de píldoras con desplazamiento lateral (no se reparte el ancho: con
+   nombres largos las píldoras se volvían círculos con el texto partido en 3-4 líneas).
+   - overflow-x:auto fuerza overflow-y:auto, que recortaría el anillo de foco (6 px) y el
+     translateY del hover: de ahí el padding vertical de 8 px.
+   - Máscara de degradado de 20 px en ambos bordes (sin JS); el padding lateral de 20 px
+     deja la primera y la última píldora fuera de la zona atenuada en reposo.
+   - !important en flex-wrap/justify-content: vencen a `.nav{flex-wrap:wrap}` y a
+     `.nav-justified`/`.nav-fill` de Bootstrap; en background, a `.bg-light{…!important}`. */
+.ev-piel #modal_sitios .nav.nav-pills {
+  flex-wrap: nowrap !important;
+  justify-content: flex-start !important;
+  gap: var(--ev-space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;                      /* sin barra fea (Firefox) */
+  padding: var(--ev-space-2) 20px;
+  background-color: transparent !important;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 20px, #000 calc(100% - 20px), transparent);
+}
+.ev-piel #modal_sitios .nav.nav-pills::-webkit-scrollbar { display: none; }   /* sin barra (WebKit/Blink) */
+/* `.nav-justified .nav-item{flex-basis:0;flex-grow:1}` y `.flex-fill` se anulan con flex:none */
+.ev-piel #modal_sitios .nav.nav-pills .nav-item {
+  display: flex;
+  flex: none !important;
+  scroll-snap-align: center;                  /* coherente con el centrado de verMas.js al abrir */
+}
+.ev-piel #modal_sitios .nav.nav-pills .nav-link {
+  display: flex;                              /* centra el texto también en Bandera/Escudo, que no traen flex en línea */
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ev-tap);
+  height: auto !important;                    /* !important: vence al `height: 100%` en línea */
+  padding: var(--ev-space-1) var(--ev-space-4);
+  border: 2px solid;                          /* Bandera/Escudo no traen borde en línea (los de verMas.js sí) */
+  border-color: var(--ev-border-strong) !important;   /* !important: vence al `border: 2px solid #62aeff` en línea */
+  border-radius: var(--ev-radius-pill) !important;    /* !important: vence a `.rounded-0 {border-radius:0 !important}` */
+  background-color: var(--ev-surface-2);
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: 0.9375rem !important;                    /* !important: vence al `font-size: 11pt` en línea */
+  font-weight: var(--ev-fw-bold);
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: center;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+/* Nombre en una sola línea; si pasa de ~28ch se abrevia con «…» solo en lo visual: el texto
+   completo sigue íntegro en el DOM (lo leen los lectores de pantalla). */
+.ev-piel #modal_sitios .nav.nav-pills .nav-link > span {
+  max-width: 28ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .ev-piel #modal_sitios .nav.nav-pills .nav-link:not(.active):hover { transform: translateY(-2px); }
+}
+.ev-piel #modal_sitios .nav.nav-pills .nav-link.active,
+.ev-piel #modal_sitios .nav.nav-pills .show > .nav-link {
+  border-color: var(--ev-primary) !important;         /* !important: ídem (borde en línea) */
+  background-color: var(--ev-primary);
+  color: var(--ev-on-primary);
+}
+.ev-piel #modal_sitios .tab-pane { color: var(--ev-text-soft); }
+
+/* --- 1.7 Datos rápidos de Descripción = .pvf-fact ------------------------------
+   El marcado es `<p class="text-muted mb-2"><strong class="text-dark">Capital :</strong>
+   <span id="descCapital">` dentro de `.text-start`: el contenedor pasa a rejilla (la
+   descripción larga ocupa toda la fila) y cada <p> a tarjeta con la etiqueta en mayúsculas.
+   Limitación: el «:» final forma parte del texto del <strong> y no se puede ocultar con CSS. */
+.ev-piel #modal_sitios .text-start {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--ev-space-2);
+}
+.ev-piel #modal_sitios .text-start > #contenidoDepartameto { grid-column: 1 / -1; }
+.ev-piel #modal_sitios .text-start > p {
+  margin: 0 !important;                       /* !important: vence a `.mb-1/.mb-2 {margin-bottom … !important}` */
+  max-width: none;
+  padding: var(--ev-space-2) var(--ev-space-3);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  background-color: var(--ev-surface-2);
+  color: var(--ev-text) !important;           /* !important: vence a `.text-muted{color … !important}` */
+  line-height: 1.25;
+}
+.ev-piel #modal_sitios .text-start > p > strong {
+  display: block;
+  color: var(--ev-text-soft) !important;      /* !important: vence a `.text-dark{color … !important}` (ilegible en oscuro) */
+  font-size: var(--ev-fs-caption);
+  font-weight: var(--ev-fw-bold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.ev-piel #modal_sitios .text-start > p > span {
+  display: block;
+  margin: 2px 0 0 !important;                 /* !important: vence a `.ms-2/.ml-2` si el marcado los trae con !important */
+  color: var(--ev-text);
+  font-family: var(--ev-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+/* Bandera y escudo (los inyecta verMas.js dentro de #bandera / #escudo). */
+.ev-piel #modal_sitios #bandera img,
+.ev-piel #modal_sitios #escudo img {
+  max-height: 220px;
+  border: 1px solid var(--ev-border);
+  box-shadow: var(--ev-shadow-sm);
+}
+
+/* Móvil (< 576 px): el menú queda encima del contenido (Bootstrap apila las columnas);
+   se vuelve una tira horizontal con scroll para no ocupar toda la pantalla. */
+@media (max-width: 575.98px) {
+  .ev-piel #modal_sitios .bhoechie-tab-container { flex-direction: column; }
+  .ev-piel #modal_sitios .bhoechie-tab-menu { flex: none; padding-right: 64px; }   /* deja sitio al botón cerrar (44 px + 12) */
+  .ev-piel #modal_sitios .bhoechie-tab { flex: 1 1 auto; }
+  .ev-piel #modal_sitios .bhoechie-tab-menu {
+    padding: var(--ev-space-3) 64px var(--ev-space-3) var(--ev-space-3);
+    border-right: 0;
+    border-bottom: 1px solid var(--ev-border);
+  }
+  .ev-piel #modal_sitios .bhoechie-tab-menu .list-group {
+    flex-direction: row;
+    flex: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item {
+    margin: 0 4px 0 0;
+    white-space: nowrap;
+  }
+  .ev-piel #modal_sitios .bhoechie-tab-content { padding: 0 var(--ev-space-3); }
+}
+
+/* ==========================================================================
+   2. Test #contenedorTest (lo maneja quiz.js; quiz.css y utilidad.css dan el estilo viejo)
+   El velo `#000000d9` de quiz.css se conserva; el panel interior pasa a la superficie de
+   la ficha. El búho (utilidad.css) NO se toca.
+   ========================================================================== */
+.ev-piel #contenedorTest { font-family: var(--ev-font-body); }
+.ev-piel #contenedorTest .modal-content {
+  overflow: visible;                      /* el búho (.owl) se sale del panel por la izquierda */
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-xl);
+  background-color: var(--ev-surface);
+  box-shadow: var(--ev-shadow-lg);
+  color: var(--ev-text);
+}
+
+/* Cabecera. El padding va en línea (`.5rem`); !important para dar aire a las píldoras. */
+.ev-piel #contenedorTest .modal-header {
+  gap: var(--ev-space-3);
+  padding: var(--ev-space-4) var(--ev-space-5) !important;   /* !important: vence al `padding: .5rem` en línea */
+  border-bottom: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-xl) var(--ev-radius-xl) 0 0;
+}
+/* Insignia del departamento (.ev-badge): el `.alert.alert-primary` pasa a píldora Selva suave. */
+.ev-piel #contenedorTest .modal-header .alert {
+  padding: var(--ev-space-1) var(--ev-space-4);
+  border: 2px solid var(--ev-primary-text);
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--ev-primary-soft);
+  color: var(--ev-primary-text);
+  font-family: var(--ev-font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ev-piel #contenedorTest .modal-header .alert strong { font-weight: 600; }
+/* Reloj: píldora informativa con su icono (el <i> ya está en el marcado). Contraste: info-text
+   sobre info-soft 4.88:1 (claro) / 5.90:1 (oscuro). */
+.ev-piel #contenedorTest .tiempo_restante {
+  gap: var(--ev-space-2);
+  padding: var(--ev-space-1) var(--ev-space-1) var(--ev-space-1) var(--ev-space-3);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--ev-surface-2);
+  color: var(--ev-text-soft);
+  font-size: var(--ev-fs-caption);
+  font-weight: var(--ev-fw-bold);
+}
+.ev-piel #contenedorTest #reloj {
+  align-items: center;
+  margin-left: 0;
+  padding: 2px var(--ev-space-3) 2px var(--ev-space-3);
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--ev-info-soft);
+  color: var(--ev-info-text);
+  font-family: var(--ev-font-display);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;     /* los dígitos no bailan al contar */
+  font-weight: 600;
+}
+.ev-piel #contenedorTest #contador { line-height: 1.5; }
+
+/* Cuerpo: transparente (alto 70vh y centrado vienen de quiz.css y se conservan). */
+.ev-piel #contenedorTest .modal-body.quizmodal { background-color: transparent; }
+.ev-piel #contenedorTest #quiz { max-width: 100%; }
+
+/* Enunciado: `span.label.label-warning` es de Bootstrap 3 (en BS4 no pinta nada, pero si
+   alguna hoja lo reactivara saldría la etiqueta amarilla): se neutraliza y se le da tipografía. */
+.ev-piel #contenedorTest #enunciado_pregunta {
+  margin: 0 0 var(--ev-space-4);
+  color: var(--ev-text);
+  font-family: var(--ev-font-display);
+  font-size: var(--ev-fs-h4);
+  font-weight: 600;
+  line-height: var(--ev-lh-heading);
+}
+.ev-piel #contenedorTest #enunciado_pregunta .label {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  white-space: normal;
+}
+
+/* Opciones (.pvf-opt). Estado inicial = `.btn-primary`; quiz.js cambia a `.btn-success`
+   (correcta) o `.btn-danger` (incorrecta) y deshabilita todas. Las reglas de Bootstrap
+   (.btn-primary:hover, :focus, :not(:disabled):active…) quedan vencidas por el id. */
+.ev-piel #contenedorTest button.opcion-quiz {
+  display: block;
+  min-height: 60px;
+  margin-top: var(--ev-space-3);
+  padding: var(--ev-space-3) var(--ev-space-4) var(--ev-space-3) 64px;   /* 64 = sitio para el chevron redondo */
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-md);
+  background-color: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border);   /* sombra táctil */
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: 1.0625rem;
+  font-weight: var(--ev-fw-bold);
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+  transition: transform var(--ev-dur-base) var(--ev-spring);   /* quiz.css animaba `all` */
+}
+.ev-piel #contenedorTest button.opcion-quiz:first-child { margin-top: 0; }
+/* Chevron: círculo suave a la izquierda (quiz.css lo hacía una franja oscura de alto completo). */
+.ev-piel #contenedorTest button.opcion-quiz .btn-label {
+  left: var(--ev-space-3);
+  top: 50%;
+  width: 36px;
+  height: 36px;
+  margin-top: -18px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--ev-primary-soft);
+  color: var(--ev-primary-text);
+  font-size: 0.875rem;
+}
+@media (hover: hover) {
+  .ev-piel #contenedorTest button.opcion-quiz.btn-primary:not(:disabled):hover {
+    border-color: var(--ev-primary-text);
+    background-color: var(--ev-surface);
+    color: var(--ev-text);
+    transform: translateY(-2px);
+  }
+}
+.ev-piel #contenedorTest button.opcion-quiz.btn-primary:not(:disabled):active {
+  border-color: var(--ev-primary-text);
+  background-color: var(--ev-primary-soft);
+  color: var(--ev-text);
+  box-shadow: 0 1px 0 var(--ev-border);
+  transform: translateY(2px);
+}
+/* Correcta: success-soft / success-text / success-edge, más una marca «✓» (no solo color). */
+.ev-piel #contenedorTest button.opcion-quiz.btn-success,
+.ev-piel #contenedorTest button.opcion-quiz.btn-success:disabled {
+  border-color: var(--ev-success-text);
+  background-color: var(--ev-success-soft);
+  box-shadow: 0 3px 0 var(--ev-success-edge);
+  color: var(--ev-success-text);
+  opacity: 1;                             /* Bootstrap atenúa todo .btn:disabled; la elegida se ve plena */
+}
+.ev-piel #contenedorTest button.opcion-quiz.btn-success .btn-label {
+  background: var(--ev-success);
+  color: var(--ev-on-success);
+}
+/* Incorrecta: danger-soft / danger-text / danger-edge, más una marca «✗». */
+.ev-piel #contenedorTest button.opcion-quiz.btn-danger,
+.ev-piel #contenedorTest button.opcion-quiz.btn-danger:disabled {
+  border-color: var(--ev-danger-text);
+  background-color: var(--ev-danger-soft);
+  box-shadow: 0 3px 0 var(--ev-danger-edge);
+  color: var(--ev-danger-text);
+  opacity: 1;
+}
+.ev-piel #contenedorTest button.opcion-quiz.btn-danger .btn-label {
+  background: var(--ev-danger);
+  color: var(--ev-on-danger);
+}
+.ev-piel #contenedorTest button.opcion-quiz.btn-success::after,
+.ev-piel #contenedorTest button.opcion-quiz.btn-danger::after {
+  position: absolute;
+  right: var(--ev-space-4);
+  top: 50%;
+  margin-top: -0.65em;
+  font-family: var(--ev-font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* `content` con texto alternativo vacío (lector de pantalla: el veredicto ya lo anuncia
+   #quiz_anuncio); la primera declaración es el respaldo para navegadores sin esa sintaxis. */
+.ev-piel #contenedorTest button.opcion-quiz.btn-success::after { content: "\2713"; content: "\2713" / ""; }
+.ev-piel #contenedorTest button.opcion-quiz.btn-danger::after { content: "\2717"; content: "\2717" / ""; }
+/* Resto de opciones tras contestar: atenuadas (.6). Un :disabled previo a la respuesta no existe. */
+.ev-piel #contenedorTest button.opcion-quiz:disabled:not(.btn-success):not(.btn-danger) {
+  border-color: var(--ev-border-strong);
+  background-color: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border);
+  color: var(--ev-text);
+  opacity: 0.6;
+}
+.ev-piel #contenedorTest button.opcion-quiz:disabled { cursor: default; }
+
+/* Pie: contador de preguntas (el color azul #3e71ff en línea da solo 4.2:1 sobre blanco y
+   menos sobre oscuro: se sustituye por info-text, ≥ 4.8:1 en ambos temas) y caritas.
+   Las caritas (.facaritas) conservan el color que les pone quiz.js; solo tamaño y espaciado. */
+.ev-piel #contenedorTest .modal-footer {
+  padding: var(--ev-space-3) var(--ev-space-5) !important;   /* !important: aunque no hay padding en línea, `.modal-footer>*{margin:.25rem}` de Bootstrap choca con el gap */
+  border-top: 1px solid var(--ev-border);
+  border-radius: 0 0 var(--ev-radius-xl) var(--ev-radius-xl);
+}
+.ev-piel #contenedorTest #contador_preguntas {
+  margin: 0;
+  color: var(--ev-info-text) !important;      /* !important: vence al color en línea rgb(62,113,255) */
+  font-family: var(--ev-font-display);
+  font-size: 1rem;
+  font-weight: 600 !important;                /* !important: ídem (font-weight: bold en línea) */
+}
+.ev-piel #contenedorTest .facaritas {
+  margin-left: var(--ev-space-1);
+  font-size: 0.8em;                           /* el contenedor mide 30px en línea; 24px cabe mejor en móvil */
+}
+
+/* Botón cerrar «×» del test (enlace con font-size 62px y color wheat en línea): círculo de vidrio.
+   El velo del test es siempre oscuro (#000000d9), así que el vidrio es blanco translúcido fijo. */
+.ev-piel :is(#contenedorTest, #contenedorVideo, #contenedorImagenes) .content > a[aria-label="Cerrar"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  background-color: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(var(--ev-glass-blur));
+  backdrop-filter: blur(var(--ev-glass-blur));
+  color: #fff !important;                     /* !important: vence al `color: wheat` en línea (blanco ≥ 15:1 sobre el velo) */
+  font-family: var(--ev-font-body);
+  font-size: 1.75rem !important;              /* !important: vence al `font-size: 62px` en línea */
+  font-weight: var(--ev-fw-bold);
+  line-height: 1;
+  text-decoration: none;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+@media (hover: hover) {
+  .ev-piel :is(#contenedorTest, #contenedorVideo, #contenedorImagenes) .content > a[aria-label="Cerrar"]:hover {
+    background-color: rgba(255, 255, 255, 0.28);
+    transform: scale(1.08);
+  }
+}
+
+/* Búho: NO se toca. Solo la burbuja de diálogo pasa a tarjeta/píldora con la tipografía nueva.
+   utilidad.css la hace blanca con texto #4a4a4a y un rabito (::before) con gradiente blanco. */
+.ev-piel #contenedorTest #boton_comenzar { border-radius: var(--ev-radius-pill); }
+.ev-piel #contenedorTest .speech-bubble {
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border), var(--ev-shadow-sm);
+  color: var(--ev-text);
+  font-family: var(--ev-font-display);
+  font-size: 1.5rem;                          /* mismo tamaño (24px) que antes: la posición del búho depende de su ancho */
+  font-weight: 600;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel #contenedorTest .speech-bubble::before {
+  border-color: var(--ev-border-strong);
+  background: linear-gradient(45deg, var(--ev-surface) 50%, transparent 50%);
+}
+.ev-piel #contenedorTest .speech-bubble .fa-play { color: var(--ev-primary-text); }
+
+/* Carga (#loadbar > .loader): la animación de quiz.css se conserva; solo cambia el naranja por Selva. */
+.ev-piel #contenedorTest .loader::before {
+  background-image:
+    radial-gradient(circle 10px, var(--ev-primary-bright) 100%, transparent 0),
+    radial-gradient(circle 10px, var(--ev-primary-bright) 100%, transparent 0),
+    radial-gradient(circle 10px, var(--ev-primary-bright) 100%, transparent 0),
+    radial-gradient(circle 10px, var(--ev-primary-bright) 100%, transparent 0),
+    radial-gradient(circle 10px, var(--ev-primary-bright) 100%, transparent 0),
+    radial-gradient(circle 10px, var(--ev-primary-bright) 100%, transparent 0),
+    radial-gradient(circle 10px, var(--ev-primary-bright) 100%, transparent 0),
+    radial-gradient(circle 10px, var(--ev-primary-bright) 100%, transparent 0);
+}
+.ev-piel #contenedorTest .loader::after { background-color: var(--ev-primary-bright); }
+
+/* ==========================================================================
+   3. Pantalla final #final (derrota). La muestra/oculta quiz.js con display:none en línea
+   + jQuery fadeToggle: aquí NO se declara `display`.
+   quiz.css la deja como velo a pantalla completa (position:absolute; z-index:100; 100 % × 100 %).
+   Se conserva como velo (bloquea el mapa de debajo, igual que antes) y su contenido se ordena
+   en una tarjeta centrada tipo .pvf-result: ilustración arriba y tarjeta con el texto y los
+   botones debajo. Sin tocar `display` no se puede centrar en vertical con flex, por eso la
+   tarjeta se centra en horizontal (margen auto) y el velo tiene scroll por si la pantalla es baja.
+   ========================================================================== */
+.ev-piel #final {
+  overflow-y: auto;
+  padding: var(--ev-space-6) var(--ev-space-4);
+  background-color: var(--ev-bg-2);           /* respaldo si no hay color-mix */
+  background-color: color-mix(in srgb, var(--ev-bg) 92%, transparent);
+  font-family: var(--ev-font-body);
+}
+.ev-piel #final #imagen_final {
+  max-width: 100%;
+  max-height: 34vh;                           /* gana a `height:55vh` en línea (max-height prevalece sobre height) */
+  width: auto;
+  object-fit: contain;
+  border-radius: var(--ev-radius-lg);
+}
+.ev-piel #final br,
+.ev-piel #final hr { display: none; }          /* separadores del marcado: la tarjeta ya separa */
+.ev-piel #final > .row {
+  max-width: 640px;
+  margin: var(--ev-space-4) auto 0;
+  padding: var(--ev-space-6) var(--ev-space-5) var(--ev-space-5) !important;   /* !important: vence al `padding: 7vh` en línea */
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-lg);
+  background-color: var(--ev-surface-2);
+  box-shadow: var(--ev-shadow-md);
+  color: var(--ev-text);
+  justify-content: center;
+  gap: var(--ev-space-3) 0;
+}
+.ev-piel #final > .row > .col-12 { padding-bottom: 0 !important; }   /* !important: vence al `padding-bottom: 6vh` en línea */
+.ev-piel #final > .row > .col-3:empty { display: none; }   /* columnas vacías de relleno (no son parte de #final) */
+.ev-piel #final > .row > .col-3 { flex: 1 1 50%; max-width: 50%; }
+/* Los dos <h1>: llevan `color:#5d5656; font-size:25pt` en línea. */
+.ev-piel #final h1 {
+  color: var(--ev-text) !important;           /* !important: vence al color en línea #5d5656 */
+  font-family: var(--ev-font-display);
+  font-size: var(--ev-fs-h3) !important;      /* !important: vence al `font-size: 25pt` en línea */
+  font-weight: 600 !important;                /* !important: ídem (font-weight: 700 en línea) */
+  line-height: var(--ev-lh-heading);
+  text-shadow: none;                          /* `.borde2` (general.css) dibuja un contorno de texto */
+  -webkit-text-stroke: 0;
+}
+/* Botones = .ev-btn: «Si» primario Selva; «No, salir» secundario de contorno (no es destructivo).
+   Su `width`, `border-radius` y `font-size` en línea (80 %, 20pt, 23px) se respetan. */
+.ev-piel #final .btn {
+  min-height: 48px;
+  border: 2px solid transparent;
+  font-family: var(--ev-font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel #final .btn-success,
+.ev-piel #final .btn-success:hover,
+.ev-piel #final .btn-success:focus,
+.ev-piel #final .btn-success:active {
+  border-color: transparent;
+  background-color: var(--ev-primary);
+  box-shadow: 0 3px 0 var(--ev-primary-edge), var(--ev-shadow-sm);
+  color: var(--ev-on-primary);
+}
+.ev-piel #final .btn-danger,
+.ev-piel #final .btn-danger:hover,
+.ev-piel #final .btn-danger:focus,
+.ev-piel #final .btn-danger:active {
+  border-color: var(--ev-primary-text);
+  background-color: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border), var(--ev-shadow-sm);
+  color: var(--ev-primary-text);
+}
+@media (hover: hover) {
+  .ev-piel #final .btn:hover { transform: translateY(-2px); }
+}
+.ev-piel #final .btn:active { transform: translateY(1px); }
+
+/* ==========================================================================
+   4. Visores multimedia (visor tipo .ev-dialog): velo oscuro (se conserva `#000000d9`),
+   contenido con radio md y cerrar redondo (la regla del botón está en §2).
+   mapplic.css los muestra con opacity 0→1 (`transition: opacity .5s`): ya solo anima opacity.
+   ========================================================================== */
+.ev-piel #contenedorVideo #video_punto {
+  border-radius: var(--ev-radius-md);
+  background-color: #000;
+  box-shadow: var(--ev-shadow-lg);
+}
+.ev-piel #contenedorImagenes .carousel-item img,
+.ev-piel #contenedorImagenes .imagen-carrusel {
+  border-radius: var(--ev-radius-md);
+  box-shadow: var(--ev-shadow-lg);
+}
+/* Controles del carrusel como botones redondos de vidrio de 56 px.
+   utilidad.css pinta el icono con `background-color:#45b5ff`, `padding:30px` y `background-size:65%`,
+   todo con !important (caja azul de 80 px): hay que vencerlos con !important. La flecha blanca
+   (SVG de fondo de Bootstrap) se conserva; el control (<a>) pasa a opacidad plena porque la
+   transparencia la da ahora el vidrio. */
+.ev-piel #contenedorImagenes .carousel-control-prev,
+.ev-piel #contenedorImagenes .carousel-control-next { opacity: 1; }
+.ev-piel #contenedorImagenes .carousel-control-prev-icon,
+.ev-piel #contenedorImagenes .carousel-control-next-icon {
+  width: 56px;
+  height: 56px;
+  padding: 0 !important;                              /* !important: vence al `padding:30px !important` de utilidad.css */
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.16) !important;   /* !important: vence al `#45b5ff !important` de utilidad.css */
+  background-size: 45% !important;                    /* !important: vence al `65% !important` de utilidad.css */
+  -webkit-backdrop-filter: blur(var(--ev-glass-blur));
+  backdrop-filter: blur(var(--ev-glass-blur));
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+@media (hover: hover) {
+  .ev-piel #contenedorImagenes .carousel-control-prev:hover .carousel-control-prev-icon,
+  .ev-piel #contenedorImagenes .carousel-control-next:hover .carousel-control-next-icon {
+    background-color: rgba(255, 255, 255, 0.3) !important;   /* !important: ídem */
+    transform: scale(1.08);
+  }
+}
+/* Indicadores: barritas blancas (Bootstrap) sobre el velo; se redondean. */
+.ev-piel #contenedorImagenes .carousel-indicators li { border-radius: var(--ev-radius-pill); }
+
+/* ==========================================================================
+   5. Lightbox .containerImagenContenido (inicio.js lo abre al pulsar una imagen de la ficha)
+   Fondo y z-index (99990000) de style.css se conservan. style.css animaba `all` en 0.6 s:
+   ahora solo opacity (es lo que cambia inicio.js; el display lo gobierna el JS).
+   ========================================================================== */
+.ev-piel .containerImagenContenido { transition: opacity var(--ev-dur-slower) var(--ev-ease-out); }
+.ev-piel .containerImagenContenido #imagenModalContenido {
+  max-width: 94vw;                            /* `width:auto` y `height:95%` van en línea; esto evita desbordar a los lados */
+  object-fit: contain;
+  border-radius: var(--ev-radius-md);
+  box-shadow: var(--ev-shadow-lg);
+}
+/* El botón cerrar del lightbox lleva el icono <i class="fa-xmark">; hereda color/tamaño de §1.2. */
+.ev-piel .containerImagenContenido .cerrar_modal i { font-size: 1.125rem; line-height: 1; }
+
+/* ==========================================================================
+   6. SweetAlert2 (avisos de verMas.js, quiz.js, iniciarSesion.js y general.js)
+   Sustituye al <style> inline de inicio.blade.php (fondo negro, borde de 5 px, radio de 25 px,
+   texto blanco en negrita con !important). Los selectores de la hoja de SweetAlert2 usan
+   :where() (especificidad 0), así que `.ev-piel .swal2-*` los vence sin !important; solo hace
+   falta !important donde el propio SweetAlert escribe estilos en línea (colores de botones).
+   SweetAlert inserta su contenedor en <body>, que lleva `.ev-piel`.
+   ========================================================================== */
+.ev-piel .swal2-popup {
+  width: min(32em, calc(100vw - 32px));
+  padding: var(--ev-space-2) var(--ev-space-5) var(--ev-space-5);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-xl);
+  background: var(--ev-surface);
+  box-shadow: var(--ev-shadow-lg);
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: 1rem;
+}
+.ev-piel .swal2-title {
+  padding: var(--ev-space-4) var(--ev-space-2) 0;
+  color: var(--ev-text);
+  font-family: var(--ev-font-display);
+  font-size: var(--ev-fs-h3);
+  font-weight: 600;
+  line-height: var(--ev-lh-heading);
+}
+.ev-piel .swal2-html-container {
+  margin: 0;
+  padding: var(--ev-space-3) var(--ev-space-2) var(--ev-space-1);
+  color: var(--ev-text-soft);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+.ev-piel .swal2-close { color: var(--ev-text-soft); }
+.ev-piel .swal2-close:hover { color: var(--ev-danger-text); }
+
+/* Iconos: colores de tokens (graficos ≥ 3:1 sobre la superficie en ambos temas).
+   Éxito = success-text, error = danger-text, aviso = accent-text (el Sol puro daría 1.5:1),
+   info/pregunta = info-text. Los anillos y trazos del icono de éxito y las dos «piezas»
+   blancas que tapan el trazo (circular-line y fix) toman la superficie del popup. */
+.ev-piel .swal2-icon.swal2-success { border-color: var(--ev-success-text); color: var(--ev-success-text); }
+.ev-piel .swal2-icon.swal2-success [class^="swal2-success-line"] { background-color: var(--ev-success-text); }
+.ev-piel .swal2-icon.swal2-success .swal2-success-ring { border-color: var(--ev-success-soft); }
+.ev-piel .swal2-icon.swal2-success [class^="swal2-success-circular-line"],
+.ev-piel .swal2-icon.swal2-success .swal2-success-fix { background-color: var(--ev-surface); }
+.ev-piel .swal2-icon.swal2-error { border-color: var(--ev-danger-text); color: var(--ev-danger-text); }
+.ev-piel .swal2-icon.swal2-error [class^="swal2-x-mark-line"] { background-color: var(--ev-danger-text); }
+.ev-piel .swal2-icon.swal2-warning { border-color: var(--ev-accent-text); color: var(--ev-accent-text); }
+.ev-piel .swal2-icon.swal2-info,
+.ev-piel .swal2-icon.swal2-question { border-color: var(--ev-info-text); color: var(--ev-info-text); }
+.ev-piel .swal2-loader { border-color: var(--ev-primary-bright) transparent var(--ev-primary-bright) transparent; }
+.ev-piel .swal2-timer-progress-bar { background: var(--ev-primary-bright); }
+
+/* Botones = .ev-btn. SweetAlert escribe `background-color` en línea con confirmButtonColor
+   (#3085d6) / cancelButtonColor (#d33) / denyButtonColor, y los pinta con texto blanco: por eso
+   los fondos llevan !important. Confirmar = primario Selva; cancelar = secundario de contorno;
+   denegar = peligro. (Blanco sobre #3085d6 daba solo 3.9:1: el cambio también corrige contraste.) */
+.ev-piel .swal2-styled {
+  min-height: var(--ev-tap);
+  margin: var(--ev-space-1) var(--ev-space-2);
+  padding: var(--ev-space-2) var(--ev-space-6);
+  border: 2px solid transparent;
+  border-radius: var(--ev-radius-pill);
+  font-family: var(--ev-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel .swal2-styled.swal2-confirm {
+  background-color: var(--ev-primary) !important;   /* !important: vence al `background-color` en línea de confirmButtonColor */
+  box-shadow: 0 3px 0 var(--ev-primary-edge), var(--ev-shadow-sm);
+  color: var(--ev-on-primary);
+}
+.ev-piel .swal2-styled.swal2-cancel {
+  border-color: var(--ev-primary-text);
+  background-color: var(--ev-surface) !important;   /* !important: vence al `background-color` en línea de cancelButtonColor */
+  box-shadow: 0 3px 0 var(--ev-border), var(--ev-shadow-sm);
+  color: var(--ev-primary-text);
+}
+.ev-piel .swal2-styled.swal2-deny {
+  background-color: var(--ev-danger) !important;    /* !important: vence al `background-color` en línea de denyButtonColor */
+  box-shadow: 0 3px 0 var(--ev-danger-edge), var(--ev-shadow-sm);
+  color: var(--ev-on-danger);
+}
+@media (hover: hover) {
+  .ev-piel .swal2-styled:hover { transform: translateY(-2px); }
+}
+.ev-piel .swal2-styled:active { transform: translateY(1px); }
+/* Enlace-botón dentro del aviso (quiz.js lo escribe como `<a class="btn btn-primary">`): .ev-btn primario. */
+.ev-piel .swal2-popup .btn.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ev-tap);
+  padding: var(--ev-space-2) var(--ev-space-6);
+  border: 2px solid transparent;
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--ev-primary);
+  box-shadow: 0 3px 0 var(--ev-primary-edge), var(--ev-shadow-sm);
+  color: var(--ev-on-primary);
+  font-family: var(--ev-font-display);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   7. Movimiento reducido: sin transiciones ni desplazamientos de hover/active.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel #modal_sitios .cerrar_modal,
+  .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item,
+  .ev-piel #modal_sitios .bhoechie-tab-content img,
+  .ev-piel #modal_sitios .nav.nav-pills .nav-link,
+  .ev-piel #contenedorTest button.opcion-quiz,
+  .ev-piel #contenedorTest .speech-bubble,
+  .ev-piel :is(#contenedorTest, #contenedorVideo, #contenedorImagenes) .content > a[aria-label="Cerrar"],
+  .ev-piel #final .btn,
+  .ev-piel #contenedorImagenes .carousel-control-prev-icon,
+  .ev-piel #contenedorImagenes .carousel-control-next-icon,
+  .ev-piel .containerImagenContenido,
+  .ev-piel .containerImagenContenido .cerrar_modal,
+  .ev-piel .swal2-styled { transition: none; }
+
+  .ev-piel #modal_sitios .cerrar_modal:hover,
+  .ev-piel #modal_sitios .cerrar_modal:active,
+  .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item:hover,
+  .ev-piel #modal_sitios .bhoechie-tab-content img:hover,
+  .ev-piel #modal_sitios .nav.nav-pills .nav-link:hover,
+  .ev-piel #contenedorTest button.opcion-quiz:hover,
+  .ev-piel #contenedorTest button.opcion-quiz:active,
+  .ev-piel #contenedorTest .speech-bubble:hover,
+  .ev-piel :is(#contenedorTest, #contenedorVideo, #contenedorImagenes) .content > a[aria-label="Cerrar"]:hover,
+  .ev-piel #final .btn:hover,
+  .ev-piel #final .btn:active,
+  .ev-piel #contenedorImagenes .carousel-control-prev:hover .carousel-control-prev-icon,
+  .ev-piel #contenedorImagenes .carousel-control-next:hover .carousel-control-next-icon,
+  .ev-piel .containerImagenContenido .cerrar_modal:hover,
+  .ev-piel .containerImagenContenido .cerrar_modal:active,
+  .ev-piel .swal2-styled:hover,
+  .ev-piel .swal2-styled:active { transform: none; }
+}

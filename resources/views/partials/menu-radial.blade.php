@@ -1,0 +1,54 @@
+{{--
+    Menú radial «girasol» de Explora vivo (sustituye a partials/menu-circular, retirado).
+
+    Contenedor: conserva id="circularMenu" porque public/mapplic/js/chat.js (legado, intocable) hace
+    `document.getElementById('circularMenu').classList.toggle('active')` al abrir el chat; la clase `active` no
+    tiene ningún efecto en public/css/ev/radial.css (el estado abierto es `.is-open`), así que solo evita un error.
+
+    Requisitos de la página: sprite inline (`partials.ev-sprite`, ya lo emite layouts/base), public/css/ev/radial.css
+    y public/js/ev/radial.js (+ menu-acciones.js para Test y Chat). radial.js inserta en cada ítem el disco con el
+    icono `<use href="#i-…">` según `data-icon`; por eso no hay <img> ni se descarga ninguna PNG.
+
+    Ítems (se CONSERVAN los ids y destinos del menú anterior):
+      - Mapa: abre el modal Bootstrap #modalOpcionesAtlas (data-toggle/data-target); radial.js cierra el menú y deja a Bootstrap abrirlo.
+      - Juegos / Línea de tiempo / Viaja y explora: enlaces a otra sección en pestaña nueva (rel="noopener").
+        Las carpetas `/lineaTiempo/` y `/ViajaPED/` se enlazan SIEMPRE con la barra final (sus rutas relativas la necesitan):
+        asset() y url() la recortan, por eso se añade a mano.
+      - Test / Chat: sin onclick; llevan data-ev-accion y public/js/ev/menu-acciones.js registra verTest() y mostrarChat().
+        El href="#" es solo de reserva si ese script no cargó.
+    El nombre accesible de cada ítem es su etiqueta visible (.ev-radial__label).
+
+    VARIANTE «portal de juegos» (`@include('partials.menu-radial', ['paginaActual' => 'juegos'])`, Fase Juegos): en
+    `/juegos` no existen el modal del atlas (Bootstrap), `verTest()` ni `mostrarChat()` (viven solo en la portada), así que
+    en esa variante Mapa, Test y Chat son enlaces simples a la portada `/` (que es donde esas funciones existen) y
+    «Juegos» queda marcado como página actual con `aria-current="page"` y sin abrir pestaña nueva. Sin la variable el
+    marcado es EXACTAMENTE el de siempre (lo vigilan PerfilPortalTest e InicioTest).
+--}}
+@php($enJuegos = ($paginaActual ?? null) === 'juegos')
+<div class="ev-radial" data-ev-radial id="circularMenu">
+    <div class="ev-radial__scrim" aria-hidden="true"></div>
+    <div class="ev-radial__anchor">
+        <div class="ev-radial__halo ev-radial__halo--outer" aria-hidden="true"></div>
+        <div class="ev-radial__halo ev-radial__halo--inner" aria-hidden="true"></div>
+        <button type="button" id="btn_menu_circular" class="ev-radial__fab" aria-expanded="false" aria-controls="ev-radial-nav" aria-label="Abrir menú de opciones">
+            <span class="ev-radial__face"><svg class="ev-radial__plus" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 5v18M5 14h18"/></svg></span>
+        </button>
+        <nav class="ev-radial__nav" id="ev-radial-nav" aria-label="Menú de opciones" inert aria-hidden="true">
+            <ul class="ev-radial__list">
+                @if ($enJuegos)
+                <li class="ev-radial__li"><a id="btn_menu_opciones_atlas" class="ev-radial__item" data-icon="map" href="{{ url('/') }}"><span class="ev-radial__label">Mapa</span></a></li>
+                <li class="ev-radial__li"><a id="btn_menu_juegos" class="ev-radial__item" data-icon="game" href="{{ url('/juegos') }}" aria-current="page"><span class="ev-radial__label">Juegos</span></a></li>
+                <li class="ev-radial__li"><a id="btn_menu_test" class="ev-radial__item" data-icon="test" href="{{ url('/') }}"><span class="ev-radial__label">Test</span></a></li>
+                <li class="ev-radial__li"><a id="btn_menu_chat" class="ev-radial__item" data-icon="chat" href="{{ url('/') }}"><span class="ev-radial__label">Chat</span></a></li>
+                @else
+                <li class="ev-radial__li"><a id="btn_menu_opciones_atlas" class="ev-radial__item" data-icon="map" href="#" data-toggle="modal" data-target="#modalOpcionesAtlas"><span class="ev-radial__label">Mapa</span></a></li>
+                <li class="ev-radial__li"><a id="btn_menu_juegos" class="ev-radial__item" data-icon="game" href="{{ url('/juegos') }}" target="_blank" rel="noopener"><span class="ev-radial__label">Juegos</span></a></li>
+                <li class="ev-radial__li"><a id="btn_menu_test" class="ev-radial__item" data-icon="test" href="#" data-ev-accion="test"><span class="ev-radial__label">Test</span></a></li>
+                <li class="ev-radial__li"><a id="btn_menu_chat" class="ev-radial__item" data-icon="chat" href="#" data-ev-accion="chat"><span class="ev-radial__label">Chat</span></a></li>
+                @endif
+                <li class="ev-radial__li"><a id="btn_menu_linea_tiempo" class="ev-radial__item" data-icon="timeline" href="{{ asset('lineaTiempo') }}/" target="_blank" rel="noopener"><span class="ev-radial__label">Línea de tiempo</span></a></li>
+                <li class="ev-radial__li"><a id="btn_menu_viaja_ped" class="ev-radial__item" data-icon="trip" href="{{ asset('ViajaPED') }}/" target="_blank" rel="noopener"><span class="ev-radial__label">Viaja y explora</span></a></li>
+            </ul>
+        </nav>
+    </div>
+</div>
