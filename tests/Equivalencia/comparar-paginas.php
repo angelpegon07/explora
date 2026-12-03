@@ -20,10 +20,10 @@
  * `public/<archivo>` (commits posteriores a la reestructuración) y, si no existe en ese commit, `laravel/public/<archivo>`.
  *
  * El PERFIL (`/perfil`) NO se compara por texto: el original era un formulario vacío que rellenaba el JS y la vista
- * actual pinta el formulario (con sesión) o solo un aviso (sin ella), así que no hay HTML equivalente. En su lugar hay
- * una comprobación ESTRUCTURAL (ver `comprobarPerfil()` al final): todos los `id` del original existen en el render con
- * sesión, las funciones de los `onclick` siguen definidas en los JS, y el aviso sin sesión usa el mismo texto que el JS.
- * Esa parte necesita las bases de prueba (el perfil lee `pedigital_test`): el script las fuerza antes de arrancar Laravel.
+ * actual (rediseño «Explora vivo») pinta la cabecera y el historial (con sesión) o el hero de invitado (sin ella), así que
+ * no hay HTML equivalente. En su lugar hay una comprobación ESTRUCTURAL (ver `comprobarPerfil()` al final): los `id` que
+ * usa `public/js/ev/perfil.js` existen en el render con sesión y el invitado no recibe datos ni historial.
+ * Esa parte necesita las bases de prueba (el perfil lee `pedigital`): el script sustituye esa conexión por SQLite en memoria con cuentas de prueba.
  *
  * Uso (desde la raíz del repositorio):
  *
@@ -108,18 +108,16 @@ use App\Models\Pedigital\Usuario;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Request;
 
-// Bases de PRUEBA antes de arrancar Laravel (la comprobación del perfil lee usuarios): se fuerzan en todas las vías
-// por las que Laravel lee el entorno, igual que tests/Browser/fixtures.php. Las demás páginas no usan la base.
-foreach (['DB_DATABASE' => 'explora_test', 'PEDIGITAL_DB_DATABASE' => 'pedigital_test'] as $clave => $valor) {
-    putenv("$clave=$valor");
-    $_ENV[$clave] = $valor;
-    $_SERVER[$clave] = $valor;
-}
-
 require __DIR__.'/../../vendor/autoload.php';
 
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
+
+// `pedigital` real es de solo lectura y no tiene `usuario1`: la comprobación del perfil usa una SQLite EN MEMORIA con las cuentas de
+// prueba (mismo esquema que PHPUnit y Playwright). Las demás páginas no usan la base.
+config(['database.connections.pedigital' => Tests\Support\PedigitalSqlite::configuracion(':memory:')]);
+Illuminate\Support\Facades\DB::purge('pedigital');
+Tests\Support\PedigitalSqlite::crearYSembrar(Illuminate\Support\Facades\DB::connection('pedigital'));
 $http = $app->make(Illuminate\Contracts\Http\Kernel::class);
 
 $verAdmitidas = in_array('--ver-diferencias', $argv, true);
@@ -346,73 +344,64 @@ function quitarBloqueFinal(array $tokens): array
 }
 
 /**
- * Comprobación ESTRUCTURAL de `/perfil` (ver cabecera): no hay HTML original comparable por texto.
+ * Comprobación ESTRUCTURAL de `/perfil` (rediseño «Explora vivo»; ya no se compara con el `miPerfil.html` original).
  *
- * Con sesión (usuario 1 de `pedigital_test`, puesto directamente en el guard): cada `id` del `miPerfil.html` original
- * (commit bb4b68b) debe existir en el render; cada función de un `onclick` del original debe seguir definida en los JS de
- * `public/miPerfil/`; el número de opciones de avatar debe ser `config('explora.avatares_max')`.
- * Sin sesión: el aviso usa el MISMO texto y el mismo enlace que `mostrarAvisoSinSesion()` de script.js, y no hay ni
- * formulario ni historial ni datos.
+ * Con sesión (usuario 1 de la SQLite de pruebas, puesto directamente en el guard): deben existir los ids que usa
+ * `public/js/ev/perfil.js` y el número de radios de avatar debe ser `config('explora.avatares_max')`.
+ * Sin sesión: solo el hero de invitado y el diálogo de acceso, sin datos, historial ni diálogos de avatar.
  *
  * @return int Número de fallos (0 = correcto).
  */
 function comprobarPerfil($app, $http): int
 {
     $fallos = 0;
-    $original = (string) leerOriginalGit(REFERENCIA_JUEGOS, 'miPerfil.html');
-    if (! str_contains($original, '<html')) {
-        fwrite(STDERR, 'No se pudo leer el original del perfil (miPerfil.html) en '.REFERENCIA_JUEGOS."\n");
-        exit(2);
-    }
-    $js = (string) file_get_contents(__DIR__.'/../../public/miPerfil/script.js').(string) file_get_contents(__DIR__.'/../../public/miPerfil/cerrar-sesion.js');
+    $js = (string) file_get_contents(__DIR__.'/../../public/js/ev/perfil.js');
 
     $pedir = static function () use ($http): string {
         $r = $http->handle(Request::create('http://localhost/perfil', 'GET'));
         if ($r->getStatusCode() !== 200) {
-            fwrite(STDERR, 'perfil: HTTP '.$r->getStatusCode()."\n");
+            fwrite(STDERR, 'perfil: HTTP '.$r->getStatusCode()."
+");
             exit(2);
         }
 
         return $r->getContent();
     };
     $informar = static function (string $mensaje) use (&$fallos): void {
-        echo "    NO ADMITIDA  perfil: $mensaje\n";
+        echo "    NO ADMITIDA  perfil: $mensaje
+";
         $fallos++;
     };
 
     // Con sesión.
+    $idsEsperados = ['vista-sesion', 'pf-name', 'pf-user', 'pf-grade', 'pf-avatar', 'btn-avatar', 'st-partidas', 'st-mejor', 'st-tiempo', 'st-fav',
+        'st-favlbl', 'hist-count', 'hist-chips', 'hist-sort', 'hist-status', 'hist-wrap', 'hist-table', 'hist-body', 'hist-empty',
+        'hist-empty-title', 'hist-empty-text', 'dlg-avatar', 'av-grid', 'av-error', 'av-preview-img', 'av-preview-name', 'av-save',
+        'dlg-salir', 'salir-ok'];
     $app['auth']->guard('web')->setUser(Usuario::findOrFail(1));
     $con = $pedir();
     $app['auth']->forgetGuards();
-    preg_match_all('/\bid="([^"]+)"/', $original, $ids);
-    $faltan = array_filter(array_unique($ids[1]), static fn ($id) => ! str_contains($con, 'id="'.$id.'"'));
-    foreach ($faltan as $id) {
-        $informar("falta el id=\"$id\" del original en el render con sesión");
-    }
-    preg_match_all('/onclick="(?:return )?([A-Za-z_][A-Za-z0-9_]*)\(/', $original, $funciones);
-    foreach (array_unique($funciones[1]) as $f) {
-        if (! str_contains($js, 'function '.$f.'(')) {
-            $informar("la función $f() del onclick original ya no está definida en public/miPerfil/*.js");
+    foreach ($idsEsperados as $id) {
+        if (! str_contains($con, 'id="'.$id.'"')) {
+            $informar("falta el id=\"$id\" en el render con sesión");
+        }
+        if (! str_contains($js, $id)) {
+            $informar("perfil.js no menciona el id «$id» (¿id huérfano en la vista?)");
         }
     }
-    $opciones = preg_match_all('/data-avatar="\d+"/', $con);
+    $opciones = preg_match_all('/type="radio" name="avatar" value="\d+"/', $con);
     if ($opciones !== (int) config('explora.avatares_max')) {
         $informar("opciones de avatar $opciones, se esperaban ".config('explora.avatares_max'));
     }
 
     // Sin sesión.
     $sin = $pedir();
-    foreach (['Debe iniciar sesión para ver su perfil. ', 'Ir al inicio'] as $texto) {
-        if (! str_contains($sin, $texto) || ! str_contains($js, $texto)) {
-            $informar("el aviso sin sesión no usa el mismo texto que el JS: «$texto»");
-        }
-    }
-    foreach (['id="aviso-sesion"', 'role="alert"', 'href="/"'] as $trozo) {
+    foreach (['id="vista-invitado"', 'id="dlg-login"', 'id="formLogin"', 'Tu perfil te espera'] as $trozo) {
         if (! str_contains($sin, $trozo)) {
-            $informar("el aviso sin sesión no contiene $trozo");
+            $informar("el estado de invitado no contiene $trozo");
         }
     }
-    foreach (['id="nombre"', 'id="usuario"', 'id="grado"', 'id="historial-body"', 'id="avatar-preview"', 'id="modal-avatar"', 'miPerfil/script.js'] as $trozo) {
+    foreach (['id="vista-sesion"', 'id="pf-name"', 'id="hist-body"', 'id="dlg-avatar"', 'name="avatar"'] as $trozo) {
         if (str_contains($sin, $trozo)) {
             $informar("el render sin sesión NO debería contener $trozo");
         }
@@ -426,7 +415,8 @@ function comprobarPerfil($app, $http): int
         }
     }
 
-    printf("%-18s estructura: ids originales=%d  funciones onclick=%d  avatares=%d  NO admitidas=%d\n", 'perfil', count(array_unique($ids[1])), count(array_unique($funciones[1])), $opciones, $fallos);
+    printf("%-18s estructura: ids=%d  avatares=%d  NO admitidas=%d
+", 'perfil', count($idsEsperados), $opciones, $fallos);
 
     return $fallos;
 }

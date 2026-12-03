@@ -1,6 +1,7 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
 import { USUARIO, CLAVE, iniciarSesionPorApi } from './ayudas.js';
+import { esperarFinTutorialAutomatico } from './helpers/tutorial.js';
 
 /**
  * Sesión, ficha de departamento y quiz en las páginas del mapa, conectadas a la API.
@@ -11,6 +12,7 @@ import { USUARIO, CLAVE, iniciarSesionPorApi } from './ayudas.js';
 // Comprueba el login completo desde la interfaz: menú de accesibilidad -> modal -> POST /api/sesion -> caché local.
 test('login desde el menú de accesibilidad guarda la sesión sin exponer el hash', async ({ page }) => {
     await page.goto('/');
+    await esperarFinTutorialAutomatico(page);
     await page.locator('#btn_menu_accesibilidad').click();
     await page.locator('#btn_iniciar_sesion').click();
     const modal = page.locator('#modalLogin');
@@ -63,6 +65,7 @@ test('ficha: el departamento 2 abre #modal_sitios con Antioquia', async ({ page 
  */
 async function iniciarQuiz(page) {
     await page.goto('/');
+    await esperarFinTutorialAutomatico(page);
     await page.evaluate(() => {
         // @ts-ignore elemento de la página
         document.querySelector('#departamento_seleccionado').value = '2';
@@ -167,6 +170,7 @@ test('cerrar sesión dispara DELETE /api/sesion y limpia localStorage', async ({
     // Con el frontend conectado la página ya sincroniza esto sola; se fija por si aún no lo hace.
     await page.evaluate(() => { localStorage.setItem('usuario', 'usuario1'); localStorage.setItem('id_usuario', '1'); });
     await page.reload();
+    await esperarFinTutorialAutomatico(page);
 
     await page.locator('#btn_menu_accesibilidad').click();
     await page.locator('#btn_cerrar_sesion').click();

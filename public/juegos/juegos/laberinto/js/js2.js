@@ -136,9 +136,9 @@ function generarMapaLose(tipo) {
             }
 
             var div = $('<div class="texto_final"></div>');
-            div.append($('<h1>¡Lo siento!</h1>'));
-            div.append($('<h2 id="texto_final_text">'+texto_final+'</h2>'));
-            div.append($('<br><button style="font-size: 24px; font-weight: bold; width: auto;" class="btn btn-warning" onclick="window.location.reload(1)">Volver a intentarlo <i class="fas fa-undo-alt"></i></button>'));
+            div.append($('<h2 class="texto_final_titulo">¡Lo siento!</h2>')); // h2: el único h1 de la página es el del HUD
+            div.append($('<p id="texto_final_text">'+texto_final+'</p>'));
+            div.append($('<button type="button" class="ev-btn lab-btn" onclick="window.location.reload(1)">Volver a intentarlo <i class="fas fa-undo-alt" aria-hidden="true"></i></button>'));
             $table.append(div);
             
             setTimeout(() => {
@@ -621,8 +621,8 @@ function mostrar_finalJuego() {
     var opciones = ['Si, Jugar', 'No, salir'];
     
     var html_opciones = '';
-    html_opciones += `<div class="col-md-6"><button style="font-size: 25px; font-weight: bold;" class="btn btn-warning" onclick="window.location.reload(1)">${opciones[0]}</button></div>`;
-    html_opciones += `<div class="col-md-6"><button style="font-size: 25px; font-weight: bold;" class="btn btn-dark" onclick="location.href='/juegos'">${opciones[1]}</button></div>`;
+    html_opciones += `<div class="col-md-6"><button type="button" class="ev-btn lab-btn" onclick="window.location.reload(1)">${opciones[0]}</button></div>`;
+    html_opciones += `<div class="col-md-6"><button type="button" class="ev-btn ev-btn--secondary lab-btn" onclick="location.href='/juegos'">${opciones[1]}</button></div>`;
     
     $opciones_container.html(html_opciones);
 

@@ -225,7 +225,9 @@ function createCloud() {
     cloud.style.width = `${size}px`;
     cloud.style.height = `${size * 0.6}px`;
 
-    document.body.appendChild(cloud);
+    // Fase 2 («Explora vivo»): las nubes van a su capa #nubes (fija, con overflow oculto) y no a <body>: así al entrar por el borde
+    // no ensanchan la página (desborde horizontal en móvil). Sin la capa se conserva el comportamiento original.
+    (document.getElementById('nubes') || document.body).appendChild(cloud);
 
     // Eliminar la nube después de que termine su animación
     cloud.addEventListener('animationend', () => {

@@ -3,12 +3,13 @@
     definida en public/mapplic/js/general.js (compartida por la portada y los mapas): desde la Fase 11 navega directo a
     las URL de Laravel sin `.html` (`/`, `/etnias`…); las `*.html` antiguas solo redirigen (301) para marcadores viejos.
 --}}
-<div class="modal fade" id="modalOpcionesAtlas" data-backdrop="static" data-keyboard="false">
+{{-- Explora vivo: diálogo con nombre (aria-labelledby) y Escape lo cierra (data-keyboard); el fondo sigue siendo estático. --}}
+<div class="modal fade" id="modalOpcionesAtlas" tabindex="-1" data-backdrop="static" data-keyboard="true" role="dialog" aria-modal="true" aria-labelledby="titulo-tipo-mapa">
     <div class="modal-dialog modal-dialog-centered modal-xl">
       <div class="modal-content modal-opciones-atlas">
         <div class="modal-body">
             <button class="close cerrar_modal" data-dismiss="modal"><i class="fa-solid fa-xmark"></i></button>
-            <h4 class="textto_con_borde" style="text-align: center; width: 100%;">SELECCIONE EL MAPA QUE DESEA EXPLORAR</h4>
+            <h4 class="textto_con_borde" id="titulo-tipo-mapa" style="text-align: center; width: 100%;">SELECCIONE EL MAPA QUE DESEA EXPLORAR</h4>
             <div class="row">
                 <div class="col-md-4">
                     <div class="opcion_atlas general" role="button" tabindex="0" onclick="seleccionarTipoMapa('general')">

@@ -102,15 +102,20 @@ function cargar_categorias() {
 async function elegir() {
   categorias = await cargar_categorias();
 
+  /*
+   * Fase 2 («Explora vivo»): solo cambia el MARCADO de la selección de categoría (tarjetas jv-choice como <button>, con foco y
+   * teclado nativos); el onclick seleccionar('<clave>') y el flujo no cambian. `data-cat` da el color (ver piel-juego-sopa.css).
+   */
   var categorias_html = "";
-
+  var n = 0;
   Object.keys(categorias).forEach(key => {
-    categorias_html += '<div onclick="seleccionar(\'' + key + '\')"  class="col-4"><div class="contenedor_categoria"><div class="icono_vocal"><img src="' + categorias[key].mapa + '" alt=""></div> <p class="nombre_categoria">' + categorias[key].nombre + '</p> </div></div>';
+    n++;
+    categorias_html += '<div class="col-12 col-sm-6 col-md-4"><button type="button" onclick="seleccionar(\'' + key + '\')" class="jv-choice jv-choice--cat" data-cat="' + n + '"><span class="jv-choice__box"><span class="icono_vocal"><img src="' + categorias[key].mapa + '" alt=""></span><span class="jv-choice__name">' + categorias[key].nombre + '</span></span></button></div>';
   });
 
   Swal.fire({
-    title: 'Seleccione una Categoria',
-    html: '<div style="padding-top: 20px; height: 60vh; margin: 0px"  class="row">' + categorias_html + '</div>',
+    title: 'Selecciona una categoría',
+    html: '<div class="row g-3 sl-cats">' + categorias_html + '</div>',
     showCloseButton: false,
     showCancelButton: false,
     showConfirmButton: false,

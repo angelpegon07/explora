@@ -141,11 +141,19 @@ class HostConfiableTest extends TestCase
      */
     public function test_la_config_separa_trusted_hosts_por_comas(): void
     {
-        putenv('TRUSTED_HOSTS= www.a.example ,, b.example ,');
+        // El .env real puede definir TRUSTED_HOSTS (vacío) y eso tiene prioridad sobre putenv(): se fija también en $_ENV/$_SERVER.
+        $antes = [$_ENV['TRUSTED_HOSTS'] ?? null, $_SERVER['TRUSTED_HOSTS'] ?? null];
+        $valor = ' www.a.example ,, b.example ,';
+        putenv('TRUSTED_HOSTS='.$valor);
+        $_ENV['TRUSTED_HOSTS'] = $_SERVER['TRUSTED_HOSTS'] = $valor;
         try {
             $cfg = require config_path('explora.php');
         } finally {
             putenv('TRUSTED_HOSTS');
+            foreach ([0 => &$_ENV, 1 => &$_SERVER] as $i => &$global) {
+                $antes[$i] === null ? $global = array_diff_key($global, ['TRUSTED_HOSTS' => 1]) : $global['TRUSTED_HOSTS'] = $antes[$i];
+            }
+            unset($global);
         }
         $this->assertSame(['www.a.example', 'b.example'], $cfg['hosts_confiables']);
     }

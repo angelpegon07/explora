@@ -65,8 +65,11 @@ return [
 
         // Plataforma pednia/ambientes (BD `pedigital`): SOLO LECTURA.
         // El usuario de BD debe tener únicamente privilegio SELECT.
+        // `PEDIGITAL_DB_DRIVER` solo lo define el arranque de las pruebas de navegador (playwright.config.js y
+        // tests/Browser/fixtures.php), que la sustituyen por un SQLite temporal con cuentas de prueba (ver
+        // tests/Support/PedigitalSqlite.php). Sin la variable el driver es SIEMPRE mysql: no cambia nada en dev ni en producción.
         'pedigital' => [
-            'driver' => 'mysql',
+            'driver' => env('PEDIGITAL_DB_DRIVER', 'mysql'),
             'host' => env('PEDIGITAL_DB_HOST', '127.0.0.1'),
             'port' => env('PEDIGITAL_DB_PORT', '3306'),
             'database' => env('PEDIGITAL_DB_DATABASE', 'pedigital'),

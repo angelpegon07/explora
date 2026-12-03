@@ -125,7 +125,7 @@ function intento(letra) {
 
 // Obtener pista
 function pista() {
-  document.getElementById("pista_palabra").innerHTML = "<strong style='color: red'>Pista: </strong>" + palabras[rand][1] + "";
+  document.getElementById("pista_palabra").innerHTML = "<strong>Pista: </strong>" + palabras[rand][1] + "";
 }
 
 // Compruba si ha finalizado
@@ -322,16 +322,20 @@ function cargar_categorias() {
 
 async function elegir() {
   await cargar_categorias();
+  /*
+   * Fase 2 («Explora vivo»): solo cambia el MARCADO de la selección de categoría (tarjetas jv-choice como <button>, con foco y
+   * teclado nativos); el onclick seleccionar(this, n) y el flujo no cambian. `data-cat` da el color (ver piel-juego-ahorcado.css).
+   */
   var categorias_html = "";
   var index = 1;
   Object.keys(categorias_array).forEach(categoria => {
-    categorias_html += '<div style="display: flex; justify-content: center; align-items: center;" class="col-4"><div class="imagen_Vocal" onclick="seleccionar(this, ' + index + ')"><img src="' + categorias_array[categoria].mapa + '" class="img-vocal" alt="' + categorias_array[categoria].categoria + '"> ' + categorias_array[categoria].categoria + '</div></div>';
+    categorias_html += '<div class="col-12 col-sm-6 col-md-4"><button type="button" class="jv-choice jv-choice--cat" data-cat="' + index + '" onclick="seleccionar(this, ' + index + ')"><span class="jv-choice__box"><span class="icono_vocal"><img src="' + categorias_array[categoria].mapa + '" alt=""></span><span class="jv-choice__name">' + categorias_array[categoria].categoria + '</span></span></button></div>';
     index++;
   });
 
   Swal.fire({
-    title: 'Selecciona una Categoria',
-    html: '<div style="padding-top: 20px"  class="row">' + categorias_html + '</div>',
+    title: 'Selecciona una categoría',
+    html: '<div class="row g-3 ah-cats">' + categorias_html + '</div>',
     showCloseButton: false,
     showCancelButton: false,
     showConfirmButton: false,
@@ -377,6 +381,8 @@ function seleccionar(elemento, tipo) {
 }
 
 function modalSeleccionarNivel() {
+  /* Fase 2: tarjetas jv-choice (estrellas + descripción) como <button>; los onclick seleccionarNivel(this, 1|2) no cambian. */
+  var estrella = '<svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg>';
   Swal.fire({
     title: 'Selecciona el nivel de dificultad',
     showCloseButton: false,
@@ -384,11 +390,9 @@ function modalSeleccionarNivel() {
     showConfirmButton: false,
     allowOutsideClick: false,
     focusConfirm: false,
-    html: '<div style="padding-top: 20px"  class="row">' +
-      '<div class="col-1"></div>' +
-      '<div class="col-5"><div class="imagen_Nivel" onclick="seleccionarNivel(this, 1)"><img src="img/nivel_1.png" class="img-nivel" alt="Nivel 1"> Principiante</div></div>' +
-      '<div class="col-5"><div class="imagen_Nivel" onclick="seleccionarNivel(this, 2)"><img src="img/nivel_2.png" class="img-nivel" alt="Nivel 2"> Experto</div></div>' +
-      '<div class="col-1"></div>' +
+    html: '<div class="jv-choices ah-niveles">' +
+      '<button type="button" class="jv-choice" onclick="seleccionarNivel(this, 1)"><span class="jv-choice__box"><span class="jv-choice__stars" aria-hidden="true">' + estrella + '</span><span class="jv-choice__name">Principiante</span><span class="jv-choice__desc">10 palabras · 6 intentos por palabra</span></span></button>' +
+      '<button type="button" class="jv-choice" onclick="seleccionarNivel(this, 2)"><span class="jv-choice__box"><span class="jv-choice__stars" aria-hidden="true">' + estrella + estrella + '</span><span class="jv-choice__name">Experto</span><span class="jv-choice__desc">Palabras y nombres más largos · 6 intentos</span></span></button>' +
       '</div>',
   })
 }

@@ -317,7 +317,7 @@ composer qa          # lint + analyse
 ```
 - **Larastan 2.x** (la 3.x exige Laravel 11+). Para subir de nivel: cambiar `level` en `phpstan.neon`, corregir y, solo si hace falta, regenerar el baseline con `vendor/bin/phpstan analyse --generate-baseline phpstan-baseline.neon`.
 - **Rector** (`rector.php`) solo aplica `UP_TO_PHP_81` y código muerto; no sube PHP ni Laravel.
-- **CI** (`.github/workflows/ci.yml`): Pint, Larastan, `composer audit` y pruebas unitarias en cada PR. Rector es informativo. Las suites Feature y Contract **no corren en CI** porque necesitan `explora_test` y `pedigital_test` con datos reales (el volcado no se versiona).
+- **CI** (`.github/workflows/ci.yml`): Pint, Larastan, `composer audit` y pruebas unitarias en cada PR. Rector es informativo. Las suites Feature y Contract **no corren en CI** porque necesitan la base `explora` con datos reales (`pedigital` se simula en SQLite) (el volcado no se versiona).
 
 ### Docker (opcional, solo desarrollo)
 ```bash
@@ -414,18 +414,30 @@ darían ~40 MB más al migrar sus referencias dinámicas.
 ## Pruebas
 
 ```bash
-# Contra bases *_test (las pruebas lo verifican y abortan si no lo son). Ya NO necesitan ningún servidor del legado.
+# `pedigital` simulada en SQLite en memoria; `explora` es la base local. Ya NO necesitan ningún servidor del legado.
 php artisan test                         # toda la suite (Unit, Feature y Contract)
 php artisan test --testsuite=Contract    # forma de la ficha y del quiz que consume el frontend
 php artisan test --testsuite=Feature     # modelos, perfil, autenticación, juegos, páginas, router de desarrollo, 410
 php tests/Equivalencia/comparar-paginas.php   # compuerta de equivalencia de las páginas migradas
 ```
 
-`phpunit.xml` fuerza `APP_DEBUG=false` y las bases `explora_test` / `pedigital_test`; `tests/TestCase.php` aborta si la
-conexión no es local o no termina en `_test`. **Nombre histórico de variables:** `AutenticacionTest` y `PerfilPortalTest` leen
-`LEGACY_DB_USER` / `LEGACY_DB_PASS` de `.env` (usuario MySQL con escritura solo sobre `*_test`, para preparar escenarios en
-`pedigital_test`). Se llaman «LEGACY» porque antes también las usaba el arnés del PHP legado, que ya no existe; **no se renombraron**
-para no obligar a editar el `.env` de nadie.
+`phpunit.xml` fuerza `APP_DEBUG=false` y apunta `explora` (conexión `mysql`) a la base real local; `tests/TestCase.php` aborta si esa
+conexión no es local. **`pedigital` NUNCA se toca en las pruebas:** es de solo lectura y no tiene las cuentas de prueba, así que
+`tests/Concerns/PedigitalEnMemoria.php` sustituye la conexión `pedigital` por una base **SQLite en memoria** (requiere la extensión
+`pdo_sqlite`) con la tabla `users` del legado y las cuentas `usuario1`, `usuario2` y `usuario3` (contraseña `password`; ids 1 a 3).
+La base en memoria nace en cada prueba, queda en modo solo lectura (`PRAGMA query_only`, como el usuario MySQL real) y las pruebas que
+necesitan preparar escenarios (cuenta inactiva, hash vacío…) usan `conEscrituraEnPedigital()`, que abre la escritura solo en el
+callback. Ya no hacen falta `LEGACY_DB_USER` / `LEGACY_DB_PASS` para las pruebas de Feature. El esquema y las cuentas viven en
+`tests/Support/PedigitalSqlite.php`, que comparten PHPUnit, Playwright y `comparar-paginas.php`.
+
+**Playwright usa el mismo enfoque, pero con un archivo** (el servidor `php -S` de pruebas es otro proceso y no comparte memoria):
+`tests/Browser/fixtures.php sembrar` crea `storage/framework/testing/pedigital-e2e.sqlite` (ignorado por Git) con `usuario1..3`
+(contraseña `password`) y `limpiar` lo borra. `playwright.config.js` arranca el servidor con `PEDIGITAL_DB_DRIVER=sqlite`,
+`PEDIGITAL_DB_DATABASE=<ese archivo>` y `EXPLORA_E2E=1` (variables solo de ese proceso; `.env` no se toca ni el servidor normal del
+puerto 8080 cambia). Con `EXPLORA_E2E=1` el router de desarrollo devuelve 500 en toda ruta de Laravel si `pedigital` no es ese SQLite
+o si `explora` no es local, de modo que ese servidor nunca puede usar el MySQL real de `pedigital`. `explora` es la base real local:
+las specs solo escriben filas `E2E-` de `resultado_juegos` y el perfil del usuario 1, que `limpiar` borra y restaura (setup y teardown).
+Sin Chromium propio se puede ejecutar con Edge usando una config temporal con `use: { channel: 'msedge' }`.
 
 ### Imágenes de las fichas fuera de la base (Fase 16A)
 
@@ -562,17 +574,17 @@ Estilo: `./vendor/bin/pint`. `pint.json` excluye `public/mapplic`, `public/juego
 ```bash
 npm install                        # una vez
 npx playwright install chromium    # una vez: descarga el Chromium de Playwright a ~/Library/Caches/ms-playwright (fuera del repo)
-npm run test:e2e                   # levanta el router en el puerto 8090 contra las bases *_test y corre las specs de tests/Browser
+npm run test:e2e                   # levanta el router en el puerto 8090 (explora local + pedigital simulada en SQLite) y corre las specs de tests/Browser
 ```
 
 Las specs cubren bloqueos del servidor, sesión, ficha, quiz (por teclado, doble clic y 500 simulado), perfil, juegos y XSS en
-ranking e historial. Siembran y limpian sus propios datos (`tests/Browser/fixtures.php`) y **abortan si las bases no son `*_test`**.
+ranking e historial. Siembran y limpian sus propios datos (`tests/Browser/fixtures.php`) y **abortan si `pedigital` no es el SQLite temporal o `explora` no es local**.
 **Versión fijada:** `@playwright/test` 1.60.0, porque Playwright 1.65 ya no soporta macOS 13 con ningún navegador. Al actualizar,
 comprobar antes que el sistema operativo sea compatible. Las carpetas `test-results/` y `playwright-report/` están ignoradas.
 
 **Contra un servidor ya levantado (opt-in, Fase 16C).** Con `EXPLORA_BASE_URL=http://127.0.0.1:<puerto>` Playwright no arranca `php -S` ni siembra fixtures:
 apunta a ese servidor (p. ej. la pila Apache + PHP-FPM del ensayo de despliegue). Solo se acepta `127.0.0.1`/`localhost` (las pruebas escriben datos) y solo valen las specs que no
-dependen de filas sembradas (`bloqueos`, `recursos`, `mapas`, `sesion-ficha-quiz`); el servidor debe usar bases `*_test`/`*_migtest` y límites altos (`API_POR_MINUTO`, `RESULTADOS_POR_MINUTO`).
+dependen de filas sembradas (`bloqueos`, `recursos`, `mapas`, `sesion-ficha-quiz`); el servidor debe usar bases de prueba (`*_test`/`*_migtest`, o `pedigital` simulada) y límites altos (`API_POR_MINUTO`, `RESULTADOS_POR_MINUTO`).
 Contra Apache real fallan 4 pruebas de `bloqueos.spec.js` que describen el router de desarrollo (chat 200 en vez de 404; `conexion*.php` 403 en vez de 404): ver `GUIA_DESPLIEGUE.md`, anexo B.
 Sin la variable, el comportamiento es el de siempre.
 
@@ -606,7 +618,8 @@ mantenimiento → externalizar imágenes → `FICHAS_MEMORIA=128M`**. `desplegar
 | `API_POR_MINUTO` | `300` | Peticiones de lectura por minuto, por IP (o por usuario con sesión). Subido de 60 porque un aula entera comparte una IP (NAT) y cada página sincroniza la sesión al cargar |
 | `RESULTADOS_POR_MINUTO` | `10` | Partidas que puede guardar cada usuario (o IP, si es invitado) por minuto |
 | `PEDIGITAL_DB_*` | — | Conexión de solo lectura a la base de usuarios |
-| `LEGACY_DB_USER/PASS` | — | **Solo pruebas** (nombre histórico, ver «Pruebas»): usuario MySQL con escritura únicamente sobre las bases `*_test`, que usan las pruebas que preparan escenarios en `pedigital_test`. `LEGACY_DB_HOST`, `LEGACY_BASE_URL` y `LEGACY_MEMORY` ya no se usan (arnés retirado en la Fase 15) |
+| `PEDIGITAL_DB_DRIVER` / `EXPLORA_E2E` | `mysql` / — | **Solo las pasa `playwright.config.js` al servidor de pruebas**: sustituyen `pedigital` por el SQLite temporal de las pruebas y activan la guarda E2E del router. No definir en `.env` |
+| `LEGACY_DB_USER/PASS` | — | **Histórico, ya sin uso en las pruebas** (ver «Pruebas»): antes servía para preparar escenarios en `pedigital_test`, base que se eliminó. `LEGACY_DB_HOST`, `LEGACY_BASE_URL` y `LEGACY_MEMORY` ya no se usan (arnés retirado en la Fase 15) |
 
 ## Convenciones del proyecto
 
@@ -621,8 +634,8 @@ mantenimiento → externalizar imágenes → `FICHAS_MEMORIA=128M`**. `desplegar
    permitidos, para que una columna nueva (o un secreto) no salga por accidente.
 3. **Sin SQL concatenado.** Solo Eloquent / Query Builder con parámetros; las rutas aceptan ids numéricos (`whereNumber`).
 4. **`pedigital` es solo lectura.** Lo que Explora necesita guardar de un usuario va en `explora` (p. ej. `perfiles_explora`).
-   Única excepción: algunas pruebas preparan un escenario (p. ej. desactivar una cuenta) en `pedigital_test` con el usuario
-   `LEGACY_DB_*`, restringido a bases `*_test`, y lo restauran; nunca se hace en una base real.
+   Única excepción: algunas pruebas preparan un escenario (p. ej. desactivar una cuenta) en la SQLite simulada de `pedigital`
+   (en memoria; ver «Pruebas»); nunca se hace en una base real.
 5. **Identidad desde la sesión.** El usuario nunca se toma de un dato enviado por el cliente (SEC-03).
 6. **Pruebas primero** para todo endpoint nuevo: contrato (misma forma) y casos de seguridad.
 7. **Migraciones aditivas e idempotentes;** `down()` nunca borra datos. Cualquier cambio destructivo requiere autorización.

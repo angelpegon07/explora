@@ -1,0 +1,1136 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-mapplic.css
+   «Piel» Explora vivo sobre el plugin Mapplic de la portada (`/`).
+
+   PROPÓSITO
+     Cambiar SOLO el aspecto (colores, tipografía, radios, sombras, foco) de lo que
+     Mapplic pinta en la portada, para que case con la maqueta
+     docs/mockups/explora-vivo/portada.html. NO cambia la lógica ni el marcado:
+     mapplic.js, verMas.js, general.js, tutorial.js y las pruebas siguen viendo
+     exactamente el mismo DOM (mismas clases e ids). Si algo no se puede estilar
+     sin tocar marcado o JS, se deja como estaba y se anota en
+     DOCUMENTACION_MEJORAMIENTO/EXPLORA_VIVO_IMPLEMENTACION.md (Fase Portada).
+
+   ÁMBITO
+     TODAS las reglas cuelgan de `.ev-piel`, clase que inicio.blade.php pone en
+     <body> (`@section('atributos_body')`). Los mapas temáticos también la llevan desde 2026-12-02 (ver la sección final), así
+     que comparten esta piel. Se carga DESPUÉS de mapplic.css, general.css,
+     style.css, map.css y utilidad.css (vía @push('estilos'), al final del <head>);
+     el prefijo `.ev-piel` (+1 clase de especificidad) hace el resto.
+
+   DEPENDENCIAS
+     · css/ev/tokens.css (variables --ev-*; modo oscuro automático con
+       prefers-color-scheme: las superficies usan --ev-surface / --ev-text).
+     · css/ev/fuentes.css (Fredoka y Nunito autoalojadas).
+     · NO usa base.css ni components.css (chocan con Bootstrap 4 de la portada):
+       aquí se copia, acotado, solo lo necesario de .ev-glass, .ev-search, .ev-chip,
+       .ev-btn y el anillo de foco.
+
+   SELECTORES DE MAPPLIC QUE TOCA
+     Contenedor:  .mapplic-element, .mapplic-container
+     Barra:       .mapplic-sidebar, .mapplic-search-form, .mapplic-search-input,
+                  .mapplic-search-clear, .mapplic-not-found, .mapplic-list-container,
+                  .mapplic-list, .mapplic-list-category (+ ol, > a, .mapplic-list-count,
+                  .mapplic-opened), .mapplic-list-location (+ > a, h4, span,
+                  .mapplic-list-location-selected), .mapplic-list-thumbnail
+     Controles:   .mapplic-clear-button (reencuadrar), .mapplic-zoom-buttons (+ -zoomin-button / -zoomout-button,
+                  .mapplic-disabled), .mapplic-fullscreen-button
+     Tooltip:     .mapplic-tooltip, -hovertip, -title, -content, -description, -image,
+                  -close, -link («Ver mas»), -triangle, -bottom/-down,
+                  .multimedia-div (#opciones_multimedia) con -video / -imagenes / -play
+     Coordenadas: .mapplic-coordinates (ocultas)
+     Modales:     #modalOpcionesAtlas
+                  (selector de mapas: .opcion_atlas, .cerrar_modal).
+
+   QUÉ NO HACER
+     · No cambiar `display`, `position` de bloque, `width`/`height` de los
+       elementos que Mapplic muestra/oculta por JS (tooltip, botón «More»,
+       .mapplic-search-clear, .mapplic-not-found, .mapplic-fullscreen-button que
+       el CSS de mapplic oculta en móvil): la visibilidad la gobierna el JS/inline.
+     · No quitar ni renombrar clases/ids; no tocar la ficha #modal_sitios, el test
+       (quiz) ni el visor multimedia: van en la fase «Ficha».
+     · No animar nada salvo transform/opacity.
+     · !important SOLO donde hay que vencer un estilo inline de Mapplic o un
+       !important de las hojas viejas (cada uso lleva su comentario «!important:»).
+
+   Índice
+    0. Base acotada: foco de tres capas, iconos (máscaras) y variables
+    1. Lienzo del mapa
+    2. Barra lateral (vidrio) y buscador
+    3. Categorías (filas tipo chip) y ubicaciones
+    4. Controles del mapa (zoom, pantalla completa)
+    5. Tooltip (tarjeta de vidrio) y botones multimedia
+    6. Coordenadas
+    7. Modal #modalOpcionesAtlas
+    8. Movimiento reducido y respaldo sin backdrop-filter
+   ========================================================================== */
+
+/* ==========================================================================
+   0. Base acotada
+   ========================================================================== */
+
+/* Iconos de trazo como máscara: así toman el color del tema (claro/oscuro) con
+   `background-color`. SVG en data-URI (sin peticiones), con < > # codificados. */
+.ev-piel {
+  --pm-i-lupa: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E");
+  --pm-i-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+  --pm-i-mas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+  --pm-i-menos: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.8' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+  --pm-i-ampliar: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'/%3E%3C/svg%3E");
+  --pm-i-reducir: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'/%3E%3C/svg%3E");
+  --pm-i-mira: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='5.5'/%3E%3Cpath d='M12 2v4M12 18v4M2 12h4M18 12h4'/%3E%3C/svg%3E");
+  --pm-i-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 10l4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/* Anillo de foco de tres capas (hueco + anillo Sol + filete de tinta), el mismo patrón
+   de radial.css §0. Solo con teclado (:focus-visible). El outline transparente lo
+   mantiene visible en modo de alto contraste. `!important` en el box-shadow: vence a los
+   `box-shadow` de hover/focus de Bootstrap 4 y a los de mapplic.css. */
+.ev-piel .mapplic-list-category > a:focus-visible,
+.ev-piel .mapplic-list-location > a:focus-visible,
+.ev-piel .mapplic-search-clear:focus-visible,
+.ev-piel .mapplic-zoom-buttons a:focus-visible,
+.ev-piel .mapplic-fullscreen-button:focus-visible,
+.ev-piel .mapplic-clear-button:focus-visible,
+.ev-piel .mapplic-tooltip-close:focus-visible,
+.ev-piel .mapplic-tooltip-link:focus-visible,
+.ev-piel .mapplic-tooltip-video:focus-visible,
+.ev-piel .mapplic-tooltip-imagenes:focus-visible,
+.ev-piel .mapplic-tooltip-play:focus-visible,
+.ev-piel #modalOpcionesAtlas .cerrar_modal:focus-visible,
+.ev-piel #modalOpcionesAtlas .opcion_atlas:focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge) !important;
+}
+
+/* ==========================================================================
+   1. Lienzo del mapa
+   ========================================================================== */
+.ev-piel .mapplic-element { background-color: var(--ev-bg); }
+.ev-piel .mapplic-container { background-color: var(--ev-bg-2); }
+
+/* ==========================================================================
+   2. Barra lateral = panel flotante «Categorías» (portada tanda 2; maqueta portada.css §5)
+   Antes la barra era un float del 30 % que empujaba al mapa (el contenedor medía 70 %). Ahora:
+     · el contenedor del mapa mide el 100 % de la ventana (vía CSS, sin tocar el cálculo de tamaño de Mapplic, que
+       lee `container.width()` en cada resize/zoom/normalización y por tanto se adapta solo);
+     · la barra sale del flujo (`position: fixed`) y flota bajo la píldora del logo como panel de vidrio compacto de 220 px (como `.pv-cats__panel` de la maqueta),
+       con altura máxima (deja aire abajo) y scroll propio en la lista. js/ev/categorias-portada.js le antepone
+       el botón «Categorías · <activa>» y la clase `is-collapsed` la pliega a solo ese botón.
+   La lista y su comportamiento (.mapplic-list, .mapplic-list-category, .mapplic-list-location) no cambian.
+   mapplic.css fija width 70 % / 30 % también con `:-webkit-full-screen .mapplic-*` (especificidad 0,2,0, la misma que
+   `.ev-piel .mapplic-*`): al cargarse después, la regla de aquí gana también en pantalla completa.
+   FIREFOX: NO se debe escribir `:-webkit-full-screen` en estas listas de selectores. Firefox no reconoce ese pseudo-selector
+   y un selector desconocido invalida TODA la regla (la lista entera), de modo que la barra lateral quedaba en el flujo
+   (float del 30 %, sin vidrio, sobre la cabecera) y el contenedor del mapa en el 70 % (columnas blancas). Aquí no hace
+   falta: las reglas de mapplic.css que pisamos solo existen en Chromium/Safari y pierden por orden de carga.
+   ========================================================================== */
+.ev-piel .mapplic-container { width: 100%; }
+/* Fondo detrás del mapa cuando está ALEJADO y no cubre el contenedor (portada: se puede alejar hasta ver Colombia entera): la
+   misma ilustración desenfocada y ampliada que usa la maqueta (`.pv-bg`), para que alrededor se vea el color del mar y de las
+   zonas y no el crema del tema. Va debajo del mapa (el .mapplic-map absoluto se pinta después) y no recibe eventos. */
+.ev-piel .mapplic-container::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../maps/colombia.webp") center / 100% 100% no-repeat;
+  transform: scale(1.12);
+  filter: blur(40px) saturate(1.15);
+  pointer-events: none;
+}
+.ev-piel .mapplic-sidebar {
+  position: fixed;
+  z-index: 5;                         /* sobre el mapa; la tarjeta de Mapplic (z-index 10) y la barra superior (600) van encima */
+  left: 16px;                         /* = --pv-edge de la maqueta */
+  top: calc(8px + var(--pv-brand-h, 48px) + 8px);   /* bajo la píldora del logo (8 + --pv-brand-h + 8; piel-portada.css) */
+  float: none;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 14rem;                       /* 224 px a tamaño normal (maqueta: 200 px; +24 px para que «Personajes célebres» y su contador quepan en UNA línea). En rem para que crezca con «Tamaño del texto» del diálogo de accesibilidad (font-size de <html>) */
+  height: auto;
+  max-height: calc(100vh - 16px - var(--pv-brand-h, 48px) - 72px);   /* 16 px + la píldora de la marca + 72 px de aire abajo: el panel no llega al borde */
+  margin: 0;
+  padding: 3px;
+  overflow: hidden;
+  border: 1px solid var(--ev-glass-border);
+  border-radius: 22px;
+  /* Más translúcido que el vidrio de las píldoras (como la maqueta: 78 % de --ev-glass-bg) y con menos desenfoque, para
+     que se vea el mapa; la legibilidad la dan los chips y las filas, que llevan su propio fondo semitransparente. */
+  background: color-mix(in srgb, var(--ev-glass-bg) 78%, transparent);
+  box-shadow: var(--ev-shadow-sm);
+  -webkit-backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  transition: none;      /* mapplic.css: `.mapplic-element > * { transition: opacity .6s }`; la maqueta no anima el panel, solo sus chips */
+}
+/* Modo dislexia (piel-portada.css §7): Verdana y más espacio entre letras ocupan ~15 % más; el panel se ensancha a la par. */
+:root[data-ev-dislexia="1"] .ev-piel .mapplic-sidebar { width: 16.5rem; }
+:root[data-ev-dislexia="1"] .ev-piel .mapplic-sidebar.is-collapsed { width: auto; max-width: 16.5rem; }
+/* Plegado: solo el botón «Categorías · activa» */
+.ev-piel .mapplic-sidebar.is-collapsed { width: auto; max-width: 14rem; }   /* tope = ancho del panel abierto: no crece sin límite con nombres largos (el nombre se recorta con «…») */   /* píldora «Categorías · …» a su ancho natural (maqueta: `.pv-cats.is-collapsed { width: auto }`) */
+.ev-piel .mapplic-sidebar.is-collapsed .mapplic-list-container { display: none; }
+.ev-piel .mapplic-tooltip { z-index: 10; }   /* la tarjeta nunca queda bajo el panel */
+
+/* Buscador: píldora en la barra superior (#pv-buscador, partials/barra-superior), a la izquierda de los botones. El formulario
+   de Mapplic se MUEVE ahí (categorias-portada.js). El icono es un ::before del formulario (el <input> no admite
+   pseudo-elementos) y sustituye al PNG de fondo. Altura 48 px: la misma que las píldoras de la barra. */
+.ev-piel .mapplic-search-form {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.ev-piel .mapplic-search-form::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 18px;
+  top: 15px;
+  width: 18px;
+  height: 18px;
+  background-color: var(--ev-text-muted);
+  -webkit-mask: var(--pm-i-lupa) center / contain no-repeat;
+  mask: var(--pm-i-lupa) center / contain no-repeat;
+  pointer-events: none;
+}
+.ev-piel .mapplic-search-input {
+  height: 48px;
+  padding: 0 48px 0 46px;
+  border: 1px solid var(--ev-glass-border);
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--ev-glass-bg-strong);
+  background-image: none;
+  box-shadow: var(--ev-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  transition: none;
+}
+.ev-piel .mapplic-search-input::placeholder { color: var(--ev-text-muted); opacity: 1; }
+/* Foco de la píldora: se muestra con cualquier modo de entrada (es un campo de texto). */
+.ev-piel .mapplic-search-input:focus {
+  border-color: transparent;
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge);
+}
+/* Botón «borrar búsqueda»: sin `display` propio (Mapplic lo muestra/oculta con fadeIn/fadeOut). */
+.ev-piel .mapplic-search-clear {
+  top: 2px;
+  right: 2px;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border-radius: 50%;
+  background-image: none;
+  cursor: pointer;
+}
+.ev-piel .mapplic-search-clear::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  background-color: var(--ev-text-soft);
+  -webkit-mask: var(--pm-i-x) center / contain no-repeat;
+  mask: var(--pm-i-x) center / contain no-repeat;
+}
+@media (hover: hover) {
+  .ev-piel .mapplic-search-clear:hover { background-color: var(--ev-tint-hover); }
+}
+.ev-piel .mapplic-not-found {
+  color: var(--ev-text-muted);
+  font-family: var(--ev-font-body);
+  font-size: 0.875rem;
+  font-weight: var(--ev-fw-medium);
+}
+
+/* ==========================================================================
+   3. Categorías (filas tipo chip) y ubicaciones
+   Cada categoría lleva sus tres tonos (suave / fuerte / texto) en variables --pm-*,
+   que heredan las ubicaciones de dentro (hover y selección). Orden de la maqueta
+   (README): departamentos 1 … economía 11. Mapplic pinta además el color de la
+   categoría en línea (`background-color` del <a>, `border-color` del <ol>): ese color
+   queda neutralizado y la categoría se identifica con el punto/borde de los tokens.
+   ========================================================================== */
+/* Alto de cada chip del panel: 34 px, pero encoge (hasta 26 px) cuando la ventana es baja para que los 12 chips quepan SIN scroll.
+   Cuenta: 100vh − 60 (barra) − 72 (aire) − 60 (botón 38 + rellenos y bordes del panel y de la lista) = alto de la lista; ÷ 12 filas (1 px de hueco cada una). */
+.ev-piel .mapplic-sidebar { --ev-cat-fila: clamp(26px, calc((100vh - 16px - var(--pv-brand-h, 48px) - 144px) / 12), 34px); }
+.ev-piel .mapplic-list-container {
+  flex: 1 1 auto;          /* ocupa el resto del panel y hace scroll propio (el panel limita su altura) */
+  min-height: 0;
+  height: auto;
+  padding: 4px 0 4px;      /* como `.pv-cats__list` de la maqueta: sin relleno lateral (el panel ya lleva 3 px) */
+  scrollbar-width: thin;
+  /* Nunca hay scroll horizontal: las animaciones de los chips (escala del rebote, desplazamiento de la entrada) no deben hacer
+     aparecer una barra ni, por ella, un scroll vertical de más. `hidden` de respaldo para navegadores sin `clip`. */
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+/* Mientras dura la animación de entrada de los chips (`.ev-entra`, ≤ 1 s) el contenedor no muestra scroll: los chips suben 14 px
+   (ev-rise) y eso, contado como desborde, hacía parpadear la barra. Pasada la entrada vuelve a `auto`. */
+.ev-piel .mapplic-sidebar.ev-entra .mapplic-list-container { overflow-y: hidden; }
+/* Valores por defecto (ubicaciones sin categoría que Mapplic añade directo a la lista). */
+.ev-piel .mapplic-list {
+  /* La lista NO es un contenedor de scroll (mapplic.css le pone `overflow-y: auto; height: 100%`): el único que desplaza es
+     `.mapplic-list-container`. Con dos anidados, el desplazamiento de la animación de entrada de los chips hacía aparecer y
+     desaparecer la barra de esta lista durante ~300 ms al entrar a la página. */
+  overflow: visible;
+  height: auto;
+  --pm-soft: var(--ev-surface-2);
+  --pm-strong: var(--ev-border-strong);
+  --pm-text: var(--ev-text);
+}
+.ev-piel .mapplic-list-category[data-category="departamentos"]        { --pm-soft: var(--ev-cat-1-soft);  --pm-strong: var(--ev-cat-1-strong);  --pm-text: var(--ev-cat-1-text); }
+.ev-piel .mapplic-list-category[data-category="etnias"]               { --pm-soft: var(--ev-cat-2-soft);  --pm-strong: var(--ev-cat-2-strong);  --pm-text: var(--ev-cat-2-text); }
+.ev-piel .mapplic-list-category[data-category="sitios_interes"]       { --pm-soft: var(--ev-cat-3-soft);  --pm-strong: var(--ev-cat-3-strong);  --pm-text: var(--ev-cat-3-text); }
+.ev-piel .mapplic-list-category[data-category="gastronomia"]          { --pm-soft: var(--ev-cat-4-soft);  --pm-strong: var(--ev-cat-4-strong);  --pm-text: var(--ev-cat-4-text); }
+.ev-piel .mapplic-list-category[data-category="festividades"]         { --pm-soft: var(--ev-cat-5-soft);  --pm-strong: var(--ev-cat-5-strong);  --pm-text: var(--ev-cat-5-text); }
+/* El id real es «música y danza» (con espacio y tilde, así viene de departamentos.json).
+   Se escribe con escape CSS (\FA = ú; el espacio tras el escape lo consume el parser) para
+   que el archivo sea ASCII puro y no dependa de la codificación con que se sirva. */
+.ev-piel .mapplic-list-category[data-category="m\FA sica y danza"]    { --pm-soft: var(--ev-cat-6-soft);  --pm-strong: var(--ev-cat-6-strong);  --pm-text: var(--ev-cat-6-text); }
+.ev-piel .mapplic-list-category[data-category="personajes_celebres"]  { --pm-soft: var(--ev-cat-7-soft);  --pm-strong: var(--ev-cat-7-strong);  --pm-text: var(--ev-cat-7-text); }
+.ev-piel .mapplic-list-category[data-category="artesanias"]           { --pm-soft: var(--ev-cat-8-soft);  --pm-strong: var(--ev-cat-8-strong);  --pm-text: var(--ev-cat-8-text); }
+.ev-piel .mapplic-list-category[data-category="fauna"]                { --pm-soft: var(--ev-cat-9-soft);  --pm-strong: var(--ev-cat-9-strong);  --pm-text: var(--ev-cat-9-text); }
+.ev-piel .mapplic-list-category[data-category="flora"]                { --pm-soft: var(--ev-cat-10-soft); --pm-strong: var(--ev-cat-10-strong); --pm-text: var(--ev-cat-10-text); }
+.ev-piel .mapplic-list-category[data-category="economia"]             { --pm-soft: var(--ev-cat-11-soft); --pm-strong: var(--ev-cat-11-strong); --pm-text: var(--ev-cat-11-text); }
+
+.ev-piel .mapplic-list-category {
+  margin: 0 0 1px;   /* hueco de 1 px entre chips, como la maqueta */
+  /* Despliegue de la lista de lugares bajo el chip: la fila de la lista pasa de 0fr a 1fr (técnica grid-template-rows: anima la
+     altura REAL del contenido sin conocerla, sin saltos). La fila 1 es el chip; la fila 2, la <ol>. */
+  display: grid;
+  grid-template-rows: auto 0fr;
+  transition: grid-template-rows var(--ev-dur-slow) var(--ev-ease-out);
+}
+.ev-piel .mapplic-list-category.mapplic-opened,
+.ev-piel .mapplic-sidebar.is-buscando .mapplic-list-category { grid-template-rows: auto 1fr; }
+
+/* Cabecera de categoría = .ev-chip de la maqueta (portada.css §5): punto del color de la categoría, nombre y contador; de
+   SELECCIÓN ÚNICA (js/ev/categorias-portada.js: role="button" + aria-pressed; la elegida lleva `.mapplic-opened`).
+   Fondo semitransparente (80 % del tono suave) para que se vea el mapa. !important en fondo y color: Mapplic fija
+   `background-color` en línea (el color de la categoría) y mapplic.css añade `!important` al fondo/color de :hover. */
+.ev-piel .mapplic-list-category > a {
+  align-self: start;      /* el <li> es un grid cuya fila 2 se anima (0fr→1fr): sin esto el chip se ESTIRA con ella y se infla (hasta ~750 px) unos 350 ms al escribir en el buscador */
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  box-sizing: border-box;
+  min-height: var(--ev-cat-fila);
+  padding: 1px 16px;   /* el alto lo da min-height (--ev-cat-fila); poco relleno vertical deja que el chip encoja con texto grande */
+  border: 2px solid var(--pm-strong);
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--pm-soft) !important;   /* !important: ver arriba */
+  box-shadow: none;
+  color: var(--pm-text) !important;              /* !important: :hover !important de mapplic.css */
+  font-family: var(--ev-font-body);
+  font-size: 0.875rem;
+  font-weight: var(--ev-fw-bold);
+  line-height: 1.2;
+  text-shadow: none;
+  white-space: nowrap;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+/* Punto del color de la categoría (la categoría no depende solo del texto) */
+.ev-piel .mapplic-list-category > a::before {
+  content: "";
+  flex: none;
+  order: -1;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--pm-strong);
+}
+/* Hover y pulsado como `.ev-chip` de la maqueta (components.css): sube 2 px y el punto crece a 1,35; pulsado: escala 0,95. */
+.ev-piel .mapplic-list-category > a::before { transition: transform var(--ev-dur-base) var(--ev-spring); }
+@media (hover: hover) {
+  .ev-piel .mapplic-list-category > a:hover { transform: translateY(-2px); }
+  .ev-piel .mapplic-list-category:not(.mapplic-opened) > a:hover::before { transform: scale(1.35); }
+}
+.ev-piel .mapplic-list-category > a:active { transform: scale(0.95); }
+
+/* Elegida = chip activo (fondo sólido con el tono de texto de la categoría) y ✓ en lugar del punto (como .ev-chip[aria-pressed]). */
+.ev-piel .mapplic-list-category.mapplic-opened > a {
+  background-color: var(--pm-text) !important;   /* !important: ver arriba */
+  border-color: var(--pm-text);
+  color: var(--ev-cat-on) !important;            /* !important: ver arriba */
+}
+.ev-piel .mapplic-list-category.mapplic-opened > a::before,
+.ev-piel .pv-cats__todas[aria-pressed="true"]::before {
+  width: 12px;
+  height: 7px;
+  margin-top: -3px;
+  border-radius: 0;
+  background-color: transparent;
+  border-left: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+/* Contador (.ev-chip__count). Mapplic lo antepone al texto: `order` lo manda al final. */
+.ev-piel .mapplic-list-category > a .mapplic-list-count,
+.ev-piel .pv-cats__todas .pv-cats__count {
+  order: 2;
+  float: none;
+  min-width: 1.75em;
+  margin: 0 0 0 auto;
+  padding: 0 var(--ev-space-2);
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--ev-surface);
+  color: var(--pm-text);
+  font-size: var(--ev-fs-caption);
+  font-weight: var(--ev-fw-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-align: center;
+  transition: none;
+}
+
+/* Chip «Todas» (lo añade categorias-portada.js encima de la lista): mismo aspecto, tono neutro (--ev-text, como el chip
+   `all` de la maqueta). Seleccionado por defecto. */
+.ev-piel .pv-cats__todas {
+  align-self: start;      /* mismo motivo que los chips de categoría */
+  --pm-soft: var(--ev-surface-2);
+  --pm-strong: var(--ev-border-strong);
+  --pm-text: var(--ev-text);
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--ev-cat-fila);
+  margin: 0 0 1px;
+  padding: 1px 16px;   /* el alto lo da min-height (--ev-cat-fila); poco relleno vertical deja que el chip encoja con texto grande */
+  border: 2px solid var(--pm-strong);
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--pm-soft);
+  color: var(--pm-text);
+  font-family: var(--ev-font-body);
+  font-size: 0.875rem;
+  font-weight: var(--ev-fw-bold);
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ev-piel .pv-cats__todas::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--pm-strong);
+}
+.ev-piel .pv-cats__todas[aria-pressed="true"] {
+  background-color: var(--pm-text);
+  border-color: var(--pm-text);
+  color: var(--ev-cat-on);
+}
+@media (hover: hover) {
+  .ev-piel .pv-cats__todas:hover { transform: translateY(-1px); }
+}
+.ev-piel .pv-cats__todas:focus-visible,
+.ev-piel .mapplic-list-category > a:focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge) !important;
+}
+
+/* Lista de lugares BAJO el chip elegido (fila 2 del grid del <li>, ver arriba). Mapplic la oculta con `display:none` en línea
+   y la anima con slideToggle; categorias-portada.js intercepta ese clic (no llega a Mapplic), así que aquí lo decide solo el
+   CSS: la <ol> está siempre en el flujo (`display: block !important` vence al `display` en línea) y se oculta con la fila a 0fr
+   + `visibility: hidden` retardado (sale del orden de tabulación y de la lectura al terminar de plegarse). Mientras se busca
+   (`.is-buscando` en el panel) se ven las de todas las categorías con coincidencias. El scroll propio se conserva
+   (overflow-y: auto + max-height); `min-height: 0` deja que la fila se encoja a 0. Sin margen ni relleno propios (no se
+   encogerían a 0): el aire va en el primer/último <li>. */
+.ev-piel .mapplic-list-category > ol {
+  display: block !important;                     /* !important: vence al display:none en línea de Mapplic */
+  min-height: 0;
+  max-height: min(40vh, 340px);
+  margin: 0;
+  padding: 0 0 0 var(--ev-space-2);
+  border: 0;
+  border-bottom: 0 !important;                   /* !important: vence al !important de mapplic.css */
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity var(--ev-dur-fast) linear, visibility 0s linear var(--ev-dur-slow);
+}
+.ev-piel .mapplic-list-category.mapplic-opened > ol,
+.ev-piel .mapplic-sidebar.is-buscando .mapplic-list-category > ol {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--ev-dur-base) var(--ev-ease-out), visibility 0s;
+}
+.ev-piel .mapplic-sidebar.is-buscando .mapplic-list-category > ol { max-height: none; }
+.ev-piel .mapplic-list-category > ol > li:first-child { margin-top: 3px; }
+.ev-piel .mapplic-list-category > ol > li:last-child { margin-bottom: 4px; }
+/* Entrada escalonada de las filas al elegir la categoría (la clase .mapplic-opened se añade → la animación se reinicia):
+   opacidad + 6 px de subida, 25 ms entre filas y como mucho 8 filas escalonadas (200 ms de escalón en total). `--i` lo pone
+   categorias-portada.js (0…8). */
+.ev-piel .mapplic-list-category.mapplic-opened > ol > li {
+  animation: ev-fila-in var(--ev-dur-base) var(--ev-ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 25ms);
+}
+@keyframes ev-fila-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+/* Movimiento reducido: sin altura animada ni desplazamiento; solo un fundido de 120 ms. */
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel .mapplic-list-category { transition: none; }
+  .ev-piel .mapplic-list-category > ol,
+  .ev-piel .mapplic-list-category.mapplic-opened > ol { transition: opacity 120ms linear; }
+  .ev-piel .mapplic-list-category.mapplic-opened > ol > li { animation: none; }
+}
+.ev-piel .mapplic-list-thumbnail { display: none; }
+
+/* Ubicación: fila compacta (36-40 px) con fondo semitransparente propio para la legibilidad sobre el mapa. */
+.ev-piel .mapplic-list-location {
+  margin: 0 0 2px;
+  border-bottom: 0;
+}
+.ev-piel .mapplic-list-location > a {
+  display: block;
+  min-height: 38px;
+  padding: 8px var(--ev-space-3);
+  border-left: 4px solid var(--pm-strong);
+  border-radius: var(--ev-radius-sm);
+  background-color: color-mix(in srgb, var(--ev-surface) 88%, transparent);
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: 0.875rem;
+  transition: none;
+}
+@media (hover: hover) {
+  .ev-piel .mapplic-list-location > a:hover { background-color: var(--ev-surface); }
+}
+.ev-piel .mapplic-list-location > a:focus-visible {
+  outline: 3px solid transparent;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 4px var(--ev-focus) !important;
+}
+/* Seleccionada: style.css la pinta con `background-color: #b8ebff !important`. */
+.ev-piel .mapplic-list-location > a.mapplic-list-location-selected {
+  background-color: var(--pm-soft) !important;   /* !important: vence al !important de style.css */
+}
+.ev-piel .mapplic-list-location > a.mapplic-list-location-selected h4 { color: var(--pm-text); }
+.ev-piel .mapplic-list-location h4 {
+  margin: 0;
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: 0.875rem;
+  font-weight: var(--ev-fw-bold);
+  line-height: 1.3;
+}
+/* Descripción corta: oculta en el panel compacto (la tarjeta del mapa la muestra completa). */
+.ev-piel .mapplic-list-location span { display: none; }
+
+/* ==========================================================================
+   4. Controles del mapa (zoom, reencuadrar, pantalla completa)
+   Portada tanda 1: viven ARRIBA A LA DERECHA, en el grupo `.pv-actions__map` de la barra superior
+   (partials/barra-superior.blade.php), junto a los botones de accesibilidad y tema. Mapplic los crea
+   dentro de .mapplic-container; public/js/mapa-comun.js (`moverControlesAlaBarra`) los MUEVE a ese grupo sin
+   cambiar sus clases (.mapplic-zoom-buttons, .mapplic-clear-button, .mapplic-fullscreen-button, que usan
+   tutorial.js y las pruebas). Aquí todo cuelga de `.pv-actions__map`: botones redondos de 44 px, sin vidrio
+   propio (el vidrio es el de la píldora de la barra). No se toca `display` del botón de pantalla completa
+   (mapplic.css lo oculta en móvil).
+   Iconos: zoom y reencuadrar llevan un <svg> del sprite (#i-zoom-in, #i-zoom-out, #i-refresh) que inyecta
+   inicio.js; pantalla completa conserva la máscara ::before porque cambia a «reducir» en pantalla completa.
+   ========================================================================== */
+.ev-piel .pv-actions__map .mapplic-zoom-buttons {
+  display: flex;
+  flex-direction: row;
+  position: static;                 /* mapplic.css lo posiciona de forma absoluta */
+  margin: 0;
+  padding: 0;
+}
+.ev-piel .pv-actions__map .mapplic-zoom-buttons a,
+.ev-piel .pv-actions__map .mapplic-zoom-buttons a.mapplic-zoomin-button,
+.ev-piel .pv-actions__map .mapplic-zoom-buttons a.mapplic-zoomout-button,
+.ev-piel .pv-actions__map .mapplic-fullscreen-button,
+.ev-piel .pv-actions__map .mapplic-clear-button {
+  position: relative;
+  display: block;
+  flex: none;
+  top: auto;
+  left: auto;
+  bottom: auto;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: transparent;
+  background-image: none;           /* también en el bloque RETINA de mapplic.css */
+  box-shadow: none;
+}
+/* Icono del sprite inyectado por inicio.js */
+.ev-piel .pv-actions__map .pv-ico {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  color: var(--ev-text);
+  pointer-events: none;
+}
+/* Pantalla completa: icono por máscara (cambia a «reducir» en pantalla completa) */
+.ev-piel .pv-actions__map .mapplic-fullscreen-button::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  background-color: var(--ev-text);
+  -webkit-mask: var(--pm-i-ampliar) center / contain no-repeat;
+  mask: var(--pm-i-ampliar) center / contain no-repeat;
+}
+/* El elemento a pantalla completa es <html> (mapplic.js llama a documentElement.requestFullscreen), por eso se
+   busca <body class="ev-piel"> como descendiente suyo con :is(). Una regla por prefijo: un pseudo desconocido
+   invalidaría toda la lista de selectores. */
+.ev-piel:is(:fullscreen *) .pv-actions__map .mapplic-fullscreen-button::before { -webkit-mask: var(--pm-i-reducir) center / contain no-repeat; mask: var(--pm-i-reducir) center / contain no-repeat; }
+.ev-piel:is(:-webkit-full-screen *) .pv-actions__map .mapplic-fullscreen-button::before { -webkit-mask: var(--pm-i-reducir) center / contain no-repeat; mask: var(--pm-i-reducir) center / contain no-repeat; }
+.ev-piel .pv-actions__map .mapplic-zoom-buttons a.mapplic-disabled { opacity: 0.4; cursor: default; background-color: transparent; }
+@media (hover: hover) {
+  .ev-piel .pv-actions__map .mapplic-zoom-buttons a:not(.mapplic-disabled):hover,
+  .ev-piel .pv-actions__map .mapplic-fullscreen-button:hover,
+  .ev-piel .pv-actions__map .mapplic-clear-button:hover { background-color: var(--ev-tint-hover); }
+}
+.ev-piel .pv-actions__map .mapplic-zoom-buttons a:not(.mapplic-disabled):active,
+.ev-piel .pv-actions__map .mapplic-fullscreen-button:active,
+.ev-piel .pv-actions__map .mapplic-clear-button:active { background-color: var(--ev-tint-press); }
+
+/* ==========================================================================
+   5. Tooltip (tarjeta de vidrio) y botones multimedia
+   No se toca `display` (Mapplic lo muestra/oculta) ni el `margin-top` que usa para
+   posicionarlo. La tarjeta se parece a .ev-glass; los botones, a .ev-btn.
+   ========================================================================== */
+.ev-piel .mapplic-tooltip {
+  padding: var(--ev-space-4) var(--ev-space-4) var(--ev-space-5);   /* 20 abajo: el botón «Ver mas» ocupa su parte interior */
+  border: 1px solid var(--ev-glass-border);
+  border-radius: var(--ev-radius-lg);
+  background-color: var(--ev-glass-bg-strong);
+  box-shadow: var(--ev-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: 1rem;     /* .mapplic-element fija font-size:0 y los hijos lo heredaban */
+  line-height: 1.4;
+}
+/* ALTURA DEL TOOLTIP = POSICIÓN. Mapplic coloca la tarjeta con `margin-top = -outerHeight() - shift`
+   (mapplic.js, Tooltip.position) y, si esa altura es mayor que el espacio libre sobre el punto
+   (`Math.abs(mt) > cy`), la VUELCA debajo del punto (clase .mapplic-bottom). Por eso cualquier píxel
+   que esta piel añada a la altura de la tarjeta puede cambiar su colocación. Dos fuentes de altura
+   extra detectadas y eliminadas:
+     1. Un clearfix para contener el botón «Ver mas» flotante (+~33 px).
+     2. El <br> que mapplic.js antepone al botón: con font-size 0 (.mapplic-element) medía 0 px, pero
+        esta piel fija font-size en la tarjeta y se volvía una línea de ~22 px.
+   Ahora el <br> se oculta y el botón «Ver mas» se saca del flujo (position:absolute, a caballo del
+   borde inferior de la tarjeta; ver más abajo), igual que en el original, donde el botón flotante
+   sobresalía sin sumar altura. */
+.ev-piel .mapplic-tooltip > br { display: none; }
+
+.ev-piel .mapplic-tooltip-title {
+  margin: 0 0 var(--ev-space-2);
+  color: var(--ev-text);
+  font-family: var(--ev-font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.ev-piel .mapplic-tooltip-description,
+.ev-piel .mapplic-tooltip p {
+  color: var(--ev-text-soft) !important;   /* !important: css/style.css fija #424242 !important (ilegible en oscuro) */
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.ev-piel .mapplic-tooltip-content { scrollbar-width: thin; }
+.ev-piel .mapplic-tooltip-image { border-radius: var(--ev-radius-md); }
+
+/* Flechita: el mismo color que la tarjeta (arriba o abajo según la posición). */
+.ev-piel .mapplic-tooltip-triangle { border-color: var(--ev-glass-bg-strong) transparent transparent transparent; }
+.ev-piel .mapplic-bottom .mapplic-tooltip-triangle,
+.ev-piel .mapplic-tooltip-down .mapplic-tooltip-triangle { border-color: transparent transparent var(--ev-glass-bg-strong) transparent; }
+
+/* Rótulo que aparece al pasar el cursor por un departamento: píldora pequeña. Va DESPUÉS
+   de .mapplic-tooltip para ganar en igualdad de especificidad (padding y radio propios). */
+.ev-piel .mapplic-hovertip {
+  padding: 6px 14px;
+  border-radius: var(--ev-radius-md);
+}
+.ev-piel .mapplic-hovertip .mapplic-tooltip-title {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+/* Cerrar: botón redondo de 44 px con X (máscara), sobresale de la esquina como el original.
+   Sustituye el rojo plano: superficie + borde, y el rojo solo al pasar/foco de acción. */
+.ev-piel .mapplic-tooltip-close {
+  width: var(--ev-tap);
+  height: var(--ev-tap);
+  margin: -30px -30px 0 var(--ev-space-2);
+  padding: 0;
+  border: 2px solid var(--ev-border-strong);
+  border-radius: 50%;
+  background-color: var(--ev-surface);
+  background-image: none;           /* también en el bloque RETINA de mapplic.css */
+  box-shadow: var(--ev-shadow-md);
+  color: var(--ev-text);
+  opacity: 1;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel .mapplic-tooltip-close::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  background-color: var(--ev-text);
+  -webkit-mask: var(--pm-i-x) center / contain no-repeat;
+  mask: var(--pm-i-x) center / contain no-repeat;
+}
+@media (hover: hover) {
+  .ev-piel .mapplic-tooltip-close:hover {
+    background-color: var(--ev-danger-soft);
+    border-color: var(--ev-danger);
+    transform: scale(1.08);
+  }
+}
+
+/* «Ver mas»: botón primario (Selva). `.mapplic-tooltip-link` también es el enlace «More»
+   que Mapplic oculta con .hide() en línea; como no se toca `display` aquí, sigue oculto.
+   Se usa inline-flex SOLO para el enlace visible: el selector exige el atributo `onclick`
+   del enlace de verMas() y deja intacto al «More» (que no lo lleva). */
+.ev-piel .mapplic-tooltip-link {
+  min-height: var(--ev-tap);
+  margin-top: var(--ev-space-3);
+  padding: var(--ev-space-2) var(--ev-space-6);
+  border: 2px solid transparent;
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--ev-primary);
+  box-shadow: 0 3px 0 var(--ev-primary-edge), var(--ev-shadow-sm);
+  color: var(--ev-on-primary) !important;   /* !important: mapplic.css fija `color:#fff !important` */
+  font-family: var(--ev-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel .mapplic-tooltip-link[onclick] {
+  /* Fuera del flujo (no suma altura, ver nota de .mapplic-tooltip > br): 44 px de alto, 20 dentro de la
+     tarjeta (= su padding inferior) y 24 sobresaliendo; el ancestro posicionado es .mapplic-tooltip. */
+  position: absolute;
+  right: var(--ev-space-4);
+  bottom: -24px;
+  z-index: 1;
+  float: none;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ev-space-2);
+}
+@media (hover: hover) {
+  .ev-piel .mapplic-tooltip-link:hover {
+    background-color: var(--ev-primary);   /* mapplic.css lo cambia a gris al pasar */
+    transform: translateY(-2px);
+  }
+}
+.ev-piel .mapplic-tooltip-link:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--ev-primary-edge); }
+
+/* Panel de botones multimedia (#opciones_multimedia), pegado al borde derecho de la tarjeta. */
+.ev-piel .multimedia-div {
+  border-radius: 0 var(--ev-radius-md) var(--ev-radius-md) 0;
+  background-color: var(--ev-glass-bg-strong);
+  box-shadow: var(--ev-shadow-md);
+  -webkit-backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+}
+/* Discos de color (los iconos PNG de Mapplic son blancos: necesitan fondo oscuro, por eso no
+   pueden ser «secundarios» de contorno). Pares disco/icono blanco con contraste ≥ 4.5:1:
+   vídeo = Mar, imágenes = Coral, sonido = Selva. Los colores ya no cambian al pasar el
+   cursor (el original los animaba): solo escala. */
+.ev-piel .mapplic-tooltip-video,
+.ev-piel .mapplic-tooltip-imagenes,
+.ev-piel .mapplic-tooltip-play {
+  border: 3px solid var(--ev-surface);
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel .mapplic-tooltip-video   { background-color: var(--ev-mar-700); box-shadow: 0 3px 0 var(--ev-info-edge); }
+.ev-piel .mapplic-tooltip-imagenes { background-color: var(--ev-coral-600); box-shadow: 0 3px 0 var(--ev-danger-edge); }
+.ev-piel .mapplic-tooltip-play    { background-color: var(--ev-selva-600); box-shadow: 0 3px 0 var(--ev-primary-edge); }
+.ev-piel .mapplic-tooltip-video:hover   { background-color: var(--ev-mar-700); border: 3px solid var(--ev-surface); }
+.ev-piel .mapplic-tooltip-imagenes:hover { background-color: var(--ev-coral-600); border: 3px solid var(--ev-surface); }
+.ev-piel .mapplic-tooltip-play:hover    { background-color: var(--ev-selva-600); border: 3px solid var(--ev-surface); }
+
+/* ==========================================================================
+   6. Coordenadas (herramienta de desarrollo de Mapplic, `developer:true` en inicio.js)
+   Ocultas SOLO visualmente (display:none): inicio.js sigue con developer:true para no cambiar el comportamiento
+   de Mapplic, y el nodo sigue en el DOM por si una prueba o la herramienta lo necesita.
+   ========================================================================== */
+.ev-piel .mapplic-coordinates { display: none; }
+
+/* ==========================================================================
+   7. Modal #modalOpcionesAtlas (sin tocar su JS). #myModal ya no es un modal en la portada: ver piel-portada.css
+   general.css los dejaba oscuros con borde gris de 5 px y texto blanco con contorno
+   negro. Aquí: superficie del tema, radio grande, sombra grande y botones .ev-btn.
+   ========================================================================== */
+.ev-piel #modalOpcionesAtlas { font-family: var(--ev-font-body); }
+.ev-piel #modalOpcionesAtlas .modal-opciones-atlas {
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-lg);
+  background-color: var(--ev-surface);
+  box-shadow: var(--ev-shadow-lg);
+  color: var(--ev-text);
+}
+/* Títulos: general.css pone `color:#fff !important` + contorno negro (para fondo oscuro). */
+.ev-piel #modalOpcionesAtlas .textto_con_borde {
+  color: var(--ev-text) !important;   /* !important: vence al `color:#fff !important` de general.css */
+  font-family: var(--ev-font-display);
+  font-weight: 600;
+  text-shadow: none;
+}
+.ev-piel #modalOpcionesAtlas h4.textto_con_borde { font-size: 1.375rem; margin: 8px 0 16px; }
+
+/* Cerrar del selector: general/style.css lo pintan rojo con `!important`. */
+.ev-piel #modalOpcionesAtlas .cerrar_modal {
+  border: 2px solid var(--ev-border-strong);
+  background-color: var(--ev-surface) !important;   /* !important: vence al de style.css */
+  box-shadow: var(--ev-shadow-md);
+  color: var(--ev-text) !important;                 /* !important: ídem */
+}
+@media (hover: hover) {
+  .ev-piel #modalOpcionesAtlas .cerrar_modal:hover {
+    border: 2px solid var(--ev-danger);
+    background-color: var(--ev-danger-soft) !important;   /* !important: ídem */
+  }
+}
+
+/* Tarjetas de mapas: el borde mide lo mismo en reposo y al pasar (el original pasaba de 3 a
+   4 px y movía la maqueta); el verde fosforito pasa al primario. */
+.ev-piel #modalOpcionesAtlas .opcion_atlas {
+  border: 3px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  box-shadow: var(--ev-shadow-sm);
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel #modalOpcionesAtlas .opcion_atlas:hover,
+.ev-piel #modalOpcionesAtlas .opcion_atlas:focus-visible {
+  border: 3px solid var(--ev-primary);
+  transform: scale(1.03);
+}
+.ev-piel #modalOpcionesAtlas .opcion_atlas .div_borroso { border-radius: var(--ev-radius-sm); }
+.ev-piel #modalOpcionesAtlas .texto_cat_mapa {
+  border-radius: var(--ev-radius-sm);
+  background-color: var(--ev-glass-bg-strong);
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+
+/* ==========================================================================
+   5b. Resumen del departamento en la tarjeta (public/js/ev/resumen-departamento.js)
+   Solo la portada. Sigue `.pv-card*` / `.pv-facts*` de docs/mockups/explora-vivo/portada.css: insignia de categoría,
+   subtítulo «Capital: X», tres insignias de datos y dos botones («Ver ficha» y «Hacer el test»).
+   ALTURA: es contenido normal de .mapplic-tooltip-content (nada absoluto ni <br>), así que cuenta en el
+   cálculo de posición/max-height de Tooltip.position() (se recalcula al pintar). Los botones están DENTRO del flujo.
+   ========================================================================== */
+.ev-piel .ev-resumen {
+  /* Da el ancho a la tarjeta (que se ajusta a su contenido; el mockup usa 340); nunca más que la ventana. */
+  width: min(340px, calc(100vw - 80px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-2);
+}
+/* mapplic.css limita el contenido a 240 px; la tarjeta nueva mide ~250-280 px (insignia + título + subtítulo + 2 filas de
+   insignias + botones + relleno). Se sube el tope SOLO si hay resumen, con margen para que no haya desplazamiento interno
+   a 1366x768 ni a 1280x600; el ajuste «Explora:» de Tooltip.position() pone su max-height en línea (gana a esta regla)
+   cuando la tarjeta no cabe en la ventana. */
+.ev-piel .mapplic-tooltip-content:has(.ev-resumen) { max-height: 340px; }
+/* Con resumen, el «Ver mas» legado (fuera de flujo) sobra: la tarjeta trae «Ver ficha». Si la petición falla,
+   alFallar() restaura el texto original, `.ev-resumen` desaparece y este botón vuelve a verse. */
+.ev-piel .mapplic-tooltip:has(.ev-resumen) .mapplic-tooltip-link[onclick] { display: none; }
+
+/* --------------------------------------------------------------------------
+   Componentes PORTADOS de public/css/ev/components.css (la portada `/` no carga components.css ni base.css, y enlazarlos
+   afectaría a toda la página heredada). Valores idénticos, acotados bajo `.ev-piel .ev-resumen` para no filtrarse:
+     .ev-icon / .ev-icon--sm        <- components.css L86-97
+     .ev-btn (+ ::before, hover, active, disabled) <- L99-158;  .ev-btn--secondary <- L160-166
+     .ev-badge <- L779-789;  --primary/--info/--accent <- L790-797;  [data-cat="1"] <- L445
+     foco visible <- base.css L97-104 (regla :focus-visible global, aquí solo para los botones de la tarjeta)
+   -------------------------------------------------------------------------- */
+.ev-piel .ev-resumen .ev-icon {
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ev-piel .ev-resumen .ev-icon--sm { width: 1.125em; height: 1.125em; }
+
+.ev-piel .ev-resumen .ev-btn {
+  --_bg: var(--ev-primary);
+  --_fg: var(--ev-on-primary);
+  --_edge: var(--ev-primary-edge);
+  --_border: transparent;
+  --_overlay: var(--ev-tint-solid);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ev-space-2);
+  min-height: var(--ev-tap);
+  padding: var(--ev-space-2) var(--ev-space-6);
+  border: 2px solid var(--_border);
+  border-radius: var(--ev-radius-pill);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--ev-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 3px 0 var(--_edge), var(--ev-shadow-sm);
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+/* Capa de estado: oscurece/aclara con opacidad (no anima color ni sombra) */
+.ev-piel .ev-resumen .ev-btn::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--_overlay);
+  opacity: 0;
+  transition: opacity var(--ev-dur-fast) var(--ev-ease-out);
+}
+@media (hover: hover) {
+  .ev-piel .ev-resumen .ev-btn:hover:not(:disabled):not([aria-disabled="true"]) { transform: translateY(-2px); }
+  .ev-piel .ev-resumen .ev-btn:hover:not(:disabled):not([aria-disabled="true"])::before { opacity: 1; }
+}
+.ev-piel .ev-resumen .ev-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(2px) scale(0.98);
+  transition-duration: var(--ev-dur-fast);
+}
+.ev-piel .ev-resumen .ev-btn:active:not(:disabled):not([aria-disabled="true"])::before { opacity: 1; }
+.ev-piel .ev-resumen .ev-btn:disabled, .ev-piel .ev-resumen .ev-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: 0 3px 0 var(--_edge);
+}
+.ev-piel .ev-resumen .ev-btn--secondary {
+  --_bg: var(--ev-surface);
+  --_fg: var(--ev-primary-text);
+  --_edge: var(--ev-border);
+  --_border: var(--ev-primary-text);
+  --_overlay: var(--ev-primary-soft);
+}
+/* Foco visible (base.css no está cargado en la portada): anillo de dos capas con los mismos tokens. */
+.ev-piel .ev-resumen .ev-btn:focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge) !important;
+}
+/* Movimiento reducido: sin desplazamiento ni escala en hover/active (el cambio de estado queda en la capa ::before). */
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel .ev-resumen .ev-btn { transition: none; }
+  .ev-piel .ev-resumen .ev-btn:hover:not(:disabled):not([aria-disabled="true"]),
+  .ev-piel .ev-resumen .ev-btn:active:not(:disabled):not([aria-disabled="true"]) { transform: none; }
+}
+
+.ev-piel .ev-resumen .ev-badge {
+  --_soft: var(--ev-surface-2);
+  --_strong: var(--ev-border-strong);
+  --_text: var(--ev-text-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ev-space-1);
+  padding: 2px var(--ev-space-3);
+  border: 1.5px solid var(--_strong);
+  border-radius: var(--ev-radius-pill);
+  background: var(--_soft);
+  color: var(--_text);
+  font-size: var(--ev-fs-caption);
+  font-weight: var(--ev-fw-bold);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.ev-piel .ev-resumen .ev-badge--primary { --_soft: var(--ev-primary-soft); --_strong: var(--ev-primary-bright); --_text: var(--ev-primary-text); }
+.ev-piel .ev-resumen .ev-badge--info { --_soft: var(--ev-info-soft); --_strong: var(--ev-info-bright); --_text: var(--ev-info-text); }
+.ev-piel .ev-resumen .ev-badge--accent { --_soft: var(--ev-accent-soft); --_strong: var(--ev-accent-edge); --_text: var(--ev-accent-text); }
+.ev-piel .ev-resumen .ev-badge[data-cat="1"] { --_soft: var(--ev-cat-1-soft); --_strong: var(--ev-cat-1-strong); --_text: var(--ev-cat-1-text); }
+
+.ev-piel .ev-resumen__cat { align-self: flex-start; }
+/* Mayor especificidad + !important: css/style.css fija `.mapplic-tooltip p { color:#424242 !important; line-height:20px !important }`
+   (gris oscuro: ilegible sobre la tarjeta oscura). */
+.ev-piel .mapplic-tooltip .ev-resumen__sub {
+  margin: 0;
+  color: var(--ev-text-soft) !important;
+  font-family: var(--ev-font-body);
+  font-size: var(--ev-fs-small);
+  line-height: 1.4 !important;
+}
+.ev-piel .ev-resumen__datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ev-space-2);
+  margin: var(--ev-space-1) 0 var(--ev-space-2);
+  padding: 0;
+  list-style: none;
+}
+.ev-piel .ev-resumen .ev-resumen__datos .ev-badge { white-space: normal; }
+.ev-piel .ev-resumen__acciones { display: flex; flex-wrap: wrap; gap: var(--ev-space-2); }
+.ev-piel .ev-resumen__acciones .ev-btn { flex: 1 1 auto; padding-inline: var(--ev-space-5); }
+.ev-piel .ev-resumen__acciones .ev-resumen__ficha { flex-grow: 1.3; }
+/* Móvil: botones a partes iguales y más justos (como el mockup). */
+@media (max-width: 640px) {
+  .ev-piel .ev-resumen__acciones .ev-btn { flex: 1 1 0; padding-inline: var(--ev-space-3); }
+}
+@media (max-width: 380px) {
+  .ev-piel .ev-resumen__acciones .ev-btn { font-size: 1rem; }
+}
+
+/* Esqueleto de carga: barras con un brillo que cruza (solo transform y opacity; se desactiva con movimiento reducido). */
+.ev-piel .ev-resumen__sk {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--ev-radius-xs);
+  background-color: var(--ev-surface-2);
+}
+.ev-piel .ev-resumen__sk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--ev-border), transparent);
+  opacity: 0.8;
+  transform: translateX(-100%);
+  animation: ev-resumen-brillo 1.3s ease-in-out infinite;
+}
+.ev-piel .ev-resumen__sk--cat { width: 7.5rem; height: 22px; border-radius: var(--ev-radius-pill, 999px); }
+.ev-piel .ev-resumen__sk--pastilla { width: 6.5rem; height: 28px; border-radius: var(--ev-radius-pill, 999px); }
+.ev-piel .ev-resumen__sk--boton { flex: 1 1 auto; height: 46px; border-radius: var(--ev-radius-pill, 999px); }
+.ev-piel .ev-resumen__sk--linea { height: 0.95rem; margin-top: var(--ev-space-1); }
+.ev-piel .ev-resumen__sk--corta { width: 60%; }
+@keyframes ev-resumen-brillo { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel .ev-resumen__sk::after { animation: none; opacity: 0; }
+}
+
+/* ==========================================================================
+   8. Movimiento reducido y respaldo sin backdrop-filter
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel .mapplic-list-category > a,
+  .ev-piel .mapplic-list-category > a::after,
+  .ev-piel .mapplic-tooltip-close,
+  .ev-piel .mapplic-tooltip-link,
+  .ev-piel .mapplic-tooltip-video,
+  .ev-piel .mapplic-tooltip-imagenes,
+  .ev-piel .mapplic-tooltip-play,
+  .ev-piel #modalOpcionesAtlas .opcion_atlas { transition: none; }
+
+  .ev-piel .mapplic-list-category > a:hover,
+  .ev-piel .mapplic-list-category > a:active,
+  .ev-piel .mapplic-tooltip-close:hover,
+  .ev-piel .mapplic-tooltip-link:hover,
+  .ev-piel .mapplic-tooltip-link:active,
+  .ev-piel .mapplic-tooltip-video:hover,
+  .ev-piel .mapplic-tooltip-imagenes:hover,
+  .ev-piel .mapplic-tooltip-play:hover,
+  .ev-piel #modalOpcionesAtlas .opcion_atlas:hover,
+  .ev-piel #modalOpcionesAtlas .opcion_atlas:focus-visible { transform: none; }
+}
+
+/* Sin backdrop-filter el vidrio translúcido perdería legibilidad: se usa la versión fuerte. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .ev-piel .mapplic-sidebar { background: var(--ev-glass-bg-strong); }
+}
+
+/* ==========================================================================
+   MAPAS TEMÁTICOS (/etnias, /climatico, /coordilleras, /parques_naturales, /vertientes)
+   Los comparten la piel de arriba (mapas/tematico.blade.php pone `.ev-piel` en <body>) y estos ajustes
+   para lo que solo existe en ellos. Su <style> inline (mapas/estilos.blade.php) ya usa tokens --ev-*.
+   ========================================================================== */
+
+/* Título del panel «Dato de interés» (mapa climático): Fredoka, tamaño de tarjeta. */
+.ev-piel .dato_interes h2 {
+  margin: 0 28px var(--ev-space-2) 0;
+  font-family: var(--ev-font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* El nombre del mapa (primera «categoría» de la barra) puede ser largo («Mapa Climático de Colombia»): se parte en
+   lugar de cortarse. Mapplic fija `white-space: nowrap` en el enlace. */
+.ev-piel .mapplic-list-category > a {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* El contador («25») no se parte aunque el nombre ocupe dos líneas. */
+.ev-piel .mapplic-list-category .mapplic-list-count {
+  flex: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* ==========================================================================
+   SELECTOR DE MAPAS (#modalOpcionesAtlas) — más compacto, con el mapa actual marcado y teclado
+   Antes: modal-xl (1140 px) con tarjetas de 300 px: ocupaba casi toda la pantalla de 768 px. Ahora: ancho de lectura cómodo,
+   tarjetas de altura acotada (150-230 px) que caben en dos filas con aire, el mapa actual con distintivo y los títulos legibles sobre cualquier ilustración.
+   ========================================================================== */
+.ev-piel #modalOpcionesAtlas .modal-dialog { max-width: 960px; }
+.ev-piel #modalOpcionesAtlas .modal-body { padding: var(--ev-space-5, 20px) var(--ev-space-6, 24px) var(--ev-space-6, 24px); }
+.ev-piel #modalOpcionesAtlas .opcion_atlas {
+  height: clamp(150px, 27vh, 230px);   /* ancho = el de la columna: las seis quedan iguales (aspect-ratio las encogía distinto) */
+  margin: 8px;
+}
+.ev-piel #modalOpcionesAtlas .opcion_atlas.is-actual { border-color: var(--ev-primary); }
+/* Distintivo del mapa que ya se está viendo (esquina superior; el título queda abajo). */
+.ev-piel #modalOpcionesAtlas .opcion_atlas__actual {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 2px 10px;
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-primary);
+  color: var(--ev-on-primary, #fff);
+  font-size: var(--ev-fs-caption);
+  font-weight: 800;
+  line-height: 1.6;
+}

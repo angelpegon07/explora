@@ -73,6 +73,9 @@ class DespliegueArchivosTest extends TestCase
 
     public function test_los_scripts_son_ejecutables_y_pasan_bash_n(): void
     {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $this->markTestSkipped('Windows no conserva el bit de ejecución; se verifica en CI/Linux.');
+        }
         foreach (self::SCRIPTS as $script) {
             $ruta = $this->deploy($script);
             $this->assertTrue(is_executable($ruta), "deploy/$script no es ejecutable (chmod +x)");

@@ -9,9 +9,15 @@
  *     php tests/Browser/fixtures.php limpiar   # borra las filas E2E y restaura el perfil del usuario 1
  *     php tests/Browser/fixtures.php contar    # imprime cuántas filas E2E quedan (solo un número)
  *
- * Seguridad: el proceso FUERZA `explora_test` y `pedigital_test` en su entorno antes de arrancar Laravel y ABORTA
- * (código 1) si las conexiones `mysql` o `pedigital` no apuntan a bases acabadas en `_test` o no son locales.
- * Nunca imprime credenciales ni datos personales.
+ * Bases: `explora` (conexión `mysql`) es la base real LOCAL (decisión del responsable, 2026-12-02): solo se escriben filas
+ * «E2E-» de `resultado_juegos` y el perfil del usuario 1, que `limpiar` borra y restaura. `pedigital` es de solo lectura y no
+ * tiene las cuentas de prueba, así que se SUSTITUYE por un SQLite temporal (`storage/framework/testing/pedigital-e2e.sqlite`,
+ * ignorado por Git) que `sembrar` crea con las cuentas `usuario1..3` (contraseña `password`) y `limpiar` borra. El servidor de
+ * pruebas de Playwright lee ese mismo archivo (variables de entorno de playwright.config.js).
+ *
+ * Seguridad: el proceso FUERZA el driver `sqlite` de `pedigital` en su entorno antes de arrancar Laravel y ABORTA (código 1)
+ * si `pedigital` no resulta ser ese archivo SQLite o si `mysql` no es local. Nunca toca el MySQL real de `pedigital`, no ejecuta
+ * migraciones y nunca imprime credenciales ni datos personales.
  *
  * Por qué se siembra directamente en la base: la API rechaza HTML en los campos de texto, así que la única forma de
  * probar que el frontend ESCAPA contenido hostil que ya esté guardado (XSS almacenado) es insertarlo por fuera.
@@ -22,15 +28,18 @@
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 
-// 1. Forzar las bases de prueba en TODAS las vías por las que Laravel lee el entorno (antes de arrancarlo).
-foreach (['DB_DATABASE' => 'explora_test', 'PEDIGITAL_DB_DATABASE' => 'pedigital_test'] as $clave => $valor) {
+$raiz = dirname(__DIR__, 2);
+require $raiz.'/vendor/autoload.php';
+$rutaSqlite = Tests\Support\PedigitalSqlite::rutaE2E($raiz);
+
+// 1. Forzar `pedigital` = SQLite temporal en TODAS las vías por las que Laravel lee el entorno (antes de arrancarlo).
+//    (`explora` no se fuerza: es la base real local del .env; `verificarBasesDePrueba()` exige que sea local.)
+foreach (['PEDIGITAL_DB_DRIVER' => 'sqlite', 'PEDIGITAL_DB_DATABASE' => $rutaSqlite] as $clave => $valor) {
     putenv("$clave=$valor");
     $_ENV[$clave] = $valor;
     $_SERVER[$clave] = $valor;
 }
 
-$raiz = dirname(__DIR__, 2);
-require $raiz.'/vendor/autoload.php';
 $app = require $raiz.'/bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
@@ -50,26 +59,42 @@ function terminar(string $mensaje, int $codigo = 1): never
 }
 
 /**
- * Aborta si alguna de las conexiones no es una base de prueba local.
+ * Aborta si las conexiones no son las esperadas: `mysql` debe ser un servidor local y `pedigital` el SQLite temporal de las
+ * pruebas (nunca MySQL).
  *
- * @param  array<string,string>  $conexiones  Mapa nombre de conexión => cadena que debe aparecer.
+ * @param  string  $rutaSqlite  Ruta esperada del archivo SQLite de `pedigital`.
  */
-function verificarBasesDePrueba(array $conexiones): void
+function verificarBasesDePrueba(string $rutaSqlite): void
 {
-    foreach ($conexiones as $nombre) {
-        $cfg = config("database.connections.$nombre");
-        $bd = (string) ($cfg['database'] ?? '');
-        $host = (string) ($cfg['host'] ?? '');
-        if (! str_ends_with($bd, '_test')) {
-            terminar("ABORTADO: la conexión '$nombre' no apunta a una base *_test.");
-        }
-        if (! in_array($host, ['127.0.0.1', 'localhost', '::1'], true)) {
-            terminar("ABORTADO: la conexión '$nombre' no es local.");
-        }
+    $mysql = config('database.connections.mysql');
+    if (! in_array((string) ($mysql['host'] ?? ''), ['127.0.0.1', 'localhost', '::1'], true)) {
+        terminar("ABORTADO: la conexión 'mysql' no es local.");
+    }
+
+    $ped = config('database.connections.pedigital');
+    if (($ped['driver'] ?? null) !== 'sqlite' || ($ped['database'] ?? null) !== $rutaSqlite) {
+        terminar("ABORTADO: la conexión 'pedigital' no es el SQLite temporal de las pruebas.");
     }
 }
 
-verificarBasesDePrueba(['mysql', 'pedigital']);
+/**
+ * Crea (desde cero) el archivo SQLite de `pedigital` con el esquema y las cuentas de prueba.
+ *
+ * @param  string  $rutaSqlite  Ruta del archivo (ya verificada).
+ */
+function crearPedigitalSqlite(string $rutaSqlite): void
+{
+    if (! is_dir(dirname($rutaSqlite))) {
+        mkdir(dirname($rutaSqlite), 0775, true);
+    }
+    // El conector SQLite de Laravel exige que el archivo exista; se parte siempre de uno vacío (idempotencia).
+    file_put_contents($rutaSqlite, '');
+    DB::purge('pedigital');
+    Tests\Support\PedigitalSqlite::crearYSembrar(DB::connection('pedigital'));
+    DB::purge('pedigital');
+}
+
+verificarBasesDePrueba($rutaSqlite);
 
 $ruta = sys_get_temp_dir().DIRECTORY_SEPARATOR.RESPALDO;
 
@@ -96,6 +121,9 @@ switch ($accion) {
             file_put_contents($ruta, json_encode($filas));
         }
 
+        // `pedigital` de las pruebas: SQLite temporal con usuario1..3 (el servidor de Playwright lo lee).
+        crearPedigitalSqlite($rutaSqlite);
+
         // Idempotencia: se parte siempre de cero antes de insertar.
         $borrarE2E();
         DB::connection('mysql')->table('resultado_juegos')->insert([
@@ -110,6 +138,20 @@ switch ($accion) {
                 'nombre_juego' => 'E2E-<img src=x onerror="window.__xss=2">', 'nivel' => 'Principiante',
                 'categoria' => 'E2E-XSS-HIST', 'jugador' => 'E2E-Usuario', 'avatar' => '1.png', 'grado' => '6',
                 'puntaje' => 1, 'tiempo' => 1, 'id_usuario' => 1, 'fecha' => '01-01-2026 10:00:00',
+            ],
+            // (c) Ranking del PORTAL de juegos (tests/Browser/portal-juegos.spec.js): una combinación REAL que la interfaz sí
+            // ofrece (Completa la oración · Principiante · Mapa Político de Colombia). Los puntajes (9999 y 9998) quedan
+            // por encima de cualquier partida real, así que siempre salen en el Top 5; la segunda fila lleva HTML hostil
+            // en el nombre para comprobar que el portal lo muestra como texto.
+            [
+                'nombre_juego' => 'Completa la oración', 'nivel' => 'Principiante', 'categoria' => 'Mapa Político de Colombia',
+                'jugador' => 'E2E-Portal Ana', 'avatar' => '5.png', 'grado' => '7',
+                'puntaje' => 9999, 'tiempo' => 75, 'id_usuario' => 0, 'fecha' => '01-01-2026 10:00:00',
+            ],
+            [
+                'nombre_juego' => 'Completa la oración', 'nivel' => 'Principiante', 'categoria' => 'Mapa Político de Colombia',
+                'jugador' => 'E2E-<img src=x onerror="window.__xss=3">', 'avatar' => '8.png', 'grado' => '4',
+                'puntaje' => 9998, 'tiempo' => 90, 'id_usuario' => 0, 'fecha' => '01-01-2026 10:00:00',
             ],
         ]);
         echo 'Fixtures E2E sembrados.'.PHP_EOL;
@@ -131,6 +173,11 @@ switch ($accion) {
                 }
             });
             unlink($ruta);
+        }
+        // El SQLite temporal solo contiene cuentas de prueba: se elimina (el servidor ya no debe poder iniciar sesión).
+        if (is_file($rutaSqlite)) {
+            DB::purge('pedigital');
+            unlink($rutaSqlite);
         }
         echo 'Fixtures E2E limpiados.'.PHP_EOL;
         break;

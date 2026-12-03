@@ -57,9 +57,44 @@ $(document).ready(function () {
         startScale: 1.4,
         minZoom: 1.4,
         maxZoom: 20,
+        // Explora vivo: permite alejar hasta ver el mapa ENTERO (encuadre «contain» bajo la barra superior y a la derecha del
+        // panel «Categorías»); ver `alejar` en mapplic/mapplic_generico.js. El encuadre inicial y «Reencuadrar» siguen siendo el que cubre.
+        alejar: true,
     });
     $('#mapplic').mapplic(opcionesMapplic);
 
+    // Barra superior (Explora vivo): los controles del mapa pasan a ella (mapa-comun.js) y el buscador y el panel
+    // «Categorías» los coloca categorias-portada.js, como en la portada.
+    moverControlesAlaBarra();
+    if (window.ExploraCategorias) window.ExploraCategorias.iniciar();
+
     // `.usage` y pestañas de la ficha (mapa-comun.js), tras iniciar Mapplic como en el original.
     enlazarControlesMapa();
+
+    if (EXPLORA_MAPA_CFG.datoInteres) abrirDatoInteresTrasElAviso();
 });
+
+/**
+ * Mapa climático: el panel «Dato de interés» se abría al cerrar el modal de pantalla completa (sus dos botones llamaban a
+ * mostrarCerrarDatoInteres()). El aviso nuevo (#myModal, partials/aviso-pantalla-completa) es una <section hidden> que
+ * js/ev/aviso-inicio.js muestra y oculta, así que se espera a que vuelva a quedar oculta. Si el usuario eligió «No mostrar más»
+ * ('ev-pv-welcome' = 'hidden') el aviso no aparece nunca y el panel se abre al cargar el mapa.
+ */
+function abrirDatoInteresTrasElAviso() {
+    var aviso = document.getElementById('myModal');
+    var abierto = false;
+    var abrir = function () {
+        if (abierto) return;
+        abierto = true;
+        mostrarCerrarDatoInteres();
+    };
+    var sinAviso = false;
+    try { sinAviso = window.localStorage.getItem('ev-pv-welcome') === 'hidden'; } catch (e) { /* sin localStorage */ }
+    if (!aviso || sinAviso) { window.setTimeout(abrir, 1500); return; }
+
+    var visto = !aviso.hidden;
+    new MutationObserver(function () {
+        if (!aviso.hidden) { visto = true; return; }
+        if (visto) abrir();
+    }).observe(aviso, { attributes: true, attributeFilter: ['hidden'] });
+}

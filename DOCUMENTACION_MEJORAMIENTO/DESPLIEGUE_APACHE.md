@@ -129,7 +129,7 @@ PHP_CLI_SERVER_WORKERS=4 php -S 127.0.0.1:8080 -t public servidor-desarrollo.php
   (la raíz `/` también la atiende Laravel), da 410 a los 7 PHP retirados (misma lista que las rutas 410 de Laravel), 404 a código, credenciales, volcados y
   `*.map`, y 400 a rutas con `..`, `\` o `%2F` (barra codificada, como Apache por defecto). Una carpeta con `index.html` se sirve a mano (`php -S` preferiría `public/index.php`).
 - **El chat legado queda desactivado en desarrollo** (404): usa credenciales reales de MySQL escritas en el código.
-- Con `EXPLORA_SOLO_BD_PRUEBA=1` la guarda `_test` rechaza atender CUALQUIER ruta que llegue a Laravel (`/api` y las páginas Blade) si las bases configuradas no terminan en `_test`.
+- Con `EXPLORA_SOLO_BD_PRUEBA=1` la guarda `_test` rechaza atender CUALQUIER ruta que llegue a Laravel (`/api` y las páginas Blade) si las bases configuradas no terminan en `_test`. Con `EXPLORA_E2E=1` (solo el servidor de Playwright) exige además que `pedigital` sea el SQLite temporal `pedigital-e2e.sqlite` (`PEDIGITAL_DB_DRIVER=sqlite`) y que `explora` sea local.
 - Solo para desarrollo; nunca exponerlo a Internet.
 
 ## Verificación de la regla `/juegos` (Fase 12, probada con Apache 2.4.68 sin PHP)

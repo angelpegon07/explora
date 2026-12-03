@@ -1,0 +1,413 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego-arrastra.css  (juego «Arrastra y suelta» por dentro, fase 2)
+   ---------------------------------------------------------------------------
+   PROPÓSITO
+     Aplica el lenguaje «Explora vivo» (vidrio ev-glass, tarjetas jv-choice, botones ev-btn, tokens --ev-*) al interior del
+     juego `arrastra`: temporizador en el HUD del marco, mapa con Panzoom, panel de piezas, controles de zoom/desplazamiento,
+     modales de categoría y nivel (Bootstrap 5.3) y avisos de SweetAlert2. La lógica (game.js, Panzoom, drag & drop nativo) no
+     cambia; los ids y clases que usan game.js, hud-ev.js y las pruebas se conservan.
+
+   ÁMBITO Y CASCADA
+     Va DESPUÉS de los css del juego (styles.css, estilo-pagina.css) y ANTES de piel-juego.css (el layout pone esta última
+     al final). Por eso las reglas de este archivo usan el prefijo `M` = `body.jv-game main.jv-stage[data-juego="arrastra"]`
+     (especificidad 0,3,2: vence a las reglas de clase del juego y de Bootstrap, y a las de §3 de piel-juego.css que
+     tocan el mismo <main>) y, donde el juego usa ids (#categoryTitle, #panUp…), el id vuelve a aparecer en el selector.
+     Las piezas que MUEVE hud-ev.js al HUD (.jv-timer) ya no están dentro de <main>: cuelgan de `#hud-stats`. SweetAlert2
+     añade su contenedor a <body>: se acota con `body.jv-game[data-slug="arrastra"]`.
+     Los únicos `!important` están comentados y vencen a otros `!important` de estilo-pagina.css o a estilos en línea.
+
+   QUÉ NO HACER
+     · No cargar base.css (el marco ya explica por qué). No usar `:-webkit-…` de una sola `:` fuera de `:is()`.
+     · Movimiento solo con transform/opacity y respetando prefers-reduced-motion (§9).
+     · Un solo punto de corte móvil/escritorio: 899 px abajo y 900 px arriba.
+
+   Índice
+    0. Tipografía (el juego fija TitanOne en <body>)
+    1. Piezas del HUD (temporizador jv-timer)
+    2. Escenario y mapa (alto útil = 100dvh − HUD)
+    3. Panel lateral: título, piezas arrastrables
+    4. Herramientas (zoom, desplazamiento) y menú
+    5. Puntos de destino sobre el mapa
+    6. Modales de categoría y nivel (jv-choice)
+    7. Foco visible
+    8. Avisos de SweetAlert2 (fin de partida)
+    9. Nubes decorativas y movimiento reducido
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Tipografía
+   styles.css fija `font-family: 'TitanOne'` en <body> y todo lo que no declara fuente la hereda (descripciones, textos de los
+   modales…). `:where()` deja la especificidad en 0: esta regla da la fuente del sistema a TODO el árbol sin impedir que
+   cualquier regla de clase (.ev-btn, los títulos de abajo) elija la suya.
+   -------------------------------------------------------------------------- */
+:where(body.jv-game) * { font-family: var(--ev-font-body); }
+
+/* --------------------------------------------------------------------------
+   1. Piezas del HUD · temporizador (viven en #hud-stats; ver hud-ev.js)
+   -------------------------------------------------------------------------- */
+body.jv-game #hud-stats .jv-timer { display: flex; align-items: center; flex: 1; gap: var(--ev-space-2); min-width: 0; color: var(--ev-text-soft); }
+body.jv-game #hud-stats .jv-timer__txt {
+  flex: none;
+  min-width: 2.7ch;
+  font: 600 1.375rem/1 var(--ev-font-display);
+  color: var(--ev-text);
+  text-align: right;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game #hud-stats .jv-timer__bar { --_bar: var(--jv-accent); flex: 1; min-width: 36px; height: 12px; }
+/* Sin dato aún la barra va llena; hud-ev.js fija --ev-p en línea según el tiempo restante */
+body.jv-game #hud-stats .jv-timer__bar .ev-progress__bar { --ev-p: 1; transition: transform 260ms linear; }
+body.jv-game #hud-stats .jv-timer.is-low .jv-timer__bar { --_bar: var(--ev-danger-bright); }
+body.jv-game #hud-stats .jv-timer.is-low .jv-timer__txt { color: var(--ev-danger-text); }
+@media (max-width: 560px) {
+  body.jv-game #hud-stats .jv-timer__txt { font-size: 1.125rem; }
+}
+
+/* --------------------------------------------------------------------------
+   2. Escenario y mapa
+   <main> deja de recortar: si el contenido no cabe (pantallas bajas o estrechas) se desplaza por dentro.
+   --ar-alto es el alto del mapa: el del original (585 px) o lo que quede bajo el HUD, el menor; el ancho sale de la
+   proporción original 555:585.
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="arrastra"] {
+  display: block;
+  height: calc(100vh - var(--jv-hud-h, 64px));
+  height: calc(100dvh - var(--jv-hud-h, 64px));
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .ar-juego {
+  --ar-alto: min(585px, calc(100vh - var(--jv-hud-h, 64px) - 32px));
+  --ar-alto: min(585px, calc(100dvh - var(--jv-hud-h, 64px) - 32px));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  margin: 0;
+  padding: var(--ev-space-4) max(var(--ev-gutter), env(safe-area-inset-left, 0px));
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .ar-grid {
+  display: grid;
+  grid-template-columns: auto minmax(280px, 400px);
+  align-items: center;
+  gap: var(--ev-space-5);
+  justify-content: center;
+  width: 100%;
+  max-width: 1040px;
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .ar-mapa-col { min-width: 0; }
+body.jv-game main.jv-stage[data-juego="arrastra"] .ar-mapa {
+  position: relative;
+  box-sizing: border-box;
+  height: var(--ar-alto);
+  aspect-ratio: 555 / 585;
+  max-width: 100%;
+  border: 3px solid var(--jv-accent);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface);
+  box-shadow: var(--ev-glass-shadow);
+  overflow: hidden;
+}
+/* Lienzo de Panzoom: ocupa el visor (el original le fijaba 555×585 px) */
+body.jv-game main.jv-stage[data-juego="arrastra"] #gameArea { width: 100%; height: 100%; border-radius: 0; background: var(--ev-surface-2); }
+body.jv-game main.jv-stage[data-juego="arrastra"] #gameArea img { display: block; width: 100%; height: auto; }
+
+/* Móvil / ventana estrecha: una columna, el mapa a lo ancho y el panel debajo */
+@media (max-width: 899px) {
+  body.jv-game main.jv-stage[data-juego="arrastra"] .ar-juego { align-items: flex-start; }
+  body.jv-game main.jv-stage[data-juego="arrastra"] .ar-grid { grid-template-columns: minmax(0, 1fr); max-width: 560px; }
+  body.jv-game main.jv-stage[data-juego="arrastra"] .ar-mapa { width: 100%; height: auto; margin-inline: auto; }
+}
+
+/* --------------------------------------------------------------------------
+   3. Panel lateral: título y piezas arrastrables
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="arrastra"] .ar-lateral {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-3);
+  max-height: var(--ar-alto);
+  padding: var(--ev-space-4);
+  overflow-y: auto;
+  border-top: 6px solid var(--jv-accent);
+}
+@media (max-width: 899px) {
+  body.jv-game main.jv-stage[data-juego="arrastra"] .ar-lateral { max-height: none; overflow: visible; }
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] #categoryTitle {
+  margin: 0;
+  padding: 0;
+  font: 600 1.25rem/1.2 var(--ev-font-display);
+  color: var(--ev-text);
+  text-align: left;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .ar-ayuda { margin: 0; font-family: var(--ev-font-body); font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); text-shadow: none; -webkit-text-stroke: 0; }
+
+/* Contenedor de piezas: el original lo dibujaba de 400×322 px sobre un pergamino */
+body.jv-game main.jv-stage[data-juego="arrastra"] .options-container {
+  display: block;
+  width: auto;
+  min-height: 0;
+  max-height: none;
+  padding: 0;
+  overflow: visible;
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] #optionsContainer { --bs-gutter-x: var(--ev-space-2); --bs-gutter-y: var(--ev-space-2); width: auto !important; /* !important: el marcado original lo fijaba en línea */ margin: 0; }
+body.jv-game main.jv-stage[data-juego="arrastra"] .draggable {
+  margin: 0;
+  padding: 0 calc(var(--bs-gutter-x) * 0.5) var(--ev-space-2);
+  color: var(--ev-text);
+  cursor: grab;
+  touch-action: none;
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .draggable:active { cursor: grabbing; }
+body.jv-game main.jv-stage[data-juego="arrastra"] .draggable .item {
+  box-sizing: border-box;
+  min-height: var(--ev-tap);
+  padding: var(--ev-space-2) var(--ev-space-3);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-sm);
+  background: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border);
+  color: var(--ev-text);
+  font: 600 0.875rem/1.25 var(--ev-font-display);
+  overflow-wrap: anywhere;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+@media (hover: hover) {
+  body.jv-game main.jv-stage[data-juego="arrastra"] .draggable:hover .item { border-color: var(--jv-accent); background: var(--jv-accent-soft); }
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .draggable.dragging { opacity: 0.55; transform: scale(1.04); }
+
+/* --------------------------------------------------------------------------
+   4. Herramientas (zoom, desplazamiento) y menú
+   Eran <div> con imagen sobre el mapa y un cartel flotante; ahora son <button class="ev-btn"> en el panel.
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="arrastra"] .ar-herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ev-space-2) var(--ev-space-3);
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .zoomControls,
+body.jv-game main.jv-stage[data-juego="arrastra"] .panControlsContainer {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: none;
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .panControls { position: static; width: auto; height: auto; }
+/* Las reglas del original ponían una imagen y una posición absoluta a cada id de flecha */
+body.jv-game main.jv-stage[data-juego="arrastra"] :is(#panUp, #panDown, #panLeft, #panRight, #zoomIn, #zoomOut) {
+  position: relative;
+  inset: auto;
+  background-image: none;
+  width: var(--ev-tap);
+  height: auto;
+}
+
+body.jv-game main.jv-stage[data-juego="arrastra"] .menu {
+  position: static;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ev-space-2);
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  animation: none;
+  transition: none;
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .menu button {
+  flex: 1 1 130px;
+  width: auto;
+  margin: 0;
+  border: 2px solid var(--_border);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Puntos de destino sobre el mapa
+   game.js crea `.target-point` y, al acertar, lo cambia por `.correct` (conservan translate(-50%, -50%) para centrarse).
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="arrastra"] #gameArea :is(.target-point, .correct) {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--ev-tinta-900), 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] #gameArea .target-point { background: var(--ev-primary-bright); }
+body.jv-game main.jv-stage[data-juego="arrastra"] #gameArea .correct { background: var(--ev-success-bright); }
+body.jv-game main.jv-stage[data-juego="arrastra"] #gameArea .target-point.incorrect { background: var(--ev-danger-bright); }
+
+/* --------------------------------------------------------------------------
+   6. Modales de categoría y nivel (Bootstrap 5.3 + jv-choice de la maqueta)
+   estilo-pagina.css pinta .modal-content con una imagen y bordes `!important`: aquí se vuelven a vencer con !important.
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="arrastra"] .modal-content {
+  background: var(--ev-surface) !important; /* !important: estilo-pagina.css fija background-image con imagen de madera */
+  border: 1px solid var(--ev-border) !important; /* !important: idem, borde marrón de 5px */
+  border-radius: var(--ev-radius-xl) !important; /* !important: idem */
+  color: var(--ev-text);
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .modal-header { padding: var(--ev-space-4) var(--ev-space-5); border-bottom: 1px solid var(--ev-border); }
+body.jv-game main.jv-stage[data-juego="arrastra"] .modal-title {
+  width: 100%;
+  margin: 0;
+  font: 600 1.5rem/1.2 var(--ev-font-display);
+  color: var(--ev-text);
+  text-align: center;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .modal-body { padding: var(--ev-space-5); }
+
+/* Categorías: las tarjetas las crea game.js (.col > .category-card > img + h3); el color sale de la posición */
+body.jv-game main.jv-stage[data-juego="arrastra"] #categoriesGrid > .col:nth-child(1) { --_soft: var(--ev-cat-1-soft); --_strong: var(--ev-cat-1-strong); --_text: var(--ev-cat-1-text); }
+body.jv-game main.jv-stage[data-juego="arrastra"] #categoriesGrid > .col:nth-child(2) { --_soft: var(--ev-cat-4-soft); --_strong: var(--ev-cat-4-strong); --_text: var(--ev-cat-4-text); }
+body.jv-game main.jv-stage[data-juego="arrastra"] #categoriesGrid > .col:nth-child(3) { --_soft: var(--ev-cat-9-soft); --_strong: var(--ev-cat-9-strong); --_text: var(--ev-cat-9-text); }
+body.jv-game main.jv-stage[data-juego="arrastra"] #categoriesGrid > .col:nth-child(4) { --_soft: var(--ev-cat-5-soft); --_strong: var(--ev-cat-5-strong); --_text: var(--ev-cat-5-text); }
+body.jv-game main.jv-stage[data-juego="arrastra"] #categoriesGrid .category-card {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-3);
+  min-height: 84px;
+  height: 100%;
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border: 2px solid var(--ev-border-strong);
+  border-top: 6px solid var(--_strong, var(--ev-border-strong));
+  border-radius: var(--ev-radius-lg);
+  background: var(--_soft, var(--ev-surface));
+  box-shadow: 0 3px 0 var(--ev-border);
+  text-align: left;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+@media (hover: hover) {
+  body.jv-game main.jv-stage[data-juego="arrastra"] #categoriesGrid .category-card:hover { transform: translateY(-3px); box-shadow: 0 3px 0 var(--_text, var(--ev-border)); }
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] #categoriesGrid .category-card:active { transform: translateY(1px) scale(0.98); }
+/* Iconos de categoría: línea marrón, sobre un fondo claro fijo para que se vean también en oscuro */
+body.jv-game main.jv-stage[data-juego="arrastra"] #categoriesGrid .img-categoria { box-sizing: border-box; flex: none; width: 56px; height: 56px; margin: 0; padding: 6px; border-radius: 50%; background: #FFF9F0; object-fit: contain; }
+body.jv-game main.jv-stage[data-juego="arrastra"] #categoriesGrid .nombre-categoria {
+  margin: 0;
+  font: 600 1.0625rem/1.2 var(--ev-font-display);
+  color: var(--_text, var(--ev-text));
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+/* Niveles: tarjetas jv-choice con estrellas y descripción (los onclick selectNivel(4|2) siguen en el marcado) */
+body.jv-game main.jv-stage[data-juego="arrastra"] .jv-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-3); }
+body.jv-game main.jv-stage[data-juego="arrastra"] .nivel-container.jv-choice {
+  display: block;
+  max-width: none;
+  width: auto;
+  height: auto;
+  margin: 0;
+  background: none;
+  color: var(--ev-text);
+  font-size: inherit;
+  -webkit-text-stroke: 0;
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .jv-choice__box {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 84px;
+  height: 100%;
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border);
+}
+body.jv-game main.jv-stage[data-juego="arrastra"] .nivel-container:hover .jv-choice__box { border-color: var(--ev-primary-text); background: var(--ev-primary-soft); box-shadow: 0 3px 0 var(--ev-primary-edge); }
+body.jv-game main.jv-stage[data-juego="arrastra"] .jv-choice__stars { display: flex; gap: 2px; margin-bottom: 2px; color: var(--ev-accent-text); }
+body.jv-game main.jv-stage[data-juego="arrastra"] .jv-choice__stars .ev-icon { width: 18px; height: 18px; fill: currentColor; }
+body.jv-game main.jv-stage[data-juego="arrastra"] .jv-choice__name { font: 600 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); }
+body.jv-game main.jv-stage[data-juego="arrastra"] .jv-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
+@media (max-width: 575px) {
+  body.jv-game main.jv-stage[data-juego="arrastra"] .jv-choices { grid-template-columns: minmax(0, 1fr); }
+  body.jv-game main.jv-stage[data-juego="arrastra"] .modal-body { padding: var(--ev-space-4); }
+}
+
+/* --------------------------------------------------------------------------
+   7. Foco visible (anillo de tres capas del sistema; piel-juego.css solo lo da al HUD y a los diálogos del marco)
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="arrastra"] :is(button, [role="button"], [tabindex="0"]):focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge);
+}
+
+/* --------------------------------------------------------------------------
+   8. Avisos de SweetAlert2 (¡Felicidades! / se acabó el tiempo): mismo vidrio que el resto
+   -------------------------------------------------------------------------- */
+body.jv-game[data-slug="arrastra"] .swal2-container.swal2-center > .swal2-popup {
+  background: var(--ev-surface) !important; /* !important: estilo-pagina.css los pinta marrones con !important */
+  border: 1px solid var(--ev-border) !important; /* !important: idem */
+  border-radius: var(--ev-radius-xl) !important; /* !important: idem */
+  box-shadow: var(--ev-shadow-lg);
+  color: var(--ev-text);
+}
+body.jv-game[data-slug="arrastra"] :is(.swal2-title, .swal2-html-container) {
+  color: var(--ev-text) !important; /* !important: estilo-pagina.css los fija en blanco con !important */
+  font-family: var(--ev-font-display);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game[data-slug="arrastra"] .swal2-title { font-size: 1.75rem; }
+body.jv-game[data-slug="arrastra"] .swal2-html-container { font-size: 1.125rem; }
+body.jv-game[data-slug="arrastra"] .swal2-html-container h2 { font-size: 1.375rem !important; /* !important: estilo en línea del aviso */ }
+body.jv-game[data-slug="arrastra"] .swal2-html-container img { max-width: 100%; height: auto; }
+body.jv-game[data-slug="arrastra"] .swal2-styled {
+  min-height: var(--ev-tap);
+  border: 2px solid transparent !important; /* !important: borde del original */
+  border-radius: var(--ev-radius-pill);
+  font-family: var(--ev-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  -webkit-text-stroke: 0;
+}
+body.jv-game[data-slug="arrastra"] .swal2-styled.swal2-confirm { background: var(--ev-primary) !important; /* !important: Swal pone el color en línea */ color: var(--ev-on-primary); }
+body.jv-game[data-slug="arrastra"] .swal2-styled.swal2-cancel { background: var(--ev-surface-2) !important; /* !important: idem */ color: var(--ev-text); border-color: var(--ev-border-strong) !important; }
+
+/* --------------------------------------------------------------------------
+   9. Nubes decorativas y movimiento reducido
+   game.js añade una .cloud cada 3 s (animación de 30–70 s) a la capa #nubes (fija y recortada; si falta, a <body> como antes).
+   Se atenúan para no competir con el mapa.
+   -------------------------------------------------------------------------- */
+body.jv-game .ar-nubes { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+body.jv-game .cloud, body.jv-game .cloud::before, body.jv-game .cloud::after { background: rgba(255, 255, 255, 0.35); }
+:root[data-theme="dark"] body.jv-game .cloud, :root[data-theme="dark"] body.jv-game .cloud::before, :root[data-theme="dark"] body.jv-game .cloud::after { background: rgba(255, 255, 255, 0.12); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.jv-game .cloud, :root:not([data-theme="light"]) body.jv-game .cloud::before, :root:not([data-theme="light"]) body.jv-game .cloud::after { background: rgba(255, 255, 255, 0.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game .cloud { display: none; }
+  body.jv-game main.jv-stage[data-juego="arrastra"] :is(.draggable, .draggable.dragging, #categoriesGrid .category-card, .jv-choice) { transition: none; transform: none; }
+  body.jv-game main.jv-stage[data-juego="arrastra"] #gameArea .target-point.incorrect { animation: none; }
+}

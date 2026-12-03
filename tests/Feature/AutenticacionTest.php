@@ -60,19 +60,6 @@ class AutenticacionTest extends TestCase
         return $this;
     }
 
-    /** Ejecuta $fn con una conexión de escritura a pedigital_test (solo para preparar escenarios de prueba). */
-    private function conEscrituraEnPedigitalTest(callable $fn): void
-    {
-        // Falla (no se omite): sin esta credencial DAT-01 quedaría sin verificar sin que nadie lo notara.
-        if (! env('LEGACY_DB_USER')) {
-            $this->fail('Faltan LEGACY_DB_USER/LEGACY_DB_PASS en .env: son necesarios para preparar escenarios en pedigital_test.');
-        }
-        $cfg = config('database.connections.pedigital');
-        $this->assertStringEndsWith('_test', $cfg['database']);
-        config(['database.connections.pedigital_rw' => array_merge($cfg, ['username' => env('LEGACY_DB_USER'), 'password' => env('LEGACY_DB_PASS')])]);
-        $fn(DB::connection('pedigital_rw'));
-    }
-
     /**
      * SEC-04: el login devuelve exactamente 6 campos y nunca hash, correo ni token.
      */
@@ -153,7 +140,7 @@ class AutenticacionTest extends TestCase
      */
     public function test_un_usuario_inactivo_no_puede_entrar(): void
     {
-        $this->conEscrituraEnPedigitalTest(function ($db) {
+        $this->conEscrituraEnPedigital(function ($db) {
             try {
                 $db->table('users')->where('id', 2)->update(['estado_usuario' => 'INACTIVO']);
                 $this->entrar('usuario2')->assertStatus(401);
@@ -364,7 +351,7 @@ class AutenticacionTest extends TestCase
      */
     public function test_una_cuenta_desactivada_pierde_la_sesion_abierta(): void
     {
-        $this->conEscrituraEnPedigitalTest(function ($db) {
+        $this->conEscrituraEnPedigital(function ($db) {
             try {
                 $this->entrar('usuario2')->assertOk();
                 $this->conSesion()->getJson('/api/sesion')->assertOk();
@@ -389,7 +376,7 @@ class AutenticacionTest extends TestCase
      */
     public function test_una_cuenta_sin_hash_no_puede_entrar(): void
     {
-        $this->conEscrituraEnPedigitalTest(function ($db) {
+        $this->conEscrituraEnPedigital(function ($db) {
             $original = $db->table('users')->where('id', 3)->value('pasword_usuario');
             try {
                 $db->table('users')->where('id', 3)->update(['pasword_usuario' => '']);
@@ -430,7 +417,7 @@ class AutenticacionTest extends TestCase
     /** Un avatar vacío o 0 en pedigital no debe producir «0.png» (no existe): se usa el avatar 1. */
     public function test_un_avatar_vacio_o_cero_en_pedigital_se_sustituye_por_el_1(): void
     {
-        $this->conEscrituraEnPedigitalTest(function ($db) {
+        $this->conEscrituraEnPedigital(function ($db) {
             $original = $db->table('users')->where('id', 3)->value('avatar_explora');
             try {
                 $db->table('users')->where('id', 3)->update(['avatar_explora' => 0]);

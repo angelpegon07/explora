@@ -1,0 +1,465 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego-ahorcado.css  (juego «Adivina la palabra» por dentro, fase 2)
+   ---------------------------------------------------------------------------
+   PROPÓSITO
+     Aplica el lenguaje «Explora vivo» (vidrio ev-glass, tarjetas jv-choice, botones ev-btn, tokens --ev-*) al interior de
+     `juego_ahorcado`: progreso, intentos y aviso Bien!/Fallo! en el HUD del marco; dibujo, palabra y teclado en paneles;
+     teclas con estados (libre · usada · acierto · fallo); intro de Genio que ya NO tapa el HUD; pantalla final; selección de
+     categoría y nivel (SweetAlert2) y avisos de acierto/fallo. La lógica (ahorcado.js) no cambia; los ids y clases que usan
+     sus scripts y las pruebas se conservan.
+
+   ÁMBITO Y CASCADA
+     Va DESPUÉS de los css del juego (estilo-ahoracado.css, estilo-pagina.css) y ANTES de piel-juego.css (el layout pone esta
+     última al final). Prefijo `M` = `body.jv-game main.jv-stage[data-juego="juego_ahorcado"]` (0,3,2: vence a las clases del
+     juego, a Bootstrap y a §3 de piel-juego.css); donde el juego usa ids (#abcdario, #acierto, #palabra…) el id reaparece.
+     Las piezas que MUEVE hud-ev.js al HUD (#numero, #intentos, #acierto) cuelgan de `#hud-stats`, fuera de <main>.
+     SweetAlert2 añade su contenedor a <body>: se acota con `body.jv-game[data-slug="juego_ahorcado"]`.
+     Los únicos `!important` están comentados y vencen a otros `!important` del juego o a estilos en línea.
+
+   QUÉ NO HACER
+     · No cargar base.css. No usar `:-webkit-…` de una sola `:` fuera de `:is()`.
+     · No fijar `display` en `#image0…#image6`: ahorcado.js alterna su display en línea.
+     · No fijar `left` en `.overlay` (lo animan moverDerecha/moverIzquierda); los @keyframes de la nube se redefinen aquí con
+       el mismo nombre para hacerla responsiva (vale el último declarado).
+     · Movimiento solo con transform/opacity y respetando prefers-reduced-motion (§8). Un solo punto de corte: 899/900 px.
+
+   Índice
+    0. Tipografía (el juego fija `font-family: … !important` en <body>)
+    1. Piezas del HUD (progreso, intentos, aviso Bien!/Fallo!)
+    2. Escenario y rejilla
+    3. Dibujo · palabra · pista
+    4. Teclado y acciones
+    5. Intro de Genio (overlay bajo el HUD) y pantalla final
+    6. Foco visible
+    7. SweetAlert2: categoría, nivel y avisos
+    8. Movimiento reducido
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Tipografía
+   El juego declara `* { box-sizing }` y `body { font-family: 'Ahorcado' !important }`. Los hijos heredan, pero los títulos y
+   botones del juego repetían la fuente: `:where()` deja la especificidad en 0 y vence por orden; las reglas de clase de abajo
+   vuelven a ganar a ésta.
+   -------------------------------------------------------------------------- */
+:where(body.jv-game) * { font-family: var(--ev-font-body); }
+body.jv-game .fa, body.jv-game .fas, body.jv-game .far { font-family: "Font Awesome 6 Free"; }
+
+/* --------------------------------------------------------------------------
+   1. Piezas del HUD (viven en #hud-stats; ver hud-ev.js)
+   -------------------------------------------------------------------------- */
+body.jv-game #hud-stats { flex-wrap: wrap; gap: var(--ev-space-2) var(--ev-space-5); }
+body.jv-game #hud-stats .ah-progreso { display: flex; align-items: center; gap: var(--ev-space-2); flex: none; min-width: 0; font: 700 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); }
+body.jv-game #hud-stats .ah-progreso .ev-icon { width: 24px; height: 24px; fill: var(--ev-accent); stroke: var(--ev-accent-edge); }
+body.jv-game #hud-stats .ah-progreso:has(#numero:empty) { display: none; }
+body.jv-game #hud-stats #numero { font: inherit; color: inherit; text-shadow: none; -webkit-text-stroke: 0; }
+body.jv-game #hud-stats .ah-intentos { display: flex; align-items: center; gap: 6px; flex: none; font: 700 1.125rem/1 var(--ev-font-display); color: var(--ev-text); }
+body.jv-game #hud-stats .ah-intentos .jv-heart { width: 24px; height: 24px; }
+body.jv-game #hud-stats .ah-intentos .jv-heart path { fill: var(--ev-danger-bright); stroke: var(--ev-danger-text); stroke-width: 1.8; stroke-linejoin: round; }
+body.jv-game #hud-stats #intentos { font: inherit; color: inherit; text-shadow: none; -webkit-text-stroke: 0; }
+/* Aviso Bien!/Fallo!: ahorcado.js le pone la clase .acierto (animación zoomInOut: 0→1→0) y .verde/.rojo durante 0,8 s.
+   Su ancho se reserva siempre para que el HUD no salte; en reposo la animación base lo deja en scale(0). */
+body.jv-game #hud-stats #acierto {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 6ch;
+  margin: 0 0 0 auto;
+  padding: 2px 12px;
+  border-radius: var(--ev-radius-pill);
+  font: 700 1rem/1.4 var(--ev-font-display);
+  text-align: center;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game #hud-stats #acierto.verde { background: var(--ev-success-soft); color: var(--ev-success-text); }
+body.jv-game #hud-stats #acierto.rojo { background: var(--ev-danger-soft); color: var(--ev-danger-text); }
+@media (max-width: 560px) {
+  body.jv-game #hud-stats { gap: var(--ev-space-2) var(--ev-space-4); }
+  body.jv-game #hud-stats .ah-progreso, body.jv-game #hud-stats .ah-intentos { font-size: 1rem; }
+}
+
+/* --------------------------------------------------------------------------
+   2. Escenario y rejilla
+   <main> mide el alto útil (100dvh − HUD) y se desplaza por dentro si el contenido no cabe; el original fijaba #principal a
+   1200 px y recortaba (overflow:hidden) lo que no cabía. Los hijos usan `margin-block:auto` para centrarse sin dejar
+   inalcanzable su parte superior al desbordar.
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: 100%;
+  height: calc(100vh - var(--jv-hud-h, 64px));
+  height: calc(100dvh - var(--jv-hud-h, 64px));
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #principal { box-sizing: border-box; width: 100%; max-width: none; margin: auto 0; }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-grid {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "centro" "dibujo" "teclado" "acciones";
+  gap: var(--ev-space-3);
+  max-width: 1120px;
+  margin-inline: auto;
+  padding: var(--ev-space-4) max(var(--ev-gutter), env(safe-area-inset-left, 0px));
+}
+@media (min-width: 900px) {
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-grid {
+    grid-template-columns: minmax(200px, 270px) minmax(0, 1fr);
+    grid-template-areas: "dibujo centro" "acciones teclado";
+    align-items: start;
+    gap: var(--ev-space-4);
+  }
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-dibujo { grid-area: dibujo; }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-centro { grid-area: centro; }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-teclado { grid-area: teclado; }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-acciones { grid-area: acciones; }
+
+/* --------------------------------------------------------------------------
+   3. Dibujo · palabra · pista
+   -------------------------------------------------------------------------- */
+/* El dibujo es de línea oscura: el panel lleva un fondo claro FIJO (en oscuro un vidrio lo haría ilegible) */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-dibujo {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  padding: var(--ev-space-3);
+  border: 3px solid var(--jv-accent);
+  border-radius: var(--ev-radius-lg);
+  background: #FFF9F0;
+  box-shadow: var(--ev-glass-shadow);
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-dibujo img {
+  width: auto;
+  max-width: 100%;
+  height: min(225px, 28dvh);
+  object-fit: contain;
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-centro {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-2);
+  padding: var(--ev-space-4);
+  border-top: 6px solid var(--jv-accent);
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-cat {
+  width: auto;
+  margin: 0;
+  font: 600 1.25rem/1.25 var(--ev-font-display);
+  color: var(--ev-text);
+  text-align: left;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-cat #categoria { color: var(--jv-accent-text); }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-pista {
+  box-sizing: border-box;
+  min-height: 2.8em;
+  margin: 0;
+  padding: var(--ev-space-2) var(--ev-space-3);
+  border-radius: var(--ev-radius-sm);
+  background: var(--ev-surface-2);
+  color: var(--ev-text);
+  font: 600 1.0625rem/1.4 var(--ev-font-body);
+  text-align: left;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-pista strong { color: var(--ev-accent-text); }
+/* La palabra: el original usaba 50 px + 6 px de separación + contorno; ahora crece con el ancho y puede partirse en varias líneas */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #palabra {
+  width: auto;
+  min-height: 1.3em;
+  margin: var(--ev-space-2) 0 0;
+  padding: 4px;
+  border: 2px dashed transparent;
+  border-radius: var(--ev-radius-sm);
+  color: var(--ev-primary-text);
+  font: 700 clamp(1.5rem, 4.2vw, 2.5rem)/1.25 var(--ev-font-display);
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+/* Palabra completada (ahorcado.js añade .encuadre): verde, no solo un trazo discontinuo */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #palabra.encuadre { padding: 4px; border-color: var(--ev-success); background: var(--ev-success-soft); color: var(--ev-success-text); }
+
+/* --------------------------------------------------------------------------
+   4. Teclado y acciones
+   Las teclas las genera ahorcado.js (`<button class="letra" id="A" value="A" onclick="intento('A')">`) y las deshabilita al usarlas.
+   hud-ev.js añade `.is-hit` / `.is-miss` y el aria-label; el original solo cambiaba a una ficha gris.
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-teclado { box-sizing: border-box; padding: var(--ev-space-3); }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ev-tap);
+  height: var(--ev-tap);
+  margin: 0 !important; /* !important: estilo-ahoracado.css fija 4px con !important; la separación la da el gap */
+  padding: 0 !important; /* !important: idem (9px) */
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-sm);
+  background: var(--ev-surface);
+  background-image: none;
+  box-shadow: 0 3px 0 var(--ev-border);
+  color: var(--ev-text);
+  font: 700 1.25rem/1 var(--ev-font-display);
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  cursor: pointer;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+@media (hover: hover) {
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra:hover:not(:disabled) { border-color: var(--jv-accent); background: var(--jv-accent-soft); transform: translateY(-2px); }
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra:active:not(:disabled) { transform: translateY(1px) scale(0.96); }
+/* Usada (deshabilitada): gris. Con marca de acierto o fallo: color + símbolo (no solo color) */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra:disabled {
+  background: var(--ev-surface-2);
+  background-image: none;
+  border-color: var(--ev-border);
+  box-shadow: none;
+  color: var(--ev-text-muted);
+  cursor: default;
+  transform: none;
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra.is-hit:disabled { border-color: var(--ev-success); background: var(--ev-success-soft); color: var(--ev-success-text); }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra.is-miss:disabled { border-color: var(--ev-danger); background: var(--ev-danger-soft); color: var(--ev-danger-text); }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra:is(.is-hit, .is-miss)::after {
+  position: absolute;
+  top: 1px;
+  right: 4px;
+  font: 700 0.6875rem/1 var(--ev-font-body);
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra.is-hit::after { content: "\2713"; }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra.is-miss::after { content: "\2715"; }
+
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-acciones { display: flex; flex-direction: row; flex-wrap: wrap; gap: var(--ev-space-2); }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-acciones .ev-btn { flex: 1 1 130px; width: auto; margin: 0; border: 2px solid var(--_border); -webkit-text-stroke: 0; text-shadow: none; }
+@media (min-width: 900px) {
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-acciones { flex-direction: column; flex-wrap: nowrap; }
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-acciones .ev-btn { flex: 0 0 auto; width: 100%; }
+}
+/* Pantallas bajas (1280×600, móvil girado): se compacta el dibujo y el teclado para que quepa sin tanto desplazamiento */
+@media (max-height: 700px) and (min-width: 900px) {
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-dibujo img { height: min(190px, 28dvh); }
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-grid { gap: var(--ev-space-3); padding-block: var(--ev-space-3); }
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario { gap: 4px; }
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra { width: 40px; height: 40px; font-size: 1.125rem; }
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #palabra { font-size: clamp(1.5rem, 3.4vw, 2rem); }
+}
+
+/* --------------------------------------------------------------------------
+   5. Intro de Genio y pantalla final
+   El overlay original (fixed, z-index 1000, a pantalla completa) tapaba el HUD y dejaba «Omitir» encima de él. Ahora empieza
+   justo bajo el HUD y su z-index (90) queda por debajo de --ev-z-sticky (100): volver, mundo, tema y pantalla completa
+   siguen siendo pulsables durante la intro. #fondo_blanco (velo del fundido) hace lo mismo y no captura el puntero.
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .overlay {
+  top: var(--jv-hud-h, 64px);
+  height: calc(100vh - var(--jv-hud-h, 64px));
+  height: calc(100dvh - var(--jv-hud-h, 64px));
+  z-index: 90;
+  background-size: auto 92%;
+  background-position: 4% 100%;
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #fondo_blanco {
+  position: fixed;
+  inset: var(--jv-hud-h, 64px) 0 0 0;
+  z-index: 80;
+  background: var(--ev-glass-bg);
+  pointer-events: none;
+}
+/* Nube de diálogo: proporción original (558×456), a lo sumo 608 px de alto y siempre dentro del overlay */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .nube {
+  left: auto;
+  right: 3%;
+  bottom: -110%;
+  width: auto;
+  height: min(608px, 90%);
+  aspect-ratio: 558 / 456;
+  max-width: 94%;
+  z-index: 1;
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #bienvenida {
+  width: 64%;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(0.75rem, 1.35vw, 1.125rem) !important; /* !important: estilo-ahoracado.css lo fija con !important */
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  color: #47260f !important; /* !important: .borde2 lo pone blanco con !important y la nube es blanca */
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+@keyframes moverArriba {
+  from { bottom: -110%; opacity: 0; }
+  to { bottom: 4%; opacity: 1; }
+}
+@keyframes moverabajo {
+  from { bottom: 4%; opacity: 1; }
+  to { bottom: -110%; opacity: 0; }
+}
+/* «Omitir»: esquina superior izquierda del overlay (el original lo ponía en línea con 30 px y color negro) */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-omitir { position: absolute; top: var(--ev-space-3); left: var(--ev-space-3); z-index: 5; }
+
+/* Final: panel de vidrio centrado bajo el HUD (ahorcado.js pone display:flex y opacity:1 en línea) */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #final {
+  position: fixed;
+  inset: var(--jv-hud-h, 64px) 0 0 0;
+  z-index: 90;
+  width: auto;
+  height: auto;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: var(--ev-space-4);
+  overflow-y: auto;
+  background: var(--ev-scrim);
+  text-align: center;
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-final { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-3); max-width: 560px; margin-block: auto; padding: var(--ev-space-6); }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-final__img { width: min(100%, 360px); max-height: 32dvh; height: auto; object-fit: contain; }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-final__t {
+  margin: 0;
+  font: 600 1.5rem/1.25 var(--ev-font-display);
+  color: var(--ev-text);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-final__q { margin: 0; font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-final__acc { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ev-space-3); }
+
+/* --------------------------------------------------------------------------
+   6. Foco visible (anillo de tres capas del sistema)
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] :is(button, [role="button"], [tabindex="0"]):focus-visible,
+body.jv-game .swal2-container :is(button, [role="button"], [tabindex="0"]):focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge);
+}
+
+/* --------------------------------------------------------------------------
+   7. SweetAlert2: selección de categoría y nivel, y avisos Correcto!/Incorrecto!
+   -------------------------------------------------------------------------- */
+/* Telón: el de SweetAlert2 es blanco translúcido y en oscuro deslumbraría; se usa el telón del sistema */
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container { background: var(--ev-scrim) !important; /* !important: Swal lo pinta con una clase propia */ }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-popup {
+  width: min(880px, 94vw) !important; /* !important: estilo-ahoracado.css fija .swal2-modal en 1100px con !important */
+  max-height: calc(100dvh - 24px);
+  padding: 0 0 var(--ev-space-4);
+  background: var(--ev-surface) !important; /* !important: estilo-ahoracado.css lo pinta granate con !important */
+  border: 1px solid var(--ev-border) !important; /* !important: idem (borde de 10 px) */
+  border-radius: var(--ev-radius-xl) !important; /* !important: idem (radio 41 px) */
+  box-shadow: var(--ev-shadow-lg);
+  color: var(--ev-text) !important; /* !important: idem (blanco) */
+}
+body.jv-game[data-slug="juego_ahorcado"] .swal2-title {
+  padding: var(--ev-space-4) var(--ev-space-5) 0;
+  color: var(--ev-text);
+  font: 600 1.5rem/1.2 var(--ev-font-display) !important; /* !important: estilo-ahoracado.css fija tamaño y peso con !important */
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game[data-slug="juego_ahorcado"] .swal2-html-container {
+  margin: var(--ev-space-3) var(--ev-space-4) 0;
+  padding: 4px;
+  overflow-x: hidden !important; /* !important: estilo-ahoracado.css */
+  overflow-y: auto !important; /* !important: la lista de categorías puede exceder el alto de pantallas bajas */
+  max-height: calc(100dvh - 190px);
+  color: var(--ev-text);
+  font-size: 1.0625rem;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+/* Imagen de «Correcto!/Incorrecto!»: Swal le pone 250×250 en línea; en pantallas bajas se reduce */
+body.jv-game[data-slug="juego_ahorcado"] .swal2-image {
+  width: auto !important; /* !important: estilo en línea de Swal (imageWidth) */
+  height: auto !important; /* !important: idem (imageHeight) */
+  max-width: min(250px, 70%);
+  max-height: 28dvh;
+  object-fit: contain;
+}
+
+/* Tarjetas de categoría (ahorcado.js las genera como <button class="jv-choice jv-choice--cat" data-cat="N">) y de nivel */
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; color: var(--ev-text); font-size: 1rem; cursor: pointer; -webkit-tap-highlight-color: transparent; -webkit-text-stroke: 0; text-shadow: none; }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .ah-cats { margin: 0; }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice__box {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 84px;
+  height: 100%;
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border);
+  text-align: left;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice--cat .jv-choice__box {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ev-space-3);
+  border-top: 6px solid var(--_strong, var(--ev-border-strong));
+  background: var(--_soft, var(--ev-surface));
+}
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice__name { font: 600 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); -webkit-text-stroke: 0; text-shadow: none; }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice--cat .jv-choice__name { font-size: 1rem; color: var(--_text, var(--ev-text)); }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice__stars { display: flex; gap: 2px; margin-bottom: 2px; color: var(--ev-accent-text); }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice__stars .ev-icon { width: 18px; height: 18px; fill: currentColor; }
+/* Iconos de categoría: línea marrón, sobre un fondo claro fijo para que se vean también en oscuro */
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .icono_vocal { display: flex; flex: none; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 6px; border-radius: 50%; background: #FFF9F0; }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .icono_vocal img { width: 100%; height: 100%; object-fit: contain; }
+/* Niveles */
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .ah-niveles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-3); margin: 0; }
+@media (hover: hover) {
+  body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice:hover .jv-choice__box { transform: translateY(-3px); box-shadow: 0 3px 0 var(--_text, var(--ev-primary-edge)); }
+  body.jv-game[data-slug="juego_ahorcado"] .swal2-container .ah-niveles .jv-choice:hover .jv-choice__box { border-color: var(--ev-primary-text); background: var(--ev-primary-soft); }
+}
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice:active .jv-choice__box { transform: translateY(1px) scale(0.98); }
+/* Tarjeta elegida (ahorcado.js le añade .seleccionado antes de cerrar el aviso) */
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice.seleccionado .jv-choice__box { border-color: var(--ev-primary-text); background: var(--ev-primary-soft); }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice[data-cat="1"] { --_soft: var(--ev-cat-1-soft); --_strong: var(--ev-cat-1-strong); --_text: var(--ev-cat-1-text); }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice[data-cat="2"] { --_soft: var(--ev-cat-4-soft); --_strong: var(--ev-cat-4-strong); --_text: var(--ev-cat-4-text); }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice[data-cat="3"] { --_soft: var(--ev-cat-9-soft); --_strong: var(--ev-cat-9-strong); --_text: var(--ev-cat-9-text); }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice[data-cat="4"] { --_soft: var(--ev-cat-5-soft); --_strong: var(--ev-cat-5-strong); --_text: var(--ev-cat-5-text); }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice[data-cat="5"] { --_soft: var(--ev-cat-6-soft); --_strong: var(--ev-cat-6-strong); --_text: var(--ev-cat-6-text); }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice[data-cat="6"] { --_soft: var(--ev-cat-3-soft); --_strong: var(--ev-cat-3-strong); --_text: var(--ev-cat-3-text); }
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice[data-cat="7"] { --_soft: var(--ev-cat-11-soft); --_strong: var(--ev-cat-11-strong); --_text: var(--ev-cat-11-text); }
+@media (max-width: 575px) {
+  body.jv-game[data-slug="juego_ahorcado"] .swal2-container .ah-niveles { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --------------------------------------------------------------------------
+   8. Movimiento reducido
+   La animación original del aviso Bien!/Fallo! (zoomInOut) es lo único que lo muestra: sin animación se deja visible
+   mientras dure la clase .acierto (ahorcado.js la quita a los 0,8 s).
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game #hud-stats #acierto.acierto { animation: none; transform: scale(1); }
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra { transition: none; }
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra:is(:hover, :active) { transform: none; }
+  body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice__box { transition: none; }
+  body.jv-game[data-slug="juego_ahorcado"] .swal2-container .jv-choice:is(:hover, :active) .jv-choice__box { transform: none; }
+}

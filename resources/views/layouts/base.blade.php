@@ -44,6 +44,8 @@
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <meta name="theme-color" content="#007bff">
         <link rel="apple-touch-icon" href="{{ asset('icons/icono-192.png') }}">
+        {{-- Explora vivo: tokens de diseño (solo variables --ev-*, inocuas en páginas antiguas); antes de accesibilidad.css. --}}
+        <link rel="stylesheet" href="{{ asset_v('css/ev/tokens.css') }}">
         {{-- Fase 17F-C: enlace de salto, .sr-only, foco visible y movimiento reducido; va ANTES del CSS de la página. --}}
         <link rel="stylesheet" href="{{ asset_v('css/accesibilidad.css') }}">
         @yield('cabecera')
@@ -52,6 +54,9 @@
     </head>
 
     <body @yield('atributos_body')>
+
+        {{-- Explora vivo: sprite SVG inline (aria-hidden, 0x0, sin elementos enfocables); lo usan el menú radial y ui.js. --}}
+        @include('partials.ev-sprite')
 
         {{-- Fase 17F-C: primer elemento enfocable; lleva al contenedor `#contenido-principal` (landmark main) de cada página. --}}
         <a class="saltar-contenido" href="#contenido-principal">Saltar al contenido</a>

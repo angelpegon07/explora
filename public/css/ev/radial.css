@@ -1,0 +1,589 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/radial.css
+   Menú radial «girasol» (componente ev-radial). Un botón flotante naranja
+   («+», el FAB) del que, al abrirse, salen los ítems circulares (cinco hoy; el reparto se deriva de su número) repartidos en
+   un arco de cuarto de círculo sobre dos halos oscuros translúcidos. Cada ítem
+   es un disco de color con un icono de trazo del sprite inline (#i-<clave>) y
+   una etiqueta. Va con public/js/ev/radial.js (geometría, teclado, foco, acciones).
+
+   Historia: la maqueta tenía además un estilo «ilustrado» (PNG por ítem). Se
+   retiró por completo; el único estilo es el de discos de color.
+
+   DEPENDENCIAS
+     · public/css/ev/tokens.css (se carga ANTES): variables --ev-* (colores,
+       --ev-z-*, --ev-dur-*, --ev-ease-*, --ev-spring, --ev-glass-*, --ev-font-body…).
+     · El sprite inline resources/views/partials/ev-sprite.blade.php en la página.
+     · NO requiere base.css: este archivo se carga también en páginas antiguas
+       con Bootstrap 4. Por eso, dentro de .ev-radial se reponen (sección 0) los
+       mínimos del reset del sistema nuevo y se neutralizan las reglas de
+       Bootstrap sobre a:hover y button:focus. Ningún selector toca elementos
+       fuera de .ev-radial (salvo :root, que solo define variables).
+
+   MARCADO (el ítem NO lleva <img>; radial.js inserta el disco antes de la etiqueta)
+     <div class="ev-radial" data-ev-radial [data-side="left"]>
+       <div class="ev-radial__scrim" aria-hidden="true"></div>
+       <div class="ev-radial__anchor">
+         <div class="ev-radial__halo ev-radial__halo--outer" aria-hidden="true"></div>
+         <div class="ev-radial__halo ev-radial__halo--inner" aria-hidden="true"></div>
+         <button type="button" class="ev-radial__fab" aria-expanded="false" aria-controls="id" aria-label="Abrir menú de opciones">
+           <span class="ev-radial__face"><svg class="ev-radial__plus" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 5v18M5 14h18"/></svg></span>
+         </button>
+         <nav class="ev-radial__nav" id="id" aria-label="Menú de opciones" inert aria-hidden="true">
+           <ul class="ev-radial__list">
+             <li class="ev-radial__li"><a class="ev-radial__item" data-icon="map" href="…"><span class="ev-radial__label">Mapa</span></a></li>
+             …
+           </ul>
+         </nav>
+       </div>
+     </div>
+   data-icon: map | game | test | chat | timeline | trip (elige color del disco e icono).
+
+   ACCESIBILIDAD
+     · El color del disco y del icono sale de pares --ev-radial-c-* / --ev-radial-on-*
+       con contraste ≥ 3:1 (UI) en claro y oscuro; la etiqueta de texto siempre
+       acompaña al icono (el color no es el único portador de significado).
+     · Anillo de foco de tres capas visible en TODOS los controles del menú.
+     · prefers-reduced-motion: sin giro, rebote, pulso ni escala (solo opacidad).
+     · Zonas táctiles ≥ 56 px.
+
+   QUÉ NO HACER
+     · No animar propiedades que provoquen layout; solo transform/translate/scale/opacity
+       (excepción: visibility con retardo para que los ítems cerrados no sean enfocables).
+     · No poner box-shadow propio al FAB/enlaces: el anillo de foco usa box-shadow !important.
+     · No añadir selectores genéricos (a, button, ul…) fuera de .ev-radial.
+
+   Índice
+    0. Base acotada a .ev-radial (reset mínimo, foco, defensas ante Bootstrap 4)
+    1. Tokens propios (naranja de la marca, halos, medidas, colores por icono)
+    2. Capa, velo y ancla
+    3. Botón principal (FAB): relieve 3D, giro a «×», pulso en reposo
+    4. Halos (la roseta)
+    5. Ítems (disco de color + icono) y etiquetas
+    6. Variantes: izquierda, contenido en un recuadro
+    7. Movimiento reducido
+   ========================================================================== */
+
+/* ==========================================================================
+   0. Base acotada a .ev-radial
+   Lo que base.css aporta al sistema nuevo y el menú necesita, repetido aquí
+   para que funcione igual en páginas con Bootstrap y sin base.css.
+   ========================================================================== */
+.ev-radial,
+.ev-radial *,
+.ev-radial *::before,
+.ev-radial *::after { box-sizing: border-box; }
+
+.ev-radial { font-family: var(--ev-font-body); line-height: 1.3; }
+
+/* Botón sin estilos de navegador/Bootstrap (el FAB define luego los suyos) */
+.ev-radial button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-transform: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.ev-radial ul { margin: 0; padding: 0; list-style: none; }
+.ev-radial li { margin: 0; padding: 0; }
+.ev-radial svg { display: block; }
+
+/* Enlaces: sin subrayado ni cambio de color en ningún estado. Bootstrap 4 pone
+   a:hover { color:#0056b3; text-decoration:underline } y a:not([href]):not([tabindex]) { color:inherit… } */
+.ev-radial a,
+.ev-radial a:hover,
+.ev-radial a:focus,
+.ev-radial a:active {
+  color: var(--ev-text);
+  text-decoration: none;
+}
+
+/* Foco: anillo de tres capas (hueco + anillo Sol/Mar + filete de tinta), copiado de
+   tokens.css §5. El outline transparente mantiene el foco visible en alto contraste.
+   Bootstrap 4 pinta button:focus { outline: 5px auto -webkit-focus-ring-color } y
+   a veces box-shadow en :focus; aquí solo se muestra el foco por teclado. */
+.ev-radial :focus { outline: none; }
+.ev-radial :focus:not(:focus-visible) { outline: none; }
+.ev-radial :focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge) !important;
+}
+
+/* ==========================================================================
+   1. Tokens propios
+   El naranja deriva del tono de acento (Sol #FFC83D, tono ~44°) llevado hacia
+   el naranja original del producto (#ff9819, ~35°): #FF9A1F. El «+» va en
+   tinta oscura (#14213D): 7.53:1 sobre el naranja (mínimo 3:1 para iconos).
+   El blanco solo daría 2.12:1, por eso no se usa. El borde inferior «táctil»
+   (#C96A00) y la sombra llevan tinte naranja oscuro, no negro.
+   ========================================================================== */
+:root {
+  --ev-radial-fab: #FF9A1F;
+  --ev-radial-fab-edge: #C96A00;
+  --ev-radial-on-fab: var(--ev-tinta-900);
+  --ev-radial-ring: #FFFFFF;                      /* aro de FAB e ítems */
+  --ev-radial-glow: rgba(160, 76, 0, 0.36);       /* sombra con tinte */
+  --ev-radial-item-shadow: rgba(20, 33, 61, 0.30);
+  --ev-radial-halo-outer: rgba(20, 33, 61, 0.42); /* disco exterior */
+  --ev-radial-halo-inner: rgba(20, 33, 61, 0.40); /* disco interior (se suma al exterior) */
+  --ev-radial-halo-edge: rgba(255, 255, 255, 0.22);
+  --ev-radial-scrim: rgba(20, 33, 61, 0.16);
+
+  /* Color del disco (-c-) y del icono sobre él (-on-) por ítem.
+     Contrastes icono/disco (WCAG, UI ≥3:1), claro → Mapa 4.89, Juegos 5.14, Test 8.22,
+     Chat 10.33, Línea 5.01, Viaja 3.79. Ver README. */
+  --ev-radial-c-map: var(--ev-selva-600);       /* #0A7F72 Selva (primario) */
+  --ev-radial-on-map: #FFFFFF;
+  --ev-radial-c-game: var(--ev-coral-600);      /* #C2412E Coral */
+  --ev-radial-on-game: #FFFFFF;
+  --ev-radial-c-test: var(--ev-mar-700);        /* #174E94 Mar (700: más oscuro que el 600 para separarlo del violeta con daltonismo) */
+  --ev-radial-on-test: #FFFFFF;
+  --ev-radial-c-chat: var(--ev-sol-500);        /* #FFC83D Sol */
+  --ev-radial-on-chat: var(--ev-tinta-900);
+  --ev-radial-c-timeline: var(--ev-cat-6-strong); /* #8A4FD8 violeta «Música y danza» */
+  --ev-radial-on-timeline: #FFFFFF;
+  --ev-radial-c-trip: var(--ev-cat-10-strong);  /* #1E9654 esmeralda «Flora» */
+  --ev-radial-on-trip: #FFFFFF;
+
+  /* Medidas (escritorio). radial.js lee --ev-radial-r y --ev-radial-item-size */
+  --ev-radial-fab-size: 64px;
+  --ev-radial-item-size: 60px;
+  --ev-radial-r: 210px;       /* radio del arco, de centro a centro */
+  --ev-radial-gap: 16px;      /* margen del FAB al borde de la pantalla */
+  --ev-radial-r-eff: var(--ev-radial-r); /* radio efectivo: lo fija radial.js tras recortarlo al viewport */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ev-radial-ring: #FFF8EC;
+    --ev-radial-glow: rgba(0, 0, 0, 0.5);
+    --ev-radial-item-shadow: rgba(0, 0, 0, 0.5);
+    --ev-radial-halo-outer: rgba(6, 10, 22, 0.46);
+    --ev-radial-halo-inner: rgba(6, 10, 22, 0.5);
+    --ev-radial-scrim: rgba(6, 10, 22, 0.3);
+    --ev-radial-c-map: #26AE9D;
+    --ev-radial-on-map: #0F1A2E;
+    --ev-radial-c-game: #FF8A78;
+    --ev-radial-on-game: #0F1A2E;
+    --ev-radial-c-test: #7DB8FF;
+    --ev-radial-on-test: #0F1A2E;
+    --ev-radial-c-chat: #FFC83D;
+    --ev-radial-on-chat: #0F1A2E;
+    --ev-radial-c-timeline: #9E6DDE;
+    --ev-radial-on-timeline: #0F1A2E;
+    --ev-radial-c-trip: #8DCEA9;
+    --ev-radial-on-trip: #0F1A2E;
+  }
+}
+:root[data-theme="dark"] {
+  --ev-radial-ring: #FFF8EC;
+  --ev-radial-glow: rgba(0, 0, 0, 0.5);
+  --ev-radial-item-shadow: rgba(0, 0, 0, 0.5);
+  --ev-radial-halo-outer: rgba(6, 10, 22, 0.46);
+  --ev-radial-halo-inner: rgba(6, 10, 22, 0.5);
+  --ev-radial-scrim: rgba(6, 10, 22, 0.3);
+  --ev-radial-c-map: #26AE9D;
+  --ev-radial-on-map: #0F1A2E;
+  --ev-radial-c-game: #FF8A78;
+  --ev-radial-on-game: #0F1A2E;
+  --ev-radial-c-test: #7DB8FF;
+  --ev-radial-on-test: #0F1A2E;
+  --ev-radial-c-chat: #FFC83D;
+  --ev-radial-on-chat: #0F1A2E;
+  --ev-radial-c-timeline: #9E6DDE;
+  --ev-radial-on-timeline: #0F1A2E;
+  --ev-radial-c-trip: #8DCEA9;
+  --ev-radial-on-trip: #0F1A2E;
+}
+/* Pantallas estrechas: FAB e ítems un poco menores (siguen ≥ 56 px) y arco más cerrado.
+   Con ítems de 56 px el radio mínimo sin que se toquen es ~180 px (cuerda = 2·R·sin 9°). */
+@media (max-width: 560px) {
+  :root {
+    --ev-radial-fab-size: 60px;
+    --ev-radial-item-size: 56px;
+    --ev-radial-r: 192px;
+    --ev-radial-gap: 12px;
+  }
+}
+
+/* ==========================================================================
+   2. Capa, velo y ancla
+   La capa cubre el viewport pero NO captura clics (pointer-events: none):
+   el mapa sigue arrastrable. Solo el ancla, los ítems y el velo (abierto)
+   reciben eventos.
+   ========================================================================== */
+.ev-radial {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ev-z-dock);
+  pointer-events: none;
+}
+/* Abierto, sube por encima de tarjetas y hojas (pero por debajo de diálogos y toasts) */
+.ev-radial.is-open { z-index: calc(var(--ev-z-sheet) + 10); }
+
+.ev-radial__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--ev-radial-scrim);
+  opacity: 0;
+  transition: opacity var(--ev-dur-base) var(--ev-ease-out);
+}
+.ev-radial.is-open .ev-radial__scrim { opacity: 1; pointer-events: auto; }
+
+/* Ancla: caja del tamaño del FAB en la esquina inferior; de su centro salen halos e ítems */
+.ev-radial__anchor {
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--ev-radial-gap) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--ev-radial-gap) + env(safe-area-inset-bottom, 0px));
+  width: var(--ev-radial-fab-size);
+  height: var(--ev-radial-fab-size);
+}
+
+/* ==========================================================================
+   3. Botón principal (FAB)
+   Capas: ::before = anillo de pulso (z 0) · ::after = base 3D (z 0, pintada
+   sobre el anillo) · .ev-radial__face = cara naranja (z 1). La cara se hunde
+   con translateY; la base queda quieta. Sin box-shadow en el botón: así el
+   anillo de foco global (box-shadow !important) se ve completo.
+   ========================================================================== */
+.ev-radial__fab {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ev-radial-on-fab);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  isolation: isolate;
+}
+.ev-radial__face {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 3px solid var(--ev-radial-ring);
+  border-radius: 50%;
+  background: var(--ev-radial-fab);
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+/* Base 3D: círculo de borde inferior sólido + sombra con tinte (estáticos) */
+.ev-radial__fab::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ev-radial-fab-edge);
+  box-shadow: 0 8px 14px var(--ev-radial-glow);
+  translate: 0 6px;
+}
+/* Anillo de pulso en reposo: solo transform + opacity */
+.ev-radial__fab::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  border: 3px solid var(--ev-radial-fab);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: ev-radial-pulse 2.8s ease-out 1.6s infinite;
+}
+.ev-radial.is-open .ev-radial__fab::before { animation: none; opacity: 0; }
+
+.ev-radial__plus {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-radial.is-open .ev-radial__plus { transform: rotate(-45deg); }   /* «+» → «×» */
+
+@media (hover: hover) { .ev-radial__fab:hover .ev-radial__face { transform: translateY(-2px); } }
+.ev-radial__fab:active .ev-radial__face { transform: translateY(5px); }
+.ev-radial.is-open .ev-radial__face { transform: translateY(3px); }
+@media (hover: hover) { .ev-radial.is-open .ev-radial__fab:hover .ev-radial__face { transform: translateY(2px); } }
+
+@keyframes ev-radial-pulse {
+  0%   { opacity: 0.55; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(1.65); }
+}
+
+/* ==========================================================================
+   4. Halos: dos discos concéntricos, oscuros y translúcidos, centrados en el
+   FAB. Crecen con `scale` y rebote. El interior (donde se superponen) queda
+   más oscuro: forma la roseta. Sin backdrop-filter (se animan a gran tamaño).
+   Diámetros calculados con el radio efectivo (--ev-radial-r-eff) que fija
+   radial.js: el exterior cubre los ítems y sus etiquetas, el interior no.
+   ========================================================================== */
+.ev-radial__halo {
+  --_d: calc(2 * (var(--ev-radial-r-eff) + var(--ev-radial-item-size) / 2 + 40px));
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 50%;
+  width: var(--_d);
+  height: var(--_d);
+  margin: calc(var(--_d) / -2) 0 0 calc(var(--_d) / -2);
+  border: 1px solid var(--ev-radial-halo-edge);
+  border-radius: 50%;
+  background: var(--ev-radial-halo-outer);
+  opacity: 0;
+  scale: 0.1;
+  pointer-events: none;
+  transition: scale 240ms var(--ev-ease-in-out), opacity 200ms var(--ev-ease-out);
+}
+.ev-radial__halo--inner {
+  --_d: calc(2 * (var(--ev-radial-r-eff) - var(--ev-radial-item-size) / 2 - 12px));
+  background: var(--ev-radial-halo-inner);
+}
+.ev-radial.is-open .ev-radial__halo {
+  opacity: 1;
+  scale: 1;
+  transition: scale 560ms cubic-bezier(0.68, 1.55, 0.265, 1), opacity 200ms var(--ev-ease-out);
+}
+.ev-radial.is-open .ev-radial__halo--inner { transition-delay: 60ms; }
+
+/* ==========================================================================
+   5. Ítems y etiquetas
+   <li> = punto en el centro del FAB; radial.js le pone --x/--y (px, calculados
+   por ángulo), --i/--n (orden) y data-lp="up|side" (lado de la etiqueta).
+   El <li> se traslada y escala (apertura escalonada con rebote); el <a>
+   solo hace el hover (escala/elevación), así el retardo del escalonado no
+   frena el hover.
+   ========================================================================== */
+.ev-radial__nav {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.ev-radial__list { margin: 0; padding: 0; list-style: none; }
+.ev-radial__li {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  /* cerrado: en el centro del FAB, pequeño y transparente. Cierre rápido e invertido en orden */
+  translate: 0 0;
+  scale: 0.35;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    translate 220ms var(--ev-ease-in-out) calc((var(--n, 5) - 1 - var(--i, 0)) * 22ms),
+    scale 220ms var(--ev-ease-in-out) calc((var(--n, 5) - 1 - var(--i, 0)) * 22ms),
+    opacity 160ms var(--ev-ease-out) calc((var(--n, 5) - 1 - var(--i, 0)) * 22ms),
+    visibility 0s linear calc(220ms + (var(--n, 5) - 1) * 22ms);
+}
+/* abierto: en su sitio del arco, con rebote y escalonado desde el primero */
+.ev-radial.is-open .ev-radial__li {
+  translate: var(--x, 0px) var(--y, 0px);
+  scale: 1;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    translate 520ms var(--ev-spring) calc(var(--i, 0) * 45ms + 40ms),
+    scale 520ms var(--ev-spring) calc(var(--i, 0) * 45ms + 40ms),
+    opacity 200ms var(--ev-ease-out) calc(var(--i, 0) * 45ms + 40ms),
+    visibility 0s linear 0s;
+}
+
+.ev-radial__item {
+  position: absolute;
+  left: calc(var(--ev-radial-item-size) / -2);
+  top: calc(var(--ev-radial-item-size) / -2);
+  display: block;
+  width: var(--ev-radial-item-size);
+  height: var(--ev-radial-item-size);
+  border: 3px solid var(--ev-radial-ring);
+  border-radius: 50%;
+  background: var(--ev-radial-ring);
+  color: var(--ev-text);
+  text-decoration: none;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+/* El área táctil real llega a 56 px incluso si el ítem se reduce */
+.ev-radial__item::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+}
+.ev-radial__item::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  box-shadow: 0 12px 22px var(--ev-radial-item-shadow);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ev-dur-base) var(--ev-ease-out);
+}
+@media (hover: hover) {
+  .ev-radial__item:hover { transform: translateY(-3px) scale(1.08); }
+  .ev-radial__item:hover::after { opacity: 1; }
+}
+.ev-radial__item:focus-visible { transform: translateY(-3px) scale(1.08); }
+.ev-radial__item:active { transform: scale(0.96); }
+
+/* Página actual: aro del color de acento (no solo color: la etiqueta lleva una marca ✓) */
+.ev-radial__item[aria-current="page"] { border-color: var(--ev-accent); background: var(--ev-accent); }
+
+/* Etiqueta: píldora de vidrio con el nombre. Siempre visible con el menú abierto
+   (la geometría evita que se solapen); hover/foco la destacan. */
+.ev-radial__label {
+  position: absolute;
+  padding: 3px 10px;
+  border: 1px solid var(--ev-glass-border);
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-glass-bg-strong);
+  box-shadow: var(--ev-shadow-sm);
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: 0.8125rem;
+  font-weight: var(--ev-fw-bold);
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ev-radial__item[aria-current="page"] .ev-radial__label::before {
+  content: "";
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin: -0.15em 0.35em 0 -0.15em;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--ev-primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.7 2.7L12 5.5'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+/* Lado de la etiqueta según el ángulo: los ítems de arriba la llevan encima, los de la
+   izquierda hacia fuera del arco (hacia el centro de la pantalla). */
+.ev-radial__li[data-lp="up"] .ev-radial__label {
+  bottom: calc(100% + 7px);
+  left: 50%;
+  translate: calc(-50% + var(--lx, 0px)) 0;
+}
+.ev-radial__li[data-lp="side"] .ev-radial__label {
+  right: calc(100% + 7px);
+  top: 50%;
+  translate: 0 -50%;
+}
+.ev-radial[data-side="left"] .ev-radial__li[data-lp="side"] .ev-radial__label {
+  right: auto;
+  left: calc(100% + 7px);
+}
+.ev-radial__item:focus-visible .ev-radial__label {
+  border-color: transparent;
+  background: var(--ev-accent);
+  color: var(--ev-on-accent);
+}
+@media (hover: hover) {
+  .ev-radial__item:hover .ev-radial__label {
+    border-color: transparent;
+    background: var(--ev-accent);
+    color: var(--ev-on-accent);
+  }
+}
+/* Pantallas estrechas: etiquetas en dos líneas para que quepan junto al ítem */
+@media (max-width: 560px) {
+  .ev-radial__label { padding: 2px 8px; font-size: 0.75rem; line-height: 1.2; white-space: normal; width: max-content; max-width: 76px; }
+}
+/* Muy estrecho: etiquetas solo en foco/hover */
+@media (max-width: 339px) {
+  .ev-radial__label { opacity: 0; }
+  .ev-radial__item:focus-visible .ev-radial__label, .ev-radial__item:hover .ev-radial__label { opacity: 1; }
+}
+
+/* ==========================================================================
+   6. Variantes
+   ========================================================================== */
+/* data-side="left": FAB abajo a la izquierda y arco espejado (de «arriba» a «derecha») */
+.ev-radial[data-side="left"] .ev-radial__anchor {
+  right: auto;
+  left: calc(var(--ev-radial-gap) + env(safe-area-inset-left, 0px));
+}
+/* Contenido en un recuadro (demos): la capa se ancla al contenedor posicionado, no al viewport */
+.ev-radial--contained { position: absolute; z-index: 5; }
+.ev-radial--contained.is-open { z-index: 6; }
+
+/* Disco de color con el icono de trazo del sprite (2 px). radial.js lo construye
+   (.ev-radial__disc > svg.ev-radial__icon) y lo inserta antes de la etiqueta.
+   El color sale de --ev-radial-c-<icono> / --ev-radial-on-<icono> (data-icon).
+   El filo inferior (inset) imita el relieve «táctil» de los botones; la sombra lleva
+   el tinte del propio disco. */
+.ev-radial__disc {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--_disc, var(--ev-primary));
+  color: var(--_on, #FFFFFF);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 3px 8px var(--ev-radial-item-shadow);
+  box-shadow:
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18),
+    0 3px 8px color-mix(in srgb, var(--_disc, var(--ev-primary)) 42%, var(--ev-radial-item-shadow));
+}
+.ev-radial__icon {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-top: -1px;               /* compensa el filo inferior para centrar ópticamente */
+}
+.ev-radial__item[data-icon="map"]      { --_disc: var(--ev-radial-c-map);      --_on: var(--ev-radial-on-map); }
+.ev-radial__item[data-icon="game"]     { --_disc: var(--ev-radial-c-game);     --_on: var(--ev-radial-on-game); }
+.ev-radial__item[data-icon="test"]     { --_disc: var(--ev-radial-c-test);     --_on: var(--ev-radial-on-test); }
+.ev-radial__item[data-icon="chat"]     { --_disc: var(--ev-radial-c-chat);     --_on: var(--ev-radial-on-chat); }
+.ev-radial__item[data-icon="timeline"] { --_disc: var(--ev-radial-c-timeline); --_on: var(--ev-radial-on-timeline); }
+.ev-radial__item[data-icon="trip"]     { --_disc: var(--ev-radial-c-trip);     --_on: var(--ev-radial-on-trip); }
+
+/* ==========================================================================
+   7. Movimiento reducido: aparece y desaparece solo con opacidad
+   (los ítems ya están en su sitio; no hay giro, rebote, pulso ni escala)
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .ev-radial__fab::before { animation: none; }
+  .ev-radial__plus, .ev-radial__face { transition: none; }
+  .ev-radial__li,
+  .ev-radial.is-open .ev-radial__li {
+    translate: var(--x, 0px) var(--y, 0px);
+    scale: 1;
+    transition: opacity 120ms linear, visibility 0s linear 120ms;
+  }
+  .ev-radial.is-open .ev-radial__li { transition: opacity 120ms linear, visibility 0s linear 0s; }
+  .ev-radial__halo, .ev-radial.is-open .ev-radial__halo { scale: 1; transition: opacity 120ms linear; transition-delay: 0s; }
+  .ev-radial__item, .ev-radial__item::after { transition: none; }
+  .ev-radial__item:hover, .ev-radial__item:focus-visible { transform: none; }
+}

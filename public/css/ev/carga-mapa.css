@@ -1,0 +1,161 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/carga-mapa.css
+   Animación «Construyendo el mapa» de la portada (`/`). Marcado: resources/views/partials/cargando-mapa.blade.php;
+   comportamiento (mostrar/ocultar, mensajes, tope de seguridad): public/js/ev/cargando-mapa.js.
+
+   Se carga en el <head> (render-blocking a propósito) para que el cargador se pinte en el PRIMER render, sin esperar a JS.
+   ÁMBITO: todo cuelga de `.ev-piel`. Solo usa tokens --ev-* (claro/oscuro automáticos).
+   RENDIMIENTO: solo se animan transform, opacity y stroke-dashoffset (sin layout ni pintado de imágenes extra).
+
+   Pila (z-index): el cargador (4) queda DEBAJO del panel «Categorías» de Mapplic (5), del aviso (590), de la barra superior
+   (600) y del menú radial (200+), que siguen usables mientras el mapa carga; solo tapa la zona del mapa.
+   ========================================================================== */
+
+.ev-piel .ev-carga {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  /* Mar suave (Mar → Selva) sobre el fondo del tema: se lee bien en claro y en oscuro. */
+  background:
+    radial-gradient(70% 60% at 18% 14%, var(--ev-info-soft), transparent 70%),
+    radial-gradient(60% 55% at 86% 92%, var(--ev-primary-soft), transparent 70%),
+    var(--ev-bg);
+  opacity: 1;
+  /* Salida: se desvanece 400 ms (el JS añade .is-out; SALIDA_MS en cargando-mapa.js debe coincidir). */
+  transition: opacity 400ms var(--ev-ease-out);
+}
+.ev-piel .ev-carga[hidden] { display: none; }
+.ev-piel .ev-carga.is-out { opacity: 0; pointer-events: none; }
+
+/* Bloque central: aparece con un pequeño ascenso. */
+.ev-piel .ev-carga__centro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ev-space-3, 12px);
+  padding: 0 var(--ev-space-4, 16px);
+  text-align: center;
+  animation: ev-carga-entra 480ms var(--ev-ease-out) both;
+}
+
+/* ---------- Mapa dibujándose ---------- */
+.ev-piel .ev-carga__mapa {
+  display: block;
+  height: min(46vh, 360px);
+  width: auto;
+  overflow: visible;
+  animation: ev-carga-flota 3.4s var(--ev-ease-in-out) infinite;
+}
+
+/* Relleno que aparece suave cuando el trazo ya casi cierra. */
+.ev-piel .ev-carga__relleno {
+  fill: var(--ev-primary-soft);
+  stroke: none;
+  opacity: 0;
+  animation: ev-carga-relleno 3.2s var(--ev-ease-in-out) infinite;
+}
+
+/* Contorno que se DIBUJA: pathLength=1 → dasharray 1 y dashoffset 1 → 0. */
+.ev-piel .ev-carga__contorno {
+  fill: none;
+  stroke: var(--ev-primary);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: ev-carga-trazo 3.2s var(--ev-ease-in-out) infinite;
+}
+
+/* Destello (Sol) que recorre el contorno: un tramo corto de trazo que da la vuelta. */
+.ev-piel .ev-carga__brillo {
+  fill: none;
+  stroke: var(--ev-accent);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.045 0.955;
+  stroke-dashoffset: 0;
+  animation: ev-carga-brillo 2.4s linear infinite;
+}
+
+/* Puntos que se encienden por las regiones cuando el relleno ya aparece (retardo escalonado por --i; el ciclo es el del trazo). */
+.ev-piel .ev-carga__punto {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  opacity: 0;
+  animation: ev-carga-punto 3.2s var(--ev-ease-out) infinite;
+  animation-delay: calc(var(--i, 0) * 0.07s);
+}
+.ev-piel .ev-carga__punto--a { fill: var(--ev-accent); }
+.ev-piel .ev-carga__punto--b { fill: var(--ev-info); }
+.ev-piel .ev-carga__punto--c { fill: var(--ev-primary-bright); }
+
+/* ---------- Textos ---------- */
+.ev-piel .ev-carga__texto {
+  margin: 0;
+  font: 600 1.5rem/1.2 var(--ev-font-display);
+  color: var(--ev-text);
+}
+.ev-piel .ev-carga__puntos i {
+  font-style: normal;
+  display: inline-block;
+  animation: ev-carga-punto-texto 1.2s ease-in-out infinite;
+}
+.ev-piel .ev-carga__puntos i:nth-child(2) { animation-delay: 0.2s; }
+.ev-piel .ev-carga__puntos i:nth-child(3) { animation-delay: 0.4s; }
+.ev-piel .ev-carga__mensaje {
+  margin: 0;
+  min-height: 1.4em;                 /* evita saltos al cambiar de mensaje */
+  font: 600 1rem/1.4 var(--ev-font-body);
+  color: var(--ev-text-muted);
+}
+.ev-piel .ev-carga__mensaje.is-in { animation: ev-carga-mensaje 360ms var(--ev-ease-out) both; }
+
+/* ---------- Entrada del mapa real al terminar la carga (la clase la pone el JS en .mapplic-container) ---------- */
+.ev-piel .mapplic-container.ev-mapa-entra { animation: ev-mapa-entra 400ms var(--ev-ease-out) backwards; }
+
+/* ---------- Fotogramas ---------- */
+@keyframes ev-carga-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ev-carga-flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ev-carga-trazo {
+  0%   { stroke-dashoffset: 1; opacity: 1; }
+  58%  { stroke-dashoffset: 0; opacity: 1; }
+  88%  { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+@keyframes ev-carga-relleno {
+  0%, 40% { opacity: 0; }
+  62%, 88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes ev-carga-brillo { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -1; } }
+@keyframes ev-carga-punto {
+  0%, 38% { transform: scale(0); opacity: 0; }
+  50% { transform: scale(1.35); opacity: 1; }
+  58%, 72% { transform: scale(1); opacity: 0.95; }
+  82%, 100% { transform: scale(0); opacity: 0; }
+}
+@keyframes ev-carga-punto-texto { 0%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+@keyframes ev-carga-mensaje { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@keyframes ev-mapa-entra { from { opacity: 0.35; transform: scale(1.02); } to { opacity: 1; transform: none; } }
+
+/* ---------- Movimiento reducido: contorno estático y texto; sin dibujo, destellos, flotado ni desvanecimientos ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel .ev-carga,
+  .ev-piel .ev-carga__centro,
+  .ev-piel .ev-carga__mapa,
+  .ev-piel .ev-carga__relleno,
+  .ev-piel .ev-carga__contorno,
+  .ev-piel .ev-carga__brillo,
+  .ev-piel .ev-carga__punto,
+  .ev-piel .ev-carga__puntos i,
+  .ev-piel .ev-carga__mensaje.is-in,
+  .ev-piel .mapplic-container.ev-mapa-entra { animation: none; transition: none; }
+  .ev-piel .ev-carga__contorno { stroke-dashoffset: 0; }
+  .ev-piel .ev-carga__relleno { opacity: 0.7; }
+  .ev-piel .ev-carga__brillo,
+  .ev-piel .ev-carga__punto { display: none; }
+}

@@ -37,12 +37,21 @@ $(document).ready(function () {
         thumbholder: true,
         hovertipdesc: true,
         alphabetical: true,
+        // Portada: permite alejar hasta ver el mapa entero (encuadre «contain»); ver `alejar` en mapplic.js.
+        alejar: true,
         startscale: 0.9
     });
+
+    // Portada tanda 1: los controles del mapa pasan a la barra superior (los crea Mapplic cuando carga el JSON).
+    moverControlesAlaBarra();
+    // Tanda 2: buscador a la barra superior y panel «Categorías» (js/ev/categorias-portada.js).
+    if (window.ExploraCategorias) window.ExploraCategorias.iniciar();
 
     // `.usage` y pestañas de la ficha (mapa-comun.js), tras iniciar Mapplic como en el original.
     enlazarControlesMapa();
 });
+
+// (moverControlesAlaBarra vive en mapa-comun.js: la comparten la portada y los mapas temáticos.)
 
 // ---------------------------------------------------------------------------------------------------------------
 // Búho del test: al pulsar «Comenzar Evaluación» vuela 2 s (clase `flying`, animada en css/utilidad.css).

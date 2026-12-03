@@ -12,12 +12,13 @@
             text-align: center;
         }
 
+        {{-- Explora vivo: la tipografía de la piel (Nunito) sustituye a Comic Sans; !important solo para vencer a style.css. --}}
         .mapplic-tooltip-description span {
-            font-family: 'Comic Sans MS', cursive, sans-serif !important;
+            font-family: var(--ev-font-body, 'Nunito', sans-serif) !important;
         }
 
         .mapplic-tooltip-description p {
-            font-family: 'Comic Sans MS', cursive, sans-serif !important;
+            font-family: var(--ev-font-body, 'Nunito', sans-serif) !important;
             font-size: 15px;
         }
 
@@ -26,10 +27,7 @@
         }
 
         .mapplic-tooltip-title {
-            color: #515050;
-            font-size: 18px;
             margin: 0 0px 5px 0;
-            font-weight: bold;
         }
 
     @endif
@@ -122,9 +120,12 @@
         {{-- Panel «Dato de interés» del mapa climático (ver mapas/dato-interes). --}}
         .dato_interes {
             right: -600px;
-            background-color: #ffffff;
-            border-radius: 10px;
-            padding: 10px;
+            background-color: var(--ev-surface, #ffffff);
+            color: var(--ev-text, inherit);
+            border-radius: var(--ev-radius-md, 10px);
+            box-shadow: var(--ev-shadow-md, none);
+            font-family: var(--ev-font-body, inherit);
+            padding: 14px 16px;
             margin-bottom: 10px;
             width: 30%;
             position: absolute;
@@ -142,7 +143,7 @@
 
         .btn_cerrar_dato_interes{
             cursor: pointer;
-            color: #c94141;
+            color: var(--ev-danger-text, #c94141);
             font-size: 25px;
             position: absolute;
             right: 5px;

@@ -4,6 +4,8 @@
  * Inicio y cierre de sesión del sitio Explora, común a dos tipos de página:
  *   - Páginas raíz del mapa (index.html, climatico.html...): tienen el menú de
  *     accesibilidad `.opciones-accesibilidad`, donde se pintan los botones de sesión.
+ *     La portada (Explora vivo) tiene en su lugar el diálogo de accesibilidad
+ *     (partials/dialogo-accesibilidad) con la fila «Tu cuenta» `#pv-a11y-sesion`.
  *   - Barra del portal de juegos (`/juegos`, vista Blade): tiene los botones `#btn-perfil`,
  *     `#btn-cerrar` y `#btn-iniciar`. Desde la Fase 12 el SERVIDOR pinta su estado inicial
  *     según la sesión real (sin parpadeo); este script solo los actualiza después de que
@@ -32,10 +34,10 @@ var sesionConfirmada = false;
 
 /**
  * Indica si la página es una página raíz con menú de accesibilidad.
- * @returns {boolean} true si existe un elemento `.opciones-accesibilidad`.
+ * @returns {boolean} true si existe el panel heredado `.opciones-accesibilidad` o la fila de sesión del diálogo de la portada.
  */
 function esPaginaRaiz() {
-    return $('.opciones-accesibilidad').length > 0;
+    return $('.opciones-accesibilidad').length > 0 || $('#pv-a11y-sesion').length > 0;
 }
 
 /**
@@ -74,6 +76,10 @@ $(document).ready(function () {
  * @returns {void}
  */
 function cargar_opciones_accesibilidad() {
+    if ($('#pv-a11y-sesion').length > 0) {
+        cargar_sesion_dialogo_portada();
+        return;
+    }
     var $contenedor = $('.opciones-accesibilidad');
     if ($contenedor.length === 0) {
         return;
@@ -109,6 +115,41 @@ function cargar_opciones_accesibilidad() {
 }
 
 /**
+ * Portada (Explora vivo): pinta en la fila «Tu cuenta» del diálogo de accesibilidad (`#pv-a11y-sesion`) los botones de
+ * sesión con el estilo de la piel (`.pv-btn`), con los MISMOS ids que en el panel heredado (#btn_iniciar_sesion;
+ * #btn_perfil y #btn_cerrar_sesion), de los que dependen las pruebas.
+ * «Cerrar sesión» cierra antes el diálogo, al instante: es modal (capa superior) y taparía la confirmación de SweetAlert.
+ * Los botones se crean con el DOM (sin concatenar HTML); sus textos son fijos.
+ * @returns {void}
+ */
+function cargar_sesion_dialogo_portada() {
+    var contenedor = document.getElementById('pv-a11y-sesion');
+    var hayUsuario = !!localStorage.getItem('usuario');
+
+    /** Crea un botón de la piel con id, texto, variante y acción. */
+    function boton(id, texto, variante, accion) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.id = id;
+        b.className = 'pv-btn pv-btn--' + variante;
+        b.textContent = texto;
+        b.addEventListener('click', accion);
+        return b;
+    }
+
+    contenedor.textContent = '';
+    if (!hayUsuario) {
+        contenedor.appendChild(boton('btn_iniciar_sesion', 'Iniciar sesión', 'secondary', function () { mostrarModalIniciarSesion(1); }));
+    } else {
+        contenedor.appendChild(boton('btn_perfil', 'Mi perfil', 'secondary', mostrarPerfil));
+        contenedor.appendChild(boton('btn_cerrar_sesion', 'Cerrar sesión', 'ghost', function () {
+            if (window.ExploraAccesibilidad) window.ExploraAccesibilidad.cerrar(true);
+            cerrarSesion();
+        }));
+    }
+}
+
+/**
  * Abre el modal de inicio de sesión (accesible: role="dialog", aria-modal y
  * título enlazado; Enter en los campos envía el formulario).
  * @param {number} [tipo] Se conserva solo por compatibilidad con los onclick
@@ -116,7 +157,11 @@ function cargar_opciones_accesibilidad() {
  * @returns {void}
  */
 function mostrarModalIniciarSesion(tipo) {
-    if (esPaginaRaiz()) {
+    if (window.ExploraAccesibilidad) {
+        // Portada: el diálogo de accesibilidad se cierra AL INSTANTE (sin animación): si siguiera en la capa superior durante
+        // su animación, el modal de Bootstrap quedaría inerte y no recibiría el foco ni lo que se escribe.
+        window.ExploraAccesibilidad.cerrar(true);
+    } else if (esPaginaRaiz()) {
         // El menú de accesibilidad se cierra mientras el modal está abierto.
         toggleMenuAccesibilidadSeguro();
     }

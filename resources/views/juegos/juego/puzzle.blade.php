@@ -7,12 +7,28 @@
     Los recursos del HTML pasan por asset() (URL absolutas). El orden de CSS y JS es el del original (cascada y
     dependencias: jQuery antes de explora-api.js y este antes de terminar_juego.js). Sin datos del servidor y sin salida sin escapar.
     El <style> inline se extrajo a estilo-pagina.css, enlazado en la MISMA posición del <head> (misma cascada).
+    Marco «Explora vivo» (fase 1): el layout envuelve @yield('juego') en <main id="contenido-principal"> y añade el HUD, el fondo «mundo» y los diálogos
+    comunes (ver layouts/juego.blade.php). Por eso aquí ya NO van `role="main"` ni `id="contenido-principal"` (los pondría duplicados) ni estilos en <body>:
+    el diseño que antes iba en <body> inline vive ahora en css/ev/piel-juego.css bajo `main.jv-stage[data-juego="<slug>"]`.
+
+    Piel «Explora vivo» por dentro (fase 2): css/ev/piel-juego-puzzle.css (la última hoja del juego) y juegos/juegos/puzzle/ev-puzzle.js
+    (carga al final). Cambios de marcado respecto a la fase 1 (los ids de la lógica de script.js siguen igual):
+      · El panel «Menú» (#tiempo, #btn_ayuda, #btn_reiniciar) pasa a `.pz-hud`: ev-puzzle.js lo MUEVE al hueco #hud-stats del HUD.
+        #tiempo es ahora <span> (era <p>); script.js sigue escribiendo en él con .text().
+      · #btn_salir (el «volver» propio, duplicado del flecha del HUD) se conserva OCULTO (`hidden`) porque portal.spec.js lo
+        usa; su acción es la misma que la del botón del HUD.
+      · Los botones pasan de `btn btn-primary rounded-circle` a `.ev-btn` (con icono de Font Awesome y texto).
+      · Modales: nivel como tarjetas-botón con estrellas y descripción (jv-choice de la maqueta; mantienen #nivel1..3 y los
+        onclick) y categoría con tarjetas-botón generadas por script.js. Se corrigen los atributos de Bootstrap 4
+        (`data-backdrop`/`data-keyboard` no hacen nada en Bootstrap 5.3: con ellos el modal se cerraba al pulsar fuera y la
+        partida quedaba sin tablero) por `data-bs-backdrop="static"` / `data-bs-keyboard="false"`, y `aria-hidden="false"` por `true`.
 --}}
 @extends('layouts.juego')
 
+@section('slug', 'puzzle')
+@section('mundo', 'desierto')
 @section('titulo', 'Rompecabezas Interactivo')
 @section('viewport', 'width=device-width, initial-scale=1.0')
-@section('atributos_body')style="margin: 0; padding: 0; min-height: 100vh;"@endsection
 
 @push('cabecera')
         <link rel="stylesheet" href="{{ asset_v('juegos/juegos/puzzle/styles.css') }}">
@@ -27,73 +43,80 @@
         <script src="{{ asset_v('vendor/popper/popper.min.js') }}"></script>
         <script src="{{ asset_v('juegos/juegos/puzzle/jquery-ui.min.js') }}"></script>
         <link rel="stylesheet" href="{{ asset_v('juegos/juegos/puzzle/estilo-pagina.css') }}">
+        {{-- Piel «Explora vivo» del puzzle: DESPUÉS de las hojas del juego (gana por orden y por especificidad); piel-juego.css la añade el layout al final. --}}
+        <link rel="stylesheet" href="{{ asset_v('css/ev/piel-juego-puzzle.css') }}">
 @endpush
 
 @section('juego')
-    <div class="container" role="main" id="contenido-principal" tabindex="-1" style="padding: 0px !important;">
-
+    <div class="pz-juego">
         <div class="puzzle-container">
             <div class="contenedor_puzzle">
                 <div id="puzzle-board"></div>
             </div>
-            <div class="separador"></div>
-            <div id="pieces-container"></div>
+            <div id="pieces-container" role="group" aria-label="Piezas sueltas del rompecabezas"></div>
         </div>
-        <div id="message" class="message"></div>
-    </div>
-    <div style="width: 30px"></div>
-
-    <div class="opciones">
-        <h6>Menú</h6>
-        <p id="tiempo">00:00</p>
-        <button id="btn_ayuda" class="rounded-circle btn btn-primary"><i class="fas fa-eye"></i></button>
-        <button id="btn_reiniciar" class="rounded-circle btn btn-primary"><i class="fas fa-undo"></i></button>
-        <button id="btn_salir" onclick="window.location.href = '/juegos'" class="rounded-circle btn btn-primary"><i class="fas fa-arrow-left"></i></button>
+        <div id="message" class="message" role="status" aria-live="polite"></div>
     </div>
 
-    <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="false"
-        data-backdrop="static" data-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content" style="border: none; background-color: transparent;">
-                <div class="modal-body" style="display: flex; justify-content: center; align-items: center;">
-                    <div class="controls">
-                        <h3>Selecciona el nivel de dificultad</h3>
-                        <br>
-                        <div class="row" style="width: 100%;">
-                            <div class="col-md-4" id="nivel1" role="button" tabindex="0" aria-label="Nivel 1" onclick="seleccionar_nivel(4)">
-                                <div class="card_nivel" style="background-image: url({{ asset('juegos/juegos/puzzle/img/1.png') }});">
+    {{--
+        HUD propio: ev-puzzle.js lo traslada a #hud-stats (header#hud). Los ids (#tiempo, #btn_ayuda, #btn_reiniciar) son los de script.js.
+        #btn_salir queda oculto (lo usa portal.spec.js); el «volver» visible es el del HUD del marco.
+    --}}
+    <div class="pz-hud" id="pz-hud">
+        <div class="jv-timer pz-timer" role="group" aria-label="Tiempo transcurrido">
+            <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-clock"/></svg>
+            <span id="tiempo" class="jv-timer__txt">00:00</span>
+        </div>
+        <div class="pz-ctrl">
+            <button type="button" id="btn_ayuda" class="ev-btn ev-btn--secondary ev-btn--sm pz-btn" aria-label="Ayuda: ver la imagen completa un momento (máximo 3 veces)">
+                <i class="fas fa-eye" aria-hidden="true"></i><span class="pz-btn__txt">Ayuda</span>
+            </button>
+            <button type="button" id="btn_reiniciar" class="ev-btn ev-btn--secondary ev-btn--sm pz-btn" aria-label="Reiniciar el rompecabezas">
+                <i class="fas fa-undo" aria-hidden="true"></i><span class="pz-btn__txt">Reiniciar</span>
+            </button>
+        </div>
+        <button type="button" id="btn_salir" hidden tabindex="-1" onclick="window.location.href = '/juegos'">Volver al portal de juegos</button>
+    </div>
 
-                                </div>
-                            </div>
-                            <div class="col-md-4" id="nivel2" role="button" tabindex="0" aria-label="Nivel 2" onclick="seleccionar_nivel(6)">
-                                <div class="card_nivel" style="background-image: url({{ asset('juegos/juegos/puzzle/img/2.png') }});">
-
-                                </div>
-                            </div>
-                            <div class="col-md-4" id="nivel3" role="button" tabindex="0" aria-label="Nivel 3" onclick="seleccionar_nivel(8)">
-                                <div class="card_nivel" style="background-image: url({{ asset('juegos/juegos/puzzle/img/3.png') }});">
-
-                                </div>
-                            </div>
-                        </div>
+    <!-- Modal: nivel (seleccionar_nivel(4|6|8) = piezas por lado) -->
+    <div class="modal fade pz-modal" id="myModal" tabindex="-1" aria-labelledby="myModalLabel" aria-hidden="true"
+        data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <p class="ev-eyebrow">Paso 2 de 2</p>
+                    <h2 class="modal-title" id="myModalLabel">Selecciona el nivel de dificultad</h2>
+                    <div class="pz-choices pz-choices--3">
+                        <button type="button" class="pz-choice" id="nivel1" onclick="seleccionar_nivel(4)">
+                            <span class="pz-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
+                            <span class="pz-choice__name">Principiante</span>
+                            <span class="pz-choice__desc">16 piezas</span>
+                        </button>
+                        <button type="button" class="pz-choice" id="nivel2" onclick="seleccionar_nivel(6)">
+                            <span class="pz-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
+                            <span class="pz-choice__name">Intermedio</span>
+                            <span class="pz-choice__desc">36 piezas</span>
+                        </button>
+                        <button type="button" class="pz-choice" id="nivel3" onclick="seleccionar_nivel(8)">
+                            <span class="pz-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
+                            <span class="pz-choice__name">Experto</span>
+                            <span class="pz-choice__desc">64 piezas</span>
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="modal fade" id="myModal2" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="false"
-        data-backdrop="static" data-keyboard="false">
-        <div class="modal-dialog modal-dialog-centered modal-xl">
-            <div class="modal-content" style="border: none; background-color: transparent;">
-                <div class="modal-body" style="display: flex; justify-content: center; align-items: center;">
-                    <div class="contenedor_principal_categorias controls">
-                        <h3>Selecciona una categoría</h3>
-                        <br>
-                        <div class="row" style="width: 100%;" id="categorias">
-
-                        </div>
-                    </div>
+    <!-- Modal: categoría (las tarjetas las genera elegir() de script.js dentro de #categorias) -->
+    <div class="modal fade pz-modal" id="myModal2" tabindex="-1" aria-labelledby="myModal2Label" aria-hidden="true"
+        data-bs-backdrop="static" data-bs-keyboard="false">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <p class="ev-eyebrow">Paso 1 de 2</p>
+                    <h2 class="modal-title" id="myModal2Label">Selecciona una categoría</h2>
+                    <div class="pz-choices pz-choices--cat" id="categorias"></div>
                 </div>
             </div>
         </div>
@@ -104,4 +127,6 @@
         @include('juegos.partials.terminar-js')
         @include('juegos.partials.pantalla-js')
         <script src="{{ asset_v('juegos/juegos/puzzle/script.js') }}"></script>
+        {{-- Después de script.js: traslada el HUD propio y reescala el tablero si cambia la ventana (usa jQuery y los nodos que crea script.js). --}}
+        <script src="{{ asset_v('juegos/juegos/puzzle/ev-puzzle.js') }}"></script>
 @endpush

@@ -129,7 +129,8 @@ function cargarColores() {
 
         var div = "";
         $.each(colores, function(index, color) {
-            div += "<div class='color' onclick='seleccionarColor(this, \"" + color.hex + "\")' style='background-color: " + color.hex + ";'></div>";
+            // Fase 2: cada color es un botón con nombre accesible (color.color viene de colores.json) y se puede elegir con teclado (banderas-piel.js).
+            div += "<div class='color' role='button' tabindex='0' aria-pressed='false' aria-label='Color " + color.color + "' title='" + color.color + "' onclick='seleccionarColor(this, \"" + color.hex + "\")' style='background-color: " + color.hex + ";'></div>";
         });
 
         $('.paleta-colores').html(div);
@@ -286,7 +287,7 @@ function MapearBanderas() {
     $('#contenedor_banderas_row').empty();
 
     for(var i = 0; i < banderas_mostradas.length; i++) {
-        $('#contenedor_banderas_row').append("<div class='col-md-6' style='display: flex; justify-content: center; align-items: center;'><img onclick='seleccionarBandaAdivinar(\"" + banderas_mostradas[i].nombre + "\", this)' class='bandera-adivinar' src='" + banderas_mostradas[i].imagen + "' alt='" + banderas_mostradas[i].nombre + "'></div>");
+        $('#contenedor_banderas_row').append("<div class='col-md-6' style='display: flex; justify-content: center; align-items: center;'><img role='button' tabindex='0' onclick='seleccionarBandaAdivinar(\"" + banderas_mostradas[i].nombre + "\", this)' class='bandera-adivinar' src='" + banderas_mostradas[i].imagen + "' alt='" + banderas_mostradas[i].nombre + "'></div>");
     }
 
     $('#pregunta_adivina').html(banderas_adivinar_numero + 1);

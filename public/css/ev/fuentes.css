@@ -1,0 +1,44 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/fuentes.css
+   ---------------------------------------------------------------------------
+   PROPÓSITO: declara las fuentes autoalojadas del sistema (sin CDN):
+   - «Fredoka»: titulares (--ev-font-display), variable, pesos 300-700.
+   - «Nunito»: texto (--ev-font-body), variable, pesos 200-1000.
+
+   ORIGEN DE LOS ARCHIVOS: paquetes npm @fontsource-variable/fredoka y
+   @fontsource-variable/nunito (subconjunto latino, archivos
+   *-latin-wght-normal.woff2). Licencia: SIL Open Font License 1.1.
+   Están en public/fonts/ev/ (la ruta de abajo es relativa a ESTE css:
+   public/css/ev/ -> ../../fonts/ev/).
+
+   ESTADO: los archivos YA existen en public/fonts/ev/ (fredoka-latin-wght-normal.woff2,
+   29732 B, y nunito-latin-wght-normal.woff2, 39128 B), tomados de
+   @fontsource-variable/fredoka 5.3.0 y @fontsource-variable/nunito 5.3.0.
+   Licencias (OFL-fredoka.txt, OFL-nunito.txt) y LEEME.md están en esa carpeta.
+   El nombre de familia propio «Fredoka» / «Nunito» es INTENCIONAL, aunque el
+   paquete npm use «Fredoka Variable» / «Nunito Variable»: coincide con
+   --ev-font-display / --ev-font-body de tokens.css. Si un archivo faltara, el
+   navegador usaría la pila de respaldo de esas variables.
+
+   CÓMO SE CARGA: solo en páginas migradas (junto a base.css y components.css).
+   QUÉ NO HACER: no cambiar los nombres de familia sin cambiarlos también en
+   tokens.css; no quitar font-display: swap (evita texto invisible al cargar).
+   ========================================================================== */
+
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("../../fonts/ev/fredoka-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 1000;
+  src: url("../../fonts/ev/nunito-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

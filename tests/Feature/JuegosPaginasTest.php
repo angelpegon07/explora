@@ -175,9 +175,9 @@ class JuegosPaginasTest extends TestCase
             $this->assertStringContainsString(url("/juegos/juegos/$slug/"), $html, $slug);
             $this->assertStringNotContainsString("/juegos/juegos/$slug/index.html", $html, $slug);
         }
-        // 5 enlaces <a href> y 2 onclick (arrastra y completa).
-        $this->assertSame(5, preg_match_all('#<a href="[^"]*/juegos/juegos/[a-z_-]+/"#', $html));
-        $this->assertSame(2, preg_match_all("#location\\.href = '[^']*/juegos/juegos/[a-z_-]+/'#", $html));
+        // Siete tarjetas, una por juego, cada una un enlace directo (ya no hay modal con «location.href» para dos de ellos).
+        $this->assertSame(7, preg_match_all('#<a class="ev-card [^"]*" href="[^"]*/juegos/juegos/[a-z_-]+/"#', $html));
+        $this->assertStringNotContainsString('location.href', $html);
     }
 
     /**
@@ -240,6 +240,109 @@ class JuegosPaginasTest extends TestCase
                 $this->assertMatchesRegularExpression('/["\']'.preg_quote($nombre, '/').'["\']/', $js, "$archivo debe enviar nombre_juego «{$nombre}»");
             }
         }
+    }
+
+    /**
+     * Marco «Explora vivo» (fase 1): los 7 juegos llevan el HUD con su nombre real, el botón de volver, la capa de mundo,
+     * los diálogos comunes y UN solo `<main id="contenido-principal">` (sin `role="main"` ni ids repetidos).
+     *
+     * @dataProvider juegosProvider
+     */
+    public function test_cada_juego_lleva_el_marco_comun(string $slug): void
+    {
+        $html = $this->pedir("/juegos/juegos/$slug/")->getContent();
+        $catalogo = \App\Support\CatalogoJuegos::porSlug($slug);
+        $this->assertNotNull($catalogo, "$slug debe existir en el catálogo");
+
+        // HUD: nombre real del juego en el h1 y botón de volver al portal.
+        $this->assertMatchesRegularExpression('#<header class="jv-hud ev-glass ev-glass--strong" id="hud">#', $html);
+        $this->assertStringContainsString('<h1>'.e($catalogo['titulo']).'</h1>', $html, "$slug: el h1 del HUD debe llevar el nombre del catálogo");
+        $this->assertMatchesRegularExpression('#<a [^>]*href="[^"]*/juegos"[^>]*aria-label="Volver al portal de juegos"#', $html);
+        foreach (['id="btn-fs"', 'data-ev-theme-toggle', 'id="btn-mundo"', 'id="mundo-fondo"', 'id="hud-sub"'] as $trozo) {
+            $this->assertStringContainsString($trozo, $html, "$slug: falta $trozo");
+        }
+        // #sr-live: región role=status.
+        $this->assertMatchesRegularExpression('#<p [^>]*id="sr-live"[^>]*role="status"#', $html);
+
+        // Destino de «Saltar al contenido»: un único <main> y ningún role="main" ni id duplicado.
+        $this->assertSame(1, substr_count($html, '<main'), "$slug: un solo <main>");
+        $this->assertSame(1, substr_count($html, 'id="contenido-principal"'), "$slug: id=\"contenido-principal\" una sola vez");
+        $this->assertMatchesRegularExpression('#<main id="contenido-principal" class="jv-stage" tabindex="-1" data-juego="'.preg_quote($slug, '#').'">#', $html);
+        $this->assertStringNotContainsString('role="main"', $html, "$slug: sin role=main duplicado");
+
+        // Diálogo de mundos (6, con su fondo real vía asset()) y de pantalla completa, ambos descritos.
+        $this->assertSame(6, substr_count($html, 'data-world="') - 1, "$slug: seis mundos en #dlg-mundo (el otro data-world es el de <body>)");
+        $this->assertMatchesRegularExpression('#<dialog [^>]*id="dlg-mundo"[^>]*aria-describedby="mundo-desc"#', $html);
+        $this->assertMatchesRegularExpression('#<dialog [^>]*id="dlg-fs"[^>]*aria-describedby="fs-desc"#', $html);
+        $this->assertStringContainsString('No volver a preguntar', $html);
+
+        // <body>: clase del marco y mundo inicial válido.
+        $this->assertMatchesRegularExpression('#<body\s+class="jv-game" data-world="(desierto|playa|espacio|pradera|aula|montana)" data-slug="'.preg_quote($slug, '#').'"#', $html);
+    }
+
+    /**
+     * Cascada y scripts del marco: fuentes y components ANTES de las hojas del juego, piel-juego.css la ÚLTIMA; NO se carga
+     * base.css (reset global incompatible con Bootstrap); ui.js y marco-juego.js ANTES de los scripts del juego.
+     *
+     * @dataProvider juegosProvider
+     */
+    public function test_el_marco_carga_sus_recursos_en_orden(string $slug): void
+    {
+        $html = $this->pedir("/juegos/juegos/$slug/")->getContent();
+
+        $this->assertStringNotContainsString('css/ev/base.css', $html, "$slug: base.css no debe convivir con Bootstrap");
+        $pos = [];
+        foreach (['css/ev/fuentes.css', 'css/ev/components.css', "/juegos/juegos/$slug/estilo-pagina.css", 'css/ev/piel-juego.css', 'js/ev/ui.js', 'js/ev/marco-juego.js', '/juegos/js/pantalla_completa.js'] as $recurso) {
+            $this->assertNotFalse($p = strpos($html, $recurso), "$slug no carga $recurso");
+            $pos[$recurso] = $p;
+        }
+        $this->assertLessThan($pos["/juegos/juegos/$slug/estilo-pagina.css"], $pos['css/ev/components.css'], 'components.css va antes de la hoja del juego');
+        $this->assertGreaterThan($pos["/juegos/juegos/$slug/estilo-pagina.css"], $pos['css/ev/piel-juego.css'], 'piel-juego.css es la última hoja');
+        $this->assertLessThan($pos['js/ev/marco-juego.js'], $pos['js/ev/ui.js']);
+        $this->assertLessThan($pos['/juegos/js/pantalla_completa.js'], $pos['js/ev/marco-juego.js'], 'el marco se carga antes de que el juego pida pantalla_completa()');
+        // Tema sin parpadeo: el script en línea lee 'ev-theme' (y 'ev-juego-mundo' para el mundo) antes del primer pintado.
+        $this->assertStringContainsString("localStorage.getItem('ev-theme')", $html);
+        $this->assertStringContainsString("localStorage.getItem('ev-juego-mundo')", $html);
+        // Sin controles de la maqueta (demostración) en el producto.
+        foreach (['sim-error', 'error=guardar', 'Tablero', '?fs=1'] as $demo) {
+            $this->assertStringNotContainsString($demo, $html, "$slug: resto de demostración {$demo}");
+        }
+    }
+
+    /**
+     * Los mundos del diálogo apuntan a fondos que EXISTEN (los que ya usaban los juegos); si falta uno, el degradado de
+     * respaldo sería el único fondo y habría que avisarlo.
+     */
+    public function test_los_fondos_de_los_mundos_existen(): void
+    {
+        $html = $this->pedir('/juegos/juegos/completa/')->getContent();
+        preg_match_all('#data-world="[a-z]+" data-cat="\d+" data-img="([^"]+)"#', $html, $m);
+        $this->assertCount(6, $m[1]);
+        foreach ($m[1] as $url) {
+            $this->assertFileExists(public_path(ltrim(parse_url($url, PHP_URL_PATH), '/')), "falta el fondo de mundo $url");
+        }
+    }
+
+    /**
+     * El diálogo final lo crea terminar_juego.js: se comprueban los ids del contrato y que ya no dependa de Bootstrap.
+     */
+    public function test_terminar_juego_conserva_el_contrato_y_usa_dialog(): void
+    {
+        $js = (string) file_get_contents(public_path('juegos/js/terminar_juego.js'));
+        foreach (['modal_guardar_resultado', 'nombre_jugador', 'grado_jugador', 'div_avatar', 'avatar_container', 'btnGuardar', 'aviso_guardar', 'ranking_container', 'ranking_item', 'window.location.reload', 'href="/juegos"', 'aria-current', 'role="radio"', 'radiogroup'] as $clave) {
+            $this->assertStringContainsString($clave, $js, "terminar_juego.js: falta $clave");
+        }
+        foreach (['function guardar_resultado(', 'function guardar_resultado_base_datos(', 'function cerrar_modal_guardar_resultado(', 'function seleccionar_avatar(', 'function consultar_ranking(', 'function validar_guardar_resultado('] as $funcion) {
+            $this->assertStringContainsString($funcion, $js);
+        }
+        $this->assertStringNotContainsString('bootstrap.Modal', $js, 'el diálogo final ya no usa el modal de Bootstrap');
+        $this->assertStringContainsString("ExploraApi.peticion('POST', 'resultados'", $js);
+        $this->assertStringContainsString("ExploraApi.peticion('GET', 'ranking'", $js);
+        // El aviso de pantalla completa ya no es un SweetAlert.
+        $fs = (string) file_get_contents(public_path('juegos/js/pantalla_completa.js'));
+        $this->assertStringContainsString('dlg-fs', $fs);
+        $this->assertStringNotContainsString('Swal.fire', $fs);
+        $this->assertStringContainsString('function pantalla_completa(', $fs);
     }
 
     /**

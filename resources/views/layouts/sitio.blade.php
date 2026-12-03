@@ -38,7 +38,7 @@
         <link rel="stylesheet" href="{{ asset_v('bootstrap/bootstrap.min.css') }}">
         <link rel="stylesheet" href="{{ asset_v('vendor/fontawesome/css/all.min.css') }}">
         <link rel="stylesheet" href="{{ asset_v('css/chat.css') }}">
-        <link rel="stylesheet" href="{{ asset_v('mapplic/menu.css') }}">
+        <link rel="stylesheet" href="{{ asset_v('css/ev/radial.css') }}">
         <link rel="stylesheet" href="{{ asset_v('mapplic/quiz.css') }}">
         <link rel="stylesheet" href="{{ asset_v('vendor/sweetalert2/sweetalert2.min.css') }}">
         <script src="{{ asset_v('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
@@ -67,6 +67,9 @@
         <script type="text/javascript" src="{{ asset_v('mapplic/js/quiz.js') }}"></script>
         <script type="text/javascript" src="{{ asset_v('mapplic/js/general.js') }}"></script>
         <script type="text/javascript" src="{{ asset_v('mapplic/js/chat.js') }}"></script>
+        {{-- Explora vivo: menú radial (sustituye a mapplic/menu.css) y sus acciones; DESPUÉS de quiz.js y chat.js, de los que dependen. --}}
+        <script src="{{ asset_v('js/ev/radial.js') }}"></script>
+        <script src="{{ asset_v('js/ev/menu-acciones.js') }}"></script>
 
         {{-- Scripts propios de cada página (configuración y JS inline de la vista). --}}
         @stack('scripts')

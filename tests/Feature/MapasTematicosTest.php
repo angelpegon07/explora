@@ -56,18 +56,47 @@ class MapasTematicosTest extends TestCase
         $this->assertSame(url($json), $cfg['json']);
         $this->assertSame(url($carpeta), $cfg['carpetaImagenes']);
 
-        // El tutorial se imprime como literal JS seguro dentro del onclick del botón de ayuda.
-        $this->assertSame(1, preg_match('/onclick="iniciarTour\(\'(.*?)\'\)" id="btn_tutorial"/u', $html, $m));
-        $this->assertSame($tutorial, json_decode('"'.$m[1].'"'));
+        // El tutorial viaja en EXPLORA_MAPA (JSON escapado): lo leen aviso-inicio.js y accesibilidad-portada.js para iniciarTour().
+        $this->assertSame($tutorial, $cfg['tutorial']);
 
         // Toda página lleva los mismos bloques compartidos, incluido #final (coordilleras antes no lo tenía).
-        foreach (['id="mapplic"', 'id="opciones_mapa"', 'id="chat"', 'id="myModal"', 'id="modalOpcionesAtlas"', 'id="final"', 'id="menuAccesibilidad"'] as $trozo) {
+        foreach (['id="mapplic"', 'id="opciones_mapa"', 'id="chat"', 'id="myModal"', 'id="modalOpcionesAtlas"', 'id="final"', 'id="contenido_menu_accesibilidad"', 'id="pv-top"'] as $trozo) {
             $this->assertStringContainsString($trozo, $html, "$slug no contiene $trozo");
         }
         $this->assertStringContainsString(asset('js/mapa-comun.js'), $html);
         $this->assertStringContainsString(asset('js/mapa-tematico.js'), $html);
         // La Mapplic de los mapas es la genérica; la portada usa `mapplic.js` (ver InicioTest).
         $this->assertStringContainsString(asset('mapplic/mapplic_generico.js'), $html);
+    }
+
+    /**
+     * Explora vivo: los mapas temáticos llevan la piel de la portada (`ev-piel` en <body> y sus hojas, al final del <head>).
+     *
+     * @dataProvider mapas
+     */
+    public function test_los_mapas_llevan_la_piel_explora_vivo(string $slug): void
+    {
+        $html = $this->get('/'.$slug)->getContent();
+
+        $this->assertMatchesRegularExpression('/<body[^>]*class="ev-piel"/', $html);
+        foreach (['fuentes', 'piel-mapplic', 'piel-ficha'] as $hoja) {
+            $this->assertStringContainsString(asset('css/ev/'.$hoja.'.css'), $html, "$slug no carga $hoja.css");
+        }
+        // La piel debe ir DESPUÉS del <style> propio del mapa para ganar la cascada.
+        $this->assertGreaterThan(strpos($html, '.mapplic-sidebar'), strpos($html, 'css/ev/piel-mapplic.css'));
+    }
+
+    /**
+     * Explora vivo: el <style> propio del mapa no impone Comic Sans ni el blanco fijo del panel (los pone la piel con tokens).
+     *
+     * @dataProvider mapas
+     */
+    public function test_el_css_inline_no_pisa_la_piel(string $slug): void
+    {
+        $html = $this->get('/'.$slug)->getContent();
+
+        $this->assertStringNotContainsString('Comic Sans', $html);
+        $this->assertStringNotContainsString('background-color: #ffffff;', $html);
     }
 
     /**
@@ -137,7 +166,7 @@ class MapasTematicosTest extends TestCase
         $html = $this->get('/'.$slug)->getContent();
         $esClimatico = $slug === 'climatico';
 
-        foreach (['id="dato_interes"', 'id="pensando_gif"', 'mostrarCerrarDatoInteres();', '.dato_interes {'] as $trozo) {
+        foreach (['id="dato_interes"', 'id="pensando_gif"', '.dato_interes {'] as $trozo) {
             $esClimatico
                 ? $this->assertStringContainsString($trozo, $html, "climatico debe contener $trozo")
                 : $this->assertStringNotContainsString($trozo, $html, "$slug no debe contener $trozo");
@@ -198,8 +227,8 @@ class MapasTematicosTest extends TestCase
         // El valor sobrevive íntegro al ida y vuelta (escapado, no alterado).
         $this->assertSame(asset(config('mapas.climatico.json')), json_decode($m[1], true)['json']);
 
-        // El tutorial, dentro del atributo onclick, se emite como literal JS: sin comillas, «<» ni «>» crudos hasta el cierre.
-        $this->assertSame(1, preg_match('/onclick="iniciarTour\(\'([^"\'<>]*)\'\)" id="btn_tutorial"/', $html, $t), 'El tutorial no quedó contenido en su cadena');
+        // El tutorial viaja dentro de EXPLORA_MAPA (JSON con HEX_*): sobrevive íntegro y no puede cerrar el <script>.
+        $this->assertSame("x');alert(1);//\"<b>", json_decode($m[1], true)['tutorial']);
         $this->assertStringNotContainsString('<b>', $html);
         $this->assertStringNotContainsString("');alert(1)", $html);
     }

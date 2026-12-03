@@ -1,0 +1,431 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego-sopa.css  (juego «Sopa de letras» por dentro, fase 2)
+   ---------------------------------------------------------------------------
+   PROPÓSITO
+     Aplica el lenguaje «Explora vivo» (vidrio ev-glass, tarjetas jv-choice, botones ev-btn, tokens --ev-*) al interior de
+     `sopa_letras`: temporizador en el HUD del marco, tres paneles (palabras · tablero · opciones), casillas del tablero con
+     estados claros, intro de Genio que ya NO tapa el HUD, pantalla de victoria, modal de nivel (Bootstrap 5.3) y selección de
+     categoría y avisos de SweetAlert2. La lógica (juego.js, wordfind*.js) no cambia; los ids y clases que usan sus scripts y
+     las pruebas se conservan.
+
+   ÁMBITO Y CASCADA
+     Va DESPUÉS de los css del juego (style.css, estilo-pagina.css) y ANTES de piel-juego.css (el layout pone esta última al
+     final). Prefijo `M` = `body.jv-game main.jv-stage[data-juego="sopa_letras"]` (0,3,2: vence a las clases del juego, a
+     Bootstrap y a §3 de piel-juego.css); donde el juego usa ids (#juego, #pal, #Palabras…) el id reaparece en el selector.
+     Las piezas que MUEVE hud-ev.js al HUD (.jv-timer) cuelgan de `#hud-stats`, fuera de <main>. SweetAlert2 añade su
+     contenedor a <body>: se acota con `body.jv-game[data-slug="sopa_letras"]`.
+     Los únicos `!important` están comentados y vencen a otros `!important` del juego o a estilos en línea de SweetAlert2.
+
+   QUÉ NO HACER
+     · No cargar base.css. No usar `:-webkit-…` de una sola `:` fuera de `:is()`.
+     · No fijar `left` en `.overlay`: lo animan los @keyframes moverDerecha/moverIzquierda (los dos @keyframes de la nube se
+       redefinen aquí con el mismo nombre para hacerla responsiva; vale el último declarado).
+     · Movimiento solo con transform/opacity y respetando prefers-reduced-motion (§8). Un solo punto de corte: 1099/1100 px.
+
+   Índice
+    0. Tipografía (el juego fija `* { font-family }`)
+    1. Piezas del HUD (temporizador jv-timer)
+    2. Escenario y rejilla de paneles
+    3. Palabras · tablero · opciones
+    4. Intro de Genio (overlay bajo el HUD) y pantalla de victoria
+    5. Modal de nivel y tarjetas jv-choice
+    6. Foco visible
+    7. SweetAlert2: categoría y avisos
+    8. Movimiento reducido
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Tipografía
+   style.css declara `* { font-family: 'Ahorcado' }`: gana a la herencia en TODOS los elementos (incluido el HUD del marco).
+   `:where()` deja la especificidad en 0, así que esta regla vence a la del juego solo por orden y cualquier regla de clase
+   (.ev-btn, los títulos de abajo) vuelve a vencer a ésta.
+   -------------------------------------------------------------------------- */
+:where(body.jv-game) * { font-family: var(--ev-font-body); }
+body.jv-game .fa, body.jv-game .fas, body.jv-game .far { font-family: "Font Awesome 6 Free"; }
+
+/* --------------------------------------------------------------------------
+   1. Piezas del HUD · temporizador (viven en #hud-stats; ver hud-ev.js)
+   -------------------------------------------------------------------------- */
+body.jv-game #hud-stats .jv-timer { display: flex; align-items: center; flex: 1; gap: var(--ev-space-2); min-width: 0; color: var(--ev-text-soft); }
+body.jv-game #hud-stats .jv-timer__txt {
+  flex: none;
+  min-width: 2.7ch;
+  font: 600 1.375rem/1 var(--ev-font-display);
+  color: var(--ev-text);
+  text-align: right;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game #hud-stats .jv-timer__bar { --_bar: var(--jv-accent); flex: 1; min-width: 36px; height: 12px; }
+/* Sin dato aún la barra va llena; hud-ev.js fija --ev-p en línea según el tiempo restante */
+body.jv-game #hud-stats .jv-timer__bar .ev-progress__bar { --ev-p: 1; transition: transform 260ms linear; }
+body.jv-game #hud-stats .jv-timer.is-low .jv-timer__bar { --_bar: var(--ev-danger-bright); }
+body.jv-game #hud-stats .jv-timer.is-low .jv-timer__txt { color: var(--ev-danger-text); }
+@media (max-width: 560px) {
+  body.jv-game #hud-stats .jv-timer__txt { font-size: 1.125rem; }
+}
+
+/* --------------------------------------------------------------------------
+   2. Escenario y rejilla
+   <main> mide el alto útil (100dvh − HUD) y se desplaza por dentro si el contenido no cabe. Los hijos usan `margin-block:auto`
+   (no justify-content:center) para centrarse sin dejar inalcanzable su parte superior al desbordar.
+   --sl-cell = lado de cada casilla (15×15): el menor entre 40 px, lo que cabe a lo alto (3 columnas) y lo que cabe a lo ancho.
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  height: calc(100vh - var(--jv-hud-h, 64px));
+  height: calc(100dvh - var(--jv-hud-h, 64px));
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  --sl-cell: min(40px, calc((100vw - 2 * var(--ev-gutter) - 28px) / 15));
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #principal { box-sizing: border-box; width: 100%; margin-block: auto; overflow: visible; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-grid {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ev-space-4);
+  align-items: start;
+  justify-content: center;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: var(--ev-space-4) max(var(--ev-gutter), env(safe-area-inset-left, 0px));
+}
+@media (min-width: 1100px) {
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] {
+    --sl-cell: min(40px, calc((100dvh - var(--jv-hud-h, 64px) - 86px) / 15), calc((100vw - 620px) / 15));
+  }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-grid { grid-template-columns: minmax(170px, 230px) auto minmax(170px, 230px); }
+}
+/* Abajo del corte el tablero va primero (lo importante) y luego palabras y opciones */
+@media (max-width: 1099px) {
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-tablero { order: -1; justify-self: center; }
+}
+
+/* --------------------------------------------------------------------------
+   3. Palabras · tablero · opciones
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #pal {
+  box-sizing: border-box;
+  height: auto;
+  padding: var(--ev-space-4);
+  border-radius: var(--ev-radius-lg);
+  border-top: 6px solid var(--jv-accent);
+  background: var(--ev-glass-bg-strong);
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-t {
+  margin: 0 0 var(--ev-space-2);
+  font: 600 1.125rem/1.2 var(--ev-font-display);
+  color: var(--ev-text);
+  text-align: left;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #Palabras { padding: 0; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #Palabras ul { display: flex; flex-wrap: wrap; gap: var(--ev-space-2); margin: 0; padding: 0; list-style: none; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #Palabras li {
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-surface);
+  color: var(--ev-text);
+  font: 600 1rem/1.3 var(--ev-font-display);
+  text-align: center;
+}
+/* Palabra encontrada: verde + tachada (no solo color) */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #Palabras .wordFound {
+  border-color: var(--ev-success);
+  background: var(--ev-success-soft);
+  color: var(--ev-success-text);
+  text-decoration: line-through;
+}
+@media (min-width: 1100px) {
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #Palabras ul { flex-direction: column; flex-wrap: nowrap; }
+}
+
+/* Tablero: el original lo dibujaba con una imagen de fondo y casillas fijas de 36 px */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-tablero { box-sizing: border-box; max-width: 100%; padding: var(--ev-space-3); overflow: hidden; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego {
+  float: none;
+  margin: 0;
+  padding: 0;
+  background-image: none;
+  touch-action: none; /* el arrastre con el dedo selecciona letras (touchmove): no debe desplazar la página */
+  -webkit-user-select: none;
+  user-select: none;
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego > div { display: flex; justify-content: center; width: auto; margin: 0; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .puzzleSquare {
+  box-sizing: border-box;
+  flex: none;
+  width: var(--sl-cell);
+  height: var(--sl-cell);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ev-border-strong);
+  border-radius: calc(var(--sl-cell) * 0.18);
+  background: var(--ev-surface);
+  color: var(--ev-text);
+  font: 700 calc(var(--sl-cell) * 0.52)/1 var(--ev-font-display);
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+/* Estados: seleccionada (en curso) · encontrada · resuelta por «Resolver» · tablero completo */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .selected { border-color: var(--ev-primary-text); background: var(--ev-primary-soft); color: var(--ev-primary-text); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .found { border-color: var(--ev-success-edge); background: var(--ev-success); color: var(--ev-on-success); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .solved { border-color: var(--ev-accent-edge); background: var(--ev-accent); color: var(--ev-on-accent); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .complete { background: var(--ev-success); color: var(--ev-on-success); }
+
+/* Opciones */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-opciones {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-3);
+  padding: var(--ev-space-4);
+  border-top: 6px solid var(--jv-accent);
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-opciones .ev-btn { width: 100%; -webkit-text-stroke: 0; text-shadow: none; }
+@media (max-width: 1099px) {
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-opciones { flex-direction: row; flex-wrap: wrap; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-opciones .ev-btn { flex: 1 1 150px; width: auto; }
+}
+
+/* --------------------------------------------------------------------------
+   4. Intro de Genio y pantalla de victoria
+   El overlay original (fixed, z-index 1000, a pantalla completa) tapaba el HUD y dejaba «Omitir» encima de él. Ahora empieza
+   justo bajo el HUD y su z-index (90) queda por debajo de --ev-z-sticky (100): volver, mundo, tema y pantalla completa
+   siguen siendo pulsables durante la intro. #fondo_blanco (velo blanco del fundido) hace lo mismo y no captura el puntero.
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .overlay {
+  top: var(--jv-hud-h, 64px);
+  height: calc(100vh - var(--jv-hud-h, 64px));
+  height: calc(100dvh - var(--jv-hud-h, 64px));
+  z-index: 90;
+  background-size: auto 92%;
+  background-position: 4% 100%;
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #fondo_blanco {
+  position: fixed;
+  inset: var(--jv-hud-h, 64px) 0 0 0;
+  z-index: 80;
+  background: var(--ev-glass-bg);
+  pointer-events: none;
+}
+/* Nube de diálogo: proporción original (558×456), a lo sumo 608 px de alto y siempre dentro del overlay */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .nube {
+  left: auto;
+  right: 3%;
+  bottom: -110%;
+  width: auto;
+  height: min(608px, 90%);
+  aspect-ratio: 558 / 456;
+  max-width: 94%;
+  z-index: 1;
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #bienvenida {
+  width: 64%;
+  margin: 0;
+  padding: 0;
+  font-size: clamp(0.8125rem, 1.45vw, 1.25rem) !important; /* !important: style.css lo fija con !important */
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+@keyframes moverArriba {
+  from { bottom: -110%; opacity: 0; }
+  to { bottom: 4%; opacity: 1; }
+}
+@keyframes moverabajo {
+  from { bottom: 4%; opacity: 1; }
+  to { bottom: -110%; opacity: 0; }
+}
+/* «Omitir»: esquina superior izquierda del overlay (el original lo ponía en línea con 30 px y color negro) */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-omitir { position: absolute; top: var(--ev-space-3); left: var(--ev-space-3); z-index: 5; }
+
+/* Victoria: panel de vidrio centrado bajo el HUD (juego/wordfindgame ponen display:flex y opacity:1 en línea) */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #final {
+  position: fixed;
+  inset: var(--jv-hud-h, 64px) 0 0 0;
+  z-index: 90;
+  width: auto;
+  height: auto;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  padding: var(--ev-space-4);
+  overflow-y: auto;
+  background: var(--ev-scrim);
+  text-align: center;
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-final { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-3); max-width: 560px; margin-block: auto; padding: var(--ev-space-6); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-final__img { width: min(100%, 360px); max-height: 32dvh; height: auto; object-fit: contain; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-final__t {
+  margin: 0;
+  font: 600 1.5rem/1.25 var(--ev-font-display);
+  color: var(--ev-text) !important; /* !important: .borde2 del juego fija color con !important */
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-final__q { margin: 0; font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-final__acc { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ev-space-3); }
+
+/* --------------------------------------------------------------------------
+   5. Modal de nivel (Bootstrap 5.3) y tarjetas jv-choice
+   estilo-pagina.css pinta .modal-content con fondo marrón, borde de 10 px y radio 44 px (sin !important): se vence por especificidad.
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .modal-content {
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-xl);
+  background: var(--ev-surface);
+  color: var(--ev-text);
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .modal-header { padding: var(--ev-space-4) var(--ev-space-5); border-bottom: 1px solid var(--ev-border); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .modal-title {
+  width: 100%;
+  margin: 0;
+  font: 600 1.5rem/1.2 var(--ev-font-display);
+  color: var(--ev-text);
+  text-align: center;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .modal-body { padding: var(--ev-space-5); }
+
+/* Selectores comunes de las tarjetas, en el modal y en el aviso de SweetAlert2 */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice,
+body.jv-game .swal2-container .jv-choice { color: var(--ev-text); font-size: 1rem; -webkit-text-stroke: 0; text-shadow: none; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-3); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .nivel-container.jv-choice { display: block; max-width: none; width: auto; height: auto; margin: 0; background: none; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__box,
+body.jv-game .swal2-container .jv-choice__box {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 84px;
+  height: 100%;
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border);
+  text-align: left;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .nivel-container:hover .jv-choice__box { border-color: var(--ev-primary-text); background: var(--ev-primary-soft); box-shadow: 0 3px 0 var(--ev-primary-edge); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__stars,
+body.jv-game .swal2-container .jv-choice__stars { display: flex; gap: 2px; margin-bottom: 2px; color: var(--ev-accent-text); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__stars .ev-icon,
+body.jv-game .swal2-container .jv-choice__stars .ev-icon { width: 18px; height: 18px; fill: currentColor; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__name,
+body.jv-game .swal2-container .jv-choice__name { font: 600 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); -webkit-text-stroke: 0; text-shadow: none; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
+@media (max-width: 575px) {
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choices { grid-template-columns: minmax(0, 1fr); }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .modal-body { padding: var(--ev-space-4); }
+}
+
+/* --------------------------------------------------------------------------
+   6. Foco visible (anillo de tres capas del sistema)
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] :is(button, [role="button"], [tabindex="0"]):focus-visible,
+body.jv-game .swal2-container :is(button, [role="button"], [tabindex="0"]):focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge);
+}
+
+/* --------------------------------------------------------------------------
+   7. SweetAlert2: selección de categoría y avisos (¡se acabó el tiempo! / te diste por vencido)
+   -------------------------------------------------------------------------- */
+/* Telón de los avisos: el de SweetAlert2 es blanco translúcido y en oscuro deslumbraría; se usa el telón del sistema */
+body.jv-game[data-slug="sopa_letras"] .swal2-container { background: var(--ev-scrim) !important; /* !important: Swal lo pinta con una clase propia */ }
+body.jv-game[data-slug="sopa_letras"] .swal2-popup {
+  width: min(880px, 94vw) !important; /* !important: style.css fija .swal2-modal en 85% con !important */
+  max-height: calc(100dvh - 24px);
+  padding: 0 0 var(--ev-space-4);
+  background: var(--ev-surface) !important; /* !important: estilo-pagina.css lo pinta marrón con !important */
+  border: 1px solid var(--ev-border) !important; /* !important: idem (borde de 10 px) */
+  border-radius: var(--ev-radius-xl) !important; /* !important: idem (radio 44 px) */
+  box-shadow: var(--ev-shadow-lg);
+  color: var(--ev-text);
+}
+body.jv-game[data-slug="sopa_letras"] .swal2-title {
+  padding: var(--ev-space-4) var(--ev-space-5) 0;
+  color: var(--ev-text) !important; /* !important: estilo-pagina.css lo fija en blanco con !important */
+  font: 600 1.5rem/1.2 var(--ev-font-display) !important; /* !important: peso 100 con !important en el original */
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game[data-slug="sopa_letras"] .swal2-html-container {
+  margin: var(--ev-space-3) var(--ev-space-4) 0;
+  padding: 4px !important; /* !important: style.css */
+  overflow-x: hidden !important; /* !important: style.css */
+  overflow-y: auto !important; /* !important: la lista de categorías puede exceder el alto de pantallas bajas */
+  max-height: calc(100dvh - 190px);
+  color: var(--ev-text);
+  font-size: 1.0625rem;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game[data-slug="sopa_letras"] .swal2-html-container h2 { font: 600 1.375rem/1.3 var(--ev-font-display) !important; /* !important: estilo en línea del aviso */ color: var(--ev-text); }
+body.jv-game[data-slug="sopa_letras"] .swal2-html-container img { max-width: 100%; height: auto; }
+
+/* Tarjetas de categoría (juego.js las genera como <button class="jv-choice jv-choice--cat" data-cat="N">) */
+body.jv-game[data-slug="sopa_letras"] .sl-cats { margin: 0; }
+body.jv-game[data-slug="sopa_letras"] .jv-choice--cat { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+body.jv-game[data-slug="sopa_letras"] .jv-choice--cat .jv-choice__box {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ev-space-3);
+  border-top: 6px solid var(--_strong, var(--ev-border-strong));
+  background: var(--_soft, var(--ev-surface));
+}
+body.jv-game[data-slug="sopa_letras"] .jv-choice--cat .jv-choice__name { font-size: 1rem; color: var(--_text, var(--ev-text)); }
+body.jv-game[data-slug="sopa_letras"] .jv-choice--cat .icono_vocal { position: static; display: flex; flex: none; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 6px; border-radius: 50%; background: #FFF9F0; /* fondo claro fijo: los iconos son línea marrón y en oscuro desaparecerían */ }
+body.jv-game[data-slug="sopa_letras"] .jv-choice--cat .icono_vocal img { width: 100%; height: 100%; object-fit: contain; }
+@media (hover: hover) {
+  body.jv-game[data-slug="sopa_letras"] .jv-choice--cat:hover .jv-choice__box { transform: translateY(-3px); box-shadow: 0 3px 0 var(--_text, var(--ev-border)); }
+}
+body.jv-game[data-slug="sopa_letras"] .jv-choice--cat:active .jv-choice__box { transform: translateY(1px) scale(0.98); }
+body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="1"] { --_soft: var(--ev-cat-1-soft); --_strong: var(--ev-cat-1-strong); --_text: var(--ev-cat-1-text); }
+body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="2"] { --_soft: var(--ev-cat-4-soft); --_strong: var(--ev-cat-4-strong); --_text: var(--ev-cat-4-text); }
+body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="3"] { --_soft: var(--ev-cat-9-soft); --_strong: var(--ev-cat-9-strong); --_text: var(--ev-cat-9-text); }
+body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="4"] { --_soft: var(--ev-cat-5-soft); --_strong: var(--ev-cat-5-strong); --_text: var(--ev-cat-5-text); }
+body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="5"] { --_soft: var(--ev-cat-6-soft); --_strong: var(--ev-cat-6-strong); --_text: var(--ev-cat-6-text); }
+body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="6"] { --_soft: var(--ev-cat-3-soft); --_strong: var(--ev-cat-3-strong); --_text: var(--ev-cat-3-text); }
+body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="7"] { --_soft: var(--ev-cat-11-soft); --_strong: var(--ev-cat-11-strong); --_text: var(--ev-cat-11-text); }
+
+/* Botones de los avisos de fin de partida */
+body.jv-game[data-slug="sopa_letras"] .swal2-styled {
+  min-height: var(--ev-tap);
+  border: 2px solid transparent !important; /* !important: estilo-pagina.css/style.css fijan el borde con !important */
+  border-radius: var(--ev-radius-pill);
+  font: 600 1.0625rem/1.2 var(--ev-font-display) !important; /* !important: style.css fija font-size 1.7em con !important */
+  -webkit-text-stroke: 0;
+}
+body.jv-game[data-slug="sopa_letras"] .swal2-styled.swal2-confirm { background: var(--ev-primary) !important; /* !important: Swal pone el color en línea */ color: var(--ev-on-primary); }
+body.jv-game[data-slug="sopa_letras"] .swal2-styled.swal2-cancel { background: var(--ev-surface-2) !important; /* !important: idem */ color: var(--ev-text); border-color: var(--ev-border-strong) !important; }
+
+/* --------------------------------------------------------------------------
+   8. Movimiento reducido
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__box,
+  body.jv-game .swal2-container .jv-choice__box { transition: none; transform: none; }
+  body.jv-game[data-slug="sopa_letras"] .jv-choice--cat:is(:hover, :active) .jv-choice__box { transform: none; }
+}

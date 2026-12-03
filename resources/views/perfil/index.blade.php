@@ -1,179 +1,287 @@
 {{--
-    Página «Mi perfil» (`/perfil`, Fase 12): migración de `public/miPerfil.html` (se eliminó) a Blade.
-    Lo entrega PerfilController. SEGURIDAD: los datos salen de la sesión del servidor; no se recibe ningún id.
+    Página «Mi perfil» (`/perfil`) con el rediseño «Explora vivo» (Fase Perfil). Sustituye a la versión con Bootstrap 4 /
+    Font Awesome / SweetAlert (ver DOCUMENTACION_MEJORAMIENTO/EXPLORA_VIVO_IMPLEMENTACION.md, «Fase Perfil»).
+    Maqueta de referencia: docs/mockups/explora-vivo/perfil.html. Lo entrega PerfilController.
+    SEGURIDAD: los datos salen de la sesión del servidor; no se recibe ningún id.
 
     Variable `$datos`:
       - array con `nombre`, `usuario` (login), `grado` (texto), `avatar` (1..max) y `avatares` (max)  -> hay sesión activa.
       - null                                                                                          -> sin sesión (o cuenta inactiva).
 
-    Con sesión se pinta el formulario, el historial (lo rellena script.js con GET /api/historial) y el modal de avatares.
-    Sin sesión se pinta SOLO el aviso «Debe iniciar sesión…»: ni formulario, ni historial, ni datos, y no se carga
-    `script.js` (por tanto nadie pide `/api/historial`). Todo valor del usuario se imprime con {{ }} (escapado): el
-    nombre y el login vienen de una base externa y podrían contener HTML.
+    Con sesión se pinta la cabecera, las estadísticas, el historial (lo rellena js/ev/perfil.js con GET /api/historial) y los
+    diálogos de avatar y de cierre de sesión. Sin sesión se pinta SOLO el hero de invitado y el diálogo de inicio de sesión:
+    ni datos, ni historial, ni avatares, y perfil.js no pide `/api/historial` (solo lo hace si existe `#hist-body`).
+    Todo valor del usuario se imprime con {{ }} (escapado): el nombre y el login vienen de una base externa y podrían contener HTML.
 
-    Usa `layouts/base` (esta página tiene su propio conjunto de CSS/JS; ver la cabecera de ese layout). El orden de las
-    hojas y de los scripts es el del HTML original.
+    Decisiones respecto a la maqueta (que usa datos de ejemplo):
+      - El grado es de SOLO LECTURA: viene de una base externa y no hay API para cambiarlo.
+      - «Guardar avatar» (en el diálogo) hace el PATCH directamente; ya no existe «Guardar cambios».
+      - Se conserva la columna «Hora» del historial. Sin interruptor de demostración ni enlace «Tablero» (→ «Juegos»).
+      - Carga una sola vez jQuery porque js/explora-api.js hace sus peticiones con $.ajax; NO hay Bootstrap ni plugins.
+    Sin onclick ni estilos en línea (la CSP está en modo informe): todo va por atributos data-*.
 --}}
 @extends('layouts.base')
 
 @section('titulo', 'Mi Perfil')
+@section('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
+
+@section('atributos_body') class="pf-page"@endsection
 
 @section('cabecera')
-    <link rel="stylesheet" type="text/css" href="{{ asset_v('css/style.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset_v('css/map.css') }}">
-    <link rel="stylesheet" type="text/css" href="{{ asset_v('mapplic/mapplic.css') }}">
-    <link rel="stylesheet" href="{{ asset_v('bootstrap/bootstrap.min.css') }}">
-    <link rel="stylesheet" href="{{ asset_v('vendor/fontawesome/css/all.min.css') }}">
-    <link rel="stylesheet" href="{{ asset_v('css/chat.css') }}">
-    <link rel="stylesheet" href="{{ asset_v('mapplic/menu.css') }}">
-    <link rel="stylesheet" href="{{ asset_v('mapplic/quiz.css') }}">
-    <link rel="stylesheet" href="{{ asset_v('vendor/sweetalert2/sweetalert2.min.css') }}">
-    <script src="{{ asset_v('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
-    <link rel="stylesheet" href="{{ asset_v('css/general.css') }}">
-    <link rel="stylesheet" href="{{ asset_v('miPerfil/style.css') }}">
+        <meta name="description" content="Perfil de Explora: avatar, grado, estadísticas e historial de partidas.">
+        <meta name="color-scheme" content="light dark">
+        <link rel="stylesheet" href="{{ asset_v('css/ev/fuentes.css') }}">
+        <link rel="stylesheet" href="{{ asset_v('css/ev/base.css') }}">
+        <link rel="stylesheet" href="{{ asset_v('css/ev/components.css') }}">
+        <link rel="stylesheet" href="{{ asset_v('css/ev/radial.css') }}">
+        <link rel="stylesheet" href="{{ asset_v('css/ev/perfil.css') }}">
+        {{-- Tema claro/oscuro SIN parpadeo (mismo patrón que la portada y el portal de juegos). --}}
+        <script>try{var t=localStorage.getItem('ev-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 @endsection
 
 @section('contenido')
-    {{-- Fase 17F-C: encabezado de nivel 1 solo para lectores de pantalla (la página no muestra un título visible). --}}
-    <h1 class="sr-only">Mi perfil</h1>
+    @php($haySesion = $datos !== null)
 
-    {{-- Fase 17F-C: el contenedor raíz es el landmark principal (sin envolver en <main>). --}}
-    <div class="container-fluid" role="main">
-        <div class="row" id="contenido-principal" tabindex="-1">
-            <!-- Menú lateral -->
-            <div class="col-md-3 pt-4" style="background-color: #007bff; height: 100vh;">
-                <div class="text-center">
-                    <img src="{{ asset('img/logo.png') }}" alt="logo" style="width: 200px; height: auto;">
-                </div>
-                @if ($datos !== null)
-                <div class="nav flex-column nav-pills" id="menu-perfil" role="tablist">
-                    <a class="nav-link active" id="link-datos" href="#" onclick="mostrarSeccion('datos', this)">
-                        <i class="fas fa-user"></i> Mis Datos
-                    </a>
-                    <a class="nav-link" id="link-historial" href="#" onclick="mostrarSeccion('historial', this)">
-                        <i class="fas fa-history"></i> Mi Historial
-                    </a>
-                    <hr>
-                    <a style="color: white; background-color: #dd6118 !important; border: 3px solid #974514 !important;" class="nav-link" id="link-cerrar-sesion" href="#" aria-label="Cerrar sesión" onclick="cerrarSesion()">
-                        <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
-                    </a>
-                </div>
-                @endif
-            </div>
+    {{-- ===== Barra superior de vidrio ===== --}}
+    <header class="pf-top ev-glass ev-glass--strong">
+        <div class="ev-container pf-top__row">
+            <a class="pf-brand" href="{{ url('/') }}" aria-label="Explora, ir a la portada">
+                <img src="{{ asset('img/Isotipo.png') }}" alt="" width="40" height="40">
+                <span class="pf-brand__name">Explora</span>
+            </a>
+            <a class="ev-btn ev-btn--ghost ev-btn--sm" href="{{ url('/juegos') }}">
+                <svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-back"/></svg> Juegos
+            </a>
+            <div class="pf-top__spacer"></div>
 
-            <!-- Contenido principal -->
-            <div class="col-md-9 py-4">
-                @if ($datos === null)
-                {{-- Sin sesión (o cuenta inactiva): solo el aviso, con el mismo texto y estructura que mostrarAvisoSinSesion() de script.js. --}}
-                <div id="aviso-sesion" class="alert alert-warning text-center" role="alert">Debe iniciar sesión para ver su perfil. <a href="/">Ir al inicio</a></div>
+            <div class="pf-session">
+                @if ($haySesion)
+                <a class="pf-me" id="btn-perfil" href="{{ url('/perfil') }}" aria-current="page">
+                    <span class="ev-avatar ev-avatar--sm"><img class="js-avatar" src="{{ asset('juegos/images/avatars/'.$datos['avatar'].'.png') }}" alt="" width="32" height="32"></span>
+                    <span class="pf-me__label">Mi Perfil</span>
+                </a>
+                <button type="button" id="btn-cerrar" class="ev-btn ev-btn--ghost ev-btn--sm" data-ev-open-dialog="dlg-salir">Salir</button>
                 @else
-                <!-- Sección Mis Datos -->
-                <div id="datos" style=" display: flex; flex-direction: column; height: 100%; justify-content: space-evenly; padding-left: 100px; padding-right: 100px;">
-                    <form  class="card p-4 shadow-lg rounded-lg bg-white border-0 rounded">
-                        <!-- Avatar -->
-                        <div class="mb-3 text-center">
-                            <img  src="{{ asset('juegos/images/avatars/'.$datos['avatar'].'.png') }}" alt="Avatar" id="avatar-preview" class="avatar-preview mb-2"> <br>
-                            <button type="button" class="btn btn-primary" onclick="mostrarModalAvatar()"> <i class="fas fa-pencil-alt"></i> Cambiar Avatar</button>
-                        </div>
-
-                        <!-- Nombre -->
-                        <div class="form-group">
-                            <label for="nombre">Nombre</label>
-                            <input disabled type="text" class="form-control" id="nombre" placeholder="Ingresa tu nombre" value="{{ $datos['nombre'] }}">
-                        </div>
-
-                        <!-- Usuario -->
-                        <div class="form-group">
-                            <label for="usuario">Usuario</label>
-                            <input disabled type="text" class="form-control" id="usuario" placeholder="Nombre de usuario" value="{{ $datos['usuario'] }}">
-                        </div>
-
-
-                        <!-- Grado -->
-                        <div class="form-group">
-                            <label for="grado">Grado</label>
-                            <select disabled class="form-control" id="grado">
-                                {{-- «Selecciona tu grado» queda marcada solo si el grado del usuario no es uno de 1..11. --}}
-                                <option @selected(! in_array($datos['grado'], array_map('strval', range(1, 11)), true)) disabled>Selecciona tu grado</option>
-                                @foreach (range(1, 11) as $grado)
-                                <option value="{{ $grado }}" @selected($datos['grado'] === (string) $grado)>{{ $grado }}°</option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <div class="d-flex justify-content-center" style="gap: 20px; margin-top: 20px;">
-                            <button id="btn-guardar" onclick="guardarCambios()" style="width: 40%;" type="button" class="btn btn-success">
-                                <i class="fas fa-save"></i>
-                                Guardar Cambios
-                            </button>
-                            <button style="width: 40%;" type="button" onclick="location.href='{{ url('/juegos') }}'" class="btn btn-danger"> <i class="fas fa-arrow-left"></i> Volver</button>
-                        </div>
-                    </form>
-                </div>
-
-                <!-- Sección Mi Historial (la tabla la rellena script.js con textContent) -->
-                <div id="historial" class="card p-5 shadow-lg rounded-lg bg-white border-0 rounded" style="display: none; height: 100%; overflow-y: auto;">
-                    <h2 style="color: #007bff; font-weight: bold;">Mi Historial</h2>
-                    <p>Historial de juegos jugados, puntajes, etc.</p>
-                    <hr>
-                    <table class="table table-bordered table-historial">
-                        <thead>
-                            <tr>
-                                <th>Juego</th>
-                                <th>Categoría</th>
-                                <th>Nivel</th>
-                                <th>Puntaje</th>
-                                <th>Tiempo</th>
-                                <th>Fecha</th>
-                                <th>Hora</th>
-                            </tr>
-                        </thead>
-                        <tbody id="historial-body">
-
-                        </tbody>
-                    </table>
-                </div>
+                <button type="button" id="btn-iniciar" class="ev-btn ev-btn--sm" data-ev-open-dialog="dlg-login">
+                    <svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-user"/></svg> Iniciar sesión
+                </button>
                 @endif
             </div>
-        </div>
-    </div>
 
-    @if ($datos !== null)
-    {{-- Selector de avatares. La lista la genera Blade con `config('explora.avatares_max')` (ya no son 35 fijos en JS).
-         Cada opción conserva el contrato: [data-avatar] con role="button" y tabindex="0" (lo usan script.js y las pruebas). --}}
-    <div class="modal fade" id="modal-avatar" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Cambiar Avatar</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div id="avatars-preview" class="row">
-                        @foreach (range(1, $datos['avatares']) as $n)
-                        <div class="col-lg-1" style="padding: 10px;">
-                            <div class="avatar_container" role="button" tabindex="0" id="avatar_{{ $n }}" data-avatar="{{ $n }}" aria-label="Avatar {{ $n }}">
-                                <img class="img-fluid" src="{{ asset('juegos/images/avatars/'.$n.'.png') }}" alt="" loading="lazy">
+            <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon ev-btn--sm" data-ev-theme-toggle aria-pressed="false" aria-label="Cambiar a tema oscuro">
+                <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <main id="contenido-principal" class="ev-container pf-main" tabindex="-1">
+        @if ($haySesion)
+        {{-- ======================= CON SESIÓN ======================= --}}
+        <div id="vista-sesion">
+
+            <section class="pf-hero" aria-labelledby="pf-name">
+                <img class="pf-hero__map" src="{{ asset('juegos/images/colombia.webp') }}" alt="" width="1351" height="585">
+                <div class="pf-head ev-glass ev-glass--strong">
+                    <div class="pf-head__avatar">
+                        <span class="ev-avatar ev-avatar--xl"><img class="js-avatar" id="pf-avatar" src="{{ asset('juegos/images/avatars/'.$datos['avatar'].'.png') }}" alt="Tu avatar actual" width="112" height="112"></span>
+                        <button type="button" class="ev-btn ev-btn--secondary ev-btn--sm" id="btn-avatar" data-ev-open-dialog="dlg-avatar">Cambiar avatar</button>
+                    </div>
+                    <div class="pf-head__info">
+                        <p class="ev-eyebrow">Mi perfil</p>
+                        <h1 id="pf-name">{{ $datos['nombre'] }}</h1>
+                        <p class="pf-head__user">@<span id="pf-user">{{ $datos['usuario'] }}</span></p>
+                        <div class="ev-field pf-grade">
+                            <label class="ev-label" for="pf-grade">Grado</label>
+                            <div class="ev-select">
+                                {{-- Solo lectura. «Sin grado» solo se marca si el del usuario no es uno de 1..11. --}}
+                                <select id="pf-grade" disabled>
+                                    @unless (in_array($datos['grado'], array_map('strval', range(1, 11)), true))
+                                    <option value="" selected>Sin grado</option>
+                                    @endunless
+                                    @foreach (range(1, 11) as $grado)
+                                    <option value="{{ $grado }}" @selected($datos['grado'] === (string) $grado)>Grado {{ $grado }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                         </div>
-                        @endforeach
+                    </div>
+                    <div class="pf-head__actions">
+                        <button type="button" class="ev-btn ev-btn--secondary" data-ev-open-dialog="dlg-salir">Cerrar sesión</button>
                     </div>
                 </div>
+            </section>
+
+            {{-- Estadísticas (js/ev/perfil.js las calcula desde el historial) --}}
+            <section class="pf-block" aria-labelledby="t-stats">
+                <h2 class="ev-sr-only" id="t-stats">Estadísticas</h2>
+                <ul class="pf-stats" role="list">
+                    <li class="pf-stat">
+                        <span class="pf-stat__ic" aria-hidden="true"><svg class="ev-icon" focusable="false"><use href="#i-game"/></svg></span>
+                        <span class="pf-stat__num ev-num" id="st-partidas">0</span>
+                        <span class="pf-stat__lbl">Partidas jugadas</span>
+                    </li>
+                    <li class="pf-stat">
+                        <span class="pf-stat__ic pf-stat__ic--sol" aria-hidden="true"><svg class="ev-icon" focusable="false"><use href="#i-trophy"/></svg></span>
+                        <span class="pf-stat__num ev-num" id="st-mejor">0</span>
+                        <span class="pf-stat__lbl">Mejor puntaje</span>
+                    </li>
+                    <li class="pf-stat">
+                        <span class="pf-stat__ic pf-stat__ic--mar" aria-hidden="true"><svg class="ev-icon" focusable="false"><use href="#i-clock"/></svg></span>
+                        <span class="pf-stat__num ev-num" id="st-tiempo">0:00</span>
+                        <span class="pf-stat__lbl">Tiempo medio</span>
+                    </li>
+                    <li class="pf-stat">
+                        <span class="pf-stat__ic pf-stat__ic--coral" aria-hidden="true"><svg class="ev-icon" focusable="false"><use href="#i-star"/></svg></span>
+                        <span class="pf-stat__num pf-stat__num--txt" id="st-fav">—</span>
+                        <span class="pf-stat__lbl" id="st-favlbl">Juego favorito</span>
+                    </li>
+                </ul>
+            </section>
+
+            {{-- Historial (la tabla la rellena perfil.js con nodos de texto) --}}
+            <section class="pf-block" aria-labelledby="t-hist">
+                <div class="pf-block__head">
+                    <h2 id="t-hist">Historial de partidas</h2>
+                    <p class="ev-small ev-muted" id="hist-count"></p>
+                </div>
+
+                <div class="pf-toolbar">
+                    <div class="pf-filters">
+                        <p class="ev-label" id="lbl-juego">Filtrar por juego</p>
+                        <div class="pf-chips" id="hist-chips" role="group" aria-labelledby="lbl-juego"></div>
+                    </div>
+                    <div class="ev-field pf-sortsel">
+                        <label class="ev-label" for="hist-sort">Ordenar por</label>
+                        <div class="ev-select"><select id="hist-sort"></select></div>
+                    </div>
+                </div>
+
+                <p class="ev-sr-only" id="hist-status" role="status" aria-live="polite"></p>
+
+                <div class="pf-tablewrap" id="hist-wrap">
+                    <table class="pf-table" id="hist-table">
+                        <caption class="ev-sr-only">Historial de partidas</caption>
+                        <thead>
+                            <tr>
+                                @foreach ([['game', 'Juego', false], ['cat', 'Categoría', false], ['level', 'Nivel', false], ['score', 'Puntaje', true], ['time', 'Tiempo', true], ['date', 'Fecha', true]] as [$clave, $titulo, $numerico])
+                                <th scope="col" data-key="{{ $clave }}" aria-sort="{{ $clave === 'date' ? 'descending' : 'none' }}"@if ($numerico) class="pf-num"@endif><button type="button" class="pf-th" data-sort="{{ $clave }}">{{ $titulo }} <span class="pf-sort" aria-hidden="true"></span></button></th>
+                                @endforeach
+                                <th scope="col" class="pf-num">Hora</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hist-body"></tbody>
+                    </table>
+                </div>
+
+                {{-- Estado vacío (sin partidas, un juego sin partidas o error al cargar) --}}
+                <div class="pf-nodata" id="hist-empty" hidden>
+                    <img src="{{ asset('img/Isotipo.png') }}" alt="" width="96" height="96">
+                    <div>
+                        <p class="pf-nodata__title" id="hist-empty-title">Aún no hay partidas registradas</p>
+                        <p class="ev-soft" id="hist-empty-text">Cuando termines una partida, aparecerá aquí con su puntaje y tiempo.</p>
+                    </div>
+                    <a class="ev-btn" href="{{ url('/juegos') }}">Ir a jugar</a>
+                </div>
+            </section>
+        </div>
+        @else
+        {{-- ======================= INVITADO ======================= --}}
+        <div id="vista-invitado">
+            <section class="pf-hero pf-hero--guest" aria-labelledby="pf-guest-title">
+                <img class="pf-hero__map" src="{{ asset('juegos/images/colombia.webp') }}" alt="" width="1351" height="585">
+                <div class="pf-guest ev-glass ev-glass--strong">
+                    <img class="pf-guest__logo" src="{{ asset('img/Isotipo.png') }}" alt="" width="128" height="128">
+                    <p class="ev-eyebrow">Estás jugando como invitado</p>
+                    <h1 id="pf-guest-title">Tu perfil te espera</h1>
+                    <p class="pf-guest__lead">Inicia sesión y Explora recordará cada aventura: tu avatar, tu grado y todas tus partidas en un solo lugar.</p>
+                    <ul class="pf-benefits" role="list">
+                        <li><span class="pf-benefits__ic" aria-hidden="true"><svg class="ev-icon" focusable="false"><use href="#i-check-circle"/></svg></span>Guarda tu historial de partidas</li>
+                        <li><span class="pf-benefits__ic" aria-hidden="true"><svg class="ev-icon" focusable="false"><use href="#i-trophy"/></svg></span>Aparece en el Top 5 de cada juego</li>
+                        <li><span class="pf-benefits__ic" aria-hidden="true"><svg class="ev-icon" focusable="false"><use href="#i-user"/></svg></span>Elige entre {{ (int) config('explora.avatares_max') }} avatares</li>
+                    </ul>
+                    <div class="ev-cluster pf-guest__cta">
+                        <button type="button" class="ev-btn ev-btn--lg" data-ev-open-dialog="dlg-login">Iniciar sesión</button>
+                        <a class="ev-btn ev-btn--secondary ev-btn--lg" href="{{ url('/') }}"><svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> Volver a la portada</a>
+                    </div>
+                </div>
+            </section>
+        </div>
+        @endif
+    </main>
+
+    {{-- Menú radial: Mapa y Chat llevan a la portada (ver el partial). --}}
+    @include('partials.menu-radial', ['paginaActual' => 'perfil'])
+
+    @if ($haySesion)
+    {{-- ===== Diálogo: cambiar avatar. Radiogroup nativo (flechas), un radio por avatar generado aquí con avatares_max ===== --}}
+    <dialog class="ev-dialog pf-avdlg" id="dlg-avatar" aria-labelledby="av-title">
+        <div class="ev-dialog__header">
+            <h2 class="ev-dialog__title" id="av-title">Elige tu avatar</h2>
+            <button type="button" class="ev-btn ev-btn--ghost ev-btn--icon" data-ev-close aria-label="Cerrar sin guardar"><svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+        </div>
+        <div class="ev-dialog__body pf-avdlg__body">
+            <p class="ev-error-text" id="av-error" role="alert" hidden></p>
+            <div class="pf-avpreview">
+                <span class="ev-avatar ev-avatar--lg"><img id="av-preview-img" src="{{ asset('juegos/images/avatars/'.$datos['avatar'].'.png') }}" alt="" width="72" height="72"></span>
+                <p class="pf-avpreview__txt"><span class="ev-muted">Seleccionado</span><strong id="av-preview-name">Avatar {{ $datos['avatar'] }}</strong></p>
+                <p class="ev-caption ev-muted pf-avpreview__hint">Usa las flechas del teclado para moverte entre avatares.</p>
+            </div>
+            <div class="pf-avatars" id="av-grid" role="radiogroup" aria-label="Avatares disponibles">
+                @foreach (range(1, $datos['avatares']) as $n)
+                <label class="pf-av"><input class="ev-sr-only" type="radio" name="avatar" value="{{ $n }}" @checked($n === $datos['avatar'])>
+                    <span class="pf-av__box"><img src="{{ asset('juegos/images/avatars/'.$n.'.png') }}" alt="" width="72" height="72" loading="lazy" decoding="async"><span class="pf-av__check" aria-hidden="true"><svg class="ev-icon" focusable="false"><use href="#i-check"/></svg></span></span>
+                    <span class="ev-sr-only">Avatar {{ $n }}</span></label>
+                @endforeach
             </div>
         </div>
-    </div>
+        <div class="ev-dialog__footer">
+            <button type="button" class="ev-btn ev-btn--ghost" data-ev-close>Cancelar</button>
+            <button type="button" class="ev-btn" id="av-save"><svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Guardar avatar</button>
+        </div>
+    </dialog>
+
+    {{-- ===== Confirmación de cierre de sesión (sustituye al SweetAlert) ===== --}}
+    <dialog class="ev-dialog ev-dialog--center" id="dlg-salir" aria-labelledby="salir-title" aria-describedby="salir-desc">
+        <div class="ev-dialog__header"><h2 class="ev-dialog__title" id="salir-title">¿Cerrar sesión?</h2></div>
+        <div class="ev-dialog__body"><p id="salir-desc">Tu historial y tu avatar se quedan guardados. Podrás volver a entrar cuando quieras.</p></div>
+        <div class="ev-dialog__footer">
+            <button type="button" class="ev-btn ev-btn--secondary" data-ev-close autofocus>Cancelar</button>
+            <button type="button" class="ev-btn ev-btn--danger" id="salir-ok">Sí, cerrar sesión</button>
+        </div>
+    </dialog>
+    @else
+    {{-- ===== Diálogo de inicio de sesión (misma API que el portal: POST /api/v1/sesion). Tras entrar, perfil.js recarga la página. ===== --}}
+    <dialog class="ev-dialog" id="dlg-login" aria-labelledby="login-title">
+        <form class="pf-login" id="formLogin" novalidate>
+            <div class="ev-dialog__header">
+                <h2 class="ev-dialog__title" id="login-title">Iniciar sesión</h2>
+                <button type="button" class="ev-btn ev-btn--ghost ev-btn--icon" data-ev-close aria-label="Cerrar"><svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
+            </div>
+            <div class="ev-dialog__body ev-stack">
+                <p class="ev-error-text" id="login-resumen" role="alert" hidden></p>
+                <div class="ev-field">
+                    <label class="ev-label" for="usuario">Usuario</label>
+                    <input class="ev-input" id="usuario" name="usuario" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" autofocus required>
+                </div>
+                <div class="ev-field">
+                    <label class="ev-label" for="contrasena">Contraseña</label>
+                    <input class="ev-input" id="contrasena" name="contrasena" type="password" autocomplete="current-password" required>
+                </div>
+            </div>
+            <div class="ev-dialog__footer">
+                <button type="button" class="ev-btn ev-btn--ghost" data-ev-close>Cancelar</button>
+                <button type="submit" class="ev-btn" id="btnEnviarLogin">Iniciar sesión</button>
+            </div>
+        </form>
+    </dialog>
     @endif
 @endsection
 
 @section('scripts_pie')
-    <script type="text/javascript" src="{{ asset_v('vendor/jquery/jquery-3.7.1.min.js') }}"></script>
+    <script src="{{ asset_v('vendor/jquery/jquery-3.7.1.min.js') }}"></script>
     {{-- explora-api.js también corre sin sesión: su GET /api/sesion deja limpia la caché de localStorage de una sesión ya caducada. --}}
     <script src="{{ asset_v('js/explora-api.js') }}"></script>
-    @if ($datos !== null)
-    <script src="{{ asset_v('bootstrap/bootstrap.min.js') }}"></script>
-    <script src="{{ asset_v('miPerfil/script.js') }}"></script>
-    <script src="{{ asset_v('miPerfil/cerrar-sesion.js') }}"></script>
-    @endif
+    <script src="{{ asset_v('js/ev/ui.js') }}"></script>
+    <script src="{{ asset_v('js/ev/radial.js') }}"></script>
+    <script src="{{ asset_v('js/ev/perfil.js') }}"></script>
 @endsection
