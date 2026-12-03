@@ -72,25 +72,41 @@
 		}
 
 		function cargarDepartamentos(ruta) {
-			$.getJSON("jsons/colombia.json", function(data2) {
-				self.colombia = data2;
+			// `colombia.json` trae las localizaciones comunes que se añaden a CADA departamento. Antes se pedía sin
+			// esperarlo: si `ruta` llegaba primero (se decidía por ~1 ms), `self.colombia` seguía vacío y los
+			// departamentos se quedaban sin esas localizaciones. Por eso ahora se encadena: primero el común, después
+			// los departamentos.
+			var comun = $.getJSON("jsons/colombia.json").then(function(data2) {
+				self.colombia = data2 || [];
+				return self.colombia;
+			}).catch(function() {
+				// Sin el común el mapa es menos útil, pero se puede dibujar: no se aborta.
+				console.warn("No se pudo cargar jsons/colombia.json; el mapa sigue sin las localizaciones comunes.");
+				self.colombia = [];
+				return self.colombia;
 			});
 
-			return $.getJSON(ruta).then(function(data) {
+			return $.when(comun, $.getJSON(ruta)).then(function(_comun, respuesta) {
+				// `$.when` entrega la respuesta de getJSON como [data, textStatus, jqXHR].
+				var data = Array.isArray(respuesta) ? respuesta[0] : respuesta;
 				var promises = [];
-		
+
 				data.levels[0].locations.forEach(element => {
 					var deferred = $.Deferred();
 					$.getJSON("jsons/" + element.id + ".json", function(data2) {
 						data2.locations.push(...self.colombia);
 						data.levels.push(data2);
 						deferred.resolve();
-					}).fail(deferred.reject);
+					}).fail(function() {
+						// Un departamento que no carga no debe tumbar el mapa entero: se omite ese nivel y se sigue.
+						console.warn("No se pudo cargar jsons/" + element.id + ".json; ese departamento se omite.");
+						deferred.resolve();
+					});
 					promises.push(deferred.promise());
 				});
-		
+
 				return $.when.apply($, promises).then(function() {
-					return data; 
+					return data;
 				});
 			});
 		}
