@@ -39,7 +39,7 @@ class PaginasEstaticasTest extends TestCase
             // lineaTiempo es el mapa-tiempo navegable: un solo script propio, sin GSAP (la animación es CSS).
             'lineaTiempo' => ['lineaTiempo', 'Línea de Tiempo Histórica de Colombia', ['mt-mapa', 'mt-panel', 'mt-riel-pista', 'mt-ficha', 'mt-ficha-cerrar', 'mt-ficha-cuerpo', 'mt-progreso-barra', 'mt-progreso-relleno'], ['mapa-tiempo.js']],
             // ViajaPED es el viaje por las eras: portal de islas, escena por era y ficha-diálogo. Un solo script propio.
-            'ViajaPED' => ['ViajaPED', 'Viaja y explora el tiempo', ['vp-islas', 'vp-escena', 'vp-lienzo', 'vp-hallazgos', 'vp-reto', 'vp-ficha', 'vp-ficha-cerrar', 'vp-ficha-cuerpo', 'vp-progreso-barra', 'vp-progreso-relleno'], ['viaje.js']],
+            'ViajaPED' => ['ViajaPED', 'Viaja y explora el tiempo', ['vp-islas', 'vp-escena', 'vp-lienzo', 'vp-zonas', 'vp-hallazgos', 'vp-reto', 'vp-ficha', 'vp-ficha-cerrar', 'vp-ficha-cuerpo', 'vp-progreso-barra', 'vp-progreso-relleno', 'vp-nave', 'vp-vortice', 'vp-vortice-tunel', 'vp-vortice-nave', 'vp-vortice-destino'], ['viaje.js']],
         ];
     }
 
@@ -133,6 +133,11 @@ class PaginasEstaticasTest extends TestCase
         // La ficha nace cerrada e `inert`, para que su contenido no sea alcanzable con el teclado.
         $this->assertMatchesRegularExpression('#<div class="vp-ficha"[^>]*\sinert#s', $viaja);
         $this->assertMatchesRegularExpression('#<div class="mt-ficha"[^>]*\sinert#s', $linea);
+
+        // La máquina del tiempo y el vórtice son decorativos: el cambio de vista lo
+        // anuncian el foco y el título, no la animación.
+        $this->assertMatchesRegularExpression('#<img class="vp-nave".*?aria-hidden="true"#s', $viaja);
+        $this->assertMatchesRegularExpression('#<div class="vp-vortice".*?aria-hidden="true"#s', $viaja);
 
         // El módulo anterior (túnel del tiempo y lista de eras en el HTML) ya no se sirve.
         $this->assertStringNotContainsString('class="tunnel-circle"', $viaja);

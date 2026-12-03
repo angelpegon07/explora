@@ -239,37 +239,184 @@
     }
 
     /* ----------------------------------------------------------------------
+       El vórtice del tiempo
+       La transición entre el portal y la era: se abre un túnel de anillos, la
+       máquina lo atraviesa y se anuncia el destino. Dura lo que la animación
+       (DURACION_VIAJE); el contenido de la era se carga por debajo mientras
+       tanto, así que el viaje no añade espera.
+       ---------------------------------------------------------------------- */
+
+    var DURACION_VIAJE = 1800;   // ms; debe coincidir con la animación de viaje.css
+    var ANILLOS = 18;
+
+    /* Color de cada anillo: del índigo de la salida al ámbar de la llegada. */
+    var COLORES_ANILLO = [
+        'rgba(120, 160, 255, 0.75)',
+        'rgba(170, 140, 255, 0.75)',
+        'rgba(226, 140, 230, 0.7)',
+        'rgba(255, 170, 150, 0.7)',
+        'rgba(255, 205, 110, 0.75)'
+    ];
+
+    function montarAnillos() {
+        var tunel = $('#vp-vortice-tunel');
+        if (!tunel || tunel.children.length) { return; }
+
+        for (var i = 0; i < ANILLOS; i++) {
+            var anillo = document.createElement('span');
+            anillo.className = 'vp-vortice-anillo';
+            // Escalonados en el tiempo: así el túnel parece continuo.
+            anillo.style.setProperty('--ev-retardo', (i * (1.9 / ANILLOS)).toFixed(2) + 's');
+            anillo.style.setProperty('--ev-anillo', COLORES_ANILLO[i % COLORES_ANILLO.length]);
+            tunel.appendChild(anillo);
+        }
+    }
+
+    /**
+     * Sonido del viaje, sintetizado con Web Audio: un barrido descendente con
+     * un golpe de llegada. Se genera en el momento para no cargar un archivo de
+     * audio (la carpeta no trae ninguno y `data.json` ya pesa bastante).
+     *
+     * Nunca suena solo: el navegador exige un gesto previo del usuario, y aquí
+     * ese gesto es justo el clic en la era.
+     */
+    function sonarViaje() {
+        var Contexto = window.AudioContext || window.webkitAudioContext;
+        if (!Contexto) { return; }
+
+        try {
+            var ctx = new Contexto();
+            var ahora = ctx.currentTime;
+            var fin = ahora + 1.7;
+
+            // Volumen general, discreto y con cierre suave.
+            var maestro = ctx.createGain();
+            maestro.gain.setValueAtTime(0.0001, ahora);
+            maestro.gain.exponentialRampToValueAtTime(0.16, ahora + 0.25);
+            maestro.gain.exponentialRampToValueAtTime(0.0001, fin);
+            maestro.connect(ctx.destination);
+
+            // Barrido: la sensación de caer por el túnel.
+            var barrido = ctx.createOscillator();
+            barrido.type = 'sawtooth';
+            barrido.frequency.setValueAtTime(680, ahora);
+            barrido.frequency.exponentialRampToValueAtTime(90, ahora + 1.15);
+
+            var filtro = ctx.createBiquadFilter();
+            filtro.type = 'lowpass';
+            filtro.frequency.setValueAtTime(2600, ahora);
+            filtro.frequency.exponentialRampToValueAtTime(420, ahora + 1.4);
+
+            barrido.connect(filtro);
+            filtro.connect(maestro);
+            barrido.start(ahora);
+            barrido.stop(fin);
+
+            // Golpe de llegada, cuando la nave sale por el otro lado.
+            var llegada = ctx.createOscillator();
+            var volLlegada = ctx.createGain();
+            llegada.type = 'sine';
+            llegada.frequency.setValueAtTime(220, ahora + 1.15);
+            llegada.frequency.exponentialRampToValueAtTime(660, ahora + 1.55);
+            volLlegada.gain.setValueAtTime(0.0001, ahora + 1.15);
+            volLlegada.gain.exponentialRampToValueAtTime(0.12, ahora + 1.35);
+            volLlegada.gain.exponentialRampToValueAtTime(0.0001, fin);
+            llegada.connect(volLlegada);
+            volLlegada.connect(maestro);
+            llegada.start(ahora + 1.15);
+            llegada.stop(fin);
+
+            // Liberar el contexto al terminar: no se queda uno abierto por viaje.
+            window.setTimeout(function () {
+                if (ctx.close) { ctx.close(); }
+            }, 2000);
+        } catch (e) {
+            /* Sin audio el viaje sigue viéndose igual. */
+        }
+    }
+
+    function prefiereMenosMovimiento() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    /**
+     * Abre el vórtice y llama a `alLlegar` cuando el viaje termina. Si quien mira
+     * pidió menos movimiento, el tránsito se reduce a un fundido corto y sin sonido.
+     */
+    function viajarA(nombreEra, alLlegar) {
+        var vortice = $('#vp-vortice');
+        if (!vortice) { alLlegar(); return; }
+
+        var suave = prefiereMenosMovimiento();
+        var espera = suave ? 420 : DURACION_VIAJE;
+
+        montarAnillos();
+
+        var destino = $('#vp-vortice-destino');
+        if (destino) { destino.textContent = 'Viajando a ' + nombreEra + '…'; }
+
+        // Reiniciar las animaciones si se encadenan dos viajes.
+        vortice.classList.remove('abierto');
+        void vortice.offsetWidth;
+        vortice.classList.add('abierto');
+
+        if (!suave) { sonarViaje(); }
+
+        window.setTimeout(function () {
+            /* Primero se pinta la era y luego se retira el vórtice: así el cambio de
+               vista queda tapado y no se ve el salto. */
+            alLlegar();
+            window.setTimeout(function () {
+                vortice.classList.remove('abierto');
+            }, 120);
+        }, espera);
+    }
+
+    /* ----------------------------------------------------------------------
        Escena de una era
        ---------------------------------------------------------------------- */
 
     function abrirEra(clave, origen) {
         ultimoFoco = origen || document.activeElement;
 
+        var meta = null;
+        for (var i = 0; i < ERAS.length; i++) {
+            if (ERAS[i].clave === clave) { meta = ERAS[i]; break; }
+        }
+
         var raiz = $('.vp');
         var titulo = $('#vp-escena-titulo');
         if (titulo) { titulo.textContent = 'Cargando…'; }
-        if (raiz) {
-            raiz.dataset.era = clave;
-            raiz.dataset.vista = 'era';
-        }
 
-        pedirDatos().then(function () {
+        /* El vórtice tapa el cambio de vista, y los datos se piden a la vez: el
+           viaje ocupa el tiempo de carga en lugar de sumarse a él. */
+        var carga = pedirDatos().then(function () {
             var ep = datos[clave];
             if (!ep) { throw new Error('Era desconocida: ' + clave); }
+            return ep;
+        });
 
-            eraActual = clave;
-            hallazgos = (ep.elementos || []).map(function (el, i) {
-                return { id: el.id, texto: el.texto, numero: i + 1 };
+        viajarA(meta ? meta.nombre : 'la era elegida', function () {
+            if (raiz) {
+                raiz.dataset.era = clave;
+                raiz.dataset.vista = 'era';
+            }
+
+            carga.then(function (ep) {
+                eraActual = clave;
+                hallazgos = (ep.elementos || []).map(function (el, i) {
+                    return { id: el.id, texto: el.texto, numero: i + 1 };
+                });
+
+                refrescarPuntosPortal();
+                pintarEscena(ep);
+                pintarProgreso();
+
+                var volver = $('#vp-volver');
+                if (volver) { volver.focus(); }
+            }).catch(function (err) {
+                mostrarError(err);
             });
-
-            refrescarPuntosPortal();
-            pintarEscena(ep);
-            pintarProgreso();
-
-            var volver = $('#vp-volver');
-            if (volver) { volver.focus(); }
-        }).catch(function (err) {
-            mostrarError(err);
         });
     }
 
@@ -316,15 +463,20 @@
         pintarListaHallazgos();
         pintarReto();
 
-        // Las zonas del SVG dan la posición de cada marcador.
-        if (ep.image2) { montarMarcadores(ep.image2); }
+        // El SVG trae las zonas con la forma exacta de cada elemento.
+        if (ep.image2) { montarEscenaSvg(ep.image2); }
     }
 
     /**
-     * Coloca un marcador por hallazgo sobre la escena, en el centro de su zona
-     * del SVG. Usa getBBox() y el viewBox, así que no hay coordenadas a mano.
+     * Carga el SVG de la era sobre la ilustración. Cada hallazgo tiene allí una zona
+     * con su forma exacta (un `id` por hallazgo), así que al pasar el ratón se resalta
+     * la silueta del elemento —la cueva, el fuego, el hacha— y no un círculo aproximado.
+     *
+     * Sobre esa zona se ancla además un marcador numerado: es el que da el objetivo
+     * táctil, el foco de teclado y el nombre accesible, porque una zona SVG suelta no
+     * es enfocable. Zona y marcador abren el mismo hallazgo y se resaltan a la vez.
      */
-    function montarMarcadores(rutaSvg) {
+    function montarEscenaSvg(rutaSvg) {
         var capa = $('#vp-zonas');
         var lienzo = $('#vp-lienzo');
         if (!capa || !lienzo) { return; }
@@ -340,9 +492,13 @@
             var svg = capa.querySelector('svg');
             if (!svg) { return; }
 
+            /* El SVG es decorativo: lo que anuncia el lector de pantalla son los
+               marcadores y la lista. */
             svg.setAttribute('aria-hidden', 'true');
             svg.setAttribute('focusable', 'false');
-            svg.setAttribute('preserveAspectRatio', 'none');
+            svg.removeAttribute('width');
+            svg.removeAttribute('height');
+            svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
             // Tamaño del lienzo del SVG, para pasar de sus unidades a porcentaje.
             var vb = (svg.getAttribute('viewBox') || '0 0 1920 1080').split(/[\s,]+/).map(Number);
@@ -376,11 +532,49 @@
                 nombre.setAttribute('aria-hidden', 'true');
                 marcador.appendChild(nombre);
 
-                marcador.addEventListener('click', function () { abrirHallazgo(h.numero - 1, marcador); });
+                /* La zona se vuelve clicable sin pintarse: solo el resaltado la revela.
+                   Los SVG de Illustrator traen un <style> propio con `.stN { fill: none }`.
+                   Al quedar ese <style> dentro del SVG inyectado va DESPUÉS de viaje.css en
+                   el documento, así que ganaría por orden aunque la especificidad empatara.
+                   Se le quitan esas clases a la zona (y solo a ella: es una capa invisible
+                   de recorte, no parte del dibujo) para que mande la hoja del módulo.
+
+                   Cuando la zona es un <g>, hay que quitárselas también a sus hijos: el
+                   `fill` de un grupo no se pinta en el grupo, lo heredan los hijos, y un
+                   hijo con `fill: none` propio se quedaría sin resaltar (le pasa a
+                   `pinturas` en la Prehistoria). */
+                zona.removeAttribute('class');
+                if (zona.tagName.toLowerCase() === 'g') {
+                    $$('[class]', zona).forEach(function (hijo) { hijo.removeAttribute('class'); });
+                }
+                zona.classList.add('vp-zona');
+                zona.setAttribute('pointer-events', 'all');
+
+                var abrir = function () { abrirHallazgo(h.numero - 1, marcador); };
+                var entrar = function () {
+                    zona.classList.add('activa');
+                    marcador.classList.add('activo');
+                };
+                var salir = function () {
+                    zona.classList.remove('activa');
+                    marcador.classList.remove('activo');
+                };
+
+                zona.addEventListener('click', abrir);
+                zona.addEventListener('mouseenter', entrar);
+                zona.addEventListener('mouseleave', salir);
+
+                marcador.addEventListener('click', abrir);
+                marcador.addEventListener('mouseenter', entrar);
+                marcador.addEventListener('mouseleave', salir);
+                // El teclado recorre los marcadores: el resaltado debe seguir al foco.
+                marcador.addEventListener('focus', entrar);
+                marcador.addEventListener('blur', salir);
+
                 lienzo.appendChild(marcador);
             });
         }).catch(function () {
-            /* Sin SVG no hay marcadores sobre la imagen: la lista sigue sirviendo. */
+            /* Sin SVG queda la ilustración PNG y la lista, que sigue sirviendo. */
         });
     }
 

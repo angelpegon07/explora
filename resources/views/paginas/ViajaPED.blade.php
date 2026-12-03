@@ -78,6 +78,13 @@
             <ul class="vp-islas" id="vp-islas">
                 {{-- `viaje.js` genera una isla por era --}}
             </ul>
+
+            {{-- La máquina del tiempo flota sobre el portal; al elegir una era viaja hacia ella. --}}
+            <img class="vp-nave"
+                 id="vp-nave"
+                 src="{{ asset('ViajaPED/img/maquina.png') }}"
+                 alt=""
+                 aria-hidden="true">
         </div>
 
         {{-- Escena de la era elegida --}}
@@ -119,6 +126,19 @@
                 {{-- Contenido generado por `viaje.js` --}}
             </div>
         </div>
+    </div>
+
+    {{-- Vórtice del tiempo: cubre la pantalla entre el portal y la era.
+         Es decorativo (`aria-hidden`): el cambio de vista se anuncia por el foco y el título. --}}
+    <div class="vp-vortice" id="vp-vortice" aria-hidden="true">
+        <div class="vp-vortice-tunel" id="vp-vortice-tunel">
+            {{-- `viaje.js` genera los anillos --}}
+        </div>
+        <img class="vp-vortice-nave"
+             id="vp-vortice-nave"
+             src="{{ asset('ViajaPED/img/maquina.png') }}"
+             alt="">
+        <p class="vp-vortice-destino" id="vp-vortice-destino"></p>
     </div>
 
     {{-- Sugerencia discreta de pantalla completa (el módulo anterior usaba un modal que bloqueaba el primer clic) --}}

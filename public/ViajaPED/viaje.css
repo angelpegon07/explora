@@ -229,6 +229,8 @@
    ========================================================================== */
 
 .vp-portal {
+    /* `relative` ancla la nave, que se posiciona respecto al portal. */
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -402,12 +404,16 @@
     display: block;
 }
 
-/* El SVG de zonas se superpone al PNG y da las coordenadas de cada hallazgo. */
+/* El SVG de la era se superpone al PNG, alineado exactamente (su viewBox es 1920x1080
+   y el lienzo tiene aspect-ratio 16/9). Trae una zona con la forma de cada elemento:
+   de ahí salen tanto la posición de los marcadores como el resaltado al pasar el ratón.
+   El PNG queda debajo como respaldo si el SVG no carga. */
 .vp-zonas {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    /* La capa no intercepta: solo las zonas reactivan los eventos. */
     pointer-events: none;
 }
 
@@ -415,6 +421,36 @@
     width: 100%;
     height: 100%;
     display: block;
+}
+
+/* Zona de un hallazgo: invisible hasta que se la señala.
+   Se pinta con `fill`/`stroke` y no con `filter`, porque sobre un elemento SVG el
+   relleno sigue la silueta real del trazado y es lo que el navegador anima bien. */
+.vp-zonas svg .vp-zona,
+.vp-zonas svg .vp-zona * {
+    cursor: pointer;
+    pointer-events: all;
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 0;
+    transition: fill 200ms ease, stroke 200ms ease, stroke-width 200ms ease;
+}
+
+/* Resaltado: la silueta del elemento se ilumina con su forma exacta.
+   El selector lleva `svg` delante a propósito: los SVG exportados de Illustrator
+   traen su propio <style> con reglas `.stN { fill: none }` de la misma
+   especificidad que `.vp-zona`, y al ir después en el documento ganarían. */
+.vp-zonas svg .vp-zona.activa,
+.vp-zonas svg .vp-zona.activa * {
+    fill: rgba(255, 255, 255, 0.38);
+    stroke: #FFFFFF;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    paint-order: stroke;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vp-zonas svg .vp-zona { transition: none; }
 }
 
 /* ==========================================================================
@@ -445,7 +481,8 @@
 }
 
 .vp-marcador:hover,
-.vp-marcador:focus-visible {
+.vp-marcador:focus-visible,
+.vp-marcador.activo {
     transform: scale(1.22);
     box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.28), 0 4px 14px rgba(0, 0, 0, 0.5);
 }
@@ -491,7 +528,8 @@
 }
 
 .vp-marcador:hover .vp-marcador-nombre,
-.vp-marcador:focus-visible .vp-marcador-nombre { opacity: 1; }
+.vp-marcador:focus-visible .vp-marcador-nombre,
+.vp-marcador.activo .vp-marcador-nombre { opacity: 1; }
 
 /* Lista de hallazgos bajo la escena: la misma información sin depender de la
    imagen (y la única vía en pantallas pequeñas). */
@@ -926,4 +964,167 @@
 
     .vp { background: #FFFFFF; color: #000000; }
     .vp::before, .vp::after { display: none; }
+}
+
+/* ==========================================================================
+   12. LA MÁQUINA DEL TIEMPO Y EL VÓRTICE
+   La nave flota sobre el portal de eras; al elegir una, se abre un vórtice y
+   la nave lo atraviesa. Es la transición entre el portal y la escena.
+   ========================================================================== */
+
+/* --- La nave flotando en el portal --- */
+
+.vp-nave {
+    /* Flota junto al texto de bienvenida, no sobre la rejilla: encima de las islas
+       taparía una era y parecería un adorno mal colocado. */
+    position: absolute;
+    right: clamp(0.5rem, 4vw, 4rem);
+    top: 0;
+    width: clamp(70px, 10vw, 128px);
+    height: auto;
+    pointer-events: none;
+    z-index: 3;
+    filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.5));
+    animation: vp-flotar 6s ease-in-out infinite;
+    transition: opacity 300ms ease;
+}
+
+/* En pantallas estrechas la rejilla ocupa todo el ancho y no hay hueco: se retira. */
+@media (max-width: 860px) {
+    .vp-nave { display: none; }
+}
+
+/* Solo flota en el portal: en la escena de una era no pinta nada. */
+.vp[data-vista="era"] .vp-nave {
+    opacity: 0;
+    visibility: hidden;
+}
+
+@keyframes vp-flotar {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-18px) rotate(3deg); }
+}
+
+/* --- El vórtice --- */
+
+.vp-vortice {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: radial-gradient(circle at center,
+        rgba(38, 16, 78, 0.96) 0%,
+        rgba(10, 5, 28, 0.99) 60%,
+        #04020c 100%);
+    /* Da profundidad real a los anillos: sin esto el túnel sería plano. */
+    perspective: 520px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 420ms ease, visibility 420ms;
+}
+
+.vp-vortice.abierto {
+    opacity: 1;
+    visibility: visible;
+    /* Bloquea la interacción mientras dura el viaje. */
+    pointer-events: auto;
+}
+
+.vp-vortice-tunel {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+/* Cada anillo nace al fondo y se abalanza hacia quien mira. */
+.vp-vortice-anillo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 46vmin;
+    height: 46vmin;
+    margin: -23vmin 0 0 -23vmin;
+    border-radius: 50%;
+    border: 4px solid var(--ev-anillo, rgba(255, 255, 255, 0.8));
+    box-shadow: 0 0 60px var(--ev-anillo, rgba(255, 255, 255, 0.7)) inset,
+                0 0 46px var(--ev-anillo, rgba(255, 255, 255, 0.6));
+    opacity: 0;
+}
+
+.vp-vortice.abierto .vp-vortice-anillo {
+    animation: vp-anillo 1.9s linear infinite;
+    animation-delay: var(--ev-retardo, 0s);
+}
+
+@keyframes vp-anillo {
+    0%   { transform: translateZ(-1400px) scale(0.16) rotate(0deg); opacity: 0; }
+    8%   { opacity: 1; }
+    88%  { opacity: 0.85; }
+    100% { transform: translateZ(380px) scale(1.6) rotate(190deg); opacity: 0; }
+}
+
+/* La nave atravesando el vórtice. */
+.vp-vortice-nave {
+    position: relative;
+    z-index: 2;
+    width: clamp(110px, 20vw, 230px);
+    height: auto;
+    filter: drop-shadow(0 0 30px rgba(170, 200, 255, 0.75));
+    opacity: 0;
+}
+
+.vp-vortice.abierto .vp-vortice-nave {
+    animation: vp-nave-viaja 1.8s cubic-bezier(0.45, 0, 0.3, 1) forwards;
+}
+
+@keyframes vp-nave-viaja {
+    0%   { transform: translateY(42vh) scale(0.5) rotate(-12deg); opacity: 0; }
+    18%  { opacity: 1; }
+    55%  { transform: translateY(0) scale(1.05) rotate(4deg); opacity: 1; }
+    100% { transform: translateY(-14vh) scale(0.26) rotate(-6deg); opacity: 0; }
+}
+
+/* Hacia dónde se viaja: ancla el tránsito a un contenido, no solo a un efecto. */
+.vp-vortice-destino {
+    position: absolute;
+    bottom: clamp(2rem, 12vh, 7rem);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0 1rem;
+    text-align: center;
+    font-family: var(--ev-fuente-titulo, inherit);
+    font-size: clamp(1.1rem, 3.4vw, 1.9rem);
+    font-weight: 700;
+    color: #FFFFFF;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+    opacity: 0;
+    z-index: 3;
+}
+
+.vp-vortice.abierto .vp-vortice-destino {
+    animation: vp-destino 1.8s ease forwards;
+}
+
+@keyframes vp-destino {
+    0%, 25% { opacity: 0; transform: translateX(-50%) translateY(12px); }
+    45%     { opacity: 1; transform: translateX(-50%) translateY(0); }
+    85%     { opacity: 1; }
+    100%    { opacity: 0; }
+}
+
+/* Quien pide menos movimiento recibe un fundido, no un viaje: el vórtice entero
+   es movimiento, así que se reduce a su mínima expresión. */
+@media (prefers-reduced-motion: reduce) {
+    .vp-nave { animation: none; }
+    .vp-vortice-tunel { display: none; }
+
+    .vp-vortice.abierto .vp-vortice-nave,
+    .vp-vortice.abierto .vp-vortice-destino {
+        animation: none;
+        opacity: 1;
+    }
 }
