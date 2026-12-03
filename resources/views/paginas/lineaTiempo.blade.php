@@ -1,92 +1,99 @@
 {{--
-    Línea de tiempo histórica de Colombia (`/lineaTiempo/`, Fase 15). Sustituye a `public/lineaTiempo/index.html`.
+    Línea de tiempo histórica de Colombia (`/lineaTiempo/`) — MAPA-TIEMPO NAVEGABLE.
 
-    Sirve `PaginaEstaticaController` (lista cerrada en config/paginas_estaticas.php) sobre `layouts/base`. La vista es HTML
-    estático: la línea de tiempo la construye `script.js` con `eventos.json` (`fetch('eventos.json')`, relativo a la URL de la
-    página, por eso la URL canónica lleva SIEMPRE barra final) y las imágenes `img/…` también son relativas desde el JS.
-    Los recursos que aparecen en este HTML usan asset() (URL absolutas).
+    Rediseño del módulo: el territorio de Colombia es el lienzo y el tiempo el eje de navegación. Al cambiar de período
+    la atmósfera del mapa cambia y se resaltan los departamentos donde ocurren los hechos.
 
-    Orden de los scripts (importa): gsap.min.js < ScrollTrigger.min.js (depende de GSAP) < script.js (usa ambos).
-    El original cargaba los dos primeros a mitad del <body>; aquí van todos juntos al final (el HTML de los botones flotantes
-    y del menú, que `script.js` busca por id, ya existe cuando se ejecutan).
+    Sirve `PaginaEstaticaController` (lista cerrada en config/paginas_estaticas.php) sobre `layouts/base`.
+
+    RUTAS RELATIVAS: `mapa-tiempo.js` lee `eventos.json` y las imágenes `img/…` con rutas RELATIVAS a la URL de la
+    página, por eso la URL canónica lleva SIEMPRE barra final. El SVG del mapa se toma de `../maps/colombia.svg`, que
+    ya existe en el sitio (33 departamentos con `id`), para no duplicar un asset de 116 KB.
+
+    DISEÑO: se apoya en las variables --ev-* de `css/ev/tokens.css`, que el layout base ya carga en todas las páginas y
+    cuyos pares de contraste están calculados para WCAG 2.x. El módulo no inventa colores de texto sobre fondo.
+
+    ACCESIBILIDAD: el mapa es decorativo (`aria-hidden` desde el JS) porque toda la información está en texto; la barra
+    de progreso es un `role="progressbar"`; la ficha es un diálogo modal con foco gestionado y cierre con Escape.
 --}}
 @extends('layouts.base')
 
-@section('titulo', 'Línea de Tiempo Histórica')
+@section('titulo', 'Línea de Tiempo Histórica de Colombia')
 @section('viewport', 'width=device-width, initial-scale=1.0')
 
-{{-- El favicon por defecto del layout (el de los juegos) se anula: esta página declara el suyo, y el original lo ponía al final del <head>. --}}
+{{-- El favicon por defecto del layout (el de los juegos) se anula: esta página declara el suyo. --}}
 @section('favicon')
 @endsection
 
 @section('cabecera')
-        <link rel="stylesheet" href="{{ asset_v('vendor/fontawesome/css/all.min.css') }}">
-        <link rel="stylesheet" href="{{ asset_v('lineaTiempo/styles.css') }}">
-        <link rel="icon" type="image/jpg" href="{{ asset('lineaTiempo/favicon.png') }}" />
+        <link rel="stylesheet" href="{{ asset_v('lineaTiempo/mapa-tiempo.css') }}">
+        <link rel="icon" type="image/png" href="{{ asset('lineaTiempo/favicon.png') }}">
 @endsection
 
 @section('contenido')
-    <div class="timeline-container" role="main" id="contenido-principal" tabindex="-1">
-        <div class="pattern-overlay pattern-ancient"></div>
-        <div class="timeline-header">
-            <div class="header">
-                <img src="{{ asset('lineaTiempo/img/explora.png') }}" width="150" alt="Colombia">
-                <div class="timeline-header-content">
-                    <h1>Línea de Tiempo Histórica de Colombia</h1>
-                    <p>Explora la evolución de Colombia desde sus orígenes, pasando por sus momentos clave hasta la
-                        actualidad.</p>
+    {{-- `contenido-principal` es el destino del enlace «Saltar al contenido» del layout; el JS usa `data-periodo`. --}}
+    <div class="mt" id="contenido-principal" data-periodo="0" role="main" tabindex="-1">
+
+        {{-- Cabecera: marca, título y progreso del recorrido --}}
+        <header class="mt-cabecera">
+            <a class="mt-marca" href="{{ url('/') }}">
+                <img src="{{ asset('lineaTiempo/img/explora.png') }}" alt="Explora, ir a la portada">
+            </a>
+
+            <div>
+                <h1 class="mt-titulo">Línea de Tiempo de Colombia</h1>
+                <p class="mt-subtitulo">Doce mil años de historia sobre el mapa</p>
+            </div>
+
+            <div class="mt-progreso">
+                <div class="mt-progreso-barra"
+                     id="mt-progreso-barra"
+                     role="progressbar"
+                     aria-valuemin="0"
+                     aria-valuenow="0"
+                     aria-valuemax="19"
+                     aria-label="Hitos descubiertos">
+                    <span class="mt-progreso-relleno" id="mt-progreso-relleno"></span>
                 </div>
+                <span class="mt-progreso-texto" id="mt-progreso-texto">0 / 19</span>
             </div>
+        </header>
+
+        {{-- Escenario: mapa a la izquierda, contenido del período a la derecha --}}
+        <div class="mt-escenario">
+            <div class="mt-mapa" id="mt-mapa">
+                {{-- `mapa-tiempo.js` inyecta aquí el SVG de Colombia --}}
+            </div>
+
+            <section class="mt-panel" id="mt-panel" aria-live="polite">
+                <p id="mt-cargando" class="mt-periodo-rango">Cargando la línea de tiempo…</p>
+            </section>
         </div>
 
-        <div class="timeline" id="timeline">
-            <div class="loading-message">
-                <i class="fas fa-spinner fa-spin"></i> Cargando línea de tiempo...
+        {{-- Riel de períodos: el eje del tiempo --}}
+        <nav class="mt-riel" aria-label="Períodos históricos">
+            <div class="mt-riel-pista" id="mt-riel-pista">
+                {{-- `mapa-tiempo.js` genera un botón por período --}}
             </div>
-        </div>
+        </nav>
     </div>
 
-    {{-- Modal para información detallada --}}
-    <div class="modal-overlay" id="modalOverlay">
-        <div class="modal-container">
-            <button class="modal-close" id="modalClose">
-                <i class="fas fa-times"></i>
-            </button>
-            <div class="modal-content" id="modalContent">
-                {{-- El contenido del modal se generará dinámicamente --}}
+    {{-- Ficha ampliada del evento (y de los retos) --}}
+    <div class="mt-ficha"
+         id="mt-ficha"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="mt-ficha-titulo"
+         aria-hidden="true">
+        <div class="mt-ficha-caja">
+            <button type="button" class="mt-ficha-cerrar" id="mt-ficha-cerrar" aria-label="Cerrar">✕</button>
+            <div id="mt-ficha-cuerpo">
+                {{-- Contenido generado por `mapa-tiempo.js` --}}
             </div>
         </div>
-    </div>
-
-    {{-- Botones de navegación flotantes --}}
-    <div class="nav-buttons">
-        <button class="nav-button go-top" id="goTop" title="Ir arriba">
-            <i class="fas fa-arrow-up"></i>
-        </button>
-        <div class="owl-menu-button" id="toggleMenu" title="Menú de navegación">
-            <div class="owl">
-                <div class="owl-face">
-                    <div class="owl-eyes">
-                        <div class="owl-eye left"></div>
-                        <div class="owl-eye right"></div>
-                    </div>
-                    <div class="owl-beak"></div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Menú de navegación --}}
-    <div class="nav-menu" id="navMenu">
-        <ul class="nav-menu-list" id="navMenuList">
-            {{-- Los items del menú se generarán dinámicamente --}}
-        </ul>
     </div>
 @endsection
 
 @section('scripts_pie')
-        {{-- GSAP primero, luego ScrollTrigger y por último nuestro script (ver el orden en la cabecera de la vista). --}}
-        <script src="{{ asset_v('lineaTiempo/gsap.min.js') }}"></script>
-        <script src="{{ asset_v('lineaTiempo/ScrollTrigger.min.js') }}"></script>
-        <script src="{{ asset_v('lineaTiempo/script.js') }}"></script>
+        <script src="{{ asset_v('lineaTiempo/mapa-tiempo.js') }}"></script>
 @endsection
