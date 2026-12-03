@@ -310,14 +310,42 @@
     object-fit: contain;
     object-position: center bottom;
     filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+    /* Flota: son islas suspendidas en el aire, así que no deben estar quietas.
+       Se anima la ILUSTRACIÓN y no la tarjeta, porque la tarjeta usa `transform`
+       para el realce al señalarla y una animación se lo comería.
+       Cada isla recibe su propio retardo más abajo: si subieran todas a la vez
+       parecería un bloque que se mueve, no cinco islas flotando. */
+    animation: vp-isla-flota 5.2s ease-in-out infinite;
     transition: transform 260ms ease;
 }
+
+@keyframes vp-isla-flota {
+    0%, 100% { transform: translateY(0)      rotate(0deg); }
+    30%      { transform: translateY(-7px)   rotate(-0.8deg); }
+    65%      { transform: translateY(-3px)   rotate(0.7deg); }
+}
+
+/* Ritmos distintos: cada isla va a su aire. Los valores son primos entre sí
+   para que el conjunto tarde mucho en volver a sincronizarse. */
+.vp-isla[data-era="prehistoria"]   img { animation-duration: 5.2s; animation-delay: 0s; }
+.vp-isla[data-era="antigua"]       img { animation-duration: 6.1s; animation-delay: -1.4s; }
+.vp-isla[data-era="media"]         img { animation-duration: 4.7s; animation-delay: -2.6s; }
+.vp-isla[data-era="moderna"]       img { animation-duration: 5.8s; animation-delay: -0.7s; }
+.vp-isla[data-era="contemporanea"] img { animation-duration: 6.4s; animation-delay: -3.1s; }
 
 /* El rótulo empuja el resto abajo: así el rango y los puntos se alinean. */
 .vp-isla-nombre { margin-top: auto; }
 
+/* Al señalarla, la isla deja de flotar y se acerca: el gesto del usuario manda
+   sobre la animación de fondo.
+   Se RETIRA la animación (`animation: none`) en lugar de pausarla, porque una
+   animación en curso —aunque esté pausada— tiene más prioridad en la cascada
+   que una declaración normal, y se comería este `transform`. */
 .vp-isla:hover img,
-.vp-isla:focus-visible img { transform: scale(1.06); }
+.vp-isla:focus-visible img {
+    animation: none;
+    transform: translateY(-5px) scale(1.06);
+}
 
 .vp-isla-nombre {
     font-family: var(--ev-font-display);
@@ -1232,6 +1260,9 @@
         animation: none;
         transform: translate(72vw, 3vh) rotate(-5deg);
     }
+
+    /* Las islas dejan de flotar. */
+    .vp-isla img { animation: none; }
     .vp-vortice-tunel { display: none; }
 
     .vp-vortice.abierto .vp-vortice-nave,
