@@ -246,16 +246,19 @@
        tanto, así que el viaje no añade espera.
        ---------------------------------------------------------------------- */
 
-    var DURACION_VIAJE = 1800;   // ms; debe coincidir con la animación de viaje.css
-    var ANILLOS = 18;
+    var DURACION_VIAJE = 3200;   // ms; debe coincidir con la animación de viaje.css
+    var ANILLOS = 26;
 
     /* Color de cada anillo: del índigo de la salida al ámbar de la llegada. */
     var COLORES_ANILLO = [
-        'rgba(120, 160, 255, 0.75)',
-        'rgba(170, 140, 255, 0.75)',
-        'rgba(226, 140, 230, 0.7)',
-        'rgba(255, 170, 150, 0.7)',
-        'rgba(255, 205, 110, 0.75)'
+        'rgba(110, 170, 255, 0.78)',
+        'rgba(140, 150, 255, 0.78)',
+        'rgba(175, 135, 255, 0.76)',
+        'rgba(208, 130, 246, 0.74)',
+        'rgba(236, 136, 214, 0.72)',
+        'rgba(252, 150, 172, 0.72)',
+        'rgba(255, 176, 136, 0.74)',
+        'rgba(255, 205, 110, 0.78)'
     ];
 
     function montarAnillos() {
@@ -266,7 +269,7 @@
             var anillo = document.createElement('span');
             anillo.className = 'vp-vortice-anillo';
             // Escalonados en el tiempo: así el túnel parece continuo.
-            anillo.style.setProperty('--ev-retardo', (i * (1.9 / ANILLOS)).toFixed(2) + 's');
+            anillo.style.setProperty('--ev-retardo', (i * (2.8 / ANILLOS)).toFixed(2) + 's');
             anillo.style.setProperty('--ev-anillo', COLORES_ANILLO[i % COLORES_ANILLO.length]);
             tunel.appendChild(anillo);
         }
@@ -287,25 +290,25 @@
         try {
             var ctx = new Contexto();
             var ahora = ctx.currentTime;
-            var fin = ahora + 1.7;
+            var fin = ahora + 3.1;
 
             // Volumen general, discreto y con cierre suave.
             var maestro = ctx.createGain();
             maestro.gain.setValueAtTime(0.0001, ahora);
-            maestro.gain.exponentialRampToValueAtTime(0.16, ahora + 0.25);
+            maestro.gain.exponentialRampToValueAtTime(0.16, ahora + 0.35);
             maestro.gain.exponentialRampToValueAtTime(0.0001, fin);
             maestro.connect(ctx.destination);
 
             // Barrido: la sensación de caer por el túnel.
             var barrido = ctx.createOscillator();
             barrido.type = 'sawtooth';
-            barrido.frequency.setValueAtTime(680, ahora);
-            barrido.frequency.exponentialRampToValueAtTime(90, ahora + 1.15);
+            barrido.frequency.setValueAtTime(760, ahora);
+            barrido.frequency.exponentialRampToValueAtTime(70, ahora + 2.3);
 
             var filtro = ctx.createBiquadFilter();
             filtro.type = 'lowpass';
             filtro.frequency.setValueAtTime(2600, ahora);
-            filtro.frequency.exponentialRampToValueAtTime(420, ahora + 1.4);
+            filtro.frequency.exponentialRampToValueAtTime(380, ahora + 2.6);
 
             barrido.connect(filtro);
             filtro.connect(maestro);
@@ -316,20 +319,20 @@
             var llegada = ctx.createOscillator();
             var volLlegada = ctx.createGain();
             llegada.type = 'sine';
-            llegada.frequency.setValueAtTime(220, ahora + 1.15);
-            llegada.frequency.exponentialRampToValueAtTime(660, ahora + 1.55);
-            volLlegada.gain.setValueAtTime(0.0001, ahora + 1.15);
-            volLlegada.gain.exponentialRampToValueAtTime(0.12, ahora + 1.35);
+            llegada.frequency.setValueAtTime(200, ahora + 2.3);
+            llegada.frequency.exponentialRampToValueAtTime(700, ahora + 2.95);
+            volLlegada.gain.setValueAtTime(0.0001, ahora + 2.3);
+            volLlegada.gain.exponentialRampToValueAtTime(0.13, ahora + 2.6);
             volLlegada.gain.exponentialRampToValueAtTime(0.0001, fin);
             llegada.connect(volLlegada);
             volLlegada.connect(maestro);
-            llegada.start(ahora + 1.15);
+            llegada.start(ahora + 2.3);
             llegada.stop(fin);
 
             // Liberar el contexto al terminar: no se queda uno abierto por viaje.
             window.setTimeout(function () {
                 if (ctx.close) { ctx.close(); }
-            }, 2000);
+            }, 3400);
         } catch (e) {
             /* Sin audio el viaje sigue viéndose igual. */
         }
