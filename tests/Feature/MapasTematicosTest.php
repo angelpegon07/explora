@@ -243,4 +243,30 @@ class MapasTematicosTest extends TestCase
             array_keys(config('mapas'))
         );
     }
+
+    /** Al entrar a un mapa temático el tour no se abre ni se cierra solo. */
+    public function test_el_tutorial_no_arranca_solo(): void
+    {
+        $js = file_get_contents(public_path('driver/tutorial.js'));
+
+        $this->assertIsString($js);
+        $this->assertStringNotContainsString('tutorial_carga', $js);
+        $this->assertStringContainsString('function iniciarTour', $js);
+    }
+
+    /** El tour usa los pasos del diseño Explora vivo y ya no los del panel heredado; el texto del diálogo vale para los mapas. */
+    public function test_el_tutorial_usa_los_pasos_de_explora_vivo(): void
+    {
+        $js = file_get_contents(public_path('driver/tutorial.js'));
+
+        $this->assertIsString($js);
+        $this->assertStringContainsString('#pv-controles-mapa', $js);
+        $this->assertStringContainsString('#pv-cats-toggle', $js);
+        $this->assertStringNotContainsString('btn_modo_dislexia', $js);
+        $this->assertStringNotContainsString('menuAccesibilidad', $js);
+
+        $html = $this->get('/etnias')->assertOk()->getContent();
+        $this->assertStringContainsString('Un recorrido por esta página.', $html);
+        $this->assertStringNotContainsString('por la portada', $html);
+    }
 }

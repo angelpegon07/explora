@@ -1,43 +1,38 @@
 {{--
-    Ventana del chat (#chat). La lógica está en public/mapplic/js/chat.js; mostrarChat()/cerrarChat() la abren y cierran.
+    Panel del chat (#chat), Explora vivo: panel lateral derecho, NO modal (el mapa sigue usable mientras está abierto).
 
-    Parámetro opcional:
-      $chatCompleto (bool, por defecto false)  Variante de la barra superior:
-        false = la de los mapas temáticos (tres puntos de color sin iconos; el botón .maximize no tiene acción).
-        true  = la de la portada: iconos «x» y «-» (Font Awesome), estilos en línea de los botones y `minimizarChat()`
-                en el botón de minimizar; sin botón .maximize.
-      Las dos variantes se conservan idénticas a los HTML originales (compuerta de equivalencia).
+    Piel: public/css/ev/piel-portada.css §9 (prefijo `pv-chat`, todo bajo `.ev-piel`; la portada y los mapas temáticos
+    llevan esa clase en <body>). Lógica: public/mapplic/js/chat.js (mostrarChat / cerrarChat / minimizarChat, globales).
+    Datos: POST /api/v1/chat vía window.ExploraApi.peticion (public/js/explora-api.js).
+
+    Estado: oculto con el atributo `hidden`; abierto = sin `hidden` y con la clase `is-open` (la pone chat.js).
+
+    Contrato que se conserva (tests/Feature/InicioTest.php, tests/Browser/menu-radial.spec.js):
+      · id="chat", ids #message_input y #enviar_mensaje y el texto onclick="minimizarChat()".
+      · El menú radial (partials/menu-radial, id="circularMenu") NO se toca: mostrarChat() sigue alternando su clase `active`.
+
+    Parámetro `$chatCompleto`: ya no distingue variantes (antes la portada y los mapas temáticos tenían barras distintas).
+    Se acepta y se ignora para no romper las inclusiones existentes (`@include('partials.chat', ['chatCompleto' => true])`).
+
+    Los mensajes se crean por DOM en chat.js (textContent): aquí solo va el esqueleto. No hay bienvenida ni botones de
+    ejemplo: el panel abre vacío para no condicionar lo que el niño escriba.
 --}}
-@php($chatCompleto = $chatCompleto ?? false)
-<div id="chat">
-    <div class="chat_window">
-        <div class="top_menu">
-            <div class="buttons">
-                @if ($chatCompleto)
-                    <div style="cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0px;  margin-left: 10px;"
-                        class="button close" role="button" tabindex="0" aria-label="Cerrar chat" onclick="cerrarChat()">
-                        <i class="fa-solid fa-xmark"></i>
-                    </div>
-                    <div style="cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0px; "
-                        class="button minimize" role="button" tabindex="0" aria-label="Minimizar chat" onclick="minimizarChat()">
-                        <i class="fa-solid fa-minus"></i>
-                    </div>
-                @else
-                    <div class="button close" role="button" tabindex="0" aria-label="Cerrar chat" onclick="cerrarChat()"></div>
-                    <div class="button minimize"></div>
-                    <div class="button maximize"></div>
-                @endif
-            </div>
-            <div class="title">Chat</div>
+<section id="chat" class="pv-chat" role="dialog" aria-modal="false" aria-labelledby="pv-chat-titulo" hidden>
+    <header class="pv-chat__head">
+        <h2 id="pv-chat-titulo" class="pv-chat__title">Chat</h2>
+        <div class="pv-chat__tools">
+            <button type="button" class="pv-round pv-chat__min" aria-label="Minimizar chat" onclick="minimizarChat()">–</button>
+            <button type="button" class="pv-round" aria-label="Cerrar chat" onclick="cerrarChat()">
+                <svg class="pv-ico" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>
+            </button>
         </div>
-        <ul style="height: 80%; overflow-y: auto;" class="messages"></ul>
-        <div class="bottom_wrapper">
-            <div class="message_input_wrapper">
-                <input type="text" id="message_input" class="message_input" placeholder="Escribe un mensaje..." />
-            </div>
-            <div class="send_message" id="enviar_mensaje">
-                <i class="fa fa-paper-plane" aria-hidden="true"></i>
-            </div>
-        </div>
-    </div>
-</div>
+    </header>
+
+    <ul class="pv-chat__msgs" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Mensajes del chat"></ul>
+
+    <form class="pv-chat__form" id="pv-chat-form" action="#">
+        <input type="text" id="message_input" class="pv-chat__input" maxlength="300" autocomplete="off"
+               placeholder="Escribe un mensaje…" aria-label="Escribe un mensaje" enterkeyhint="send" />
+        <button type="button" id="enviar_mensaje" class="pv-btn pv-btn--primary pv-chat__send">Enviar</button>
+    </form>
+</section>

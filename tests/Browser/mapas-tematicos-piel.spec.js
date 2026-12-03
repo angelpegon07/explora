@@ -1,7 +1,6 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
 import { cerrarAvisoInicial } from './helpers/aviso.js';
-import { esperarFinTutorialAutomatico } from './helpers/tutorial.js';
 
 /**
  * Mapas temáticos con la piel Explora vivo (misma barra superior, aviso, panel «Categorías» y diálogo de accesibilidad
@@ -117,8 +116,6 @@ for (const [ruta, clave] of Object.entries(TARJETA_ACTUAL)) {
 
 test('selector de mapas: Escape lo cierra', async ({ page }) => {
     await page.goto('/etnias');
-    // El aviso automático de driver.js (3-5,5 s) también atiende Escape: se espera a que termine.
-    await esperarFinTutorialAutomatico(page, { aparecer: 4500, cerrar: 6000 });
     const modal = page.locator('#modalOpcionesAtlas');
     await page.evaluate(() => /** @type {any} */ (window).jQuery('#modalOpcionesAtlas').modal('show'));
     await expect(modal).toBeVisible();

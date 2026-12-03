@@ -105,7 +105,7 @@
 
     /**
      * Cierra el diálogo; aria-expanded se actualiza con el evento `close`.
-     * @param {boolean} [inmediato] true cierra sin animación. Lo usa iniciarSesion.js antes de abrir el modal de Bootstrap o
+     * @param {boolean} [inmediato] true cierra sin animación. Lo usa iniciarSesion.js antes de abrir el diálogo de sesión o
      *   la confirmación de SweetAlert: mientras dura la animación (~200 ms) el diálogo sigue en la capa superior y deja inerte
      *   el resto de la página, así que lo que se abre debajo no recibiría el foco ni lo que se escribe.
      */

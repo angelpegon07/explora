@@ -423,6 +423,42 @@
 }
 .ev-piel .pv-dlg__footer .pv-btn { min-height: var(--ev-tap); padding: 8px 24px; font-size: 1.0625rem; }
 
+/* Diálogo de inicio de sesión (lo arma public/mapplic/js/iniciarSesion.js). Misma piel que `.pv-dlg` y que
+   `#dlg-login` del portal: más estrecho, campos como `.ev-input` y el error dentro del diálogo. */
+.ev-piel .pv-login { width: min(440px, calc(100vw - 32px)); }
+.ev-piel .pv-login__marca { position: relative; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 28px; gap: 4px; }
+.ev-piel .pv-login__marca .pv-round { position: absolute; top: 8px; right: 8px; }
+.ev-piel .pv-login__logo { width: min(200px, 72%); height: auto; display: block; }
+.ev-piel .pv-login > form { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.ev-piel .pv-login__campos { display: flex; flex-direction: column; gap: 16px; }
+.ev-piel .pv-login__field { display: flex; flex-direction: column; gap: 8px; }
+.ev-piel .pv-login__label { margin: 0; color: var(--ev-text); font-weight: var(--ev-fw-bold); font-size: var(--ev-fs-small); }
+.ev-piel .pv-login__input {
+  width: 100%;
+  min-height: var(--ev-tap);
+  margin: 0;
+  padding: 8px 16px;
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-md);
+  background: var(--ev-surface);
+  color: var(--ev-text);
+  font: var(--ev-fw-regular) 1rem/1.4 var(--ev-font-body);
+  box-shadow: none;
+}
+.ev-piel .pv-login__input::placeholder { color: var(--ev-text-muted); opacity: 1; }
+@media (hover: hover) {
+  .ev-piel .pv-login__input:hover:not(:disabled) { border-color: var(--ev-primary-text); }
+}
+.ev-piel .pv-login__input:disabled { background: var(--ev-surface-2); color: var(--ev-text-muted); }
+.ev-piel .pv-login__error {
+  margin: 0;
+  color: var(--ev-danger-text);
+  font-size: var(--ev-fs-caption);
+  font-weight: var(--ev-fw-medium);
+}
+.ev-piel .pv-login__error[hidden] { display: none; }
+.ev-piel .pv-login .pv-btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
+
 /* Filas */
 .ev-piel .pv-a11y { display: flex; flex-direction: column; gap: 4px; }
 .ev-piel .pv-a11y__row {
@@ -512,4 +548,167 @@
   .ev-piel .pv-dlg::backdrop { animation: none; }
   .ev-piel .pv-stepper__btn,
   .ev-piel .pv-check input::before { transition: none; }
+}
+
+/* ==========================================================================
+   9. Chat (partials/chat.blade.php + public/mapplic/js/chat.js)
+   Panel lateral derecho, NO modal: no hay fondo oscuro ni se bloquea nada, el mapa sigue usable. Fijo abajo a la derecha.
+   Abierto = clase `is-open` y sin `hidden`; cerrado = atributo `hidden` (no se oculta con `right: -40%`).
+   Reutiliza los botones .pv-btn y .pv-round de arriba; NO carga components.css. Todo con tokens --ev-* (claro/oscuro solos).
+   El panel NUNCA tapa el botón naranja del menú radial («+», abajo a la derecha: 64 px + 16 px de margen = 80 px): en todos
+   los anchos se sube `--pv-chat-abajo` = 96 px (la franja del radial) y se deja `--pv-chat-arriba` = 80 px libres arriba
+   (barra superior: logo y buscador). La altura se limita con max-height para no meterse bajo la barra.
+   z-index 150: bajo el menú radial (--ev-z-dock = 200) y bajo la barra superior (600); el radial abierto (310) se despliega
+   por encima del panel.
+   ========================================================================== */
+.ev-piel .pv-chat {
+  --pv-chat-abajo: 96px;            /* franja libre para el botón naranja (y su sombra) */
+  --pv-chat-arriba: 80px;           /* franja libre bajo la barra superior (48 px de píldoras + 8 px de margen + aire) */
+  position: fixed;
+  z-index: 150;
+  right: 12px;
+  bottom: var(--pv-chat-abajo);
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(400px, calc(100vw - 24px));
+  height: min(640px, calc(100vh - var(--pv-chat-abajo) - var(--pv-chat-arriba)));
+  max-height: calc(100vh - var(--pv-chat-abajo) - var(--pv-chat-arriba));
+  overflow: hidden;
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-xl);
+  background: var(--ev-surface);
+  color: var(--ev-text);
+  box-shadow: var(--ev-shadow-lg);
+  font-family: var(--ev-font-body);
+}
+@supports (height: 1dvh) {
+  .ev-piel .pv-chat {
+    height: min(640px, calc(100dvh - var(--pv-chat-abajo) - var(--pv-chat-arriba)));
+    max-height: calc(100dvh - var(--pv-chat-abajo) - var(--pv-chat-arriba));
+  }
+}
+.ev-piel .pv-chat[hidden] { display: none; }
+.ev-piel .pv-chat.is-open { animation: pv-chat-in var(--ev-dur-slow) var(--ev-spring) both; }
+.ev-piel .pv-chat :is(h2, p, ul) { margin: 0; padding: 0; }   /* anula los márgenes de Bootstrap */
+
+/* Cabecera: «Chat» en la fuente de títulos + minimizar y cerrar */
+.ev-piel .pv-chat__head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 12px 8px 24px;
+  border-bottom: 1px solid var(--ev-border);
+}
+.ev-piel .pv-chat__title { font: 600 var(--ev-fs-h3)/var(--ev-lh-heading) var(--ev-font-display); color: var(--ev-text); }
+.ev-piel .pv-chat__tools { display: flex; align-items: center; gap: 4px; }
+.ev-piel .pv-chat__min { font: 600 1.5rem/1 var(--ev-font-display); }
+
+/* Mensajes: lista que se desplaza sola; el usuario a la derecha, el asistente a la izquierda */
+.ev-piel .pv-chat__msgs {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+.ev-piel .pv-chat__msg { display: flex; max-width: 100%; list-style: none; }
+.ev-piel .pv-chat__msg--yo { justify-content: flex-end; }
+.ev-piel .pv-chat__msg--bot { justify-content: flex-start; }
+.ev-piel .pv-chat__bubble {
+  max-width: 88%;
+  padding: 10px 14px;
+  border-radius: var(--ev-radius-md);
+  font-size: var(--ev-fs-small);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ev-piel .pv-chat__msg--yo .pv-chat__bubble {
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  border-bottom-right-radius: 6px;
+}
+.ev-piel .pv-chat__msg--bot .pv-chat__bubble {
+  background: var(--ev-surface-2);
+  color: var(--ev-text);
+  border-bottom-left-radius: 6px;
+}
+.ev-piel .pv-chat__msg--espera .pv-chat__bubble { color: var(--ev-text-soft); font-style: italic; }
+.ev-piel .pv-chat__titulo { display: block; margin-bottom: 4px; font-family: var(--ev-font-display); font-weight: 600; font-size: 1rem; }
+.ev-piel .pv-chat__texto + .pv-chat__items { margin-top: 8px; }
+.ev-piel .pv-chat__items { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+.ev-piel .pv-chat__items > li { display: flex; flex-direction: column; gap: 2px; padding-top: 8px; border-top: 1px solid var(--ev-border); list-style: none; }
+.ev-piel .pv-chat__item-nombre { font-weight: var(--ev-fw-bold); color: var(--ev-text); }
+.ev-piel .pv-chat__item-detalle { color: var(--ev-text-soft); font-size: var(--ev-fs-caption); }
+
+/* Consultas de ejemplo (solo mientras no hay mensajes del usuario) */
+.ev-piel .pv-chat__ejemplos {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+.ev-piel .pv-chat__ejemplos[hidden] { display: none; }
+.ev-piel .pv-chat__ejemplo { min-height: var(--ev-tap); padding: 8px 14px; font-size: var(--ev-fs-small); line-height: 1.2; }
+.ev-piel .pv-chat__ejemplo:disabled,
+.ev-piel .pv-chat__send:disabled { opacity: 0.6; cursor: progress; transform: none; }
+
+/* Entrada + botón Enviar (campo como los de la piel: borde de 2 px, 16 px para que iOS no amplíe, 44 px de alto) */
+.ev-piel .pv-chat__form {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 16px 12px;
+  border-top: 1px solid var(--ev-border);
+  background: var(--ev-surface);
+}
+.ev-piel .pv-chat__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--ev-tap);
+  margin: 0;
+  padding: 8px 16px;
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-md);
+  background: var(--ev-surface);
+  color: var(--ev-text);
+  font: var(--ev-fw-regular) 16px/1.4 var(--ev-font-body);
+  box-shadow: none;
+}
+.ev-piel .pv-chat__input::placeholder { color: var(--ev-text-muted); opacity: 1; }
+@media (hover: hover) {
+  .ev-piel .pv-chat__input:hover { border-color: var(--ev-primary-text); }
+}
+.ev-piel .pv-chat__send { flex: none; min-height: var(--ev-tap); padding: 0 20px; font-size: 1rem; }
+
+/* Foco visible: el mismo anillo de tres capas que .pv-dlg (también la lista de mensajes, que se enfoca para desplazarla con teclado) */
+.ev-piel .pv-chat :is(button, input, .pv-chat__msgs):focus-visible {
+  outline: 3px solid transparent;   /* visible en modo de alto contraste */
+  outline-offset: 1px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge) !important;
+}
+
+/* Ventanas estrechas (≤ 640 px): ancho de la ventana con 12 px de margen. Mismas franjas libres (abajo 96 px, arriba 80 px):
+   el «+» sigue abajo a la derecha y no queda bajo el panel. */
+@media (max-width: 640px) {
+  .ev-piel .pv-chat {
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}
+
+@keyframes pv-chat-in { from { opacity: 0; transform: translateY(16px) scale(0.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel .pv-chat,
+  .ev-piel .pv-chat.is-open { animation: none; transition: none; }
 }

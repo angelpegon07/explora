@@ -44,6 +44,8 @@ servers:
 tags:
   - name: Departamentos
     description: Lectura pública de la ficha y del quiz de cada departamento.
+  - name: Chat
+    description: Chat de la portada (preguntas cortas sobre un departamento, respondidas con la ficha).
   - name: Juegos
     description: Ranking, guardado de resultados e historial de partidas.
   - name: Sesión
@@ -135,6 +137,92 @@ paths:
                     extension: 22.905 km²
                     extracto: El departamento del Cesar, ubicado en el noreste de Colombia, es una región que combina riqueza cultural, histórica y natural…
         '404': {$ref: '#/components/responses/NoEncontrado404'}
+        '429': {$ref: '#/components/responses/DemasiadasSolicitudes429'}
+        '500': {$ref: '#/components/responses/ErrorInterno500'}
+  /chat:
+    post:
+      operationId: consultarChat
+      tags: [Chat]
+      summary: Pregunta al chat de la portada
+      description: |
+        Responde a cualquier mensaje. La consulta se normaliza (minúsculas y sin tildes) y se interpreta con reglas. Si
+        `CHAT_OLLAMA` está activo y las reglas no hallan lugar, un Ollama local (`qwen3.5:4b` por defecto) clasifica
+        lugar y categoría (el texto sale de la ficha) o, si la frase no nombra ningún lugar de las fichas, contesta con
+        una frase corta a lo que escribió el niño (`ok: true`, `departamento`, `categoria` y `titulo` en null); si no
+        responde, se mantiene la frase de reglas (el contrato no cambia). El lugar puede ser el nombre del departamento, su capital (`list_departamentos.capital`) o el
+        nombre de un sitio, fiesta, personaje, etnia, animal o planta de la ficha (con tolerancia a un error de una
+        letra); el nombre del departamento gana sobre la capital y esta sobre un ítem. El tema sale de una palabra
+        clave («clima», «comida»…) o de una frase («qué hay», «dónde queda», «qué se come»). Un saludo puede ir delante
+        de la pregunta («hola qué hay en Valledupar»): el texto empieza por «¡Hola! ». El contenido sale del MISMO
+        origen que la ficha, siempre en TEXTO PLANO (sin HTML). `departamento` es el que el cliente recuerda de la
+        conversación y solo se usa si la consulta nueva no nombra ningún lugar y trae un tema. Orden: (1) conversación
+        (saludos, gracias, despedidas…) → `ok: true` con un texto corto y `departamento`, `categoria` y `titulo` en
+        null; (2) departamento o capital → la ficha del tema (la descripción si no hay tema; si se halló por la
+        capital, el texto abre con «Valledupar es la capital del Cesar.»); (3) ítem de la ficha → se cuenta ese ítem
+        (`titulo` es su nombre), o la ficha del tema de su departamento si el tema es otro; (4) solo tema →
+        `ok: true` con una pregunta de una línea; (5) cualquier otro mensaje → `ok: true` con una frase corta. Solo si
+        el departamento existe pero no tiene ficha responde 200 con `ok: false` y una frase corta. Con el intérprete
+        activo, lo cotidiano (ánimo, aburrimiento, chiste, gusto, «quién eres»…) lo redacta el modelo; lo que no es de
+        Explora o está fuera de lugar se corta en una frase, sin el dato. Nunca devuelve ejemplos de consultas. Esta ruta no usa sesión ni CSRF y no se guarda en caché.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PeticionChat'}
+            example: {consulta: capital de antioquia, departamento: null}
+      responses:
+        '200':
+          description: 'Respuesta con contenido (`ok: true`) o pidiendo más datos (`ok: false`).'
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - {$ref: '#/components/schemas/RespuestaChatExito'}
+                  - {$ref: '#/components/schemas/RespuestaChatAyuda'}
+              examples:
+                capital:
+                  summary: Consulta resuelta
+                  value:
+                    ok: true
+                    departamento: Antioquia
+                    categoria: capital
+                    titulo: Capital de Antioquia
+                    texto: Medellín, la segunda ciudad más grande de Colombia y la capital del departamento…
+                    lista: []
+                fiestas:
+                  summary: Categoría que es solo lista
+                  value:
+                    ok: true
+                    departamento: Cesar
+                    categoria: festividad
+                    titulo: Festividades de Cesar
+                    texto: null
+                    lista:
+                      - {nombre: Festival de la Leyenda Vallenata, detalle: 'Descripción y origen: el Festival de la Leyenda Vallenata…'}
+                conversacion:
+                  summary: Saludo o charla breve
+                  value:
+                    ok: true
+                    departamento: null
+                    categoria: null
+                    titulo: null
+                    texto: ¡Hola! Qué bueno verte por aquí.
+                    lista: []
+                pregunta:
+                  summary: Hay tema pero falta el departamento
+                  value:
+                    ok: true
+                    departamento: null
+                    categoria: capital
+                    titulo: null
+                    texto: ¿De qué departamento quieres saber la capital?
+                    lista: []
+                ayuda:
+                  summary: El departamento no tiene ficha
+                  value:
+                    ok: false
+                    mensaje: Todavía no tengo información de ese departamento.
+        '422': {$ref: '#/components/responses/ValidacionConCampos422'}
         '429': {$ref: '#/components/responses/DemasiadasSolicitudes429'}
         '500': {$ref: '#/components/responses/ErrorInterno500'}
   /ranking:
@@ -608,6 +696,50 @@ components:
         temperatura: {type: [string, 'null'], description: 'Rango de temperatura (`departamento_descripcion.temperatura`).'}
         extension: {type: [string, 'null'], description: 'Extensión (`departamento_descripcion.extension`).'}
         extracto: {type: string, maxLength: 281, description: 'Texto plano del inicio de `departamento_descripcion.contenido`; vacío si no hay texto.'}
+    PeticionChat:
+      type: object
+      required: [consulta]
+      properties:
+        consulta: {type: string, maxLength: 300, description: 'Pregunta en texto libre. Obligatoria (vacía o en blanco = 422).'}
+        departamento: {type: [string, 'null'], maxLength: 100, description: 'Departamento que el cliente recuerda de la conversación; solo se usa si `consulta` no nombra ninguno.'}
+        historial:
+          type: array
+          maxItems: 6
+          description: 'Turnos anteriores (niño y chat), para que una continuación corta se entienda. No incluye el mensaje nuevo.'
+          items:
+            type: object
+            required: [rol, texto]
+            properties:
+              rol: {type: string, enum: [yo, chat]}
+              texto: {type: string, maxLength: 200}
+    ElementoChat:
+      type: object
+      required: [nombre, detalle]
+      properties:
+        nombre: {type: string, description: 'Nombre del elemento (texto plano).'}
+        detalle: {type: string, maxLength: 281, description: 'Descripción corta en texto plano (unos 280 caracteres).'}
+    RespuestaChatExito:
+      type: object
+      required: [ok, departamento, categoria, titulo, texto, lista]
+      properties:
+        ok: {type: boolean, const: true}
+        departamento: {type: [string, 'null'], description: 'Nombre real del departamento (`list_departamentos.nombre`); null en las respuestas conversacionales.'}
+        categoria:
+          type: [string, 'null']
+          description: 'Categoría detectada; null en la conversación y en las respuestas conversacionales sin tema.'
+          enum: [capital, clima, cultura, demografia, descripcion, economia, etnografia, fauna, flora, festividad, gastronomia, geografia, hidrografia, historia, personajes, sitios, null]
+        titulo: {type: [string, 'null'], description: 'P. ej. `Capital de Antioquia`; null en las respuestas conversacionales.'}
+        texto: {type: [string, 'null'], description: 'Párrafo en texto plano (unos 1200 caracteres como máximo, cortado en límite de palabra); null si la categoría es solo lista.'}
+        lista:
+          type: array
+          maxItems: 8
+          items: {$ref: '#/components/schemas/ElementoChat'}
+    RespuestaChatAyuda:
+      type: object
+      required: [ok, mensaje]
+      properties:
+        ok: {type: boolean, const: false}
+        mensaje: {type: string, description: 'Frase corta en español, sin HTML.'}
     Preguntas:
       type: object
       required: [preguntas, departamento]

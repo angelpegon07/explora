@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ConsultaChatController;
 use App\Http\Controllers\Api\FichaDepartamentoController;
 use App\Http\Controllers\Api\HistorialController;
 use App\Http\Controllers\Api\PerfilAvatarController;
@@ -45,6 +46,12 @@ $rutas = function () {
         Route::get('{id}/resumen', ResumenDepartamentoController::class)
             ->where('id', '[0-9]{1,9}')->name('departamentos.resumen');
     });
+
+    /*
+    | Chat de la portada: sustituye a mapplic/php/chat.php (sin mysqli). Reglas en PHP y, si no hallan lugar, un Ollama local solo interpreta; lee
+    | lo mismo que la ficha. Sin caché ni CSRF: la respuesta es pequeña y depende del texto libre.
+    */
+    Route::middleware('throttle:api')->post('chat', ConsultaChatController::class)->name('chat.consulta');
 
     /*
     | Ranking de los juegos (Fase 5): público, solo lectura. Sustituye a juegos/php/consultar_ranking.php.

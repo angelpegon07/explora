@@ -1,7 +1,7 @@
 {{--
     Menú radial «girasol» de Explora vivo (sustituye a partials/menu-circular, retirado).
 
-    Contenedor: conserva id="circularMenu" porque public/mapplic/js/chat.js (legado, intocable) hace
+    Contenedor: conserva id="circularMenu" porque public/mapplic/js/chat.js (intocable desde aquí: el menú no lo modifica) hace
     `document.getElementById('circularMenu').classList.toggle('active')` al abrir el chat; la clase `active` no
     tiene ningún efecto en public/css/ev/radial.css (el estado abierto es `.is-open`), así que solo evita un error.
 

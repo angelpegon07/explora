@@ -3,7 +3,8 @@
 Nueva base de código de **Explora Colombia y aprende** (sitio educativo sobre geografía, cultura e historia de
 Colombia). Reemplazó **de forma incremental** los 12 scripts PHP planos del sitio original. Desde la **Fase 15** los 7
 sustituidos por la API se eliminaron (siguen en la etiqueta git `pre-retiro-legado`; ver «Retiro del PHP legado»); solo quedan
-`public/mapplic/php/chat.php` y `chat copy.php` (el chat con IA queda fuera de este repositorio).
+`public/mapplic/php/chat.php` y `chat copy.php` (el corrector con IA queda fuera de este repositorio).
+Nota: desde 2026-12-03 la ventana del chat de la portada ya no llama a ese PHP; usa `POST /api/v1/chat` (reglas + Eloquent; un Ollama local puede ayudar a interpretar la frase, nunca redacta la respuesta).
 
 > Contexto, auditorías, decisiones y registro de cambios: [`DOCUMENTACION_MEJORAMIENTO/`](DOCUMENTACION_MEJORAMIENTO/)
 > (empezar por `REGISTRO_CAMBIOS.md` e `IMPLEMENTACION_MEJORAS.md`).
@@ -23,7 +24,7 @@ sustituidos por la API se eliminaron (siguen en la etiqueta git `pre-retiro-lega
 | 3 | API de lectura: ficha de departamento y quiz | ✔ (conectada al frontend en la Fase 7) |
 | 4 | Autenticación por sesión y avatar | ✔ (conectada al frontend en la Fase 7) |
 | 5 | Juegos: resultados, ranking, historial | ✔ (conectada al frontend en la Fase 7) |
-| 6 | Chat con IA y corrector | aplazada (trabajo aparte enfocado en IA) |
+| 6 | Chat con IA y corrector | chat: Ollama local solo para interpretar (2026-12-03); corrector aplazado (trabajo aparte enfocado en IA) |
 | 7 | Conmutación segura del frontend (sesión, fichas, quiz, perfil, juegos), bloqueo de los PHP sustituidos y pruebas en navegador | ✔ |
 | 7B | Modernizar el frontend (Vite, unificar librerías, Mapplic, optimizar medios) | parcial |
 | 9 | Cimientos Blade: `public/` es el único documento raíz y contiene todo el sitio (HTML intacto, solo movido) | ✔ |

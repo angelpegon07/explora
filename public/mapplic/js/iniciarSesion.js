@@ -150,8 +150,24 @@ function cargar_sesion_dialogo_portada() {
 }
 
 /**
- * Abre el modal de inicio de sesión (accesible: role="dialog", aria-modal y
- * título enlazado; Enter en los campos envía el formulario).
+ * Muestra u oculta el aviso del diálogo de inicio de sesión (`#login-resumen`).
+ * @param {string} [texto] Vacío lo oculta.
+ * @returns {void}
+ */
+function mensajeLogin(texto) {
+    var resumen = document.getElementById('login-resumen');
+    if (!resumen) {
+        return;
+    }
+    resumen.textContent = texto || '';
+    resumen.hidden = !texto;
+}
+
+/**
+ * Abre el diálogo de inicio de sesión con la piel de Explora vivo (`dialog.pv-dlg`), la misma
+ * pieza que el de accesibilidad de la portada y que `#dlg-login` del portal. Conserva los ids
+ * del contrato: `#modalLogin`, `#formLogin`, `#usuario`, `#contrasena`, `#btnEnviarLogin`.
+ * Enter en los campos envía el formulario. El error se muestra dentro del diálogo, no en SweetAlert.
  * @param {number} [tipo] Se conserva solo por compatibilidad con los onclick
  *   existentes; el tipo de página se deduce del DOM y NO se guarda en localStorage.
  * @returns {void}
@@ -159,56 +175,127 @@ function cargar_sesion_dialogo_portada() {
 function mostrarModalIniciarSesion(tipo) {
     if (window.ExploraAccesibilidad) {
         // Portada: el diálogo de accesibilidad se cierra AL INSTANTE (sin animación): si siguiera en la capa superior durante
-        // su animación, el modal de Bootstrap quedaría inerte y no recibiría el foco ni lo que se escribe.
+        // su animación, este diálogo quedaría inerte y no recibiría el foco ni lo que se escribe.
         window.ExploraAccesibilidad.cerrar(true);
     } else if (esPaginaRaiz()) {
-        // El menú de accesibilidad se cierra mientras el modal está abierto.
+        // El menú de accesibilidad se cierra mientras el diálogo está abierto.
         toggleMenuAccesibilidadSeguro();
     }
 
-    $('#modalLogin').remove();
+    cierreLoginHecho = false;
+    var previo = document.getElementById('modalLogin');
+    if (previo) {
+        previo.remove();
+    }
 
-    // Crear modal Bootstrap dinámicamente (el logo se resuelve respecto a la raíz del sitio).
-    var logo = window.ExploraApi.escaparHtml(window.ExploraApi.raiz('img/logo.png'));
-    var modalHTML = '<div class="modal fade" id="modalLogin" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tituloModalLogin">' +
-        '<div class="modal-dialog modal-dialog-centered">' +
-            '<div class="modal-content">' +
-            '<div class="modal-body">' +
-                '<div style="text-align: center;">' +
-                    '<img src="' + logo + '" alt="logo" style="width: 200px; height: auto;">' +
-                    '<h3 id="tituloModalLogin" style="font-weight: bold; margin-top: 10px;">Iniciar Sesión</h3>' +
-                '</div>' +
-                '<br>' +
-                '<form id="formLogin">' +
-                    '<div class="mb-3">' +
-                        '<label style="font-weight: bold;" for="usuario" class="form-label">Usuario</label>' +
-                        '<input type="text" class="form-control" id="usuario" required placeholder="Usuario" autocomplete="username">' +
-                    '</div>' +
-                    '<div class="mb-3">' +
-                        '<label style="font-weight: bold;" for="contrasena" class="form-label">Contraseña</label>' +
-                        '<input type="password" class="form-control" id="contrasena" required placeholder="Contraseña" autocomplete="current-password">' +
-                    '</div>' +
-                    '<div style="display: flex; justify-content: center; gap: 10px;">' +
-                        '<button style="width: 45%;" type="submit" id="btnEnviarLogin" class="btn btn-primary">Iniciar sesión <i class="fa fa-sign-in-alt" aria-hidden="true"></i></button>' +
-                        '<button style="width: 45%;" type="button" onclick="cerrarModalIniciarSesion()" class="btn btn-danger">Cerrar <i class="fa fa-times" aria-hidden="true"></i></button>' +
-                    '</div>' +
-                '</form>' +
-            '</div>' +
-            '</div>' +
-        '</div>' +
-    '</div>';
+    var dialogo = document.createElement('dialog');
+    dialogo.id = 'modalLogin';
+    dialogo.className = 'pv-dlg pv-login';
+    dialogo.setAttribute('aria-labelledby', 'tituloModalLogin');
 
-    $('body').append(modalHTML);
+    var form = document.createElement('form');
+    form.id = 'formLogin';
+    form.noValidate = true;
 
-    // Enter en cualquier campo dispara el envío nativo del formulario.
-    $('#formLogin').on('submit', function (evento) {
+    var header = document.createElement('div');
+    header.className = 'pv-dlg__header pv-login__marca';
+    var logo = document.createElement('img');
+    logo.className = 'pv-login__logo';
+    logo.src = window.ExploraApi.raiz('img/logo.png');
+    logo.alt = 'Explora, tu conocimiento';
+    logo.width = 200;
+    var titulo = document.createElement('h2');
+    titulo.className = 'pv-dlg__title';
+    titulo.id = 'tituloModalLogin';
+    titulo.textContent = 'Iniciar sesión';
+    var cerrar = document.createElement('button');
+    cerrar.type = 'button';
+    cerrar.className = 'pv-round';
+    cerrar.setAttribute('aria-label', 'Cerrar');
+    cerrar.innerHTML = '<svg class="pv-ico" aria-hidden="true" focusable="false"><use href="#i-close"/></svg>';
+    cerrar.addEventListener('click', function () { cerrarModalIniciarSesion(); });
+    header.appendChild(logo);
+    header.appendChild(titulo);
+    header.appendChild(cerrar);
+
+    var cuerpo = document.createElement('div');
+    cuerpo.className = 'pv-dlg__body pv-login__campos';
+    var resumen = document.createElement('p');
+    resumen.className = 'pv-login__error';
+    resumen.id = 'login-resumen';
+    resumen.setAttribute('role', 'alert');
+    resumen.hidden = true;
+
+    /** Campo de texto de la piel: etiqueta + input, con los ids que ya usan las pruebas. */
+    function campo(id, etiqueta, tipo, autocomplete) {
+        var wrap = document.createElement('div');
+        wrap.className = 'pv-login__field';
+        var label = document.createElement('label');
+        label.className = 'pv-login__label';
+        label.htmlFor = id;
+        label.textContent = etiqueta;
+        var input = document.createElement('input');
+        input.className = 'pv-login__input';
+        input.id = id;
+        input.name = id;
+        input.type = tipo;
+        input.required = true;
+        input.autocomplete = autocomplete;
+        if (tipo === 'text') {
+            input.autocapitalize = 'none';
+            input.spellcheck = false;
+            input.autofocus = true;
+        }
+        wrap.appendChild(label);
+        wrap.appendChild(input);
+        return wrap;
+    }
+
+    cuerpo.appendChild(resumen);
+    cuerpo.appendChild(campo('usuario', 'Usuario', 'text', 'username'));
+    cuerpo.appendChild(campo('contrasena', 'Contraseña', 'password', 'current-password'));
+
+    var footer = document.createElement('div');
+    footer.className = 'pv-dlg__footer';
+    var cancelar = document.createElement('button');
+    cancelar.type = 'button';
+    cancelar.className = 'pv-btn pv-btn--ghost';
+    cancelar.textContent = 'Cancelar';
+    cancelar.addEventListener('click', function () { cerrarModalIniciarSesion(); });
+    var enviar = document.createElement('button');
+    enviar.type = 'submit';
+    enviar.id = 'btnEnviarLogin';
+    enviar.className = 'pv-btn pv-btn--primary';
+    enviar.textContent = 'Iniciar sesión';
+    footer.appendChild(cancelar);
+    footer.appendChild(enviar);
+
+    form.appendChild(header);
+    form.appendChild(cuerpo);
+    form.appendChild(footer);
+    form.addEventListener('submit', function (evento) {
         evento.preventDefault();
         iniciarSesion();
     });
+    dialogo.appendChild(form);
 
-    // Mostrar modal con Bootstrap
-    var modal = new bootstrap.Modal(document.getElementById('modalLogin'));
-    modal.show();
+    // El diálogo nace después de que ui.js enlaza `dialog.ev-dialog`, así que Escape y el clic en el velo se atan aquí.
+    dialogo.addEventListener('cancel', function (evento) {
+        evento.preventDefault();
+        cerrarModalIniciarSesion();
+    });
+    dialogo.addEventListener('click', function (evento) {
+        if (evento.target === dialogo) {
+            cerrarModalIniciarSesion();
+        }
+    });
+
+    document.body.appendChild(dialogo);
+    if (window.EV) {
+        window.EV.openDialog(dialogo);
+    } else {
+        dialogo.showModal();
+    }
 }
 
 /**
@@ -240,25 +327,48 @@ function seleccionar_avatar(id) {
     avatar_seleccionado = id;
 }
 
+/** Evita abrir y cerrar el menú de accesibilidad dos veces si el cierre se dispara otra vez durante la animación. */
+var cierreLoginHecho = false;
+
 /**
- * Cierra y elimina el modal de inicio de sesión; en páginas raíz vuelve a
- * alternar el menú de accesibilidad que se cerró al abrirlo.
+ * Quita el diálogo de inicio de sesión y, en páginas raíz, vuelve a abrir el menú
+ * de accesibilidad que se cerró al abrirlo.
  * @returns {void}
  */
-function cerrarModalIniciarSesion() {
-    var elemento = document.getElementById('modalLogin');
-    if (elemento && window.bootstrap && bootstrap.Modal && bootstrap.Modal.getInstance) {
-        var instancia = bootstrap.Modal.getInstance(elemento);
-        if (instancia) {
-            instancia.hide();
-        }
+function finalizarCierreLogin() {
+    if (cierreLoginHecho) {
+        return;
     }
-    $('#modalLogin').remove();
+    cierreLoginHecho = true;
+    var elemento = document.getElementById('modalLogin');
+    if (elemento) {
+        if (elemento.open && typeof elemento.close === 'function') {
+            elemento.close();
+        }
+        elemento.remove();
+    }
     $('.modal-backdrop').remove();
     $('body').removeClass('modal-open').css({ overflow: '', 'padding-right': '' });
     if (esPaginaRaiz()) {
         toggleMenuAccesibilidadSeguro();
     }
+}
+
+/**
+ * Cierra el diálogo de inicio de sesión (con la animación de la piel, si `EV` está).
+ * @returns {void}
+ */
+function cerrarModalIniciarSesion() {
+    var elemento = document.getElementById('modalLogin');
+    if (!elemento) {
+        return;
+    }
+    if (elemento.open && window.EV && !elemento.classList.contains('is-closing')) {
+        elemento.addEventListener('close', finalizarCierreLogin, { once: true });
+        window.EV.closeDialog(elemento);
+        return;
+    }
+    finalizarCierreLogin();
 }
 
 /**
@@ -268,17 +378,16 @@ function cerrarModalIniciarSesion() {
  * @returns {void}
  */
 function iniciarSesion() {
-    var usuario = $('#usuario').val();
-    var contrasena = $('#contrasena').val();
+    var campoUsuario = document.getElementById('usuario');
+    var campoClave = document.getElementById('contrasena');
+    var usuario = campoUsuario ? campoUsuario.value.trim() : '';
+    var contrasena = campoClave ? campoClave.value : '';
+
+    mensajeLogin('');
 
     if (usuario === '' || contrasena === '') {
-        Swal.fire({
-            icon: 'error',
-            title: 'Oops...',
-            text: 'Por favor, ingrese su usuario y contraseña.',
-            timer: 1500,
-            showConfirmButton: false
-        });
+        mensajeLogin('Por favor, ingrese su usuario y contraseña.');
+        (usuario === '' ? campoUsuario : campoClave).focus();
         return;
     }
 
@@ -289,30 +398,15 @@ function iniciarSesion() {
         .done(function (respuesta) {
             ExploraApi.guardarSesionLocal(respuesta.usuario_objeto);
             sesionConfirmada = true;
-
-            Swal.fire({
-                icon: 'success',
-                title: '¡Éxito!',
-                text: 'Inicio de sesión exitoso.',
-                timer: 1500,
-                showConfirmButton: false
-            });
-
             refrescarInterfazSesion();
-
-            setTimeout(function () {
-                cerrarModalIniciarSesion();
-            }, 1500);
+            cerrarModalIniciarSesion();
         })
         .fail(function (xhr) {
-            Swal.fire({
-                icon: 'error',
-                title: 'Oops...',
-                text: ExploraApi.mensajeError(xhr, 'Error al iniciar sesión, por favor intente nuevamente.'),
-                timer: 1500,
-                showConfirmButton: false
-            });
+            mensajeLogin(ExploraApi.mensajeError(xhr, 'Error al iniciar sesión, por favor intente nuevamente.'));
             $boton.prop('disabled', false);
+            if (campoClave) {
+                campoClave.focus();
+            }
         });
 }
 

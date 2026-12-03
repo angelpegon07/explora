@@ -1,5 +1,10 @@
 # TRABAJO PENDIENTE: IA (chat y corrector)
 
+> **Actualización 2026-12-03:** el intérprete local del chat quedó implementado (`App\Support\IntencionOllama`, `config/chat.php`):
+> un Ollama en local solo clasifica lugar y categoría cuando las reglas no hallan lugar; la respuesta sale siempre de la ficha.
+> El corrector sigue fuera de este repositorio. No se retira `public/mapplic/php/chat.php` (ni `chat copy.php`);
+> lo que sigue describe el legado y el trabajo aplazado.
+
 Estado: **aplazado** por decisión del responsable (2026-11-18) para un trabajo posterior enfocado solo en IA. Este documento
 reúne lo que ya se sabe para no repetir el análisis. Nada de esto se ha implementado en este repositorio.
 
