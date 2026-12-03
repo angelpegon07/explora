@@ -53,6 +53,9 @@
    opciones del quiz (que se declara con más especificidad que un :focus-visible simple).
    ========================================================================== */
 .ev-piel #modal_sitios .cerrar_modal:focus-visible,
+.ev-piel #modal_sitios .ev-ficha-ampliar:focus-visible,
+.ev-piel #modal_sitios .ev-ficha-flecha:focus-visible,
+.ev-piel #modal_sitios .ev-ficha-test:focus-visible,
 .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a:focus-visible,
 .ev-piel #modal_sitios .nav-link:focus-visible,
 .ev-piel #contenedorTest a[aria-label="Cerrar"]:focus-visible,
@@ -85,25 +88,92 @@
    1. Ficha #modal_sitios (la rellena verMas.js; las pestañas las conmuta mapa-comun.js)
    ========================================================================== */
 
-/* --- 1.1 Superficie ---------------------------------------------------------
-   utilidad.css fija `.modal-xl{max-width:85% !important}` y `.modal{overflow:hidden !important}`
-   (se respeta el segundo). El ancho pasa a min(1100px, 100vw - 48px). La separación
-   vertical baja de 1.75rem a 12px: la ficha mide ~80vh + cabeceras y en pantallas
-   bajas el `overflow:hidden` del modal recortaba su pie. */
-.ev-piel #modal_sitios { font-family: var(--ev-font-body); }
-.ev-piel #modal_sitios .modal-dialog {
-  max-width: min(1100px, calc(100vw - 48px)) !important;   /* !important: vence al `.modal-xl{max-width:85% !important}` de utilidad.css */
-  /* La ficha ocupa SIEMPRE el alto de la ventana menos 12 px por arriba y por abajo: lo que no cabe
-     se desplaza dentro del menú y del panel de contenido (§1.1b), nunca la página ni se recorta.
-     `100vh` de respaldo para navegadores sin `dvh` (en móvil `dvh` excluye la barra del navegador). */
-  height: calc(100vh - 24px);
-  height: calc(100dvh - 24px);
-  min-height: 0;                          /* Bootstrap: `.modal-dialog-centered{min-height:calc(100% - 1rem)}` */
-  margin-top: 12px;
-  margin-bottom: 12px;
+/* --- 1.1 Superficie, posición y modos (normal / ampliado) --------------------------------
+   MODO NORMAL = panel lateral IZQUIERDO NO modal (ocupa el sitio del panel «Categorías», que se oculta mientras la
+   ficha está abierta: ver más abajo). `.modal#modal_sitios` es una capa fija a pantalla
+   completa que Bootstrap muestra con `display:block`; aquí NO captura eventos (`pointer-events:none`) y solo
+   el diálogo los recibe, de modo que arrastre, rueda, zoom y pines de Mapplic siguen funcionando por fuera del
+   panel. La ficha se abre sin velo ni trampa de foco (`data-backdrop="false" data-focus="false"` en el parcial y
+   `modal({backdrop:false, focus:false})` en verMas.js), así que un clic en el mapa no la cierra.
+   Geometría: izquierda 16 px, `top` = 16 px + `--pv-brand-h` (60 px; la píldora de la marca termina en y=68) y `bottom:16px`. El botón «+» del menú
+   radial (FAB de 64 px, abajo a la DERECHA) queda libre y no se mueve. En móvil (< 640 px) el panel ocupa casi todo el
+   ancho y conserva una reserva inferior de 92 px para que no tape el «+».
+   utilidad.css fija `.modal-xl{max-width:85% !important}` y `.modal{overflow:hidden !important}` (este último
+   se respeta); de ahí el `max-width:none !important` del diálogo. */
+.ev-piel #modal_sitios {
+  font-family: var(--ev-font-body);
+  pointer-events: none;                   /* el mapa de debajo sigue recibiendo clics, arrastre y rueda */
 }
+.ev-piel #modal_sitios .modal-dialog {
+  position: fixed;
+  top: calc(8px + var(--pv-brand-h, 48px) + 8px);   /* bajo la píldora de la marca (= top del panel «Categorías») */
+  left: 16px;
+  right: auto;
+  bottom: 16px;
+  width: min(420px, calc(100vw - 32px));
+  max-width: none !important;             /* !important: vence al `.modal-xl{max-width:85% !important}` de utilidad.css */
+  height: auto;                           /* el alto lo dan top/bottom (la altura del viewport menos las reservas) */
+  min-height: 0;                          /* Bootstrap: `.modal-dialog-centered{min-height:calc(100% - 1rem)}` */
+  margin: 0;                              /* Bootstrap: `1.75rem auto` desde 576 px */
+  align-items: stretch;                   /* `.modal-dialog-centered` centra: el contenido debe ocupar todo el alto */
+  pointer-events: auto;                   /* Bootstrap lo pone en none en .modal-dialog: aquí SÍ recibe eventos */
+}
+@media (max-width: 639.98px) {
+  /* Móvil: casi todo el ancho (8 px de margen) y reserva inferior para no tapar el botón «+» (abajo a la derecha). */
+  .ev-piel #modal_sitios .modal-dialog {
+    left: 8px;
+    bottom: 92px;
+    width: calc(100vw - 16px);
+  }
+}
+
+/* MODO AMPLIADO (`ev-ficha--ampliada`, lo conmuta #ev_ficha_ampliar): casi pantalla completa y SÍ bloquea el mapa.
+   El propio `.modal` recupera los eventos y pinta el velo oscuro (fondo, sin pseudo-elementos); un clic en el
+   velo (solo `.modal`, no su diálogo) reduce la ficha a panel (lo gestiona verMas.js). El velo es un tono fijo
+   oscuro, igual en claro y oscuro: su función es atenuar el mapa. */
+.ev-piel #modal_sitios.ev-ficha--ampliada {
+  pointer-events: auto;
+  background-color: rgba(10, 18, 36, 0.58);
+}
+.ev-piel #modal_sitios.ev-ficha--ampliada .modal-dialog {
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  right: 0;
+  margin: 0 auto;                         /* con left/right:0 y ancho fijo, `auto` centra el diálogo */
+  width: min(1100px, calc(100vw - 48px));
+}
+@media (max-width: 639.98px) {
+  .ev-piel #modal_sitios.ev-ficha--ampliada .modal-dialog {
+    top: 8px;
+    bottom: 8px;
+    width: calc(100vw - 16px);
+  }
+}
+
+/* PANEL «CATEGORÍAS»: la ficha (modo normal) ocupa su sitio, a la izquierda, así que se oculta mientras esté abierta y
+   reaparece al cerrarla (`ev-ficha-abierta` la pone verMas.js). Solo opacity/visibility (con visibility el panel
+   deja de recibir foco y clics); en modo ampliado no hace falta: lo cubre el velo y «queda igual». */
+.ev-piel .mapplic-sidebar { transition: opacity var(--ev-dur-base) var(--ev-ease-out), visibility 0s linear 0s; }
+body.ev-ficha-abierta:not(.ev-ficha-ampliada) .mapplic-sidebar {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--ev-dur-base) var(--ev-ease-out), visibility 0s linear var(--ev-dur-base);
+}
+
+/* MENÚ RADIAL: el botón «+» (z-index 200 cerrado / 310 abierto) quedaría BAJO el modal de Bootstrap (1050). Con la
+   ficha abierta en modo normal sube por encima (1060): ahora el panel está a la izquierda y los ítems abiertos
+   (hasta ~440 px a la izquierda del borde derecho) pueden solaparlo en pantallas estrechas; así el menú se ve y se
+   usa siempre por encima del panel. La clase `ev-ficha-abierta` la pone verMas.js; se usa en vez de `body.modal-open`
+   para no subirlo también sobre otros modales con velo (atlas, etc.). En modo AMPLIADO vuelve a sus valores
+   normales y el velo lo cubre: ahí el mapa y el menú quedan bloqueados a propósito. */
+body.ev-ficha-abierta .ev-radial { z-index: 1060; }
+body.ev-ficha-abierta.ev-ficha-ampliada .ev-radial { z-index: var(--ev-z-dock); }
+body.ev-ficha-abierta.ev-ficha-ampliada .ev-radial.is-open { z-index: calc(var(--ev-z-sheet) + 10); }
+
 .ev-piel #modal_sitios .modal-content {
-  overflow: hidden;                       /* recorta las esquinas del menú lateral con el radio xl */
+  overflow: hidden;                       /* recorta las esquinas con el radio xl */
   border: 1px solid var(--ev-border);
   border-radius: var(--ev-radius-xl);
   background-color: var(--ev-surface);
@@ -118,14 +188,18 @@
   opacity: 1;
 }
 
-/* --- 1.1b Cadena de alturas: el panel de contenido y el menú desplazan por dentro --------------
+/* --- 1.1b Cadena de alturas: el panel de contenido desplaza por dentro --------------------------
    Todos los ancestros desde .modal-content hasta .card-body pasan a flex en columna con `min-height:0`
    (sin él un hijo flex no puede encogerse por debajo de su contenido y el scroll nunca aparece). Solo se
    declara `display` en los contenedores de la ficha (nunca en `.modal`, que gobierna Bootstrap) y en
-   `.bhoechie-tab-content.active` (los inactivos conservan el `display:none` de style.css). */
+   `.bhoechie-tab-content.active`. Los inactivos se ocultan AQUÍ de forma explícita (regla siguiente): no se
+   confía en el `display:none` de style.css, cuya especificidad es baja y que no es la fuente de verdad de la
+   piel. Orden vertical:
+   cabecera (fija) · barra de secciones (fija) · contenido (único scroll) · pie (fijo). */
 .ev-piel #modal_sitios .modal-content {
   display: flex;
   flex-direction: column;
+  width: 100%;
   height: 100%;
 }
 .ev-piel #modal_sitios .modal-body,
@@ -136,27 +210,24 @@
   flex: 1 1 auto;
   min-height: 0;
 }
-.ev-piel #modal_sitios .modal-body > .container > .row { flex-wrap: nowrap; }
+.ev-piel #modal_sitios .modal-body > .container { padding: 0; }                 /* Bootstrap: 15 px laterales */
+.ev-piel #modal_sitios .modal-body > .container > .row { flex-wrap: nowrap; margin: 0; }   /* Bootstrap: -15 px */
 .ev-piel #modal_sitios .bhoechie-tab-container {
-  flex: 1 1 auto;
-  flex-wrap: nowrap;
-  min-height: 0;
-}
-.ev-piel #modal_sitios .bhoechie-tab-menu {
   display: flex;
   flex-direction: column;
-  min-height: 0;
-}
-.ev-piel #modal_sitios .bhoechie-tab-menu .list-group {
   flex: 1 1 auto;
+  flex-wrap: nowrap;
+  width: 100%;
   min-height: 0;
 }
 .ev-piel #modal_sitios .bhoechie-tab {
   display: flex;
   flex-direction: column;
+  flex: 1 1 auto;
   min-height: 0;
 }
-.ev-piel #modal_sitios .bhoechie-tab > #nombreDepartamento { flex: none; }
+/* Solo la sección activa se ve: `.bhoechie-tab-content` con id en el selector vence a cualquier `display` ajeno. */
+.ev-piel #modal_sitios .bhoechie-tab > .bhoechie-tab-content:not(.active) { display: none; }
 .ev-piel #modal_sitios .bhoechie-tab > .bhoechie-tab-content.active {
   display: flex;
   flex-direction: column;
@@ -180,10 +251,34 @@
   overflow-y: auto;
 }
 
-/* --- 1.2 Cerrar: círculo de 44 px (como #modalOpcionesAtlas en piel-mapplic.css §7) ---
-   style.css (.cerrar_modal) lo pinta rojo, de 50 px y sobresaliendo de la esquina, todo con
-   !important. Aquí queda DENTRO de la tarjeta (el modal recorta lo que sobresale). */
+/* --- 1.2 Cabecera (mockup .pvf-head): nombre del departamento + ampliar + cerrar -----------
+   El nombre (`h3#nombreDepartamento`, con el id que rellena verMas.js) ocupa el espacio sobrante y puede ocupar
+   dos líneas en nombres largos; los botones son círculos de 44 px. style.css pinta `.cerrar_modal` rojo, de 50 px
+   y sobresaliendo de la esquina, todo con !important: aquí pasa a ser un elemento más de la cabecera (static) con
+   el mismo círculo neutro que el botón ampliar. */
+.ev-piel #modal_sitios .ev-ficha-cab {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-3);
+  padding: var(--ev-space-4) var(--ev-space-3) var(--ev-space-2) var(--ev-space-5);
+}
+.ev-piel #modal_sitios .ev-ficha-cab__titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ev-piel #modal_sitios .ev-ficha-cab__titulo:focus { outline: none; }   /* foco programático al abrir: sin anillo en el título */
+.ev-piel #modal_sitios .ev-ficha-cab__botones {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+}
+/* Círculos de la cabecera (cerrar y ampliar). Se comparte con el lightbox (`.containerImagenContenido`). */
 .ev-piel #modal_sitios .cerrar_modal,
+.ev-piel #modal_sitios .ev-ficha-ampliar,
 .ev-piel .containerImagenContenido .cerrar_modal {
   width: var(--ev-tap);
   height: var(--ev-tap);
@@ -199,9 +294,19 @@
   cursor: pointer;
   transition: transform var(--ev-dur-base) var(--ev-spring);
 }
+.ev-piel #modal_sitios .ev-ficha-ampliar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  padding: 0;
+  font-size: 1.0625rem;
+}
 .ev-piel #modal_sitios .cerrar_modal {
-  right: 12px;                            /* style.css: -9px / -12px (sobresalía) */
-  top: 12px;
+  position: static;                       /* style.css: absolute con right/top negativos (sobresalía de la esquina) */
+  flex: none;
+  float: none;
+  margin: 0;
 }
 /* El lightbox lleva `right`/`top` en línea (1 % / 4 %): se respetan. */
 @media (hover: hover) {
@@ -211,47 +316,135 @@
     background-color: var(--ev-danger-soft) !important;   /* !important: vence al :hover con !important de style.css */
     transform: scale(1.08);
   }
+  .ev-piel #modal_sitios .ev-ficha-ampliar:hover {
+    border-color: var(--ev-primary-text);
+    background-color: var(--ev-primary-soft) !important;
+    transform: scale(1.08);
+  }
 }
 .ev-piel #modal_sitios .cerrar_modal:active,
+.ev-piel #modal_sitios .ev-ficha-ampliar:active,
 .ev-piel .containerImagenContenido .cerrar_modal:active { transform: scale(0.95); }
 
-/* --- 1.3 Menú de pestañas: lista vertical de píldoras tipo .ev-tab (16 entradas) ---
-   Cada <a> lleva `padding: .15rem 1.25rem` en línea (se respeta: da 20 px laterales) y
-   mapplic.css le impone `height:6.2vh !important` (quedaba apretado o enorme según la
-   pantalla). La lista tiene scroll propio para que las 16 entradas quepan siempre. */
+/* --- 1.3 Barra horizontal de secciones (15 pestañas en UNA fila) ------------------------------
+   `.bhoechie-tab-menu` = [flecha ‹] [lista con scroll] [flecha ›]. La lista (`div.list-group`, role=tablist) hace
+   scroll horizontal sin barra visible, con `scroll-snap`, y mapa-comun.js mantiene las clases `ev-mas-izq` /
+   `ev-mas-der` del contenedor (hay más pestañas a ese lado) que activan los degradados de los bordes, deshabilita
+   las flechas en los extremos y centra la pestaña activa. Cada píldora (`a.list-group-item`) es de UNA línea con
+   icono + texto, sin recortes (`white-space:nowrap`, `flex:none`) y de ≥ 44 px de alto.
+   !important solo donde hay que vencer a mapplic.css (`.list-group-item{height:6.2vh !important; display:flex
+   !important; align-items:center !important}`; el `display:flex` ya nos sirve). */
 .ev-piel #modal_sitios .bhoechie-tab-menu {
-  padding: var(--ev-space-5) var(--ev-space-3) var(--ev-space-3) var(--ev-space-4);
-  border-right: 1px solid var(--ev-border);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-1);
+  width: 100%;
+  max-width: 100%;
+  padding: var(--ev-space-1) var(--ev-space-3);
+  border-bottom: 1px solid var(--ev-border);
   background-color: var(--ev-surface-2);
 }
 .ev-piel #modal_sitios .bhoechie-tab-menu .list-group {
-  padding: 8px;                           /* aire para que el anillo de foco (6 px) no lo recorte el scroll */
-  margin: -8px;
-  overflow-y: auto;
-  scrollbar-width: thin;
+  flex: 1 1 auto;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: var(--ev-space-2);
+  min-width: 0;                           /* sin esto la lista crece con sus 15 píldoras en vez de desplazarse */
+  margin: 0;
+  padding: 8px var(--ev-space-1);         /* aire vertical: overflow-x:auto recortaría el anillo de foco (6 px) */
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;      /* inercia en iOS antiguo */
+  touch-action: pan-x;                    /* el dedo desplaza la barra en horizontal sin arrastrar la página */
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;                  /* sin barra (Firefox) */
+  cursor: grab;                           /* arrastrable con el ratón (lo implementa mapa-comun.js) */
+  user-select: none;
 }
-.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item {
+/* Mientras se arrastra con el ratón: sin scroll-snap (estorbaría al arrastre) y con la mano cerrada. */
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group.ev-arrastrando { cursor: grabbing; scroll-snap-type: none; }
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item { -webkit-user-drag: none; }
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group::-webkit-scrollbar { display: none; }   /* sin barra (WebKit/Blink) */
+/* Degradados en los bordes SOLO cuando queda contenido por ese lado (mismas ideas que .pvf-tabs del mockup). */
+.ev-piel #modal_sitios .bhoechie-tab-menu.ev-mas-der .list-group {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+.ev-piel #modal_sitios .bhoechie-tab-menu.ev-mas-izq .list-group {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent);
+}
+.ev-piel #modal_sitios .bhoechie-tab-menu.ev-mas-izq.ev-mas-der .list-group {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent);
+}
+
+/* Flechas ‹ › (círculos de 40 px). Deshabilitadas en los extremos: se quedan en su sitio (la lista no «salta») pero
+   atenuadas y sin eventos. */
+.ev-piel #modal_sitios .ev-ficha-flecha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--ev-border-strong);
+  border-radius: 50%;
+  background-color: var(--ev-surface);
+  box-shadow: var(--ev-shadow-sm);
+  color: var(--ev-text);
+  font-size: 0.875rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel #modal_sitios .ev-ficha-flecha:disabled {
+  opacity: 0.35;
+  box-shadow: none;
+  cursor: default;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .ev-piel #modal_sitios .ev-ficha-flecha:not(:disabled):hover {
+    border-color: var(--ev-primary-text);
+    background-color: var(--ev-primary-soft);
+    transform: scale(1.08);
+  }
+}
+.ev-piel #modal_sitios .ev-ficha-flecha:not(:disabled):active { transform: scale(0.95); }
+
+/* Píldora de sección = .ev-tab del mockup (icono + texto en una línea). */
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item {
+  position: relative;
+  flex: none;
+  gap: var(--ev-space-2);
   min-height: var(--ev-tap);
   height: auto !important;                /* !important: vence al `height:6.2vh !important` de mapplic.css */
-  margin: 0 0 4px;
-  border: 0;
+  margin: 0;
+  padding: var(--ev-space-1) var(--ev-space-4);
+  border: 1px solid var(--ev-border-strong);
   border-radius: var(--ev-radius-pill);
-  background-color: transparent;
+  background-color: var(--ev-surface);
   background-image: none;
   color: var(--ev-text-soft);
   font-family: var(--ev-font-display);
-  font-size: 1rem;
+  font-size: 0.9375rem;
   font-weight: 600;
   line-height: 1.2;
   text-decoration: none;                  /* Bootstrap subraya `a:hover` */
-  white-space: normal;
+  white-space: nowrap;                    /* UNA línea: nada de texto partido ni cortado */
+  scroll-snap-align: center;
   transition: transform var(--ev-dur-base) var(--ev-spring);
 }
-/* Los iconos de Font Awesome heredan el color de la píldora (style.css los pintaba #5A55A3). */
+/* Los iconos de Font Awesome heredan el color de la píldora (style.css los pintaba #5A55A3 con ancho fijo). */
 .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a .fa,
 .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a .fas,
 .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a .far {
+  flex: none;
+  width: auto;
   background-color: transparent;
   color: currentColor;
 }
@@ -259,31 +452,55 @@
   .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item:not(.active):hover {
     background-color: var(--ev-tint-hover);
     color: var(--ev-text);
-    transform: translateX(2px);
+    transform: translateY(-1px);
   }
 }
-/* Activa: fondo primary-soft + texto primary-text (6.19:1) + barra indicadora a la izquierda,
-   para que no dependa solo del color. Sustituye el azul de Bootstrap y la flecha `a.active:after`
-   de style.css (que sobresalía hacia el contenido). */
+/* Activa: fondo primary-soft + texto primary-text (6.19:1) + borde primary-text (no depende solo del color).
+   Sustituye el azul de Bootstrap y la flecha `a.active:after` de style.css (que sobresalía hacia el contenido). */
 .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active,
 .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active .fa {
   background-color: var(--ev-primary-soft);
   background-image: none;
   color: var(--ev-primary-text);
 }
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active { border-color: var(--ev-primary-text); }
 .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active .fa { background-color: transparent; }
-.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active::before {
-  content: "";
-  position: absolute;
-  left: 7px;
-  top: 50%;
-  width: 4px;
-  height: 20px;
-  margin-top: -10px;
-  border-radius: var(--ev-radius-pill);
-  background-color: var(--ev-primary-bright);
-}
+.ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active::before,
 .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item.active::after { content: none; }
+
+/* --- 1.3b Pie (mockup .pvf-foot): «Hacer el test» (verTest(), lo cablea verMas.js) ----------- */
+.ev-piel #modal_sitios .ev-ficha-pie {
+  flex: none;
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border-top: 1px solid var(--ev-border);
+  background-color: var(--ev-surface);
+}
+.ev-piel #modal_sitios .ev-ficha-test {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ev-space-2);
+  width: 100%;
+  min-height: 48px;
+  margin: 0 auto;
+  padding: var(--ev-space-2) var(--ev-space-5);
+  border: 2px solid transparent;
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--ev-primary);
+  box-shadow: 0 3px 0 var(--ev-primary-edge), var(--ev-shadow-sm);
+  color: var(--ev-on-primary);
+  font-family: var(--ev-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+.ev-piel #modal_sitios.ev-ficha--ampliada .ev-ficha-test { max-width: 420px; }   /* en la ficha ancha no se estira de lado a lado */
+@media (hover: hover) {
+  .ev-piel #modal_sitios .ev-ficha-test:hover { transform: translateY(-2px); }
+}
+.ev-piel #modal_sitios .ev-ficha-test:active { transform: translateY(1px); }
 
 /* --- 1.4 Títulos (llevan `color:#55518a` en línea en el parcial) ---------------- */
 .ev-piel #modal_sitios #nombreDepartamento {
@@ -512,28 +729,11 @@
   box-shadow: var(--ev-shadow-sm);
 }
 
-/* Móvil (< 576 px): el menú queda encima del contenido (Bootstrap apila las columnas);
-   se vuelve una tira horizontal con scroll para no ocupar toda la pantalla. */
+/* Móvil (< 576 px): la barra de secciones ya es una tira horizontal en todos los tamaños (§1.3); solo se
+   ajustan los márgenes laterales del contenido y de la cabecera. */
 @media (max-width: 575.98px) {
-  .ev-piel #modal_sitios .bhoechie-tab-container { flex-direction: column; }
-  .ev-piel #modal_sitios .bhoechie-tab-menu { flex: none; padding-right: 64px; }   /* deja sitio al botón cerrar (44 px + 12) */
-  .ev-piel #modal_sitios .bhoechie-tab { flex: 1 1 auto; }
-  .ev-piel #modal_sitios .bhoechie-tab-menu {
-    padding: var(--ev-space-3) 64px var(--ev-space-3) var(--ev-space-3);
-    border-right: 0;
-    border-bottom: 1px solid var(--ev-border);
-  }
-  .ev-piel #modal_sitios .bhoechie-tab-menu .list-group {
-    flex-direction: row;
-    flex: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-  }
-  .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item {
-    margin: 0 4px 0 0;
-    white-space: nowrap;
-  }
   .ev-piel #modal_sitios .bhoechie-tab-content { padding: 0 var(--ev-space-3); }
+  .ev-piel #modal_sitios .ev-ficha-cab { padding-left: var(--ev-space-4); }
 }
 
 /* ==========================================================================
@@ -1057,6 +1257,9 @@
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .ev-piel #modal_sitios .cerrar_modal,
+  .ev-piel #modal_sitios .ev-ficha-ampliar,
+  .ev-piel #modal_sitios .ev-ficha-flecha,
+  .ev-piel #modal_sitios .ev-ficha-test,
   .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item,
   .ev-piel #modal_sitios .bhoechie-tab-content img,
   .ev-piel #modal_sitios .nav.nav-pills .nav-link,
@@ -1072,6 +1275,12 @@
 
   .ev-piel #modal_sitios .cerrar_modal:hover,
   .ev-piel #modal_sitios .cerrar_modal:active,
+  .ev-piel #modal_sitios .ev-ficha-ampliar:hover,
+  .ev-piel #modal_sitios .ev-ficha-ampliar:active,
+  .ev-piel #modal_sitios .ev-ficha-flecha:hover,
+  .ev-piel #modal_sitios .ev-ficha-flecha:active,
+  .ev-piel #modal_sitios .ev-ficha-test:hover,
+  .ev-piel #modal_sitios .ev-ficha-test:active,
   .ev-piel #modal_sitios .bhoechie-tab-menu .list-group > a.list-group-item:hover,
   .ev-piel #modal_sitios .bhoechie-tab-content img:hover,
   .ev-piel #modal_sitios .nav.nav-pills .nav-link:hover,

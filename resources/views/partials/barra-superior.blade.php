@@ -4,7 +4,7 @@
     Arriba a la IZQUIERDA: píldora de vidrio con el logo completo (isotipo en ventanas estrechas, como la maqueta) que enlaza a `/`.
     Arriba a la DERECHA: una píldora de vidrio con dos grupos separados por una línea sutil:
       1. `#pv-controles-mapa` (controles del mapa): nace VACÍO. Mapplic crea acercar/alejar, reencuadrar y pantalla completa
-         dentro de su contenedor y public/js/inicio.js (`moverControlesAlaBarra`) los mueve aquí conservando sus clases
+         dentro de su contenedor y public/js/mapa-comun.js (`moverControlesAlaBarra`) los mueve aquí conservando sus clases
          (.mapplic-zoom-buttons, .mapplic-clear-button, .mapplic-fullscreen-button: las usan tutorial.js y las pruebas).
       2. Preferencias: el botón de accesibilidad y el de tema claro/oscuro.
     El botón de accesibilidad conserva el id #btn_menu_accesibilidad y el onclick de siempre (lo usan tutorial.js y las

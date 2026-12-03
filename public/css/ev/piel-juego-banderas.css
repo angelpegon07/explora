@@ -1,0 +1,325 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego-banderas.css  (juego «banderas-color», fase 2)
+   ---------------------------------------------------------------------------
+   PROPÓSITO
+     Piel «Explora vivo» del INTERIOR de la página con los dos juegos de banderas: modal de elección con tarjetas
+     `jv-choice`, paneles de vidrio, paleta de colores accesible, franjas de la bandera, tarjetas de banderas de «Adivina»,
+     estados correcto/incorrecto, y en el HUD el contador, el reloj y los marcadores (`jv-timer`). El marco (HUD, fondo
+     «mundo», diálogos) es de piel-juego.css. El marcado lo escriben resources/views/juegos/juego/banderas-color.blade.php,
+     script.js (paleta, franjas, banderas) y banderas-piel.js (HUD, teclado).
+
+   ÁMBITO Y CASCADA
+     Se carga DESPUÉS de style.css y estilo-pagina.css del juego y del Bootstrap 4.6.2 PROPIO de esta página (no hay 5.3).
+     Reglas de <main> bajo `body.jv-game main.jv-stage[data-juego="banderas-color"]` (`.jv-stage` sube un punto de
+     especificidad para ganar a piel-juego.css §3); las del HUD, que vive FUERA de <main>, bajo
+     `body.jv-game[data-slug="banderas-color"] #hud-stats`. `!important` solo donde se comenta (vencer estilos en línea o
+     los `!important` de estilo-pagina.css).
+
+   OVERLAYS Y HUD
+     El modal de Bootstrap y su fondo, y los avisos de SweetAlert, nacen a pantalla completa (z-index 1040-1060, por encima
+     del HUD). Aquí se les baja el borde superior a `--jv-hud-h` (la altura real del HUD, la publica marco-juego.js) para
+     que el HUD quede siempre visible y usable.
+
+   QUÉ NO HACER
+     · No usar `vh`/`dvh` en alturas fijas de contenido: el escenario mide `100dvh − HUD` como MÍNIMO y crece.
+     · Movimiento solo con transform/opacity; todo se detiene con prefers-reduced-motion (§9).
+     · Un solo corte móvil/escritorio: 719 px abajo y 720 px arriba (las tarjetas usan 560 px).
+
+   Índice
+    0. Escenario
+    1. Modal de elección (tarjetas jv-choice)
+    2. Panel de juego, título y herramientas
+    3. «Pinta la bandera»: bandera, botones y paleta
+    4. «Adivina la bandera»: tarjetas de banderas y estados
+    5. HUD del marco: contador, reloj y marcadores
+    6. Avisos de SweetAlert dentro del marco
+    7. Foco visible
+    8. Capas de acierto/fallo
+    9. Movimiento reducido
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Escenario
+   piel-juego.css §3 fija `height: 100dvh − HUD` con `overflow: hidden` y `space-between`: el contenido de «Adivina» (cuatro
+   banderas) y de «Pinta» (bandera + paleta) no cabe en pantallas bajas y se recortaría. Aquí la altura es un MÍNIMO.
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="banderas-color"] {
+  height: auto;
+  min-height: calc(100vh - var(--jv-hud-h, 64px));
+  min-height: calc(100dvh - var(--jv-hud-h, 64px));
+  justify-content: center;
+  overflow: visible;
+  font-family: var(--ev-font-body);
+  color: var(--ev-text);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+/* Los juegos pintaban fondos en <body> por script (inline): el fondo «mundo» del marco los sustituye */
+body.jv-game[data-slug="banderas-color"] { background-image: none !important; /* !important: vence al `style` en línea que pone iniciarJuego() */ }
+body.jv-game main[data-juego="banderas-color"] .bnd-escena { width: 100%; max-width: 980px; margin-inline: auto; padding: var(--ev-space-5) var(--ev-gutter, 16px); }
+body.jv-game main[data-juego="banderas-color"] :is(h2, p) { margin: 0; color: inherit; font-family: inherit; -webkit-text-stroke: 0; text-shadow: none; }
+body.jv-game main[data-juego="banderas-color"] .ev-btn { min-height: var(--ev-tap); text-decoration: none; }
+
+/* --------------------------------------------------------------------------
+   1. Modal de elección
+   -------------------------------------------------------------------------- */
+/* Debajo del HUD (no lo tapa): el modal y su fondo empiezan donde acaba el HUD */
+body.jv-game #myModal {
+  top: var(--jv-hud-h, 64px);
+  height: calc(100vh - var(--jv-hud-h, 64px));
+  height: calc(100dvh - var(--jv-hud-h, 64px));
+}
+body.jv-game .modal-backdrop {
+  top: var(--jv-hud-h, 64px);
+  height: calc(100vh - var(--jv-hud-h, 64px));
+  height: calc(100dvh - var(--jv-hud-h, 64px));
+}
+body.jv-game .modal-backdrop.show { opacity: 1; /* el velo ya es translúcido (--ev-scrim); Bootstrap 4 le sumaba .5 */ }
+body.jv-game #myModal .modal-dialog { max-width: 680px; }
+body.jv-game #myModal .modal-content { padding: clamp(14px, 3vw, 28px); font-family: var(--ev-font-body); }
+body.jv-game #myModal .modal-header { flex-direction: column; align-items: flex-start; gap: var(--ev-space-1); padding: 0 0 var(--ev-space-4); border: 0; }
+body.jv-game #myModal .modal-title { margin: 0; font: 600 clamp(1.5rem, 1.1rem + 1.6vw, 2rem)/1.2 var(--ev-font-display); }
+body.jv-game #myModal .modal-body { padding: 0; }
+body.jv-game #myModal .bnd-modos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-3); }
+@media (max-width: 559px) { body.jv-game #myModal .bnd-modos { grid-template-columns: minmax(0, 1fr); } }
+
+/* Tarjeta jv-choice (la maqueta usa <label>; aquí es un div role=button del juego) */
+body.jv-game #myModal .cajon_juego.jv-choice {
+  position: relative;
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  border-radius: var(--ev-radius-lg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body.jv-game #myModal .jv-choice__box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  padding: var(--ev-space-3);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border);
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+@media (hover: hover) { body.jv-game #myModal .cajon_juego[role="button"]:hover .jv-choice__box { transform: translateY(-3px); } }
+body.jv-game #myModal .cajon_juego[role="button"]:active .jv-choice__box { transform: translateY(1px) scale(0.98); }
+/* El transform lo lleva la caja interior: se anula el del marco (§5 de piel-juego.css) en la tarjeta */
+body.jv-game #myModal .cajon_juego[role="button"]:is(:hover, :active) { transform: none; }
+/* Las ilustraciones traen un marco blanco: se recortan con esquinas redondeadas */
+body.jv-game #myModal .bnd-modo__img { display: block; width: min(100%, 220px); margin: 0 auto var(--ev-space-1); aspect-ratio: 1; overflow: hidden; border-radius: var(--ev-radius-lg); }
+body.jv-game #myModal .bnd-modo__img img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.1); }
+body.jv-game #myModal .jv-choice__name { font: 600 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); }
+body.jv-game #myModal .jv-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
+
+/* --------------------------------------------------------------------------
+   2. Panel de juego, título y herramientas
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="banderas-color"] .bnd-panel { display: flex; flex-direction: column; gap: var(--ev-space-4); padding: clamp(16px, 3vw, 28px); border-top: 6px solid var(--jv-accent); animation: ev-pop-in var(--ev-dur-slow) var(--ev-spring) both; }
+body.jv-game main[data-juego="banderas-color"] .bnd-panel__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ev-space-2) var(--ev-space-4); }
+body.jv-game main[data-juego="banderas-color"] .bnd-titulo { font: 600 clamp(1.25rem, 1rem + 1.4vw, 1.75rem)/1.25 var(--ev-font-display); color: var(--ev-text); text-transform: none; letter-spacing: 0; }
+body.jv-game main[data-juego="banderas-color"] .bnd-resalte { color: var(--jv-accent-text); font-size: inherit; -webkit-text-stroke: 0; }
+body.jv-game main[data-juego="banderas-color"] .bnd-herramientas { display: flex; gap: var(--ev-space-2); }
+body.jv-game main[data-juego="banderas-color"] .bnd-ayuda { color: var(--ev-text-muted); font-size: var(--ev-fs-caption); text-align: center; }
+
+/* --------------------------------------------------------------------------
+   3. «Pinta la bandera»
+   -------------------------------------------------------------------------- */
+/* Lienzo de la bandera: 280×180 px es la medida con la que script.js calcula cada franja (calc(280px / 100 * N)) */
+body.jv-game main[data-juego="banderas-color"] #contenedor_bandera {
+  position: relative;
+  width: 280px;
+  height: 180px;
+  max-width: 100%;
+  margin: var(--ev-space-2) auto;
+  border-radius: 15px;
+  box-shadow: var(--ev-shadow-md, 0 6px 18px rgb(0 0 0 / 0.25));
+}
+/* En escritorio se amplía todo el lienzo (las franjas y las líneas están en px, `zoom` las escala juntas). */
+@media (min-width: 720px) and (min-height: 700px) {
+  body.jv-game main[data-juego="banderas-color"] #contenedor_bandera { zoom: 1.3; }
+}
+body.jv-game main[data-juego="banderas-color"] .seccion_bandera { cursor: pointer; }
+body.jv-game main[data-juego="banderas-color"] .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ev-space-3); margin: 0; }
+/* Los ids antiguos pintaban fondos y bordes de colores: ya son .ev-btn */
+body.jv-game main[data-juego="banderas-color"] :is(#boton_validar, #boton_limpiar) { margin: 0; border-radius: var(--ev-radius-pill, 999px); transform: none; }
+
+/* Paleta: botones de color de ≥ 44 px (área táctil) con anillo y marca al elegirse */
+body.jv-game main[data-juego="banderas-color"] .paleta-colores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ev-space-3);
+  width: 100%;
+  height: auto;
+  padding: var(--ev-space-3);
+  overflow: visible;
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface-2);
+  box-shadow: none;
+}
+body.jv-game main[data-juego="banderas-color"] .color {
+  position: relative;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  border: 3px solid var(--ev-border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--ev-border);
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+@media (hover: hover) { body.jv-game main[data-juego="banderas-color"] .color:hover { transform: scale(1.12); } }
+body.jv-game main[data-juego="banderas-color"] .color.activo {
+  transform: scale(1.12);
+  border-color: var(--ev-surface);
+  box-shadow: 0 0 0 3px var(--ev-primary-text), 0 3px 0 3px var(--ev-border);
+}
+/* Marca ✓ en la esquina: el estado no depende solo del color del anillo */
+body.jv-game main[data-juego="banderas-color"] .color.activo::after {
+  content: "\2713";
+  position: absolute;
+  right: -8px;
+  top: -8px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  font: 700 0.8125rem/1 var(--ev-font-body);
+}
+
+/* --------------------------------------------------------------------------
+   4. «Adivina la bandera»
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="banderas-color"] .contenedor_banderas { width: 100%; max-width: 680px; margin-inline: auto; }
+/* Bootstrap 4: .row y .col-md-6 se neutralizan (margen negativo, 50 % de ancho): la fila es una cuadrícula de 2 */
+body.jv-game main[data-juego="banderas-color"] #contenedor_banderas_row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-3); margin: 0; }
+body.jv-game main[data-juego="banderas-color"] #contenedor_banderas_row > [class*="col-"] { position: relative; flex: none; width: auto; max-width: none; min-width: 0; padding: 0; }
+body.jv-game main[data-juego="banderas-color"] .bandera-adivinar {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  padding: var(--ev-space-2);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface);
+  box-shadow: 0 4px 0 var(--ev-border);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+@media (hover: hover) { body.jv-game main[data-juego="banderas-color"] .bandera-adivinar:hover { transform: translateY(-3px); box-shadow: 0 4px 0 var(--ev-border); } }
+body.jv-game main[data-juego="banderas-color"] .bandera-adivinar:active { transform: translateY(2px) scale(0.985); }
+/* Capas de resultado sobre la tarjeta (las añade seleccionarBandaAdivinar dentro de la columna) */
+body.jv-game main[data-juego="banderas-color"] :is(.bandera-correcta-adivina, .bandera-incorrecta-adivina) {
+  position: absolute;
+  inset: 0;
+  top: 0;
+  width: auto;
+  height: auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ev-radius-lg);
+  border: 3px solid;
+  pointer-events: none;
+}
+body.jv-game main[data-juego="banderas-color"] .bandera-correcta-adivina { background: color-mix(in srgb, var(--ev-success-soft) 82%, transparent); border-color: var(--ev-success); }
+body.jv-game main[data-juego="banderas-color"] .bandera-incorrecta-adivina { background: color-mix(in srgb, var(--ev-danger-soft) 82%, transparent); border-color: var(--ev-danger); }
+body.jv-game main[data-juego="banderas-color"] :is(.bandera-correcta-adivina, .bandera-incorrecta-adivina) img { width: 56px; height: 56px; }
+
+/* --------------------------------------------------------------------------
+   5. HUD del marco (#hud-stats, FUERA de <main>)
+   -------------------------------------------------------------------------- */
+body.jv-game[data-slug="banderas-color"] #hud-stats[hidden] { display: none; /* el flex de piel-juego.css ganaría al atributo `hidden` */ }
+body.jv-game[data-slug="banderas-color"] #hud-stats { gap: var(--ev-space-3) var(--ev-space-4); }
+body.jv-game[data-slug="banderas-color"] #hud-stats .jv-hudtxt { flex: none; margin: 0; font: 700 0.875rem/1.2 var(--ev-font-display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ev-text-soft); white-space: nowrap; }
+body.jv-game[data-slug="banderas-color"] #hud-stats .jv-hudtxt .ev-num { color: var(--ev-text); font-size: 1.125rem; }
+body.jv-game[data-slug="banderas-color"] #hud-stats .jv-timer { display: flex; align-items: center; flex: 1; gap: var(--ev-space-2); min-width: 0; color: var(--ev-text-soft); }
+body.jv-game[data-slug="banderas-color"] #hud-stats .jv-timer__txt { flex: none; min-width: 2.7ch; font: 600 1.25rem/1 var(--ev-font-display); color: var(--ev-text); text-align: right; }
+body.jv-game[data-slug="banderas-color"] #hud-stats .jv-timer__bar { --_bar: var(--jv-accent); flex: 1; min-width: 36px; height: 12px; }
+body.jv-game[data-slug="banderas-color"] #hud-stats > .jv-timer__bar { --_bar: var(--jv-accent); flex: 1; min-width: 60px; height: 12px; }
+body.jv-game[data-slug="banderas-color"] #hud-stats .jv-timer__bar .ev-progress__bar { transition: transform 260ms linear; }
+body.jv-game[data-slug="banderas-color"] #hud-stats .jv-timer.is-low .jv-timer__bar { --_bar: var(--ev-danger-bright); }
+body.jv-game[data-slug="banderas-color"] #hud-stats .jv-timer.is-low .jv-timer__txt { color: var(--ev-danger-text); }
+/* Marcadores Bien / Mal */
+body.jv-game[data-slug="banderas-color"] #hud-stats .bnd-marcador { display: flex; align-items: center; flex: none; gap: 4px; padding: 2px 10px 2px 6px; border-radius: var(--ev-radius-pill, 999px); font: 700 1.125rem/1.4 var(--ev-font-display); }
+body.jv-game[data-slug="banderas-color"] #hud-stats .bnd-marcador .ev-icon { width: 20px; height: 20px; }
+body.jv-game[data-slug="banderas-color"] #hud-stats .bnd-marcador--bien { background: var(--ev-success-soft); color: var(--ev-success-text); }
+body.jv-game[data-slug="banderas-color"] #hud-stats .bnd-marcador--mal { background: var(--ev-danger-soft); color: var(--ev-danger-text); }
+@media (max-width: 559px) {
+  body.jv-game[data-slug="banderas-color"] #hud-stats { gap: var(--ev-space-2) var(--ev-space-3); }
+  body.jv-game[data-slug="banderas-color"] #hud-stats .jv-hudtxt { font-size: 0.75rem; }
+}
+
+/* --------------------------------------------------------------------------
+   6. Avisos de SweetAlert (fin de partida, "no has elegido color"): dentro del marco y con los tokens
+   Los `!important` vencen a los de estilo-pagina.css (amarillo, borde marrón, fuente cursiva).
+   -------------------------------------------------------------------------- */
+body.jv-game .swal2-container { top: var(--jv-hud-h, 64px); /* no tapa el HUD */ }
+body.jv-game .swal2-container.swal2-backdrop-show, body.jv-game .swal2-container.swal2-noanimation { background: var(--ev-scrim) !important; }
+body.jv-game .swal2-popup {
+  width: min(32em, calc(100vw - 2 * var(--ev-space-4))) !important;
+  border: 2px solid var(--ev-border-strong) !important;
+  border-radius: var(--ev-radius-xl) !important;
+  background: var(--ev-surface) !important;
+  color: var(--ev-text) !important;
+  font-family: var(--ev-font-body) !important;
+}
+body.jv-game .swal2-title { color: var(--ev-text); font-family: var(--ev-font-display); }
+body.jv-game div:where(.swal2-container) div:where(.swal2-html-container) { font-family: var(--ev-font-body) !important; font-size: 1.125rem !important; color: var(--ev-text); }
+body.jv-game .swal2-html-container img { max-width: 100%; height: auto !important; }
+body.jv-game .swal2-html-container h2 { font-size: 1.5rem !important; line-height: 1.35 !important; }
+body.jv-game .swal2-styled.swal2-confirm, body.jv-game .swal2-styled.swal2-cancel {
+  min-height: var(--ev-tap);
+  border: 2px solid transparent !important;
+  border-radius: var(--ev-radius-pill, 999px);
+  font-family: var(--ev-font-body) !important;
+  font-size: 1rem !important;
+  font-weight: 700;
+}
+body.jv-game .swal2-styled.swal2-confirm { background-color: var(--ev-primary) !important; color: var(--ev-on-primary) !important; }
+body.jv-game .swal2-styled.swal2-cancel { background-color: var(--ev-surface-2) !important; color: var(--ev-text) !important; border-color: var(--ev-border-strong) !important; }
+
+/* --------------------------------------------------------------------------
+   7. Foco visible (anillo de tres capas del marco; el outline transparente lo mantiene en alto contraste)
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="banderas-color"] :is(.color, .seccion_bandera, .bandera-adivinar, .ev-btn):focus-visible,
+body.jv-game #myModal .cajon_juego:focus-visible .jv-choice__box {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+body.jv-game #myModal .cajon_juego:focus { outline: none; }
+
+/* --------------------------------------------------------------------------
+   8. Capas de acierto / fallo de «Pinta» (las añade verificarBanderas dentro de la bandera)
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="banderas-color"] .bandera-correcta { background: color-mix(in srgb, var(--ev-success-soft) 70%, transparent); }
+body.jv-game main[data-juego="banderas-color"] .bandera-incorrecta { background: color-mix(in srgb, var(--ev-danger-soft) 70%, transparent); }
+
+/* --------------------------------------------------------------------------
+   9. Movimiento reducido
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main[data-juego="banderas-color"] .bnd-panel { animation: none; }
+  body.jv-game main[data-juego="banderas-color"] :is(.color, .bandera-adivinar), body.jv-game #myModal .jv-choice__box { transition: none; }
+  body.jv-game main[data-juego="banderas-color"] :is(.color:hover, .color.activo, .bandera-adivinar:hover, .bandera-adivinar:active),
+  body.jv-game #myModal .cajon_juego[role="button"]:is(:hover, :active) .jv-choice__box { transform: none; }
+  body.jv-game main[data-juego="banderas-color"] .bandera-correcta img, body.jv-game main[data-juego="banderas-color"] .bandera-incorrecta img,
+  body.jv-game main[data-juego="banderas-color"] .bandera-correcta-adivina img, body.jv-game main[data-juego="banderas-color"] .bandera-incorrecta-adivina img { animation: none; }
+}

@@ -1,4 +1,5 @@
 // @ts-check
+import path from 'node:path';
 import { defineConfig } from '@playwright/test';
 
 /**
@@ -18,11 +19,18 @@ import { defineConfig } from '@playwright/test';
  * OPT-IN (Fase 16C): con `EXPLORA_BASE_URL=http://127.0.0.1:<puerto>` las pruebas se lanzan contra un servidor YA levantado (p. ej. la
  * pila Apache + PHP-FPM del ensayo de despliegue, DESPLIEGUE en GUIA_DESPLIEGUE.md) en vez de arrancar `php -S`. Sin la variable
  * el comportamiento es EXACTAMENTE el de siempre. Con ella: (a) se omiten los fixtures (globalSetup/globalTeardown), porque siembran
- * `explora_test` y ese servidor tiene su propia base; por tanto solo valen los specs que no dependen de filas sembradas
+ * `explora` y la SQLite de `pedigital` y ese servidor tiene su propia base; por tanto solo valen los specs que no dependen de filas sembradas
  * (bloqueos, recursos, mapas, sesion-ficha-quiz); (b) la URL debe ser de la máquina local (127.0.0.1/localhost): las pruebas escriben
- * datos y nunca deben apuntar a un servidor real; (c) el servidor debe usar bases `*_test`/`*_migtest` y límites de uso altos
+ * datos y nunca deben apuntar a un servidor real; (c) el servidor debe usar bases de prueba (`*_test`/`*_migtest` o un `pedigital` simulado) y límites de uso altos
  * (API_POR_MINUTO y RESULTADOS_POR_MINUTO), o el throttle por IP dará 429 falsos.
  */
+/**
+ * Archivo SQLite temporal que hace de base `pedigital` SOLO para este servidor de pruebas (lo crea y borra
+ * tests/Browser/fixtures.php; ver tests/Support/PedigitalSqlite.php). `pedigital` real es de solo lectura y no tiene las cuentas
+ * `usuario1..3`, así que nunca se usa aquí.
+ */
+const pedigitalE2E = path.resolve(import.meta.dirname, 'storage/framework/testing/pedigital-e2e.sqlite');
+
 const baseUrlExterna = process.env.EXPLORA_BASE_URL || '';
 if (baseUrlExterna && !/^http:\/\/(127\.0\.0\.1|localhost|\[::1\]):\d+\/?$/.test(baseUrlExterna)) {
     throw new Error('EXPLORA_BASE_URL debe ser http://127.0.0.1:<puerto> (o localhost): las pruebas escriben datos y no deben apuntar a un servidor real.');
@@ -40,7 +48,7 @@ export default defineConfig({
     retries: 0,
     reporter: 'list',
 
-    // Prepara (limpia y siembra) y deshace las filas de prueba en explora_test. Ver tests/Browser/fixtures.php.
+    // Prepara (limpia y siembra) y deshace las filas de prueba en la base `explora` local y crea/borra la SQLite de `pedigital`. Ver tests/Browser/fixtures.php.
     // (Se omiten con EXPLORA_BASE_URL: ver el comentario de arriba.)
     globalSetup: baseUrlExterna ? undefined : './tests/Browser/global-setup.js',
     globalTeardown: baseUrlExterna ? undefined : './tests/Browser/global-teardown.js',
@@ -61,10 +69,14 @@ export default defineConfig({
         reuseExistingServer: false,
         timeout: 60000,
         env: {
-            DB_DATABASE: 'explora_test',
-            PEDIGITAL_DB_DATABASE: 'pedigital_test',
-            // El router se niega a atender /api si las bases no acaban en «_test».
-            EXPLORA_SOLO_BD_PRUEBA: '1',
+            // `explora` es la base real local (decisión del responsable): las specs solo escriben filas «E2E-» de resultado_juegos y
+            // el perfil del usuario 1, que fixtures.php restaura en el globalTeardown.
+            DB_DATABASE: 'explora',
+            // `pedigital` NUNCA es MySQL aquí: SQLite temporal con usuario1..3 (solo para este proceso; no se toca .env).
+            PEDIGITAL_DB_DRIVER: 'sqlite',
+            PEDIGITAL_DB_DATABASE: pedigitalE2E,
+            // Modo E2E del router: se niega a atender cualquier ruta de Laravel si `pedigital` no es ese SQLite o `explora` no es local.
+            EXPLORA_E2E: '1',
             SESSION_DRIVER: 'file',
 
             // CACHE_DRIVER=array: cada petición de `php -S` es un proceso PHP nuevo, así que la caché en memoria

@@ -65,7 +65,7 @@
     });
     document.getElementById('pv-w-tour').addEventListener('click', function () {
         cerrar();
-        if (typeof iniciarTour === 'function') iniciarTour('inicio');
+        if (typeof iniciarTour === 'function') iniciarTour((window.EXPLORA_MAPA && window.EXPLORA_MAPA.tutorial) || 'inicio');
     });
     document.getElementById('pv-w-later').addEventListener('click', cerrar);
 

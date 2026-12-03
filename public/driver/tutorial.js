@@ -143,7 +143,6 @@ function iniciarTour(pagina) {
         { element: '#btn_menu_circular', popover: { title: 'Botón de menú', description: 'Este botón te permite acceder al menú circular.' } },
         { element: '#btn_menu_opciones_atlas', popover: { title: 'Botón de opciones del atlas', description: 'Este botón te permite acceder a las opciones del atlas.' } },
         { element: '#btn_menu_juegos', popover: { title: 'Botón de juegos', description: 'Este botón te permite acceder a los juegos.' } },
-        { element: '#btn_menu_test', popover: { title: 'Botón de test', description: 'Este botón te permite acceder al test, de el departamento donde te encuentres actualmente.' } },
         { element: '#btn_menu_chat', popover: { title: 'Botón de chat', description: 'Este botón te permite acceder al chat, donde podrás hablar con un boot y hacer preguntas del departamento que desees.' } },
         { element: '#btn_menu_linea_tiempo', popover: { title: 'Botón de línea de tiempo', description: 'Este botón te permite acceder a una página con la línea de tiempo de momentos históricos de Colombia.' } },
         { element: '#btn_menu_viaja_ped', popover: { title: 'Botón de viaja PED', description: 'Este botón te permite acceder a una página con el viaja PED.' } },

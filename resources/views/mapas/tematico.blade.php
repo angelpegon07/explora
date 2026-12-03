@@ -13,8 +13,19 @@
 
 @section('titulo', $mapa['titulo'])
 
+{{-- Explora vivo: misma piel que la portada (css/ev/piel-mapplic.css cuelga de `.ev-piel`). Se conserva el `style` de layouts/sitio. --}}
+@section('atributos_body') class="ev-piel" style="overflow: hidden; max-height: 100vh;"@endsection
+
 @push('estilos')
     @include('mapas.estilos', ['css' => $mapa['css'], 'datoInteres' => $mapa['dato_interes']])
+    {{-- La piel va DESPUÉS del <style> propio del mapa (y de todas las hojas del <head>) para ganar la cascada; ver inicio.blade.php. --}}
+    <link rel="stylesheet" href="{{ asset_v('css/ev/fuentes.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('css/ev/piel-mapplic.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('css/ev/piel-ficha.css') }}">
+    <link rel="stylesheet" href="{{ asset_v('css/ev/piel-portada.css') }}">
+    {{-- Tema claro/oscuro y preferencias de accesibilidad sin parpadeo (mismos scripts que la portada). --}}
+    <script>try{var t=localStorage.getItem('ev-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+    <script>try{var a=JSON.parse(localStorage.getItem('ev-a11y')||'{}'),r=document.documentElement;if([87.5,112.5,125,150].indexOf(a.size)>=0)r.style.fontSize=a.size+'%';if(a.dys===true)r.setAttribute('data-ev-dislexia','1');if(a.con===true)r.setAttribute('data-ev-contraste','1');}catch(e){}</script>
 @endpush
 
 @section('contenido')
@@ -25,15 +36,19 @@
         @include('mapas.dato-interes')
     @endif
 
+    {{-- Explora vivo: barra superior y aviso de pantalla completa de la portada (el aviso sustituye al modal de Bootstrap; conserva id="myModal"). --}}
+    @include('partials.barra-superior')
+    @include('partials.aviso-pantalla-completa')
+
     @include('partials.mapa-contenedor')
     @include('partials.panel-contenido')
     @include('partials.chat')
-    @include('partials.modal-pantalla-completa', ['datoInteres' => $mapa['dato_interes']])
     @include('partials.modal-tipo-mapa')
     @include('partials.multimedia')
     @include('partials.test-aviso')
     @include('partials.menu-radial')
-    @include('partials.menu-accesibilidad', ['tutorial' => $mapa['tutorial']])
+    {{-- Explora vivo: diálogo de accesibilidad de la maqueta (sustituye al panel heredado partials/menu-accesibilidad). --}}
+    @include('partials.dialogo-accesibilidad')
     @include('partials.final')
 @endsection
 
@@ -55,6 +70,7 @@
             'carpetaImagenes' => asset($mapa['carpeta_imagenes']),
             'variante' => $mapa['variante'],
             'datoInteres' => $mapa['dato_interes'],
+            'tutorial' => $mapa['tutorial'],
             'ocultarNiveles' => $mapa['ocultar_niveles'],
         ];
     @endphp
@@ -62,5 +78,10 @@
         window.EXPLORA_MAPA = @json($configuracionJs, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     </script>
     <script src="{{ asset_v('js/mapa-comun.js') }}"></script>
+    {{-- Explora vivo (mismo orden que la portada): categorías/buscador, tema, diálogo de accesibilidad y aviso. ANTES de mapa-tematico.js, que los inicia. --}}
+    <script src="{{ asset_v('js/ev/categorias-portada.js') }}"></script>
+    <script src="{{ asset_v('js/ev/ui.js') }}"></script>
+    <script src="{{ asset_v('js/ev/accesibilidad-portada.js') }}"></script>
+    <script src="{{ asset_v('js/ev/aviso-inicio.js') }}"></script>
     <script src="{{ asset_v('js/mapa-tematico.js') }}"></script>
 @endpush

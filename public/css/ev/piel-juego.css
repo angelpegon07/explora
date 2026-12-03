@@ -1,0 +1,353 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego.css  (marco compartido de los 7 juegos)
+   ---------------------------------------------------------------------------
+   PROPÓSITO
+     «Piel» del MARCO que `layouts/juego.blade.php` pone alrededor de cada juego: fondo «mundo», HUD de vidrio,
+     escenario (<main>), diálogos del marco (mundo y pantalla completa) y un estilo base común para los modales de
+     Bootstrap con los que cada juego pide nivel y categoría. Adaptación de docs/mockups/explora-vivo/juego.css
+     SIN la pantalla de preparación ni la tarjeta de pregunta de la maqueta (la partida sigue siendo de cada juego).
+     El diálogo final de guardado vive en public/juegos/css/terminar_juego.css.
+
+   ÁMBITO Y CASCADA
+     Se carga la ÚLTIMA (después de Bootstrap 5.3 / 4.6 y de la hoja del juego). TODAS las reglas cuelgan de
+     `body.jv-game` (clase que pone el layout): así ganan por especificidad (0,2,x) a las reglas simples de Bootstrap
+     y de los juegos SIN usar `!important`. Los únicos `!important` están comentados («!important:») y son para vencer
+     un estilo en línea o un `!important` del juego. Dependencias: tokens.css, fuentes.css y components.css.
+
+   POR QUÉ NO SE CARGA base.css EN LOS JUEGOS (decisión que se aparta del plan inicial, a propósito)
+     base.css es un reset GLOBAL (img/svg en display:block, tipografía de h1-h6, color de a, foco de tres capas en todo
+     :focus-visible, text-wrap…) y su cabecera dice «NUNCA cargarlo junto a Bootstrap»: los siete juegos cargan Bootstrap
+     5.3 (4.6 banderas-color) y tienen su propia tipografía y sus propias imágenes. Cargado, cambiaba la fuente de todos
+     los encabezados y rompía imágenes en línea. En su lugar, §0 trae SOLO lo que el marco necesita de base.css
+     (.ev-sr-only y el anillo de foco), acotado a `body.jv-game` y a los componentes del marco.
+
+   PREFIJOS (revisados contra portal-juegos.css, que usa `jv-` para el portal)
+     Se reutiliza `jv-` como en la maqueta. Nombres de ESTA hoja: jv-game, jv-world, jv-worlds, jv-hud (y __main, __back,
+     __title, __sub, __tools, __mundo, __mundo-txt, __stats), jv-stage, jv-fsd (y __icon, __check), jv-mundo. Ninguno
+     coincide con los del portal (jv-top, jv-hero, jv-card, jv-rank, jv-stat, jv-error…), y las dos hojas nunca se cargan
+     en la misma página. Los nombres jv-final, jv-save, jv-spin… del diálogo final están en terminar_juego.css.
+
+   QUÉ NO HACER
+     · No cargar esta hoja sin components.css ni sin tokens.css.
+     · No usar `:-webkit-…`/`:-moz-…` de una sola `:` fuera de `:is()` (lo vigila CssNavegadoresTest).
+     · Movimiento solo con transform/opacity; todo respeta prefers-reduced-motion (las variables --ev-dur-* de tokens.css valen ~0 y §6 detiene lo demás).
+     · Un solo punto de corte entre «móvil» y «escritorio»: 719 px abajo y 720 px arriba (nunca max-width:720 con min-width:720).
+
+   Índice
+    0. Mínimo de base.css que necesita el marco (.ev-sr-only, anillo de foco acotado)
+    1. Mundo: acento por paisaje, fondo ilustrado y base de <body>
+    2. HUD superior (≥900 una fila · ≤719 · ≤560 · alto ≤500)
+    3. Escenario <main> (el diseño que antes iba en <body> de cada juego)
+    4. Diálogos del marco: pantalla completa y mundo
+    5. Estilo base de los modales de Bootstrap de cada juego (nivel / categoría)
+    6. Movimiento reducido
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. Mínimo de base.css (ver «POR QUÉ NO SE CARGA base.css» arriba)
+   -------------------------------------------------------------------------- */
+/* Oculto visualmente pero accesible (los diálogos y el HUD lo usan; Bootstrap no trae .ev-sr-only) */
+body.jv-game .ev-sr-only {
+  position: absolute !important; /* !important: igual que base.css; ningún estilo del juego debe volver a mostrarlo */
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+/* Anillo de foco de tres capas (hueco + anillo + filete de tinta) SOLO en el HUD y en los diálogos del marco; los
+   controles de cada juego conservan el foco que ya tenían (fase 2). El outline transparente lo mantiene visible en
+   modo de alto contraste. !important: vence al `box-shadow` de :focus/:hover de Bootstrap en botones y enlaces. */
+body.jv-game :is(.jv-hud, .ev-dialog) :is(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="radio"], [role="button"]):focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge) !important;
+}
+body.jv-game .ev-dialog :focus { outline: none; }
+
+/* --------------------------------------------------------------------------
+   1. Mundo: cada paisaje cambia el fondo real y un acento (decorativo)
+   -------------------------------------------------------------------------- */
+/* Valor previo a que marco-juego.js mida el HUD; el script lo sobrescribe en <html> (inline, gana a :root). */
+:root { --jv-hud-h: 64px; }
+body.jv-game {
+  --jv-accent: var(--ev-cat-8-strong);
+  --jv-accent-text: var(--ev-cat-8-text);
+  --jv-accent-soft: var(--ev-cat-8-soft);
+  --jv-tint: color-mix(in srgb, var(--ev-bg) 14%, transparent);
+  /* OJO: --jv-hud-h NO se declara aquí. marco-juego.js la publica en <html>; redeclararla en <body> la taparía
+     (la declaración más cercana gana) y el HUD de dos filas (<=719px) dejaría de contarse. El valor por defecto vive en :root. */
+  /* Normaliza <body>: cada juego lo trataba como su lienzo (flex, 100vh, overflow); ahora eso lo hace <main> (§3). */
+  display: block;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background-color: var(--ev-bg-2);
+}
+/* HUD y diálogos del marco usan la tipografía del sistema (el <body> conserva la fuente propia de cada juego) */
+/* Sin contorno ni sombra de letra: sopa_letras, banderas y otros pintan `-webkit-text-stroke`/`text-shadow` en elementos genéricos */
+body.jv-game :is(.jv-hud, .ev-dialog), body.jv-game :is(.jv-hud, .ev-dialog) * { -webkit-text-stroke: 0; text-shadow: none; }
+body.jv-game :is(.jv-hud, .ev-dialog) { font-family: var(--ev-font-body); font-size: var(--ev-fs-body); line-height: var(--ev-lh-body); font-weight: var(--ev-fw-regular); letter-spacing: normal; text-transform: none; }
+body.jv-game[data-world="desierto"] { --jv-accent: var(--ev-cat-8-strong);  --jv-accent-text: var(--ev-cat-8-text);  --jv-accent-soft: var(--ev-cat-8-soft); }
+body.jv-game[data-world="playa"]    { --jv-accent: var(--ev-cat-3-strong);  --jv-accent-text: var(--ev-cat-3-text);  --jv-accent-soft: var(--ev-cat-3-soft); }
+body.jv-game[data-world="espacio"]  { --jv-accent: var(--ev-cat-6-strong);  --jv-accent-text: var(--ev-cat-6-text);  --jv-accent-soft: var(--ev-cat-6-soft); }
+body.jv-game[data-world="pradera"]  { --jv-accent: var(--ev-cat-9-strong);  --jv-accent-text: var(--ev-cat-9-text);  --jv-accent-soft: var(--ev-cat-9-soft); }
+body.jv-game[data-world="aula"]     { --jv-accent: var(--ev-cat-5-strong);  --jv-accent-text: var(--ev-cat-5-text);  --jv-accent-soft: var(--ev-cat-5-soft); }
+body.jv-game[data-world="montana"]  { --jv-accent: var(--ev-cat-11-strong); --jv-accent-text: var(--ev-cat-11-text); --jv-accent-soft: var(--ev-cat-11-soft); }
+
+/* Oscuro: el paisaje se atenúa para no deslumbrar */
+:root[data-theme="dark"] body.jv-game { --jv-tint: color-mix(in srgb, var(--ev-bg-2) 58%, transparent); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.jv-game { --jv-tint: color-mix(in srgb, var(--ev-bg-2) 58%, transparent); }
+}
+
+/* Capa de fondo fija: marco-juego.js crea una <img> por mundo y marca `.is-on` la activa (fundido cruzado). */
+body.jv-game .jv-world { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--ev-bg-2); pointer-events: none; }
+body.jv-game .jv-world img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  opacity: 0;
+  transition: opacity var(--ev-dur-slower) var(--ev-ease-out);
+}
+body.jv-game .jv-world img.is-on { opacity: 1; }
+body.jv-game .jv-world::after { content: ""; position: absolute; inset: 0; background: var(--jv-tint); }
+
+/* Chips de mundo (los genera el marcado de #dlg-mundo; data-cat les da su color) */
+body.jv-game .jv-worlds { gap: var(--ev-space-2); }
+body.jv-game .jv-worlds--center { justify-content: center; }
+
+/* --------------------------------------------------------------------------
+   2. HUD superior de vidrio
+   Una fila ≥900 px; ≤719 px el título gana una línea propia solo si no cabe; ≤560 px los textos de los botones se
+   ocultan (objetivos táctiles ≥44 px siempre); alto ≤500 px (móvil girado) HUD compacto.
+   -------------------------------------------------------------------------- */
+body.jv-game .jv-hud {
+  position: sticky;
+  top: 0;
+  z-index: var(--ev-z-sticky);
+  border-radius: 0;
+  border-width: 0 0 3px;
+  border-bottom-color: var(--jv-accent);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+body.jv-game .jv-hud__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ev-space-2) var(--ev-space-3);
+  max-width: var(--ev-container);
+  margin-inline: auto;
+  padding: var(--ev-space-2) var(--ev-gutter);
+}
+body.jv-game .jv-hud__title { flex: 1 1 0; min-width: 0; }
+/* h1 del marco: el tamaño de Bootstrap/juego (a veces gigante, con borde de letra) no debe heredarse. */
+body.jv-game .jv-hud__title h1 {
+  margin: 0;
+  font: 600 1.25rem/1.15 var(--ev-font-display);
+  letter-spacing: 0;
+  color: var(--ev-text);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  text-transform: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.jv-game .jv-hud__sub {
+  margin: 0;
+  font-weight: var(--ev-fw-regular);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: var(--ev-fs-caption);
+  line-height: 1.3;
+  color: var(--ev-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.jv-game .jv-hud__tools { display: flex; align-items: center; gap: var(--ev-space-2); }
+body.jv-game .jv-hud__tools [hidden] { display: none; }
+/* Botones del HUD: tamaño táctil ≥44 px (el .ev-btn--sm de la maqueta mide 40 px). */
+body.jv-game .jv-hud .ev-btn { min-height: var(--ev-tap); min-width: var(--ev-tap); }
+body.jv-game .jv-hud .ev-btn--icon { padding: 0; }
+body.jv-game .jv-hud a.ev-btn { text-decoration: none; }
+/* El icono del botón «Mundo» es un paisaje relleno (no de trazo) */
+body.jv-game .jv-hud .jv-hud__mundo svg { fill: currentColor; stroke: none; }
+
+/* Hueco para el HUD propio de cada juego (fase 2); oculto mientras esté vacío */
+body.jv-game .jv-hud__stats { display: flex; align-items: center; gap: var(--ev-space-4); flex: 1 1 100%; order: 3; min-width: 0; }
+body.jv-game .jv-hud__stats:empty,
+body.jv-game .jv-hud__stats[hidden] { display: none; } /* `display:flex` anularía el atributo hidden */
+@media (min-width: 900px) {
+  body.jv-game .jv-hud__title { flex: 0 1 320px; }
+  body.jv-game .jv-hud__stats { flex: 1 1 0; order: 1; max-width: 620px; margin-inline: auto; }
+  body.jv-game .jv-hud__tools { order: 2; margin-left: auto; }
+  body.jv-game .jv-hud__title { order: 0; }
+}
+@media (max-width: 719px) {
+  /* El nombre del juego puede ocupar dos líneas en vez de cortarse con «…» */
+  body.jv-game .jv-hud__title h1 { font-size: 1.0625rem; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
+@media (max-width: 560px) {
+  body.jv-game .jv-hud__mundo { padding: 0; }
+  body.jv-game .jv-hud__mundo-txt { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body.jv-game .jv-hud__main { gap: var(--ev-space-2); }
+}
+/* Horizontal bajo (móvil girado): HUD compacto en una sola fila y sin subtítulo */
+@media (max-height: 500px) {
+  body.jv-game .jv-hud__main { flex-wrap: nowrap; padding-block: 4px; }
+  body.jv-game .jv-hud__sub { display: none; }
+  body.jv-game .jv-hud__stats { order: 1; flex: 1 1 0; margin: 0; max-width: none; }
+  body.jv-game .jv-hud__tools { order: 2; margin-left: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   3. Escenario <main id="contenido-principal">
+   Antes cada juego usaba <body> como lienzo (flex, centrado, 100vh, overflow). Con el HUD encima, <main> asume ese
+   papel con la altura que queda (100dvh − HUD). `data-juego` lo pone el layout. El contenido de los juegos con
+   tamaños en `vh` (diseñados para 100vh) puede exceder ese alto: <main> se desplaza por dentro en vez de recortarlo
+   (el ajuste fino de cada lienzo es la fase 2).
+   -------------------------------------------------------------------------- */
+body.jv-game .jv-stage {
+  position: relative;
+  min-height: calc(100vh - var(--jv-hud-h));
+  min-height: calc(100dvh - var(--jv-hud-h));
+}
+/* Foco programático (enlace «Saltar al contenido»): <main> no es un control, sin anillo */
+body.jv-game .jv-stage:focus, body.jv-game .jv-stage:focus-visible { outline: none; box-shadow: none; }
+
+/* completa y arrastra: contenido centrado en columna (body flex column + overflow hidden originales) */
+body.jv-game .jv-stage[data-juego="completa"],
+body.jv-game .jv-stage[data-juego="arrastra"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+/* puzzle: centrado en fila, a la altura exacta */
+body.jv-game .jv-stage[data-juego="puzzle"] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: calc(100vh - var(--jv-hud-h));
+  height: calc(100dvh - var(--jv-hud-h));
+  overflow-x: hidden;
+}
+/* sopa_letras */
+body.jv-game .jv-stage[data-juego="sopa_letras"] {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+/* juego_ahorcado */
+body.jv-game .jv-stage[data-juego="juego_ahorcado"] {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: calc(100vh - var(--jv-hud-h));
+  height: calc(100dvh - var(--jv-hud-h));
+  overflow: hidden;
+}
+/* banderas-color: columna con espacio entre los bloques */
+body.jv-game .jv-stage[data-juego="banderas-color"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  height: calc(100vh - var(--jv-hud-h));
+  height: calc(100dvh - var(--jv-hud-h));
+  overflow: hidden;
+}
+/* laberinto: el original recortaba el desbordamiento del <body> */
+body.jv-game .jv-stage[data-juego="laberinto"] { overflow: hidden; }
+
+/* --------------------------------------------------------------------------
+   4. Diálogos del marco: pantalla completa (#dlg-fs) y mundo (#dlg-mundo)
+   Son <dialog class="ev-dialog">: tipografía y colores de components.css; aquí solo lo propio del marco y lo que hay
+   que repetir para ganar a Bootstrap (botones, encabezados, kbd) dentro de un <dialog>.
+   -------------------------------------------------------------------------- */
+body.jv-game .jv-fsd { width: min(460px, calc(100vw - 2 * var(--ev-space-4))); }
+body.jv-game .jv-fsd .ev-dialog__body { align-items: center; }
+body.jv-game .jv-fsd__icon { display: grid; place-items: center; width: 84px; height: 84px; margin-inline: auto; border-radius: 50%; background: var(--ev-accent); color: var(--ev-on-accent); box-shadow: 0 5px 0 var(--ev-accent-edge); animation: jv-float 2.8s ease-in-out infinite alternate; }
+@keyframes jv-float { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+body.jv-game .jv-fsd__check { align-self: center; color: var(--ev-text); font-weight: var(--ev-fw-bold); }
+body.jv-game .jv-fsd .ev-dialog__body p kbd { vertical-align: 1px; }
+body.jv-game .jv-mundo { width: min(520px, calc(100vw - 2 * var(--ev-space-4))); }
+body.jv-game .ev-dialog__title { margin: 0; color: var(--ev-text); -webkit-text-stroke: 0; text-shadow: none; }
+body.jv-game .ev-dialog p { margin: 0; }
+/* Los juegos fijan su fuente decorativa (TitanOne, Ahorcado…) y peso en p/label/span/button con selectores de elemento o `*`:
+   dentro de los diálogos del sistema se vuelve a la tipografía del sistema (los títulos, a la de encabezados). */
+body.jv-game .ev-dialog :is(p, label, span, small, kbd, button, a, input, select, td, th, dd, dt, li) { font-family: var(--ev-font-body); }
+body.jv-game .ev-dialog :is(p, span, small) { font-weight: var(--ev-fw-regular); }
+body.jv-game .ev-dialog :is(h1, h2, h3, h4) { font-family: var(--ev-font-display); }
+/* El título recibe foco programático al abrir: sin anillo (no es interactivo) */
+body.jv-game .ev-dialog__title:focus, body.jv-game .ev-dialog__title:focus-visible { outline: none; box-shadow: none; }
+/* Teclas (<kbd>) de los diálogos: Bootstrap las pinta de negro */
+body.jv-game .ev-dialog kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; border: 1px solid var(--ev-border-strong); border-radius: 6px; background: var(--ev-surface-2); color: var(--ev-text); font: 700 0.75rem/1.5 var(--ev-font-body); text-align: center; }
+/* Botones .ev-btn dentro de diálogos: tamaño táctil y sin heredar el estilo de <button> de Bootstrap 4 */
+body.jv-game .ev-dialog .ev-btn { min-height: var(--ev-tap); }
+
+/* --------------------------------------------------------------------------
+   5. Estilo base de los modales de Bootstrap de cada juego (nivel / categoría)
+   La selección es PROPIA de cada juego (JSON y reglas distintas); aquí solo se le da una piel común con tokens
+   --ev-* para que combine con el marco. Fina por juego: fase 2. Los estilos en línea con !important del marcado de
+   algunos juegos (laberinto, banderas-color) no se pueden vencer desde una hoja y se respetan.
+   -------------------------------------------------------------------------- */
+body.jv-game .modal-content {
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-xl);
+  background: var(--ev-surface);
+  color: var(--ev-text);
+  box-shadow: var(--ev-shadow-lg);
+  overflow: hidden;
+}
+body.jv-game .modal-header { border-bottom: 1px solid var(--ev-border); background: transparent; }
+body.jv-game .modal-title { color: var(--ev-text); }
+body.jv-game .modal-footer { border-top: 1px solid var(--ev-border); }
+body.jv-game .modal-backdrop.show { --bs-backdrop-opacity: 1; background: var(--ev-scrim); }
+/* Los modales de Bootstrap y su velo nacen por debajo del HUD (que es fixed, z = --ev-z-sticky): no lo tapan.
+   El desplazamiento usa los MISMOS valores que las hojas por juego (banderas, laberinto), así que no se suma dos veces:
+   son declaraciones equivalentes, no márgenes acumulativos. */
+body.jv-game .modal,
+body.jv-game .modal-backdrop {
+  top: var(--jv-hud-h, 64px);
+  height: calc(100vh - var(--jv-hud-h, 64px));
+  height: calc(100dvh - var(--jv-hud-h, 64px));
+}
+body.jv-game .modal { z-index: calc(var(--ev-z-sticky, 100) - 5); }
+body.jv-game .modal-backdrop { z-index: calc(var(--ev-z-sticky, 100) - 6); }
+/* Tipografía del sistema en HUD y diálogos aunque el juego fije `font-family` en `*`, `button`, `td`...
+   Se excluyen h1-h4: los títulos conservan Fredoka (reglas propias del HUD y de .ev-dialog). */
+body.jv-game :is(.jv-hud, .ev-dialog) :where(:not(h1, h2, h3, h4)) { font-family: var(--ev-font-body); }
+/* Tarjetas de nivel/categoría: foco visible con el anillo del sistema (ya viene de base.css) y respuesta al tacto */
+body.jv-game :is(.card_nivel, .nivel-container, .cajon_juego)[role="button"] {
+  border-radius: var(--ev-radius-lg);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: hover) {
+  body.jv-game :is(.card_nivel, .nivel-container, .cajon_juego)[role="button"]:hover { transform: translateY(-3px); }
+}
+body.jv-game :is(.card_nivel, .nivel-container, .cajon_juego)[role="button"]:active { transform: translateY(1px) scale(0.98); }
+
+/* --------------------------------------------------------------------------
+   6. Movimiento reducido (base.css ya recorta animaciones/transiciones; esto detiene la flotación)
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game .jv-fsd__icon { animation: none; }
+  body.jv-game :is(.card_nivel, .nivel-container, .cajon_juego)[role="button"] { transform: none !important; /* !important: anula el desplazamiento de :hover/:active */ }
+}

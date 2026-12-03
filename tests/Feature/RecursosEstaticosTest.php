@@ -38,7 +38,7 @@ class RecursosEstaticosTest extends TestCase
         foreach ($iterador as $archivo) {
             $ruta = $archivo->getPathname();
             foreach ($omitir as $o) {
-                if (str_starts_with($ruta, $o.DIRECTORY_SEPARATOR)) {
+                if (str_starts_with(str_replace('\\', '/', $ruta), str_replace('\\', '/', $o).'/')) {
                     continue 2;
                 }
             }
@@ -123,7 +123,7 @@ class RecursosEstaticosTest extends TestCase
         $copias = [];
         foreach ($this->archivos($publico, ["$publico/vendor", "$publico/ViajaPED/node_modules"]) as $ruta) {
             $nombre = strtolower(basename($ruta));
-            $relativa = substr($ruta, strlen($publico) + 1);
+            $relativa = str_replace('\\', '/', substr($ruta, strlen($publico) + 1));
             $esJquery = preg_match('/^jquery[-.\d]*(\.min)?\.js$/', $nombre) === 1;
             $esSweetalert = str_starts_with($nombre, 'sweetalert');
             $esPopper = str_starts_with($nombre, 'popper');

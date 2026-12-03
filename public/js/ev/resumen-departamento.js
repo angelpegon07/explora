@@ -2,8 +2,10 @@
  * resumen-departamento.js  (Explora vivo, portada)
  * =============================================================================
  * Rellena la tarjeta (tooltip) de Mapplic de la PORTADA con un resumen del departamento: antes solo mostraba el título y
- * una frase de una palabra («Cesar.», la `description` de departamentos.json); ahora muestra capital, población, clima,
- * temperatura, extensión y un extracto de la descripción. El botón «Ver mas» sigue abriendo la ficha completa.
+ * una frase de una palabra («Cesar.», la `description` de departamentos.json); ahora sigue la maqueta `portada.html`:
+ * insignia de categoría, subtítulo «Capital: X», tres insignias con icono (población, clima, extensión) y dos botones,
+ * «Ver ficha» (abre la ficha, igual que el «Ver mas» legado) y «Hacer el test» (abre el quiz del departamento).
+ * La temperatura solo se ofrece como `title` de la insignia de clima; el extracto vive en la ficha, no en la tarjeta.
  *
  * POR QUÉ ES UN ARCHIVO APARTE (y no más código dentro de mapplic.js)
  *   mapplic.js es un plugin de terceros ya muy modificado; aquí solo se añade UNA llamada en Tooltip (set/show). Toda la
@@ -30,16 +32,8 @@
 (function (window, document) {
   'use strict';
 
-  /** Valor que se muestra cuando un dato viene vacío o nulo (la celda NO se oculta, para que la rejilla no cambie de forma). */
+  /** Marcador interno de «dato vacío»: las insignias cuyo dato es nulo simplemente se omiten. */
   var SIN_DATO = '\u2014';
-
-  /** Datos de la rejilla 2x2, en orden de lectura: [etiqueta, clave del resumen, función de formato]. */
-  var HECHOS = [
-    ['Capital', 'capital', texto],
-    ['Población', 'poblacion', poblacion],
-    ['Extensión', 'extension', texto],
-    ['Clima', 'clima', clima]
-  ];
 
   /**
    * Valores DISTINTOS de `departamento_descripcion.clima` en los 33 departamentos (revisados con la API de resumen):
@@ -148,9 +142,30 @@
     return nodo;
   }
 
+  /** Espacio de nombres SVG (los iconos se crean con createElementNS; con createElement no se dibujarían). */
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
   /**
-   * Esqueleto de carga con la MISMA forma que el resultado (extracto, rejilla 2x2 y línea de temperatura), para que
-   * la tarjeta apenas cambie de alto al llegar los datos. Se anuncia como ocupado a los lectores de pantalla.
+   * Icono del sprite de la página (`partials/ev-sprite.blade.php`): <svg class="ev-icon ev-icon--sm"><use href="#id"/></svg>.
+   * Decorativo (aria-hidden): el texto de la insignia ya dice lo mismo.
+   *
+   * @param {string} id Id del símbolo del sprite (p. ej. «i-user»).
+   * @returns {SVGElement} El icono.
+   */
+  function icono(id) {
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'ev-icon ev-icon--sm');
+    svg.setAttribute('aria-hidden', 'true');
+    var uso = document.createElementNS(SVG_NS, 'use');
+    uso.setAttribute('href', '#' + id);
+    svg.appendChild(uso);
+    return svg;
+  }
+
+  /**
+   * Esqueleto de carga con la MISMA forma que el resultado (insignia, subtítulo, tres pastillas y dos botones fantasma),
+   * para que la tarjeta apenas cambie de alto al llegar los datos. Sin botones reales mientras carga. Se anuncia como
+   * ocupado a los lectores de pantalla.
    *
    * @returns {HTMLElement} Bloque `.ev-resumen` en estado de carga.
    */
@@ -158,42 +173,123 @@
     var bloque = el('div', 'ev-resumen ev-resumen--cargando');
     bloque.setAttribute('aria-busy', 'true');
     bloque.setAttribute('aria-live', 'polite');
-    bloque.appendChild(el('span', 'ev-resumen__sk ev-resumen__sk--linea'));
+    bloque.appendChild(el('span', 'ev-resumen__sk ev-resumen__sk--cat'));
     bloque.appendChild(el('span', 'ev-resumen__sk ev-resumen__sk--linea ev-resumen__sk--corta'));
-    var rejilla = el('div', 'ev-resumen__hechos');
-    for (var i = 0; i < 4; i++) { rejilla.appendChild(el('span', 'ev-resumen__sk ev-resumen__sk--hecho')); }
-    bloque.appendChild(rejilla);
+    var pastillas = el('div', 'ev-resumen__datos');
+    for (var i = 0; i < 3; i++) { pastillas.appendChild(el('span', 'ev-resumen__sk ev-resumen__sk--pastilla')); }
+    bloque.appendChild(pastillas);
+    var acciones = el('div', 'ev-resumen__acciones');
+    for (var j = 0; j < 2; j++) { acciones.appendChild(el('span', 'ev-resumen__sk ev-resumen__sk--boton')); }
+    bloque.appendChild(acciones);
     return bloque;
   }
 
   /**
-   * Construye el bloque con los datos recibidos, en este orden: extracto (máx. 3 líneas), rejilla 2x2 (Capital, Población,
-   * Extensión, Clima) y Temperatura en una línea a todo el ancho (el texto completo va también en `title`).
-   * Los datos vacíos se muestran como «—»; solo el extracto se omite si no hay texto.
+   * Una insignia de dato rápido: <li><span class="ev-badge ev-badge--{variante}"><svg/> Etiqueta: valor</span></li>.
+   *
+   * @param {string} variante Variante de `.ev-badge` («info», «accent» o «primary»).
+   * @param {string} idIcono Id del icono del sprite.
+   * @param {string} etiqueta Etiqueta («Población»…).
+   * @param {string} valor Valor ya formateado.
+   * @param {string} [titulo] Texto del atributo title (tooltip nativo), opcional.
+   * @returns {HTMLElement} El <li>.
+   */
+  function insignia(variante, idIcono, etiqueta, valor, titulo) {
+    var li = document.createElement('li');
+    var span = el('span', 'ev-badge ev-badge--' + variante);
+    if (titulo) { span.setAttribute('title', titulo); }
+    span.appendChild(icono(idIcono));
+    span.appendChild(document.createTextNode(etiqueta + ': ' + valor));
+    li.appendChild(span);
+    return li;
+  }
+
+  /**
+   * Crea un <button type="button"> con clases, texto y aria-label.
+   *
+   * @param {string} clases Clases CSS.
+   * @param {string} texto Texto visible.
+   * @param {string} etiquetaAria aria-label (incluye el nombre del departamento).
+   * @returns {HTMLButtonElement} El botón.
+   */
+  function boton(clases, texto, etiquetaAria) {
+    var b = el('button', clases, texto);
+    b.setAttribute('type', 'button');
+    b.setAttribute('aria-label', etiquetaAria);
+    return b;
+  }
+
+  /**
+   * Construye la tarjeta con los datos recibidos, en este orden: insignia de categoría, subtítulo «Capital: X»,
+   * tres insignias (población, clima, extensión; se omite la que no tenga dato) y los botones «Ver ficha» / «Hacer el test».
+   * Todo con DOM y textContent: nunca se interpreta HTML de la API.
+   *
+   * La insignia de categoría va como PRIMER elemento de `.ev-resumen` (el título lo crea Mapplic fuera de este bloque,
+   * en `.mapplic-tooltip-title`, y tocarlo sería frágil), es decir, justo debajo del título.
    *
    * @param {Object} datos Resumen de la API.
+   * @param {Object} ctx Contexto: {id, nombre, tarjeta} (tarjeta = `.mapplic-tooltip`, para leer el «Ver mas» legado).
    * @returns {HTMLElement} Bloque `.ev-resumen` listo.
    */
-  function construir(datos) {
+  function construir(datos, ctx) {
     var bloque = el('div', 'ev-resumen');
-    if (typeof datos.extracto === 'string' && datos.extracto !== '') {
-      bloque.appendChild(el('p', 'ev-resumen__extracto', datos.extracto));
-    }
-    var rejilla = el('dl', 'ev-resumen__hechos');
-    HECHOS.forEach(function (h) {
-      var hecho = el('div', 'ev-resumen__hecho');
-      hecho.appendChild(el('dt', 'ev-resumen__etiqueta', h[0]));
-      hecho.appendChild(el('dd', 'ev-resumen__valor', h[2](datos[h[1]])));
-      rejilla.appendChild(hecho);
-    });
+    var cat = el('span', 'ev-badge ev-resumen__cat', 'Departamentos');
+    cat.setAttribute('data-cat', '1');
+    bloque.appendChild(cat);
+
+    var capital = texto(datos.capital);
+    if (capital !== SIN_DATO) { bloque.appendChild(el('p', 'ev-resumen__sub', 'Capital: ' + capital)); }
+
+    var datosRapidos = el('ul', 'ev-resumen__datos');
+    datosRapidos.setAttribute('role', 'list');
+    datosRapidos.setAttribute('aria-label', 'Datos rápidos');
+    var pob = poblacion(datos.poblacion), cli = clima(datos.clima), ext = texto(datos.extension);
     var temperatura = texto(datos.temperatura);
-    var fila = el('div', 'ev-resumen__hecho ev-resumen__hecho--ancho');
-    fila.setAttribute('title', temperatura);
-    fila.appendChild(el('dt', 'ev-resumen__etiqueta', 'Temperatura'));
-    fila.appendChild(el('dd', 'ev-resumen__valor ev-resumen__valor--lineas', temperatura));
-    rejilla.appendChild(fila);
-    bloque.appendChild(rejilla);
+    if (pob !== SIN_DATO) { datosRapidos.appendChild(insignia('info', 'i-user', 'Población', pob)); }
+    if (cli !== SIN_DATO) {
+      datosRapidos.appendChild(insignia('accent', 'i-sun', 'Clima', cli,
+        temperatura !== SIN_DATO ? 'Temperatura: ' + temperatura : undefined));
+    }
+    if (ext !== SIN_DATO) { datosRapidos.appendChild(insignia('primary', 'i-map', 'Extensión', ext)); }
+    if (datosRapidos.firstChild) { bloque.appendChild(datosRapidos); }
+
+    bloque.appendChild(construirAcciones(datos, ctx));
     return bloque;
+  }
+
+  /**
+   * Fila de acciones. «Ver ficha» copia los atributos (id-departamento, data-categoria, data-lugar) del «Ver mas» legado
+   * de ESTA tarjeta (los escribe Mapplic en set()/show()), porque `verMas(elemento)` los lee del elemento recibido;
+   * si no se encontrara, se calculan con los mismos valores. «Hacer el test» escribe el campo oculto que lee `verTest()`.
+   *
+   * @param {Object} datos Resumen de la API.
+   * @param {Object} ctx Contexto de construir().
+   * @returns {HTMLElement} `div.ev-resumen__acciones`.
+   */
+  function construirAcciones(datos, ctx) {
+    var nombre = ctx.nombre || texto(datos.nombre);
+    var acciones = el('div', 'ev-resumen__acciones');
+
+    var ficha = boton('ev-btn ev-resumen__ficha', 'Ver ficha', 'Ver ficha de ' + nombre);
+    var legado = ctx.tarjeta ? ctx.tarjeta.querySelector('.mapplic-tooltip-link[onclick]') : null;
+    ficha.setAttribute('id-departamento', (legado && legado.getAttribute('id-departamento')) || String(ctx.id));
+    ficha.setAttribute('data-categoria', (legado && legado.getAttribute('data-categoria')) || 'departamentos');
+    ficha.setAttribute('data-lugar', (legado && legado.getAttribute('data-lugar')) || nombre);
+    ficha.addEventListener('click', function () {
+      if (typeof window.verMas === 'function') { window.verMas(ficha); }
+    });
+
+    var test = boton('ev-btn ev-btn--secondary ev-resumen__test', 'Hacer el test', 'Hacer el test de ' + nombre);
+    test.addEventListener('click', function () {
+      // verTest() no recibe argumentos: lee este campo oculto (Mapplic ya lo escribe, se reafirma por seguridad).
+      var campo = document.getElementById('departamento_seleccionado');
+      if (campo) { campo.value = String(ctx.id); }
+      if (typeof window.verTest === 'function') { window.verTest(); }
+    });
+
+    acciones.appendChild(ficha);
+    acciones.appendChild(test);
+    return acciones;
   }
 
   /**
@@ -234,7 +330,13 @@
 
     peticion.done(function (datos) {
       if (!vigente()) { return; }
-      var bloque = construir(datos || {});
+      var tarjeta = contenedor.closest ? contenedor.closest('.mapplic-tooltip') : null;
+      var titulo = tarjeta && tarjeta.querySelector('.mapplic-tooltip-title');
+      var bloque = construir(datos || {}, {
+        id: id,
+        nombre: (titulo && titulo.textContent.trim()) || (datos && typeof datos.nombre === 'string' ? datos.nombre : ''),
+        tarjeta: tarjeta
+      });
       while (contenedor.firstChild) { contenedor.removeChild(contenedor.firstChild); }
       contenedor.appendChild(bloque);
       // La altura cambió (esqueleto -> datos): se recalcula la posición y el max-height de la tarjeta.

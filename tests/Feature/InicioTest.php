@@ -202,4 +202,23 @@ class InicioTest extends TestCase
         $this->assertMatchesRegularExpression('#<script src="[^"]*/js/ev/accesibilidad-portada\.js[^"]*"></script>#', $html);
         $this->assertStringContainsString("localStorage.getItem('ev-a11y')", $html);
     }
+
+    /**
+     * Marcado de la ficha como panel lateral NO modal con barra horizontal de secciones (2026-12-02): botón ampliar,
+     * flechas, pie con «Hacer el test», 15 pestañas `role="tab"` y 15 paneles `role="tabpanel"`, sin velo
+     * (`data-backdrop="false"`), y sin la clase corrupta `bhoechie-tab-contentNone` que dejó un generador defectuoso.
+     */
+    public function test_la_ficha_es_un_panel_con_barra_de_secciones(): void
+    {
+        $html = $this->get('/')->getContent();
+
+        foreach (['id="ev_ficha_ampliar"', 'id="ev_ficha_flecha_izq"', 'id="ev_ficha_flecha_der"', 'id="ev_ficha_test"',
+            'data-backdrop="false"', 'data-focus="false"', 'id="nombreDepartamento"'] as $trozo) {
+            $this->assertSame(1, substr_count($html, $trozo), "La ficha debe contener una vez $trozo");
+        }
+        $this->assertSame(15, substr_count($html, 'role="tab"'), 'La barra debe tener 15 pestañas');
+        $this->assertSame(15, substr_count($html, 'role="tabpanel"'), 'La ficha debe tener 15 paneles');
+        $this->assertSame(15, preg_match_all('/class="bhoechie-tab-content( active)?"/', $html), 'Los 15 paneles llevan la clase exacta');
+        $this->assertStringNotContainsString('bhoechie-tab-contentNone', $html);
+    }
 }

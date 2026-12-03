@@ -6,7 +6,7 @@ import { iniciarSesionPorApi, vigilarDialogosNativos } from './ayudas.js';
  * Portal de juegos rediseñado (`/juegos`, Fase Juegos «Explora vivo»): tarjetas, filtro por nivel, ranking con datos reales,
  * aviso de invitado, tema oscuro, menú radial y accesibilidad. Las pruebas de SESIÓN (iniciar/cerrar) viven en portal.spec.js.
  *
- * Los datos del ranking salen de `explora_test`: tests/Browser/fixtures.php siembra dos partidas de «Completa la oración ·
+ * Los datos del ranking salen de la base `explora` local: tests/Browser/fixtures.php siembra dos partidas de «Completa la oración ·
  * Principiante · Mapa Político de Colombia» (puntajes 9999 y 9998, siempre en el Top 5), una con HTML hostil en el nombre.
  */
 
@@ -307,7 +307,7 @@ test('tema oscuro: el botón alterna, recuerda la elección y cambia los colores
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
-test('menú radial: presente, «Juegos» es la página actual y Mapa, Test y Chat llevan a la portada', async ({ page }) => {
+test('menú radial: presente, «Juegos» es la página actual y Mapa y Chat llevan a la portada', async ({ page }) => {
     await page.goto('/juegos');
     const fab = page.locator('#btn_menu_circular');
     await expect(fab).toHaveAttribute('aria-expanded', 'false');
@@ -315,10 +315,10 @@ test('menú radial: presente, «Juegos» es la página actual y Mapa, Test y Cha
     await expect(fab).toHaveAttribute('aria-expanded', 'true');
 
     const items = page.locator('#circularMenu .ev-radial__item');
-    await expect(items).toHaveCount(6);
+    await expect(items).toHaveCount(5);
     await expect(items.locator('xpath=self::*[@aria-current="page"]')).toHaveCount(1);
     await expect(page.getByRole('link', { name: 'Juegos', exact: true })).toHaveAttribute('aria-current', 'page');
-    for (const nombre of ['Mapa', 'Test', 'Chat']) {
+    for (const nombre of ['Mapa', 'Chat']) {
         const enlace = page.getByRole('link', { name: nombre, exact: true });
         await expect(enlace).toHaveAttribute('href', /^http:\/\/127\.0\.0\.1:\d+$/);
         await expect(enlace).not.toHaveAttribute('data-toggle', /.*/);

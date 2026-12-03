@@ -21,8 +21,8 @@
      <a class="ev-radial__item" data-icon="map" href="…"><span class="ev-radial__label">Mapa</span></a>
 
    ACCIONES (sustituyen a los onclick inline):
-     <a class="ev-radial__item" data-icon="test" href="…" data-ev-accion="test">…</a>
-     EVRadial.registrarAccion('test', function (item, evento) { verTest(); });
+     <a class="ev-radial__item" data-icon="chat" href="…" data-ev-accion="chat">…</a>
+     EVRadial.registrarAccion('chat', function (item, evento) { mostrarChat(); });
      Al activar el ítem (clic/Enter) con una función registrada: preventDefault, se
      cierra el menú SIN devolver el foco al botón (la acción suele abrir otra cosa y
      debe poder gestionar el foco) y se llama a la función. Sin función registrada
@@ -229,7 +229,8 @@
     var availX = (dirX < 0 ? cx - b.left : b.right - cx) - size / 2 - MARGIN;
     var availY = cy - b.top - size / 2 - MARGIN - LABEL_ROOM;
     var R = Math.min(base, availX / (sinMax || 1), availY);
-    // Radio mínimo: que los ítems vecinos no se toquen (cuerda ≥ tamaño + 2 px)
+    // Radio mínimo: que los ítems vecinos no se toquen (cuerda ≥ tamaño + 2 px). Se deriva del número de ítems:
+    // con 5 ítems (paso de 22,5°) sale ≈159 px; con 6 (18°) eran ≈198 px.
     var chord = step ? 2 * Math.sin(toRad(step / 2)) : 0;
     if (chord) R = Math.max(R, (size + 2) / chord);
     R = Math.round(R);

@@ -1,0 +1,348 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego-puzzle.css  (juego «Rompecabezas» por dentro, fase 2)
+   ---------------------------------------------------------------------------
+   PROPÓSITO
+     Aplica el lenguaje de la maqueta docs/mockups/explora-vivo/juego.html (vidrio, tarjetas jv-choice, botones .ev-btn,
+     tokens --ev-*, Fredoka/Nunito, claro/oscuro) al interior del rompecabezas SIN tocar su mecánica de arrastrar y soltar:
+     mismos ids y clases que usan script.js y las pruebas (#puzzle-board, #pieces-container, #message, #tiempo,
+     #btn_ayuda, #btn_reiniciar, #btn_salir, #nivel1..3, #categorias, #myModal, #myModal2, .puzzle-slot, .puzzle-piece…).
+
+   ÁMBITO Y CASCADA
+     · Lo del escenario cuelga de `body.jv-game main.jv-stage[data-juego="puzzle"]` (0,4,2): gana a piel-juego.css §3
+       (`.jv-stage[data-juego="puzzle"]`, 0,4,1) y a styles.css / Bootstrap por especificidad.
+     · Lo del HUD (nodos que ev-puzzle.js mueve a #hud-stats) cuelga de `body.jv-game .jv-hud` (los `#btn_*` de styles.css
+       pesan 1,0,0: se vencen con `#id` + clases).
+     · Los modales de Bootstrap y SweetAlert se acotan con `body.jv-game[data-slug="puzzle"]` (van en <body>, fuera de <main>).
+     · Se carga ANTES de piel-juego.css (la añade la última el layout): lo que compite con ella sube de especificidad.
+     · Los `!important` están comentados y solo vencen estilos en línea o `!important` de estilo-pagina.css.
+
+   TAMAÑO DEL TABLERO (la clave de este archivo)
+     Antes: 700x540 px fijos + bandeja de 300x600 + panel «Menú» absoluto (≈1180 px de ancho y 600 de alto: se salía de pantallas
+     de 768 px de alto una vez puesto el HUD). Ahora el tablero mide `--pz-w` x `--pz-h` (proporción 700:540, máximo 700 px), calculado
+     para caber SIEMPRE en el área bajo el HUD:
+       · Apaisado (ancho ≥ alto): tablero y bandeja en fila. Ancho = lo que deja la bandeja; alto = lo que deja el HUD.
+       · Vertical: bandeja bajo el tablero; ancho = ancho de ventana; alto = lo que dejan el HUD y la bandeja.
+     Se usa `svh` (altura de viewport PEQUEÑA) y no `dvh`: así los móviles no cambian la medida al ocultar la barra del navegador
+     (script.js construye casillas y piezas en píxeles con esa medida al empezar; ev-puzzle.js reescala si la ventana cambia).
+
+   QUÉ NO HACER
+     · No usar `transform: scale()` en el tablero ni en la bandeja: jQuery UI draggable calcula posiciones en píxeles reales.
+     · No quitar `margin:auto` de .pz-juego: con `align-items:center` el contenido alto se corta por arriba y no se puede desplazar.
+     · No usar `:-webkit-…` de una sola `:` fuera de `:is()` (lo vigila CssNavegadoresTest). Movimiento solo con transform/opacity.
+
+   Índice
+    1. Escenario y medidas del tablero (--pz-w, --pz-h)
+    2. Tablero (vidrio), casillas, piezas y bandeja
+    3. HUD propio dentro del HUD del marco (tiempo, ayuda, reiniciar)
+    4. Modales de categoría y nivel (jv-choice) y su posición bajo el HUD
+    5. Aviso final (SweetAlert2)
+    6. Foco visible
+    7. Pantallas estrechas y movimiento reducido
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Escenario y medidas del tablero
+   Constantes: --pz-pad = aire alrededor, --pz-frame = relleno del marco de vidrio (x2 por lado), --pz-gap = separación tablero/bandeja.
+   1.2963 = 700 / 540 (proporción del tablero original).
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="puzzle"] {
+  --pz-pad: 16px;
+  --pz-frame: 12px;
+  --pz-gap: 16px;
+  --pz-edge: 7px; /* bordes del marco de vidrio (6 px arriba + 1 px abajo): también restan del alto disponible */
+  /* Vertical (por defecto): bandeja bajo el tablero */
+  --pz-tray-h: clamp(140px, 24svh, 240px);
+  --pz-w: min(700px,
+              calc(100vw - 2 * var(--pz-pad) - 2 * var(--pz-frame)),
+              calc((100svh - var(--jv-hud-h, 64px) - 2 * var(--pz-pad) - 2 * var(--pz-frame) - var(--pz-edge) - var(--pz-gap) - var(--pz-tray-h)) * 1.2963));
+  --pz-h: calc(var(--pz-w) * 540 / 700);
+  align-items: flex-start; /* piel-juego.css centra; el centrado seguro lo da `margin:auto` de .pz-juego (ver arriba) */
+  justify-content: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  font-family: var(--ev-font-body);
+  color: var(--ev-text);
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-juego {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: auto;
+  padding: var(--pz-pad);
+  max-width: 100%;
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-container {
+  /* styles.css: flex con space-between (fila) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pz-gap);
+  width: auto;
+}
+/* Apaisado: tablero a la izquierda y bandeja a la derecha */
+@media (min-aspect-ratio: 1/1) {
+  body.jv-game main.jv-stage[data-juego="puzzle"] {
+    --pz-tray-w: clamp(160px, 24vw, 300px);
+    --pz-w: min(700px,
+                calc(100vw - 2 * var(--pz-pad) - 2 * var(--pz-frame) - var(--pz-gap) - var(--pz-tray-w)),
+                calc((100svh - var(--jv-hud-h, 64px) - 2 * var(--pz-pad) - 2 * var(--pz-frame) - var(--pz-edge)) * 1.2963));
+  }
+  body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-container { flex-direction: row; align-items: flex-start; }
+}
+
+/* --------------------------------------------------------------------------
+   2. Tablero, casillas, piezas y bandeja
+   -------------------------------------------------------------------------- */
+/* Marco de vidrio del tablero (styles.css: imagen fondo_tablero.png a 80 % de opacidad, 830x600 fijos) */
+body.jv-game main.jv-stage[data-juego="puzzle"] .contenedor_puzzle {
+  flex: none;
+  width: auto;
+  height: auto;
+  padding: var(--pz-frame);
+  border: 1px solid var(--ev-glass-border);
+  border-top: 6px solid var(--jv-accent);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-glass-bg-strong);
+  box-shadow: var(--ev-glass-shadow);
+  -webkit-backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  opacity: 1; /* styles.css: .8; dejaba translúcidas hasta las piezas ya colocadas */
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] #puzzle-board {
+  /* script.js lee ESTA medida con .width()/.height() y construye casillas y piezas a partir de ella */
+  width: var(--pz-w);
+  height: var(--pz-h);
+  border-radius: var(--ev-radius-xs);
+  background-color: color-mix(in srgb, var(--ev-surface-2) 70%, transparent);
+}
+/* Casilla vacía: el borde discontinuo lo fija script.js en línea (gris 126): !important para que siga el tema */
+body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-slot { border-color: var(--ev-border-strong) !important; }
+body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-piece {
+  background-size: var(--pz-w) var(--pz-h); /* respaldo: script.js lo fija en línea con la medida real */
+  border: 1px solid rgba(20, 33, 61, .55);
+  box-shadow: 0 2px 6px rgba(20, 33, 61, .3);
+  touch-action: none; /* el arrastre es de jQuery UI: que el navegador no lo confunda con un desplazamiento */
+}
+/* Bandeja de piezas sueltas (styles.css: 300px x min 600px, blanca) */
+body.jv-game main.jv-stage[data-juego="puzzle"] #pieces-container {
+  flex: none;
+  width: calc(var(--pz-w) + 2 * var(--pz-frame));
+  height: var(--pz-tray-h);
+  min-height: 0;
+  border: 2px dashed var(--ev-border-strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface-2);
+}
+@media (min-aspect-ratio: 1/1) {
+  body.jv-game main.jv-stage[data-juego="puzzle"] #pieces-container {
+    width: var(--pz-tray-w);
+    height: calc(var(--pz-h) + 2 * var(--pz-frame));
+  }
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] #pieces-container::before {
+  content: "Piezas";
+  position: absolute;
+  top: var(--ev-space-2);
+  left: var(--ev-space-3);
+  font: 700 var(--ev-fs-caption)/1 var(--ev-font-body);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ev-text-muted);
+  pointer-events: none;
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] .message { margin: 0; }
+
+/* --------------------------------------------------------------------------
+   3. HUD propio dentro del HUD del marco (ev-puzzle.js mueve estos nodos a #hud-stats)
+   Aspecto de jv-timer de la maqueta (aquí el tiempo SUBE: no hay barra). styles.css les ponía fondo marrón y 45x45 px por id.
+   -------------------------------------------------------------------------- */
+body.jv-game .jv-hud .pz-hud-stats { flex-wrap: nowrap; gap: var(--ev-space-3); }
+body.jv-game .jv-hud .pz-timer { display: flex; align-items: center; flex: 1 1 auto; gap: var(--ev-space-2); min-width: 0; color: var(--ev-text-soft); }
+body.jv-game .jv-hud .pz-timer .jv-timer__txt {
+  min-width: 2.7ch;
+  margin: 0;
+  font: 600 1.375rem/1 var(--ev-font-display);
+  font-variant-numeric: tabular-nums;
+  color: var(--ev-text);
+}
+body.jv-game .jv-hud .pz-ctrl { display: flex; align-items: center; gap: var(--ev-space-2); flex: none; margin-left: auto; }
+/* Los #btn_* pesan (1,0,0) en styles.css: se vencen con id + clases. Se devuelve el aspecto al .ev-btn secundario. */
+body.jv-game .jv-hud #btn_ayuda,
+body.jv-game .jv-hud #btn_reiniciar {
+  width: auto;
+  height: auto;
+  padding: var(--ev-space-2) var(--ev-space-4);
+  border: 2px solid var(--_border);
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--_bg);
+  color: var(--_fg);
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+body.jv-game .jv-hud #btn_ayuda:hover,
+body.jv-game .jv-hud #btn_reiniciar:hover { background-color: var(--_bg); transform: none; } /* styles.css: scale(1.14) y marrón */
+body.jv-game .jv-hud .pz-btn .fas { font-size: 1rem; }
+
+@media (max-width: 560px) {
+  body.jv-game .jv-hud .pz-hud-stats { gap: var(--ev-space-2); }
+  /* Solo iconos (objetivo ≥44 px); el nombre accesible lo da aria-label */
+  body.jv-game .jv-hud .pz-btn { width: var(--ev-tap); padding: 0; }
+  body.jv-game .jv-hud .pz-btn__txt { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* --------------------------------------------------------------------------
+   4. Modales de categoría y nivel (jv-choice de la maqueta)
+   Bootstrap los coloca con z-index 1050/1055 y taparían el HUD y su botón «volver al portal»: se acotan a lo que queda bajo el HUD
+   y por debajo de él.
+   -------------------------------------------------------------------------- */
+body.jv-game[data-slug="puzzle"] .modal {
+  --bs-modal-zindex: calc(var(--ev-z-sticky) - 1);
+  top: var(--jv-hud-h, 64px);
+  height: calc(100% - var(--jv-hud-h, 64px));
+}
+body.jv-game[data-slug="puzzle"] .modal-backdrop {
+  --bs-backdrop-zindex: calc(var(--ev-z-sticky) - 2);
+  top: var(--jv-hud-h, 64px);
+  height: calc(100vh - var(--jv-hud-h, 64px));
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-modal .modal-content {
+  border-top: 6px solid var(--jv-accent);
+  border-radius: var(--ev-radius-xl);
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-modal .modal-body { padding: clamp(18px, 3vw, 32px); color: var(--ev-text); }
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-modal .modal-title {
+  margin: var(--ev-space-1) 0 var(--ev-space-5);
+  font: 600 var(--ev-fs-h3)/1.2 var(--ev-font-display);
+  color: var(--ev-text);
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-modal .ev-eyebrow { margin: 0; font-family: var(--ev-font-body); }
+
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choices { display: grid; gap: var(--ev-space-3); }
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choices--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choices--cat { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+/* Tarjeta de nivel (botón .pz-choice): estrellas + nombre + descripción. Reemplaza al .card_nivel con imagen de fondo. */
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: 96px;
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface);
+  color: var(--ev-text);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--ev-border);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choice__stars { display: flex; gap: 2px; color: var(--ev-accent-text); }
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choice__stars .ev-icon { width: 20px; height: 20px; fill: currentColor; }
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choice__name { font: 600 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); }
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
+
+/* Tarjeta de categoría (botón .contenedor_categoria que genera elegir()): color propio por posición + filete superior */
+body.jv-game main.jv-stage[data-juego="puzzle"] .contenedor_categoria {
+  /* styles.css: imagen item.png, 100 % x 100 %, columna centrada */
+  --_soft: var(--ev-cat-1-soft); --_strong: var(--ev-cat-1-strong); --_text: var(--ev-cat-1-text);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--ev-space-3);
+  width: 100%;
+  height: 100%;
+  min-height: 84px;
+  padding: var(--ev-space-3);
+  border: 2px solid var(--ev-border-strong);
+  border-top: 6px solid var(--_strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--_soft);
+  color: var(--_text);
+  font-family: var(--ev-font-display);
+  text-align: left;
+  box-shadow: 0 3px 0 var(--ev-border);
+  -webkit-tap-highlight-color: transparent;
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choices__item:nth-child(4n+2) .contenedor_categoria { --_soft: var(--ev-cat-2-soft); --_strong: var(--ev-cat-2-strong); --_text: var(--ev-cat-2-text); }
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choices__item:nth-child(4n+3) .contenedor_categoria { --_soft: var(--ev-cat-3-soft); --_strong: var(--ev-cat-3-strong); --_text: var(--ev-cat-3-text); }
+body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choices__item:nth-child(4n+4) .contenedor_categoria { --_soft: var(--ev-cat-9-soft); --_strong: var(--ev-cat-9-strong); --_text: var(--ev-cat-9-text); }
+body.jv-game main.jv-stage[data-juego="puzzle"] .contenedor_categoria .imagen_categoria {
+  /* Icono marrón sobre una ficha blanca: legible también en tema oscuro (el icono es decorativo, alt vacío) */
+  flex: none;
+  box-sizing: border-box;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+  padding: 7px;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] .contenedor_categoria .nombre_categoria { flex: 1; min-width: 0; margin: 0; font: 600 1.0625rem/1.2 var(--ev-font-display); color: var(--_text); overflow-wrap: anywhere; }
+@media (hover: hover) {
+  body.jv-game main.jv-stage[data-juego="puzzle"] :is(.pz-choice, .contenedor_categoria):hover { transform: translateY(-3px); }
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] :is(.pz-choice, .contenedor_categoria):active { transform: translateY(1px) scale(0.98); }
+
+/* --------------------------------------------------------------------------
+   5. Aviso final (SweetAlert2: «¡Felicidades!» con Volver a jugar / Salir)
+   estilo-pagina.css lo pintaba marrón con `!important`; aquí vuelve al vidrio del sistema (también con `!important`, acotado a este
+   juego). Swal va en <body>, por eso no cuelga de <main>.
+   -------------------------------------------------------------------------- */
+body.jv-game[data-slug="puzzle"] .swal2-container.swal2-center > .swal2-popup {
+  width: min(92vw, 460px);
+  padding: var(--ev-space-5) var(--ev-space-4) var(--ev-space-4);
+  border: 1px solid var(--ev-border) !important; /* !important: estilo-pagina.css: borde marrón con !important */
+  border-radius: var(--ev-radius-xl) !important;
+  background-color: var(--ev-surface) !important;
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  box-shadow: var(--ev-shadow-lg);
+}
+body.jv-game[data-slug="puzzle"] .swal2-popup .swal2-title {
+  color: var(--ev-text) !important; /* !important: estilo-pagina.css fuerza blanco */
+  font: 600 1.5rem/1.3 var(--ev-font-display);
+}
+body.jv-game[data-slug="puzzle"] .swal2-popup .swal2-html-container { color: var(--ev-text-soft); font: 500 1.0625rem/1.5 var(--ev-font-body); }
+body.jv-game[data-slug="puzzle"] .swal2-popup .swal2-styled {
+  min-height: var(--ev-tap);
+  border: 2px solid var(--ev-primary-text);
+  border-radius: var(--ev-radius-pill);
+  font: 600 1.0625rem/1.2 var(--ev-font-display);
+  box-shadow: none;
+}
+body.jv-game[data-slug="puzzle"] .swal2-popup .swal2-confirm { background-color: var(--ev-primary) !important; color: var(--ev-on-primary) !important; /* !important: Swal pinta los colores en línea */ }
+body.jv-game[data-slug="puzzle"] .swal2-popup .swal2-cancel { background-color: var(--ev-surface) !important; color: var(--ev-primary-text) !important; }
+
+/* --------------------------------------------------------------------------
+   6. Foco visible (anillo de tres capas del sistema en los controles propios del juego)
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="puzzle"] :is(.pz-choice, .contenedor_categoria):focus-visible,
+body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-piece:focus-visible {
+  outline: 3px solid transparent; /* visible en modo de alto contraste */
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge) !important; /* !important: vence al box-shadow de reposo de cada tarjeta */
+}
+
+/* --------------------------------------------------------------------------
+   7. Pantallas estrechas y movimiento reducido
+   -------------------------------------------------------------------------- */
+@media (max-width: 560px) {
+  body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choices--3 { grid-template-columns: 1fr; }
+  body.jv-game main.jv-stage[data-juego="puzzle"] .pz-choices--cat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.jv-game main.jv-stage[data-juego="puzzle"] .contenedor_categoria { flex-direction: column; align-items: flex-start; gap: var(--ev-space-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main.jv-stage[data-juego="puzzle"] :is(.pz-choice, .contenedor_categoria):hover,
+  body.jv-game main.jv-stage[data-juego="puzzle"] :is(.pz-choice, .contenedor_categoria):active { transform: none; }
+  /* styles.css: la pieza crece (scale 1.05) al pasar el ratón */
+  body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-piece:hover { transform: none; }
+}

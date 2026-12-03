@@ -13,8 +13,8 @@
 
    ÁMBITO
      TODAS las reglas cuelgan de `.ev-piel`, clase que inicio.blade.php pone en
-     <body> (`@section('atributos_body')`). Los mapas temáticos no la llevan, así
-     que siguen con su aspecto actual. Se carga DESPUÉS de mapplic.css, general.css,
+     <body> (`@section('atributos_body')`). Los mapas temáticos también la llevan desde 2026-12-02 (ver la sección final), así
+     que comparten esta piel. Se carga DESPUÉS de mapplic.css, general.css,
      style.css, map.css y utilidad.css (vía @push('estilos'), al final del <head>);
      el prefijo `.ev-piel` (+1 clase de especificidad) hace el resto.
 
@@ -146,14 +146,14 @@
   position: fixed;
   z-index: 5;                         /* sobre el mapa; la tarjeta de Mapplic (z-index 10) y la barra superior (600) van encima */
   left: 16px;                         /* = --pv-edge de la maqueta */
-  top: 60px;                          /* bajo la píldora del logo (8 + 44 + 8, como `.pv-cats` de la maqueta) */
+  top: calc(8px + var(--pv-brand-h, 48px) + 8px);   /* bajo la píldora del logo (8 + --pv-brand-h + 8; piel-portada.css) */
   float: none;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
   width: 14rem;                       /* 224 px a tamaño normal (maqueta: 200 px; +24 px para que «Personajes célebres» y su contador quepan en UNA línea). En rem para que crezca con «Tamaño del texto» del diálogo de accesibilidad (font-size de <html>) */
   height: auto;
-  max-height: calc(100vh - 60px - 72px);   /* 60 px de la barra + 72 px de aire abajo: el panel no llega al borde */
+  max-height: calc(100vh - 16px - var(--pv-brand-h, 48px) - 72px);   /* 16 px + la píldora de la marca + 72 px de aire abajo: el panel no llega al borde */
   margin: 0;
   padding: 3px;
   overflow: hidden;
@@ -271,15 +271,30 @@
    categoría en línea (`background-color` del <a>, `border-color` del <ol>): ese color
    queda neutralizado y la categoría se identifica con el punto/borde de los tokens.
    ========================================================================== */
+/* Alto de cada chip del panel: 34 px, pero encoge (hasta 26 px) cuando la ventana es baja para que los 12 chips quepan SIN scroll.
+   Cuenta: 100vh − 60 (barra) − 72 (aire) − 60 (botón 38 + rellenos y bordes del panel y de la lista) = alto de la lista; ÷ 12 filas (1 px de hueco cada una). */
+.ev-piel .mapplic-sidebar { --ev-cat-fila: clamp(26px, calc((100vh - 16px - var(--pv-brand-h, 48px) - 144px) / 12), 34px); }
 .ev-piel .mapplic-list-container {
   flex: 1 1 auto;          /* ocupa el resto del panel y hace scroll propio (el panel limita su altura) */
   min-height: 0;
   height: auto;
   padding: 4px 0 4px;      /* como `.pv-cats__list` de la maqueta: sin relleno lateral (el panel ya lleva 3 px) */
   scrollbar-width: thin;
+  /* Nunca hay scroll horizontal: las animaciones de los chips (escala del rebote, desplazamiento de la entrada) no deben hacer
+     aparecer una barra ni, por ella, un scroll vertical de más. `hidden` de respaldo para navegadores sin `clip`. */
+  overflow-x: hidden;
+  overflow-x: clip;
 }
+/* Mientras dura la animación de entrada de los chips (`.ev-entra`, ≤ 1 s) el contenedor no muestra scroll: los chips suben 14 px
+   (ev-rise) y eso, contado como desborde, hacía parpadear la barra. Pasada la entrada vuelve a `auto`. */
+.ev-piel .mapplic-sidebar.ev-entra .mapplic-list-container { overflow-y: hidden; }
 /* Valores por defecto (ubicaciones sin categoría que Mapplic añade directo a la lista). */
 .ev-piel .mapplic-list {
+  /* La lista NO es un contenedor de scroll (mapplic.css le pone `overflow-y: auto; height: 100%`): el único que desplaza es
+     `.mapplic-list-container`. Con dos anidados, el desplazamiento de la animación de entrada de los chips hacía aparecer y
+     desaparecer la barra de esta lista durante ~300 ms al entrar a la página. */
+  overflow: visible;
+  height: auto;
   --pm-soft: var(--ev-surface-2);
   --pm-strong: var(--ev-border-strong);
   --pm-text: var(--ev-text);
@@ -315,12 +330,13 @@
    Fondo semitransparente (80 % del tono suave) para que se vea el mapa. !important en fondo y color: Mapplic fija
    `background-color` en línea (el color de la categoría) y mapplic.css añade `!important` al fondo/color de :hover. */
 .ev-piel .mapplic-list-category > a {
+  align-self: start;      /* el <li> es un grid cuya fila 2 se anima (0fr→1fr): sin esto el chip se ESTIRA con ella y se infla (hasta ~750 px) unos 350 ms al escribir en el buscador */
   display: flex;
   align-items: center;
   gap: var(--ev-space-2);
   box-sizing: border-box;
-  min-height: 34px;
-  padding: 4px 16px;
+  min-height: var(--ev-cat-fila);
+  padding: 1px 16px;   /* el alto lo da min-height (--ev-cat-fila); poco relleno vertical deja que el chip encoja con texto grande */
   border: 2px solid var(--pm-strong);
   border-radius: var(--ev-radius-pill);
   background-color: var(--pm-soft) !important;   /* !important: ver arriba */
@@ -392,6 +408,7 @@
 /* Chip «Todas» (lo añade categorias-portada.js encima de la lista): mismo aspecto, tono neutro (--ev-text, como el chip
    `all` de la maqueta). Seleccionado por defecto. */
 .ev-piel .pv-cats__todas {
+  align-self: start;      /* mismo motivo que los chips de categoría */
   --pm-soft: var(--ev-surface-2);
   --pm-strong: var(--ev-border-strong);
   --pm-text: var(--ev-text);
@@ -400,9 +417,9 @@
   gap: var(--ev-space-2);
   box-sizing: border-box;
   width: 100%;
-  min-height: 34px;
+  min-height: var(--ev-cat-fila);
   margin: 0 0 1px;
-  padding: 4px 16px;
+  padding: 1px 16px;   /* el alto lo da min-height (--ev-cat-fila); poco relleno vertical deja que el chip encoja con texto grande */
   border: 2px solid var(--pm-strong);
   border-radius: var(--ev-radius-pill);
   background-color: var(--pm-soft);
@@ -530,7 +547,7 @@
    4. Controles del mapa (zoom, reencuadrar, pantalla completa)
    Portada tanda 1: viven ARRIBA A LA DERECHA, en el grupo `.pv-actions__map` de la barra superior
    (partials/barra-superior.blade.php), junto a los botones de accesibilidad y tema. Mapplic los crea
-   dentro de .mapplic-container; public/js/inicio.js (`moverControlesAlaBarra`) los MUEVE a ese grupo sin
+   dentro de .mapplic-container; public/js/mapa-comun.js (`moverControlesAlaBarra`) los MUEVE a ese grupo sin
    cambiar sus clases (.mapplic-zoom-buttons, .mapplic-clear-button, .mapplic-fullscreen-button, que usan
    tutorial.js y las pruebas). Aquí todo cuelga de `.pv-actions__map`: botones redondos de 44 px, sin vidrio
    propio (el vidrio es el de la píldora de la barra). No se toca `display` del botón de pantalla completa
@@ -838,78 +855,172 @@
 
 /* ==========================================================================
    5b. Resumen del departamento en la tarjeta (public/js/ev/resumen-departamento.js)
-   Solo la portada. Rejilla de «hechos» (como .pvf-fact de la ficha) y extracto corto.
+   Solo la portada. Sigue `.pv-card*` / `.pv-facts*` de docs/mockups/explora-vivo/portada.css: insignia de categoría,
+   subtítulo «Capital: X», tres insignias de datos y dos botones («Ver ficha» y «Hacer el test»).
    ALTURA: es contenido normal de .mapplic-tooltip-content (nada absoluto ni <br>), así que cuenta en el
-   cálculo de posición/max-height de Tooltip.position() (se recalcula al pintar). El «Ver mas» sigue fuera del flujo.
+   cálculo de posición/max-height de Tooltip.position() (se recalcula al pintar). Los botones están DENTRO del flujo.
    ========================================================================== */
 .ev-piel .ev-resumen {
-  /* Da el ancho a la tarjeta (que se ajusta a su contenido): ~360 px con el relleno; nunca más que la ventana. */
-  width: min(328px, calc(100vw - 80px));
+  /* Da el ancho a la tarjeta (que se ajusta a su contenido; el mockup usa 340); nunca más que la ventana. */
+  width: min(340px, calc(100vw - 80px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-2);
 }
-/* mapplic.css limita el contenido a 240 px; con el resumen (hasta 2 líneas de Temperatura) hacen falta ~250 y se desplazaba
-   por 3 px. Se sube el tope SOLO si hay resumen; el ajuste «Explora:» de Tooltip.position() pone su max-height en línea
-   (gana a esta regla) cuando la tarjeta no cabe en la ventana. */
-.ev-piel .mapplic-tooltip-content:has(.ev-resumen) { max-height: 290px; }
-.ev-piel .ev-resumen__hechos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--ev-space-1) var(--ev-space-2);
-  margin: 6px 0 0;
-  padding: 0;
+/* mapplic.css limita el contenido a 240 px; la tarjeta nueva mide ~250-280 px (insignia + título + subtítulo + 2 filas de
+   insignias + botones + relleno). Se sube el tope SOLO si hay resumen, con margen para que no haya desplazamiento interno
+   a 1366x768 ni a 1280x600; el ajuste «Explora:» de Tooltip.position() pone su max-height en línea (gana a esta regla)
+   cuando la tarjeta no cabe en la ventana. */
+.ev-piel .mapplic-tooltip-content:has(.ev-resumen) { max-height: 340px; }
+/* Con resumen, el «Ver mas» legado (fuera de flujo) sobra: la tarjeta trae «Ver ficha». Si la petición falla,
+   alFallar() restaura el texto original, `.ev-resumen` desaparece y este botón vuelve a verse. */
+.ev-piel .mapplic-tooltip:has(.ev-resumen) .mapplic-tooltip-link[onclick] { display: none; }
+
+/* --------------------------------------------------------------------------
+   Componentes PORTADOS de public/css/ev/components.css (la portada `/` no carga components.css ni base.css, y enlazarlos
+   afectaría a toda la página heredada). Valores idénticos, acotados bajo `.ev-piel .ev-resumen` para no filtrarse:
+     .ev-icon / .ev-icon--sm        <- components.css L86-97
+     .ev-btn (+ ::before, hover, active, disabled) <- L99-158;  .ev-btn--secondary <- L160-166
+     .ev-badge <- L779-789;  --primary/--info/--accent <- L790-797;  [data-cat="1"] <- L445
+     foco visible <- base.css L97-104 (regla :focus-visible global, aquí solo para los botones de la tarjeta)
+   -------------------------------------------------------------------------- */
+.ev-piel .ev-resumen .ev-icon {
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-/* Hechos compactos (la tarjeta completa, con «Ver mas», debe caber sin desplazar a 1366x768). */
-.ev-piel .ev-resumen__hecho {
-  min-width: 0;
-  padding: 6px 10px;
-  border: 1px solid var(--ev-border);
-  border-radius: var(--ev-radius-sm);
-  background-color: var(--ev-surface-2);
+.ev-piel .ev-resumen .ev-icon--sm { width: 1.125em; height: 1.125em; }
+
+.ev-piel .ev-resumen .ev-btn {
+  --_bg: var(--ev-primary);
+  --_fg: var(--ev-on-primary);
+  --_edge: var(--ev-primary-edge);
+  --_border: transparent;
+  --_overlay: var(--ev-tint-solid);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ev-space-2);
+  min-height: var(--ev-tap);
+  padding: var(--ev-space-2) var(--ev-space-6);
+  border: 2px solid var(--_border);
+  border-radius: var(--ev-radius-pill);
+  background: var(--_bg);
+  color: var(--_fg);
+  font-family: var(--ev-font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 3px 0 var(--_edge), var(--ev-shadow-sm);
+  transition: transform var(--ev-dur-base) var(--ev-spring);
 }
-/* Temperatura: a todo el ancho, con la etiqueta y el valor en la misma fila (ahorra una línea de alto). */
-.ev-piel .ev-resumen__hecho--ancho {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  column-gap: var(--ev-space-2);
-  align-items: baseline;
+/* Capa de estado: oscurece/aclara con opacidad (no anima color ni sombra) */
+.ev-piel .ev-resumen .ev-btn::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--_overlay);
+  opacity: 0;
+  transition: opacity var(--ev-dur-fast) var(--ev-ease-out);
 }
-.ev-piel .ev-resumen__etiqueta {
-  margin: 0;
-  color: var(--ev-text-soft);
+@media (hover: hover) {
+  .ev-piel .ev-resumen .ev-btn:hover:not(:disabled):not([aria-disabled="true"]) { transform: translateY(-2px); }
+  .ev-piel .ev-resumen .ev-btn:hover:not(:disabled):not([aria-disabled="true"])::before { opacity: 1; }
+}
+.ev-piel .ev-resumen .ev-btn:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(2px) scale(0.98);
+  transition-duration: var(--ev-dur-fast);
+}
+.ev-piel .ev-resumen .ev-btn:active:not(:disabled):not([aria-disabled="true"])::before { opacity: 1; }
+.ev-piel .ev-resumen .ev-btn:disabled, .ev-piel .ev-resumen .ev-btn[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: 0 3px 0 var(--_edge);
+}
+.ev-piel .ev-resumen .ev-btn--secondary {
+  --_bg: var(--ev-surface);
+  --_fg: var(--ev-primary-text);
+  --_edge: var(--ev-border);
+  --_border: var(--ev-primary-text);
+  --_overlay: var(--ev-primary-soft);
+}
+/* Foco visible (base.css no está cargado en la portada): anillo de dos capas con los mismos tokens. */
+.ev-piel .ev-resumen .ev-btn:focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge) !important;
+}
+/* Movimiento reducido: sin desplazamiento ni escala en hover/active (el cambio de estado queda en la capa ::before). */
+@media (prefers-reduced-motion: reduce) {
+  .ev-piel .ev-resumen .ev-btn { transition: none; }
+  .ev-piel .ev-resumen .ev-btn:hover:not(:disabled):not([aria-disabled="true"]),
+  .ev-piel .ev-resumen .ev-btn:active:not(:disabled):not([aria-disabled="true"]) { transform: none; }
+}
+
+.ev-piel .ev-resumen .ev-badge {
+  --_soft: var(--ev-surface-2);
+  --_strong: var(--ev-border-strong);
+  --_text: var(--ev-text-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ev-space-1);
+  padding: 2px var(--ev-space-3);
+  border: 1.5px solid var(--_strong);
+  border-radius: var(--ev-radius-pill);
+  background: var(--_soft);
+  color: var(--_text);
   font-size: var(--ev-fs-caption);
   font-weight: var(--ev-fw-bold);
-  line-height: 1.2;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
+  line-height: 1.5;
+  white-space: nowrap;
 }
-.ev-piel .ev-resumen__valor {
+.ev-piel .ev-resumen .ev-badge--primary { --_soft: var(--ev-primary-soft); --_strong: var(--ev-primary-bright); --_text: var(--ev-primary-text); }
+.ev-piel .ev-resumen .ev-badge--info { --_soft: var(--ev-info-soft); --_strong: var(--ev-info-bright); --_text: var(--ev-info-text); }
+.ev-piel .ev-resumen .ev-badge--accent { --_soft: var(--ev-accent-soft); --_strong: var(--ev-accent-edge); --_text: var(--ev-accent-text); }
+.ev-piel .ev-resumen .ev-badge[data-cat="1"] { --_soft: var(--ev-cat-1-soft); --_strong: var(--ev-cat-1-strong); --_text: var(--ev-cat-1-text); }
+
+.ev-piel .ev-resumen__cat { align-self: flex-start; }
+/* Mayor especificidad + !important: css/style.css fija `.mapplic-tooltip p { color:#424242 !important; line-height:20px !important }`
+   (gris oscuro: ilegible sobre la tarjeta oscura). */
+.ev-piel .mapplic-tooltip .ev-resumen__sub {
   margin: 0;
-  color: var(--ev-text);
-  font: 600 0.95rem/1.25 var(--ev-font-display);
-  overflow-wrap: anywhere;
-}
-/* Valor largo (Temperatura): máximo 2 líneas; el texto completo está en el atributo title del contenedor. */
-.ev-piel .ev-resumen__valor--lineas {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-}
-/* Mayor especificidad que `.ev-piel .mapplic-tooltip p` (tamaño y color genéricos de la tarjeta). */
-.ev-piel .mapplic-tooltip .ev-resumen__extracto {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-  overflow: hidden;
-  margin: 0;
-  /* !important: css/style.css fija `.mapplic-tooltip p { color:#424242 !important; line-height:20px !important }` (gris
-     oscuro: ilegible sobre la tarjeta oscura). Con la misma prioridad gana la regla más específica. */
   color: var(--ev-text-soft) !important;
   font-family: var(--ev-font-body);
-  font-size: 0.95rem;
-  line-height: 1.55 !important;
+  font-size: var(--ev-fs-small);
+  line-height: 1.4 !important;
+}
+.ev-piel .ev-resumen__datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ev-space-2);
+  margin: var(--ev-space-1) 0 var(--ev-space-2);
+  padding: 0;
+  list-style: none;
+}
+.ev-piel .ev-resumen .ev-resumen__datos .ev-badge { white-space: normal; }
+.ev-piel .ev-resumen__acciones { display: flex; flex-wrap: wrap; gap: var(--ev-space-2); }
+.ev-piel .ev-resumen__acciones .ev-btn { flex: 1 1 auto; padding-inline: var(--ev-space-5); }
+.ev-piel .ev-resumen__acciones .ev-resumen__ficha { flex-grow: 1.3; }
+/* Móvil: botones a partes iguales y más justos (como el mockup). */
+@media (max-width: 640px) {
+  .ev-piel .ev-resumen__acciones .ev-btn { flex: 1 1 0; padding-inline: var(--ev-space-3); }
+}
+@media (max-width: 380px) {
+  .ev-piel .ev-resumen__acciones .ev-btn { font-size: 1rem; }
 }
 
 /* Esqueleto de carga: barras con un brillo que cruza (solo transform y opacity; se desactiva con movimiento reducido). */
@@ -929,7 +1040,9 @@
   transform: translateX(-100%);
   animation: ev-resumen-brillo 1.3s ease-in-out infinite;
 }
-.ev-piel .ev-resumen__sk--hecho { height: 42px; border-radius: var(--ev-radius-sm); border: 1px solid var(--ev-border); }
+.ev-piel .ev-resumen__sk--cat { width: 7.5rem; height: 22px; border-radius: var(--ev-radius-pill, 999px); }
+.ev-piel .ev-resumen__sk--pastilla { width: 6.5rem; height: 28px; border-radius: var(--ev-radius-pill, 999px); }
+.ev-piel .ev-resumen__sk--boton { flex: 1 1 auto; height: 46px; border-radius: var(--ev-radius-pill, 999px); }
 .ev-piel .ev-resumen__sk--linea { height: 0.95rem; margin-top: var(--ev-space-1); }
 .ev-piel .ev-resumen__sk--corta { width: 60%; }
 @keyframes ev-resumen-brillo { to { transform: translateX(100%); } }
@@ -965,4 +1078,59 @@
 /* Sin backdrop-filter el vidrio translúcido perdería legibilidad: se usa la versión fuerte. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ev-piel .mapplic-sidebar { background: var(--ev-glass-bg-strong); }
+}
+
+/* ==========================================================================
+   MAPAS TEMÁTICOS (/etnias, /climatico, /coordilleras, /parques_naturales, /vertientes)
+   Los comparten la piel de arriba (mapas/tematico.blade.php pone `.ev-piel` en <body>) y estos ajustes
+   para lo que solo existe en ellos. Su <style> inline (mapas/estilos.blade.php) ya usa tokens --ev-*.
+   ========================================================================== */
+
+/* Título del panel «Dato de interés» (mapa climático): Fredoka, tamaño de tarjeta. */
+.ev-piel .dato_interes h2 {
+  margin: 0 28px var(--ev-space-2) 0;
+  font-family: var(--ev-font-display);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* El nombre del mapa (primera «categoría» de la barra) puede ser largo («Mapa Climático de Colombia»): se parte en
+   lugar de cortarse. Mapplic fija `white-space: nowrap` en el enlace. */
+.ev-piel .mapplic-list-category > a {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+/* El contador («25») no se parte aunque el nombre ocupe dos líneas. */
+.ev-piel .mapplic-list-category .mapplic-list-count {
+  flex: none;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* ==========================================================================
+   SELECTOR DE MAPAS (#modalOpcionesAtlas) — más compacto, con el mapa actual marcado y teclado
+   Antes: modal-xl (1140 px) con tarjetas de 300 px: ocupaba casi toda la pantalla de 768 px. Ahora: ancho de lectura cómodo,
+   tarjetas de altura acotada (150-230 px) que caben en dos filas con aire, el mapa actual con distintivo y los títulos legibles sobre cualquier ilustración.
+   ========================================================================== */
+.ev-piel #modalOpcionesAtlas .modal-dialog { max-width: 960px; }
+.ev-piel #modalOpcionesAtlas .modal-body { padding: var(--ev-space-5, 20px) var(--ev-space-6, 24px) var(--ev-space-6, 24px); }
+.ev-piel #modalOpcionesAtlas .opcion_atlas {
+  height: clamp(150px, 27vh, 230px);   /* ancho = el de la columna: las seis quedan iguales (aspect-ratio las encogía distinto) */
+  margin: 8px;
+}
+.ev-piel #modalOpcionesAtlas .opcion_atlas.is-actual { border-color: var(--ev-primary); }
+/* Distintivo del mapa que ya se está viendo (esquina superior; el título queda abajo). */
+.ev-piel #modalOpcionesAtlas .opcion_atlas__actual {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  padding: 2px 10px;
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-primary);
+  color: var(--ev-on-primary, #fff);
+  font-size: var(--ev-fs-caption);
+  font-weight: 800;
+  line-height: 1.6;
 }

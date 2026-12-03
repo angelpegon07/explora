@@ -40,7 +40,6 @@ class JuegosRutasTest extends TestCase
 
     /** @var list<string> Referencias rotas ya conocidas («juego: archivo que la contiene -> ruta resuelta»). */
     private const CONOCIDAS_ROTAS = [
-        'laberinto: HTML -> juegos/juegos/laberinto/css/perdio_gano.png',
         'sopa_letras: style.css -> juegos/juegos/portadas/sopa_letras.png',
     ];
 

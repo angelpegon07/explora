@@ -64,5 +64,5 @@ jobs:
       - run: cp .env.example .env && php artisan key:generate
       - run: vendor/bin/phpunit --testsuite Unit
 
-  # Las suites Feature y Contract necesitan las bases explora_test y pedigital_test con datos reales (el volcado no se
+  # Las suites Feature y Contract necesitan la base `explora` con datos reales (`pedigital` se simula en SQLite) (el volcado no se
   # versiona, ver README «Pruebas»), por eso no corren en CI. Se ejecutan en el entorno local o de preproducción.

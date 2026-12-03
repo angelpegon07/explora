@@ -38,7 +38,7 @@ var PESTANA_POR_CATEGORIA = {
     etnias:              { pestana: 'Etnografía',   lista: '#navEtnias' },
     fauna:               { pestana: 'Fauna y flora', lista: '#navFauna' },
     flora:               { pestana: 'Fauna y flora', lista: '#navFlora' },
-    personajes_celebres: { pestana: 'Personajes',   lista: '#navPersonajes' },
+    personajes_celebres: { pestana: 'Personajes célebres', lista: '#navPersonajes' },   // = texto real de la pestaña del menú
     gastronomia:         { pestana: 'Gastronomía' },
     economia:            { pestana: 'Economía' },
     'música y danza':    { pestana: 'Cultura' },
@@ -133,6 +133,9 @@ function verMas(element){
         return;
     }
 
+    // Departamento al que pertenece la ficha: lo lee el botón «Hacer el test» del pie (ver enlazarFichaDepartamento).
+    $('#modal_sitios').attr('data-departamento', String(id_departamento));
+
     Swal.fire({
         position: "center",
         title: "Consultando información",
@@ -151,7 +154,7 @@ function verMas(element){
             var $elemento = activarPestanaFicha(destino.categoria, destino.lugar);
             if ($elemento && $elemento.length) {
                 // Con el modal ya visible (antes no hay medidas) se acerca el elemento activo: Fauna/Flora y listas largas desplazan.
-                $('#modal_sitios').one('shown.bs.modal', function () {
+                var centrarElemento = function () {
                     var panel = $($elemento.attr('href'))[0];
                     // 1) Vertical: primero el panel (puede mover el scroll del modal en ambos ejes, por eso inline:'nearest').
                     if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -169,9 +172,20 @@ function verMas(element){
                             behavior: reducido ? 'auto' : 'smooth'
                         });
                     }
-                });
+                };
+                // Ficha ya abierta (el usuario eligió otro lugar del mapa): `shown.bs.modal` NO volverá a dispararse, así
+                // que se centra ya; si no, se espera a que el modal esté visible (antes no hay medidas).
+                if ($('#modal_sitios').hasClass('show')) centrarElemento();
+                else $('#modal_sitios').one('shown.bs.modal', centrarElemento);
             }
-            $('#modal_sitios').modal('show');
+            // La ficha siempre se abre en modo normal (panel lateral); el modo ampliado no se recuerda entre aperturas.
+            alternarFichaAmpliada(false);
+            // Panel NO modal: sin velo (backdrop:false) y sin atrapar el foco (focus:false), para que el mapa siga
+            // navegable. Se repite aquí (además de los data-attributes del parcial) por si alguna ruta de apertura
+            // pierde los atributos; `keyboard` queda activo (Escape cierra).
+            $('#modal_sitios').modal({ backdrop: false, focus: false, keyboard: true, show: true });
+            // Si la ficha ya estaba abierta no hay `shown.bs.modal`: la tarjeta desde la que se pulsó se cierra aquí.
+            if (window.ExploraMapa && typeof window.ExploraMapa.cerrarTarjeta === 'function') window.ExploraMapa.cerrarTarjeta();
         })
         .fail(function (xhr) {
             // Sin esto el diálogo de carga (allowOutsideClick:false) bloquearía la pantalla.
@@ -182,6 +196,124 @@ function verMas(element){
             });
         });
 }
+
+/**
+ * Alterna (o fija) el modo AMPLIADO de la ficha: pantalla casi completa y con velo que bloquea el mapa, frente al
+ * modo normal (panel lateral izquierdo, mapa navegable). Lo expresa con la clase `ev-ficha--ampliada` en #modal_sitios
+ * y `ev-ficha-ampliada` en <body> (CSS: piel-ficha.css §1.1; el menú radial queda cubierto solo en ese modo), y deja
+ * coherentes el botón (#ev_ficha_ampliar: aria-pressed, aria-label e icono) y `aria-modal` (solo es modal ampliada).
+ * @param {boolean} [forzar] true amplía, false reduce; sin argumento alterna.
+ * @returns {void}
+ */
+function alternarFichaAmpliada(forzar) {
+    var $modal = $('#modal_sitios');
+    var activar = typeof forzar === 'boolean' ? forzar : !$modal.hasClass('ev-ficha--ampliada');
+
+    $modal.toggleClass('ev-ficha--ampliada', activar).attr('aria-modal', activar ? 'true' : 'false');
+    $('body').toggleClass('ev-ficha-ampliada', activar);
+
+    $('#ev_ficha_ampliar')
+        .attr('aria-pressed', activar ? 'true' : 'false')
+        .attr('aria-label', activar ? 'Reducir ficha' : 'Ampliar ficha')
+        .find('i').toggleClass('fa-expand', !activar).toggleClass('fa-compress', activar);
+
+    // El ancho de la barra de secciones cambia: se recalculan flechas y degradados (mapa-comun.js) ya con el nuevo layout.
+    if (typeof actualizarBarraSeccionesFicha === 'function') {
+        window.requestAnimationFrame(function () {
+            actualizarBarraSeccionesFicha();
+            if (typeof centrarSeccionActivaFicha === 'function') centrarSeccionActivaFicha(true);
+        });
+    }
+}
+
+/**
+ * ¿Hay algo por encima de la ficha que deba recibir antes el Escape (avisos, test, visores, lightbox, menú radial,
+ * diálogo de accesibilidad)? Así Escape no cierra la ficha «por debajo» de otra capa.
+ * @returns {boolean}
+ */
+function hayCapaSobreLaFicha() {
+    if (document.querySelector('.swal2-container, dialog[open], .ev-radial.is-open')) return true;
+    return $('#contenedorTest, #contenedorVideo, #contenedorImagenes, .containerImagenContenido').is(':visible');
+}
+
+/**
+ * Cableado único de la ficha (idempotente, al cargar el DOM; no-op si la página no tiene #modal_sitios):
+ *  - botón ampliar/reducir y clic en el velo (solo ampliada: reduce, NO cierra);
+ *  - en modo normal, un clic (no un arrastre) sobre el mapa cierra la ficha y devuelve el panel «Categorías»;
+ *  - `ev-ficha-abierta` en <body> mientras esté abierta; al cerrar, vuelve al modo normal;
+ *  - al mostrarse: sincroniza la barra de secciones (instantáneo, ya hay medidas), quita el `aria-modal` que Bootstrap
+ *    pone en true (en modo normal no es modal) y lleva el foco al título sin mover el scroll;
+ *  - Escape: con `focus:false` el foco puede estar en el mapa y Bootstrap (que escucha en el propio modal) no lo
+ *    vería, así que se escucha también a nivel de documento;
+ *  - «Hacer el test» del pie: reutiliza verTest() con el departamento de la ficha.
+ * @returns {void}
+ */
+function enlazarFichaDepartamento() {
+    var $modal = $('#modal_sitios');
+    if (!$modal.length || $modal.data('evFichaEnlazada')) return;
+    $modal.data('evFichaEnlazada', true);
+
+    $('#ev_ficha_ampliar').on('click', function () { alternarFichaAmpliada(); });
+
+    // Solo hay clic «en el modal» (y no en su diálogo) cuando la ficha está ampliada: ahí el modal es el velo.
+    $modal.on('click', function (evento) {
+        if (evento.target === this && $modal.hasClass('ev-ficha--ampliada')) alternarFichaAmpliada(false);
+    });
+
+    // CLIC EN EL MAPA CIERRA LA FICHA (modo normal), para que reaparezca el panel «Categorías». Solo cuenta un clic de
+    // verdad: se mide el desplazamiento entre pointerdown y click y, si pasa de CLIC_MAX_PX, era un arrastre (pan) y se
+    // ignora (Mapplic usa `self.dragging` con el mismo fin, pero no lo expone). La rueda, el pinch y los botones de zoom
+    // no generan «clic en el mapa» (los controles cuelgan de `.mapplic-container`, fuera de `.mapplic-map`). Se ignoran
+    // también los clics en la tarjeta del propio mapa (`.mapplic-tooltip`: su «Ver ficha» recarga la ficha, no la
+    // cierra). El orden es seguro: cerrar la ficha NO toca la tarjeta (solo abrirla la cierra, ver verMas()), y el clic
+    // sobre un departamento/pin sigue llegando a Mapplic, que abre SU tarjeta como siempre.
+    var CLIC_MAX_PX = 6;
+    var inicioPuntero = null;
+    document.addEventListener('pointerdown', function (evento) {
+        inicioPuntero = { x: evento.clientX, y: evento.clientY };
+    }, true);
+    document.addEventListener('click', function (evento) {
+        var inicio = inicioPuntero;
+        inicioPuntero = null;
+        if (!$modal.hasClass('show') || $modal.hasClass('ev-ficha--ampliada')) return;   // ampliada: manda el velo
+        var objetivo = evento.target instanceof Element ? evento.target : null;
+        if (!objetivo || !objetivo.closest('.mapplic-map') || objetivo.closest('.mapplic-tooltip')) return;
+        if (objetivo.closest('#modal_sitios, .ev-radial, .pv-top, dialog, .swal2-container')) return;
+        if (inicio && Math.hypot(evento.clientX - inicio.x, evento.clientY - inicio.y) > CLIC_MAX_PX) return;   // arrastre
+        $modal.modal('hide');
+    }, true);
+
+    // `ev-ficha-abierta` en <body>: la usa piel-ficha.css para subir el menú radial sobre el panel (z-index) solo con
+    // la ficha abierta (no con otros modales).
+    $modal.on('show.bs.modal', function () { $('body').addClass('ev-ficha-abierta'); });
+    $modal.on('hidden.bs.modal', function () {
+        $('body').removeClass('ev-ficha-abierta');
+        alternarFichaAmpliada(false);
+    });
+
+    $modal.on('shown.bs.modal', function () {
+        $modal.attr('aria-modal', $modal.hasClass('ev-ficha--ampliada') ? 'true' : 'false');
+        if (typeof sincronizarBarraSeccionesFicha === 'function') sincronizarBarraSeccionesFicha(true);
+        var titulo = document.getElementById('nombreDepartamento');
+        if (titulo) titulo.focus({ preventScroll: true });
+    });
+
+    $(document).on('keydown', function (evento) {
+        // Bootstrap ya cerró (y llamó a preventDefault) si el foco estaba dentro de la ficha.
+        if (evento.key !== 'Escape' || evento.isDefaultPrevented()) return;
+        if (!$modal.hasClass('show') || hayCapaSobreLaFicha()) return;
+        $modal.modal('hide');
+    });
+
+    $('#ev_ficha_test').on('click', function () {
+        var id = String($modal.attr('data-departamento') || '');
+        // verTest() lee este campo oculto; el id se valida (entero positivo) antes de escribirlo.
+        if (/^[1-9][0-9]*$/.test(id)) $('#departamento_seleccionado').val(id);
+        if (typeof verTest === 'function') verTest();
+    });
+}
+
+$(enlazarFichaDepartamento);
 
 /**
  * Rellena el modal de la ficha con los datos de la API (HTML editorial: ver

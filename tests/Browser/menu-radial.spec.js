@@ -5,12 +5,12 @@ import { cerrarAvisoInicial as cerrarAviso } from './helpers/aviso.js';
 
 /**
  * Menú radial «girasol» de Explora vivo (partials/menu-radial, public/js/ev/radial.js y menu-acciones.js) en la portada `/`
- * y en un mapa temático. Comprueba apertura/cierre accesibles, los destinos que no son un simple enlace (Mapa, Test, Chat)
+ * y en un mapa temático. Comprueba apertura/cierre accesibles, los destinos que no son un simple enlace (Mapa, Chat)
  * y que el estilo plano no descarga las ilustraciones PNG del menú anterior.
  */
 
-/** Nombres visibles de los seis ítems, en el orden del arco. */
-const ETIQUETAS = ['Mapa', 'Juegos', 'Test', 'Chat', 'Línea de tiempo', 'Viaja y explora'];
+/** Nombres visibles de los cinco ítems (el «Test» se quitó del radial: vive en la tarjeta y la ficha), en el orden del arco. */
+const ETIQUETAS = ['Mapa', 'Juegos', 'Chat', 'Línea de tiempo', 'Viaja y explora'];
 
 /**
  * Cierra el aviso de pantalla completa (#myModal), que se muestra solo al cargar (en la portada es un aviso de vidrio bajo la
@@ -30,7 +30,7 @@ async function abrirMenu(page) {
     await expect(page.locator('#btn_menu_circular')).toHaveAttribute('aria-expanded', 'true');
 }
 
-test('menú radial en /: abre con el FAB, muestra 6 enlaces con su disco y Escape devuelve el foco', async ({ page }) => {
+test('menú radial en /: abre con el FAB, muestra 5 enlaces con su disco y Escape devuelve el foco', async ({ page }) => {
     /** @type {string[]} */
     const errores = [];
     page.on('pageerror', (e) => errores.push(e.message));
@@ -42,7 +42,7 @@ test('menú radial en /: abre con el FAB, muestra 6 enlaces con su disco y Escap
     await abrirMenu(page);
 
     const items = page.locator('#circularMenu .ev-radial__item');
-    await expect(items).toHaveCount(6);
+    await expect(items).toHaveCount(ETIQUETAS.length);
     for (let i = 0; i < ETIQUETAS.length; i++) {
         const item = items.nth(i);
         await expect(item).toBeVisible();
@@ -67,14 +67,12 @@ test('menú radial en /: «Mapa» abre el modal de tipo de mapa', async ({ page 
     await expect(page.locator('#btn_menu_circular')).toHaveAttribute('aria-expanded', 'false');
 });
 
-test('menú radial en /: «Test» reacciona igual que verTest() (sin departamento avisa con SweetAlert)', async ({ page }) => {
+test('menú radial en /: ya no incluye «Test» (está en la tarjeta del departamento y en la ficha)', async ({ page }) => {
     await page.goto('/');
     await cerrarAvisoInicial(page);
     await abrirMenu(page);
-    await page.locator('#btn_menu_test').click();
-    // Sin departamento elegido, verTest() abre el aviso «Debe seleccionar un departamento…» (ver sesion-ficha-quiz.spec.js).
-    await expect(page.locator('.swal2-popup')).toContainText('Debe seleccionar un departamento');
-    await expect(page.locator('#btn_menu_circular')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#btn_menu_test')).toHaveCount(0);
+    await expect(page.locator('#circularMenu').getByRole('link', { name: 'Test', exact: true })).toHaveCount(0);
 });
 
 test('menú radial en /: «Chat» muestra #chat sin errores de JS', async ({ page }) => {
@@ -117,7 +115,7 @@ test('menú radial en un mapa temático (/climatico): abre y cierra', async ({ p
         await page.locator('.btn_cerrar_dato_interes').dispatchEvent('click');
     }
     await abrirMenu(page);
-    await expect(page.locator('#circularMenu .ev-radial__item')).toHaveCount(6);
+    await expect(page.locator('#circularMenu .ev-radial__item')).toHaveCount(ETIQUETAS.length);
     await page.locator('#btn_menu_circular').click();
     await expect(page.locator('#btn_menu_circular')).toHaveAttribute('aria-expanded', 'false');
     expect(errores).toEqual([]);

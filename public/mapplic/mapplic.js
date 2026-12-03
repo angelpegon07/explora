@@ -272,7 +272,7 @@
 					// Se reservan 32 px para el botón «Ver mas», que sobresale por el borde inferior de la tarjeta.
 					this.content.css('max-height', '');
 					var natural = this.el.outerHeight(),
-						reservaBoton = 32,
+						reservaBoton = this.desc.find('.ev-resumen').length ? 0 : 32,
 						arriba = margenSuperiorTapado(),
 						libreArriba = cy - this.shift - 8 - arriba,
 						libreAbajo = self.container.height() - cy - 10 - 8;
@@ -964,6 +964,12 @@
 			// Tooltip
 			self.tooltip = new Tooltip();
 			self.tooltip.init();
+
+			// Explora: cierra SOLO la tarjeta (fundido y `location = null`, para que un clic posterior en el mismo lugar la
+			// vuelva a abrir). A diferencia del botón «×» de la tarjeta NO limpia el deeplink, no quita el estado activo del
+			// lugar ni mueve la cámara. La usa verMas.js al abrir la ficha (`ExploraMapa.cerrarTarjeta()`).
+			window.ExploraMapa = window.ExploraMapa || {};
+			window.ExploraMapa.cerrarTarjeta = function() { self.tooltip.hide(); };
 
 			// Hover Tooltip
 			if (self.o.hovertip) {

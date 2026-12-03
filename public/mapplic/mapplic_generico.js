@@ -227,8 +227,8 @@
 					if (self.o.smartip) {
 						var verticalPos = 0.5;
 
-						// Top check
-						if (Math.abs(mt) > cy) {
+						// Top check (Explora: `arriba` reserva el alto de la barra superior, que flota sobre el mapa)
+						if (Math.abs(mt) > cy - margenSuperiorTapado()) {
 							mt = 8 + 2;
 							this.el.addClass('mapplic-bottom');
 						}
@@ -669,7 +669,7 @@
 			this.update = function(scale) {
 				this.zoomin.removeClass('mapplic-disabled');
 				this.zoomout.removeClass('mapplic-disabled');
-				if (scale == self.fitscale) this.zoomout.addClass('mapplic-disabled');
+				if (scale <= escalaMinima() + 1e-9) this.zoomout.addClass('mapplic-disabled');   // Explora: mínimo real (contain con `alejar`)
 				else if (scale == self.o.maxscale) this.zoomin.addClass('mapplic-disabled');
 			}
 		}
@@ -929,6 +929,16 @@
 				else {
 					if (wr < hr) self.fitscale = wr;
 					else self.fitscale = hr;
+				}
+
+				// Explora (opción `alejar`, ya en la portada): además del encuadre que CUBRE (fitscale, el inicial y el de
+				// «Reencuadrar») se permite alejar hasta el encuadre «contain»: el mapa ENTERO en el espacio libre (sin la barra
+				// superior de píldoras ni, si está abierto, el panel «Categorías»). El primer cálculo parte del encuadre que cubre.
+				if (self.o.alejar) {
+					var libreAncho = self.container.width() - espacioTapadoIzquierda(),
+						libreAlto = self.container.height() - alturaBarraSuperior() - MARGEN_INFERIOR;
+					self.containscale = Math.min(libreAncho / self.contentWidth, libreAlto / self.contentHeight);
+					if (!self.alejarIniciado) { self.alejarIniciado = true; self.scale = self.fitscale; }
 				}
 
 				self.scale = normalizeScale(self.scale);
@@ -1245,6 +1255,12 @@
 		var normalizeX = function(x) {
 			var minX = self.container.width() - self.contentWidth * self.scale;
 
+			// Explora: si el mapa (alejado) cabe en el espacio libre a la derecha del panel, queda CENTRADO ahí y no se arrastra.
+			if (self.o.alejar) {
+				var izq = espacioTapadoIzquierda(), libre = self.container.width() - izq, ancho = self.contentWidth * self.scale;
+				if (ancho <= libre + 1e-6) return izq + (libre - ancho) / 2;
+			}
+
 			if (minX < 0) {
 				if (x > 0) x = 0;
 				else if (x < minX) x = minX;
@@ -1257,6 +1273,12 @@
 		var normalizeY = function(y) {
 			var minY = self.container.height() - self.contentHeight * self.scale;
 
+			// Explora: ídem en vertical, bajo la barra superior de píldoras y con un margen inferior.
+			if (self.o.alejar) {
+				var arriba = alturaBarraSuperior(), libre = self.container.height() - arriba - MARGEN_INFERIOR, alto = self.contentHeight * self.scale;
+				if (alto <= libre + 1e-6) return arriba + (libre - alto) / 2;
+			}
+
 			if (minY < 0) {
 				if (y >= 0) y = 0;
 				else if (y < minY) y = minY;
@@ -1267,7 +1289,8 @@
 		}
 
 		var normalizeScale = function(scale) {
-			if (scale < self.fitscale) scale = self.fitscale;
+			var minimo = escalaMinima();   // Explora: fitscale (cubre) o, con `alejar`, el encuadre «contain» si es menor
+			if (scale < minimo) scale = minimo;
 			else if (scale > self.o.maxscale) scale = self.o.maxscale;
 
 			if (self.zoombuttons) self.zoombuttons.update(scale);
@@ -1281,10 +1304,48 @@
 
 			self.scale = normalizeScale(self.fitscale * s);
 
-			self.x = normalizeX(self.container.width() * 0.5 - self.scale * self.contentWidth * x);
+			// Explora: el panel «Categorías» flota SOBRE el mapa a todo el ancho; el lugar se centra en el espacio libre a su
+			// derecha para que ni el punto ni su tarjeta queden tapados.
+			var tapado = espacioTapadoIzquierda();
+			self.x = normalizeX(tapado + (self.container.width() - tapado) * 0.5 - self.scale * self.contentWidth * x);
 			self.y = normalizeY(self.container.height() * ry - self.scale * self.contentHeight * y);
 
 			moveTo(self.x, self.y, self.scale, duration, easing);
+		}
+
+		// Explora: margen libre que se deja bajo el mapa alejado (px).
+		var MARGEN_INFERIOR = 12;
+
+		// Explora: escala mínima permitida. Normal: fitscale (el mapa cubre el contenedor). Con `alejar`: la menor entre
+		// fitscale y el encuadre «contain» calculado en el manejador de resize (`self.containscale`).
+		var escalaMinima = function() {
+			return (self.o.alejar && self.containscale) ? Math.min(self.fitscale, self.containscale) : self.fitscale;
+		}
+
+		// Explora: px del borde superior del contenedor ocupados por la barra superior de píldoras (#pv-top) + 8 px de aire.
+		var alturaBarraSuperior = function() {
+			var barra = document.getElementById('pv-top');
+			if (!barra) return 0;
+			return Math.max(0, barra.getBoundingClientRect().bottom - self.container[0].getBoundingClientRect().top) + 8;
+		}
+
+		// Explora: ídem + 20 px para el botón de cierre de la tarjeta, que sobresale (la tarjeta no se coloca bajo la barra).
+		var margenSuperiorTapado = function() {
+			var barra = document.getElementById('pv-top');
+			if (!barra) return 0;
+			return Math.max(0, barra.getBoundingClientRect().bottom - self.container[0].getBoundingClientRect().top) + 20;
+		}
+
+		// Explora: ancho (px) del borde izquierdo del contenedor que tapa la barra lateral cuando flota sobre el mapa
+		// (position fixed/absolute) y con su lista visible. 0 en el resto de casos (barra en el flujo, plegada u oculta, o si
+		// el espacio libre sería demasiado estrecho).
+		var espacioTapadoIzquierda = function() {
+			if (!self.sidebar || !self.sidebar.el) return 0;
+			var panel = self.sidebar.el;
+			var pos = panel.css('position');
+			if ((pos !== 'fixed' && pos !== 'absolute') || panel.hasClass('is-collapsed') || !$('.mapplic-list-container', panel).is(':visible')) return 0;
+			var tapado = panel[0].getBoundingClientRect().right - self.container[0].getBoundingClientRect().left;
+			return (tapado > 0 && self.container.width() - tapado >= 400) ? tapado : 0;
 		}
 
 		var moveTo = function(x, y, scale, d, easing) {

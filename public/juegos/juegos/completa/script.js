@@ -47,27 +47,36 @@ btnActualizar.addEventListener('click', () => {
     window.location.reload(1);
 });
 
+/*
+ * Fase 2 (piel «Explora vivo»): SOLO cambia el marcado de las tarjetas de categoría y de nivel (ahora `jv-choice`,
+ * como en la maqueta docs/mockups/explora-vivo/juego.html). La lógica no cambia: siguen siendo <button> con
+ * `.btn-categoria` / `.btn-nivel`, `data-categoria` / `data-nivel` y el mismo manejador de clic. Los textos se
+ * ponen con textContent (nada de innerHTML con datos del JSON).
+ */
 function cargarCategorias() {
     categoriasContainer.innerHTML = '';
-    Object.keys(datosJuego).forEach(categoria => {
-        var col4 = document.createElement('div');
-        col4.className = 'col-4';
-        var button = document.createElement('button');  
-        var imagen = document.createElement('img');
-        imagen.className = 'img-categoria';
-        imagen.src = datosJuego[categoria].mapa;
-        button.appendChild(imagen);
-        button.className = 'btn-categoria';
-
-        var p = document.createElement('p');
-        p.className = 'nombre-categoria';
-        p.textContent = datosJuego[categoria].nombre;
-        button.appendChild(p);
-        
+    Object.keys(datosJuego).forEach((categoria, indice) => {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'jv-choice jv-choice--cat btn-categoria';
         button.dataset.categoria = categoria;
+        // Color de la tarjeta: tokens --ev-cat-N (1..11) en rotación; lo decide piel-juego-completa.css.
+        button.dataset.cat = (indice % 11) + 1;
+
+        var caja = document.createElement('span');
+        caja.className = 'jv-choice__box';
+        var p = document.createElement('span');
+        p.className = 'jv-choice__name nombre-categoria';
+        p.textContent = datosJuego[categoria].nombre;
+        var desc = document.createElement('span');
+        desc.className = 'jv-choice__desc';
+        desc.textContent = '10 preguntas por partida';
+        caja.appendChild(p);
+        caja.appendChild(desc);
+        button.appendChild(caja);
+
         button.addEventListener('click', () => seleccionarCategoria(categoria));
-        col4.appendChild(button);
-        categoriasContainer.appendChild(col4);
+        categoriasContainer.appendChild(button);
     });
 }
 
@@ -75,20 +84,31 @@ function cargarNiveles() {
     nivelesContainer.innerHTML = '';
     const niveles = ['nivel1', 'nivel2'];
     niveles.forEach(nivel => {
-        var div = document.createElement('div');
-        div.className = 'col-6 btn-nivel-container';
-        div.style.position = 'relative';
         const button = document.createElement('button');
-        var imagen = document.createElement('img');
-        imagen.src = nivel === 'nivel1' ? 'images/nivel1.png' : 'images/nivel2.png';
-        imagen.className = 'img-nivel';
-        div.appendChild(imagen);
-        button.className = 'btn-nivel';
-        button.textContent = nivel === 'nivel1' ? 'Principiante' : 'Experto';
+        button.type = 'button';
+        button.className = 'jv-choice btn-nivel';
         button.dataset.nivel = nivel;
+
+        var caja = document.createElement('span');
+        caja.className = 'jv-choice__box';
+        // Estrellas decorativas (1 = Principiante, 2 = Experto), como los niveles de la maqueta.
+        var estrellas = document.createElement('span');
+        estrellas.className = 'jv-choice__stars';
+        estrellas.setAttribute('aria-hidden', 'true');
+        estrellas.innerHTML = '<svg class="ev-icon ev-icon--sm" focusable="false"><use href="#i-star"/></svg>'.repeat(nivel === 'nivel1' ? 1 : 2);
+        var nombre = document.createElement('span');
+        nombre.className = 'jv-choice__name';
+        nombre.textContent = nivel === 'nivel1' ? 'Principiante' : 'Experto';
+        var desc = document.createElement('span');
+        desc.className = 'jv-choice__desc';
+        desc.textContent = nivel === 'nivel1' ? 'Preguntas más sencillas' : 'Preguntas más difíciles';
+        caja.appendChild(estrellas);
+        caja.appendChild(nombre);
+        caja.appendChild(desc);
+        button.appendChild(caja);
+
         button.addEventListener('click', () => seleccionarNivel(nivel));
-        div.appendChild(button);
-        nivelesContainer.appendChild(div);
+        nivelesContainer.appendChild(button);
     });
 }
 

@@ -6,7 +6,8 @@ import { expect } from '@playwright/test';
  *
  * - Portada `/` (Explora vivo, tanda 1): #myModal es un AVISO no bloqueante (partials/aviso-pantalla-completa); se cierra con
  *   «Ahora no» (#pv-w-later).
- * - Mapas temáticos: #myModal sigue siendo el modal de Bootstrap; se cierra con «Seguir en modo normal» ([data-dismiss="modal"]).
+ * - Mapas temáticos: desde 2026-12-03 también llevan el aviso de la portada. Se conserva la rama del modal de Bootstrap
+ *   («Seguir en modo normal», [data-dismiss="modal"]) por si otra página lo reutiliza.
  *
  * Mantiene la intención de las pruebas que antes cerraban el modal a mano: dejar el mapa libre antes de interactuar.
  * @param {import('@playwright/test').Page} page

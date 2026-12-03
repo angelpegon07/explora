@@ -46,7 +46,7 @@ test('el mapa ocupa todo el ancho de la ventana y no deja franjas vacías', asyn
     expect(m.mapa.b).toBeGreaterThanOrEqual(m.vh - 1);
 });
 
-test('el botón Categorías abre y cierra el panel, muestra la categoría activa y recuerda el estado', async ({ page }) => {
+test('el botón Categorías abre y cierra el panel, muestra la categoría activa y siempre abre al entrar', async ({ page }) => {
     await abrirPortada(page);
     const boton = page.locator('#pv-cats-toggle');
     const lista = page.locator('#pv-cats-list');
@@ -63,16 +63,12 @@ test('el botón Categorías abre y cierra el panel, muestra la categoría activa
     await boton.click();
     await expect(boton).toHaveAttribute('aria-expanded', 'false');
     await expect(lista).toBeHidden();
-    expect(await page.evaluate(() => localStorage.getItem('ev-pv-cats'))).toBe('closed');
 
+    // Al recargar vuelve a abrir siempre (el estado cerrado no se recuerda).
     await page.reload();
     // El botón lo monta categorias-portada.js cuando Mapplic termina de cargar (puede tardar bajo carga): plazo amplio.
-    await expect(page.locator('#pv-cats-toggle')).toHaveAttribute('aria-expanded', 'false', { timeout: 20000 });
-    await expect(page.locator('#pv-cats-list')).toBeHidden();
-
-    await page.locator('#pv-cats-toggle').click();
+    await expect(page.locator('#pv-cats-toggle')).toHaveAttribute('aria-expanded', 'true', { timeout: 20000 });
     await expect(page.locator('#pv-cats-list')).toBeVisible();
-    expect(await page.evaluate(() => localStorage.getItem('ev-pv-cats'))).toBe('open');
 });
 
 test('Escape cierra el panel cuando el foco está dentro y devuelve el foco al botón', async ({ page }) => {

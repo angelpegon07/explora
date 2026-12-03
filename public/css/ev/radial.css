@@ -1,7 +1,7 @@
 /* ==========================================================================
    EXPLORA VIVO · public/css/ev/radial.css
    Menú radial «girasol» (componente ev-radial). Un botón flotante naranja
-   («+», el FAB) del que, al abrirse, salen seis ítems circulares repartidos en
+   («+», el FAB) del que, al abrirse, salen los ítems circulares (cinco hoy; el reparto se deriva de su número) repartidos en
    un arco de cuarto de círculo sobre dos halos oscuros translúcidos. Cada ítem
    es un disco de color con un icono de trazo del sprite inline (#i-<clave>) y
    una etiqueta. Va con public/js/ev/radial.js (geometría, teclado, foco, acciones).
@@ -393,10 +393,10 @@
   opacity: 0;
   visibility: hidden;
   transition:
-    translate 220ms var(--ev-ease-in-out) calc((var(--n, 6) - 1 - var(--i, 0)) * 22ms),
-    scale 220ms var(--ev-ease-in-out) calc((var(--n, 6) - 1 - var(--i, 0)) * 22ms),
-    opacity 160ms var(--ev-ease-out) calc((var(--n, 6) - 1 - var(--i, 0)) * 22ms),
-    visibility 0s linear calc(220ms + (var(--n, 6) - 1) * 22ms);
+    translate 220ms var(--ev-ease-in-out) calc((var(--n, 5) - 1 - var(--i, 0)) * 22ms),
+    scale 220ms var(--ev-ease-in-out) calc((var(--n, 5) - 1 - var(--i, 0)) * 22ms),
+    opacity 160ms var(--ev-ease-out) calc((var(--n, 5) - 1 - var(--i, 0)) * 22ms),
+    visibility 0s linear calc(220ms + (var(--n, 5) - 1) * 22ms);
 }
 /* abierto: en su sitio del arco, con rebote y escalonado desde el primero */
 .ev-radial.is-open .ev-radial__li {

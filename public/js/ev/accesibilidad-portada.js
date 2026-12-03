@@ -139,7 +139,7 @@
         // Se espera al final de la animación de cierre: driver.js no debe resaltar nada mientras el diálogo modal sigue abierto.
         var reducido = window.EV && window.EV.prefersReducedMotion();
         window.setTimeout(function () {
-            if (typeof iniciarTour === 'function') iniciarTour('inicio');
+            if (typeof iniciarTour === 'function') iniciarTour((window.EXPLORA_MAPA && window.EXPLORA_MAPA.tutorial) || 'inicio');
         }, reducido ? 20 : 320);
     });
 

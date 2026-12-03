@@ -51,57 +51,7 @@ $(document).ready(function () {
     enlazarControlesMapa();
 });
 
-// ---------------------------------------------------------------------------------------------------------------
-// Controles del mapa en la barra superior (Explora vivo, portada tanda 1)
-// ---------------------------------------------------------------------------------------------------------------
-
-/**
- * Mueve los controles que Mapplic crea dentro de `.mapplic-container` (acercar/alejar `.mapplic-zoom-buttons`, reencuadrar
- * `.mapplic-clear-button` y pantalla completa `.mapplic-fullscreen-button`) al grupo `#pv-controles-mapa` de la barra superior
- * (partials/barra-superior.blade.php), en ese orden. Los nodos se MUEVEN, no se copian: conservan sus clases y los
- * manejadores de Mapplic (que guarda referencias jQuery), así que tutorial.js y las pruebas siguen encontrándolos.
- *
- * Mapplic los crea de forma asíncrona (tras cargar el JSON), por eso se observa el DOM de #mapplic hasta que aparecen los
- * tres (el de pantalla completa puede no existir si mapplic.css/JS lo omite: se usa un plazo de 15 s y se mueve lo que haya).
- * A zoom y reencuadrar se les añade el icono del sprite inline (#i-zoom-in, #i-zoom-out, #i-refresh); el de pantalla
- * completa conserva su icono por máscara CSS porque cambia a «reducir» en pantalla completa (css/ev/piel-mapplic.css §4).
- */
-function moverControlesAlaBarra() {
-    const destino = document.getElementById('pv-controles-mapa');
-    const mapa = document.getElementById('mapplic');
-    if (!destino || !mapa) return;
-
-    /** Icono del sprite como <svg><use/></svg>. */
-    const icono = (id) => $('<svg class="pv-ico" aria-hidden="true"><use href="#' + id + '"></use></svg>');
-    /** Etiquetas accesibles: los controles de Mapplic son enlaces vacíos sin nombre. */
-    const etiquetar = ($el, texto) => $el.attr({ 'aria-label': texto, title: texto, role: 'button' });
-
-    let hecho = false;
-    const intentar = () => {
-        if (hecho) return true;
-        const $zoom = $('.mapplic-zoom-buttons', mapa);
-        const $clear = $('.mapplic-clear-button', mapa);
-        const $full = $('.mapplic-fullscreen-button', mapa);
-        if (!$zoom.length || !$clear.length || !$full.length) return false;
-        hecho = true;
-
-        $zoom.find('.mapplic-zoomin-button').append(icono('i-zoom-in'));
-        $zoom.find('.mapplic-zoomout-button').append(icono('i-zoom-out'));
-        $clear.append(icono('i-refresh'));
-        etiquetar($zoom.find('.mapplic-zoomin-button'), 'Acercar');
-        etiquetar($zoom.find('.mapplic-zoomout-button'), 'Alejar');
-        etiquetar($clear, 'Reencuadrar el mapa');
-        etiquetar($full, 'Pantalla completa');
-
-        $(destino).append($zoom, $clear, $full);
-        return true;
-    };
-
-    if (intentar()) return;
-    const observador = new MutationObserver(() => { if (intentar()) observador.disconnect(); });
-    observador.observe(mapa, { childList: true, subtree: true });
-    setTimeout(() => observador.disconnect(), 15000);
-}
+// (moverControlesAlaBarra vive en mapa-comun.js: la comparten la portada y los mapas temáticos.)
 
 // ---------------------------------------------------------------------------------------------------------------
 // Búho del test: al pulsar «Comenzar Evaluación» vuela 2 s (clase `flying`, animada en css/utilidad.css).

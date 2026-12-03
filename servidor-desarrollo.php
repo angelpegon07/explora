@@ -49,6 +49,9 @@
  * llegue a Laravel (`/api` y las páginas) si `DB_DATABASE` o `PEDIGITAL_DB_DATABASE` no acaban en `_test` (o `_migtest`, el sandbox de la Fase 16A): las páginas
  * Blade arrancan la sesión y podrían tocar la base. Así las pruebas automáticas nunca tocan datos reales.
  *
+ * Modo E2E (`EXPLORA_E2E=1`, solo el servidor de Playwright): `explora` es la base real local y `pedigital` debe ser el SQLite temporal
+ * `pedigital-e2e.sqlite` (`PEDIGITAL_DB_DRIVER=sqlite`); si no, 500. Así ese servidor nunca puede usar el MySQL real de `pedigital`.
+ *
  * Bajo `/contenido/` (imágenes externalizadas de las fichas, Fase 16A) solo se sirven png/jpg/gif/webp; lo demás da 404.
  *
  * Las respuestas de error no revelan rutas del sistema.
@@ -117,6 +120,28 @@ function explora_leer_variable(string $clave): ?string
 }
 
 /**
+ * Guarda del modo E2E (`EXPLORA_E2E=1`, el servidor de pruebas de Playwright).
+ *
+ * Exige que `pedigital` NO sea la base MySQL real: el driver debe ser `sqlite` y el archivo debe llamarse
+ * `pedigital-e2e.sqlite` (el que siembra tests/Browser/fixtures.php, ignorado por Git), y que `explora` sea un servidor
+ * local. Solo se leen variables del ENTORNO del proceso (nunca de `.env`), para que un `.env` no pueda reactivar MySQL.
+ *
+ * @return bool true si el entorno es el esperado.
+ */
+function explora_entorno_e2e_valido(): bool
+{
+    if (getenv('PEDIGITAL_DB_DRIVER') !== 'sqlite') {
+        return false;
+    }
+    if (basename(str_replace('\\', '/',(string) getenv('PEDIGITAL_DB_DATABASE'))) !== 'pedigital-e2e.sqlite') {
+        return false;
+    }
+    $host = explora_leer_variable('DB_HOST') ?? '127.0.0.1';
+
+    return in_array($host, ['127.0.0.1', 'localhost', '::1'], true);
+}
+
+/**
  * Entrega la petición actual al front controller de Laravel (`public/index.php`), tras aplicar la guarda de bases de prueba.
  *
  * No modifica REQUEST_URI: Laravel debe ver la ruta completa (p. ej. `/api/sesion` o `/climatico`).
@@ -126,20 +151,28 @@ function explora_leer_variable(string $clave): ?string
  */
 function explora_delegar_en_laravel(bool $esApi): bool
 {
+    $rechazar = false;
     if (getenv('EXPLORA_SOLO_BD_PRUEBA') === '1') {
         foreach (['DB_DATABASE', 'PEDIGITAL_DB_DATABASE'] as $clave) {
             // `_test` (copias de prueba) o `_migtest` (sandbox de la Fase 16A para probar el comando de imágenes).
             if (preg_match('/_(mig)?test$/', (string) explora_leer_variable($clave)) !== 1) {
-                if (! $esApi) {
-                    return explora_responder_texto(500, 'Servidor configurado solo para bases de prueba');
-                }
-                http_response_code(500);
-                header('Content-Type: application/json; charset=utf-8');
-                echo json_encode(['status' => 'error', 'mensaje' => 'Servidor configurado solo para bases de prueba'], JSON_UNESCAPED_UNICODE);
-
-                return true;
+                $rechazar = true;
             }
         }
+    }
+    // Modo E2E (solo lo activa playwright.config.js): `explora` es la base real local, pero `pedigital` DEBE ser el SQLite temporal.
+    if (getenv('EXPLORA_E2E') === '1' && ! explora_entorno_e2e_valido()) {
+        $rechazar = true;
+    }
+    if ($rechazar) {
+        if (! $esApi) {
+            return explora_responder_texto(500, 'Servidor configurado solo para bases de prueba');
+        }
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['status' => 'error', 'mensaje' => 'Servidor configurado solo para bases de prueba'], JSON_UNESCAPED_UNICODE);
+
+        return true;
     }
 
     $_SERVER['SCRIPT_FILENAME'] = __DIR__.'/public/index.php';

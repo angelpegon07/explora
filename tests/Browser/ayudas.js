@@ -4,7 +4,7 @@
  * (No es una prueba: Playwright solo ejecuta los archivos *.spec.js.)
  */
 
-/** Credenciales del usuario de prueba (datos anonimizados de pedigital_test; id 1, Estudiante, grado 6). */
+/** Credenciales del usuario de prueba (cuenta sembrada en el SQLite temporal de `pedigital`, ver tests/Support/PedigitalSqlite.php; id 1, Estudiante, grado 6). */
 export const USUARIO = 'usuario1';
 export const CLAVE = 'password';
 

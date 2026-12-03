@@ -70,7 +70,7 @@ class IdentidadContratoTest extends TestCase
 
         $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path(), \FilesystemIterator::SKIP_DOTS));
         foreach ($it as $archivo) {
-            $relativa = str_replace(app_path().'/', '', $archivo->getPathname());
+            $relativa = str_replace('\\', '/', substr($archivo->getPathname(), strlen(app_path()) + 1));
             if ($archivo->getExtension() !== 'php' || in_array($relativa, $permitidos, true)) {
                 continue;
             }

@@ -18,8 +18,7 @@
  *   · La barra lateral pasa a ser un panel de vidrio flotante (CSS: piel-mapplic.css §2 / piel-portada.css §5) al que se
  *     antepone un botón `#pv-cats-toggle` «Categorías · <activa>» que lo abre/cierra (aria-expanded/aria-controls). «Activa»
  *     es el nombre de la única categoría desplegada, o «Todas».
- *   · Estado en localStorage 'ev-pv-cats' ('open' | 'closed', con try/catch). Sin valor guardado: abierto en ventanas
- *     de escritorio (>= 900 px) y cerrado en las estrechas. Escape cierra el panel si el foco está dentro.
+ *   · Siempre abierto al entrar a la página (sin estado guardado, en cualquier ancho). Escape lo cierra si el foco está dentro.
  *
  * API: window.ExploraCategorias.abrir(persistir) / cerrar(persistir) / estaAbierto(). El tour (driver/tutorial.js) abre el
  * panel sin persistir antes de resaltar la lista y el buscador.
@@ -35,18 +34,18 @@
     var chipTodas = null;  // chip «Todas»
     var temporizadorEntrada = 0;
 
-    function leer() { try { return window.localStorage.getItem(CLAVE); } catch (e) { return null; } }
-    function guardar(v) { try { window.localStorage.setItem(CLAVE, v); } catch (e) { /* sin persistencia */ } }
+    // El panel SIEMPRE arranca abierto al entrar a la portada: el estado ya no se recuerda entre visitas. Se retira el valor
+    // que versiones anteriores dejaron guardado para que no quede basura en localStorage.
+    try { window.localStorage.removeItem(CLAVE); } catch (e) { /* sin acceso a localStorage */ }
 
     /** @returns {boolean} true si el panel de categorías está abierto. */
     function estaAbierto() { return !!panel && !panel.classList.contains('is-collapsed'); }
 
-    /** Abre o cierra el panel, sincroniza aria-expanded y, si `persistir`, recuerda la elección. */
+    /** Abre o cierra el panel y sincroniza aria-expanded. `persistir` se conserva por compatibilidad (ya no se guarda nada). */
     function fijar(abierto, persistir) {
         if (!panel) return;
         panel.classList.toggle('is-collapsed', !abierto);
         boton.setAttribute('aria-expanded', abierto ? 'true' : 'false');
-        if (persistir) guardar(abierto ? 'open' : 'closed');
         // El panel tapa (o deja de tapar) la izquierda del mapa: Mapplic recalcula el encuadre «contain» y centra el mapa
         // alejado en el espacio libre (ver `alejar` en mapplic.js). Su manejador de resize lo hace todo.
         if (window.jQuery) window.jQuery(window).trigger('resize');
@@ -76,7 +75,7 @@
     }
 
     /** Elige la categoría `id` (data-category de Mapplic) o null para «Todas». Selección única; sincroniza aria-pressed. */
-    function seleccionar(id) {
+    function seleccionar(id, sinRebote) {
         panel.querySelectorAll('.mapplic-list-category').forEach(function (li) {
             var activa = id !== null && li.getAttribute('data-category') === id;
             li.classList.toggle('mapplic-opened', activa);
@@ -91,7 +90,8 @@
             }
         });
         chipTodas.setAttribute('aria-pressed', id === null ? 'true' : 'false');
-        if (id === null) { chipTodas.classList.remove('is-bounce'); void chipTodas.offsetWidth; chipTodas.classList.add('is-bounce'); }
+        // `sinRebote`: la selección inicial al montar no anima (el rebote escala el chip y hacía aparecer/desaparecer el scroll).
+        if (id === null && !sinRebote) { chipTodas.classList.remove('is-bounce'); void chipTodas.offsetWidth; chipTodas.classList.add('is-bounce'); }
     }
 
     /** Total del chip «Todas»: lugares que la lista muestra ahora (todos; o los que coinciden con la búsqueda). */
@@ -111,8 +111,10 @@
         // Buscador a la barra superior (se mueve el nodo: conserva sus manejadores de Mapplic).
         destino.appendChild(form);
         var input = form.querySelector('.mapplic-search-input');
-        input.setAttribute('aria-label', 'Buscar un departamento o lugar');
-        input.setAttribute('placeholder', 'Busca un departamento…');
+        // La portada busca departamentos; los mapas temáticos (EXPLORA_MAPA.slug distinto de 'inicio') buscan lugares.
+        var esPortada = !window.EXPLORA_MAPA || window.EXPLORA_MAPA.slug === 'inicio';
+        input.setAttribute('aria-label', esPortada ? 'Buscar un departamento o lugar' : 'Buscar un lugar');
+        input.setAttribute('placeholder', esPortada ? 'Busca un departamento…' : 'Busca un lugar…');
         // Los resultados filtran la lista del panel: si está cerrado al escribir, se abre (sin recordarlo).
         // Mapplic filtra en `keyup` (su manejador se registró antes que este, así que ya actualizó las clases). Con texto se
         // muestran los resultados de todas las categorías (`is-buscando`); al borrar vuelve el estado del chip activo.
@@ -140,19 +142,25 @@
         // de Mapplic (alternaba la categoría y su lista con slideToggle). Pulsar la elegida equivale a «Todas».
         var ol = lista.querySelector('.mapplic-list');
         ol.querySelectorAll('.mapplic-list-category > a').forEach(function (a) { a.setAttribute('role', 'button'); });
+        // Mapas temáticos con UNA sola categoría (etnias, climático, cordilleras, vertientes): «Todas» repetiría el mismo total.
+        // Se oculta, la categoría arranca desplegada y pulsarla no la pliega (siempre hay una elegida).
+        var categorias = ol.querySelectorAll(':scope > .mapplic-list-category');
+        var unica = categorias.length === 1 ? categorias[0] : null;
+        if (unica) chipTodas.style.display = 'none';
         ol.addEventListener('click', function (e) {
             var a = e.target.closest ? e.target.closest('.mapplic-list-category > a') : null;
             if (!a) return;
             e.preventDefault();
             e.stopImmediatePropagation();
             var li = a.parentNode;
-            seleccionar(li.classList.contains('mapplic-opened') ? null : li.getAttribute('data-category'));
+            seleccionar(li.classList.contains('mapplic-opened') && !unica ? null : li.getAttribute('data-category'));
         }, true);
         // Entrada escalonada de los chips al abrir el panel (maqueta: `--i`, 30 ms entre chips): «Todas» es el 0.
         chipTodas.style.setProperty('--i', '0');
         ol.querySelectorAll(':scope > .mapplic-list-category > a').forEach(function (a, i) { a.style.setProperty('--i', String(i + 1)); });
         lista.addEventListener('animationend', function (e) { if (e.animationName === 'ev-bounce') e.target.classList.remove('is-bounce'); });
-        seleccionar(null);   // por defecto «Todas»; ninguna categoría desplegada
+        // Por defecto «Todas» (ninguna categoría desplegada, sin rebote al entrar); con una sola categoría, esa.
+        seleccionar(unica ? unica.getAttribute('data-category') : null, true);
         actualizarTotal();
 
         // Botón «Categorías · activa» al principio del panel.
@@ -183,8 +191,7 @@
         new MutationObserver(sincronizarEtiqueta).observe(lista, { attributes: true, attributeFilter: ['class'], subtree: true });
         sincronizarEtiqueta();
 
-        var guardado = leer();
-        fijar(guardado === null ? window.innerWidth >= 900 : guardado === 'open', false);
+        fijar(true, false);   // siempre abierto al entrar, en cualquier ancho de ventana
         return true;
     }
 

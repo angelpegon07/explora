@@ -15,7 +15,9 @@
 .ev-piel {
   --pv-top-h: 48px;                 /* 44 px de botón + 2 px de relleno por lado */
   --pv-edge: 16px;                  /* como la maqueta (--ev-space-4) */
+  --pv-brand-h: 60px;               /* alto de la píldora de la marca (logo de 50 px + relleno + borde); el panel «Categorías» y la ficha cuelgan de ella */
 }
+@media (max-width: 720px) { .ev-piel { --pv-brand-h: 54px; } }   /* isotipo de 44 px */
 
 /* Anillo de foco de tres capas (el mismo patrón de piel-mapplic.css §0): solo con teclado. */
 .ev-piel .pv-pill a:focus-visible,
@@ -64,18 +66,21 @@
 }
 
 /* Marca: misma píldora que la maqueta (portada.css §4) sin el botón «Tablero»: relleno 4×8 px, alto 46 px (44 + borde) y logo
-   completo de 36 px. En ventanas estrechas (≤ 720 px) la maqueta cambia al isotipo de 32 px; se respeta igual. */
-.ev-piel .pv-brand { min-height: 44px; padding: 4px 8px; gap: 4px; }
+   completo. Se agrandó (2026-12-02: 36 → 50 px, ≈ +39 %) porque con 36 px casi no se leía; la píldora pasa a 60 px de alto
+   (--pv-brand-h) y el panel «Categorías» y la ficha bajan lo mismo. En ventanas estrechas (≤ 720 px) se usa el isotipo
+   (32 → 44 px). */
+.ev-piel .pv-brand { min-height: calc(var(--pv-brand-h) - 2px); padding: 4px 8px; gap: 4px; }
 .ev-piel .pv-logo {
   flex: none;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
 }
-.ev-piel .pv-logo img { width: 36px; height: 36px; object-fit: contain; }
-.ev-piel .pv-logo .pv-logo__iso { display: none; width: 32px; height: 32px; }
+.ev-piel .pv-logo img { width: 50px; height: 50px; object-fit: contain; }
+.ev-piel .pv-logo .pv-logo__iso { display: none; width: 44px; height: 44px; }
+@media (max-width: 720px) { .ev-piel .pv-logo { width: 44px; height: 44px; } }
 @media (max-width: 720px) {
   .ev-piel .pv-logo .pv-logo__full { display: none; }
   .ev-piel .pv-logo .pv-logo__iso { display: block; }

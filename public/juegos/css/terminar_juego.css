@@ -1,199 +1,171 @@
-.avatar_container{
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    cursor: pointer;
-}
+/* ==========================================================================
+   EXPLORA VIVO · public/juegos/css/terminar_juego.css  (diálogo «¡Partida terminada!»)
+   ---------------------------------------------------------------------------
+   PROPÓSITO
+     Aspecto del <dialog id="modal_guardar_resultado"> que crea public/juegos/js/terminar_juego.js al acabar una
+     partida: estadísticas, estado de guardado, formulario de invitado con avatares, Top 5 y botones. Adaptación de la
+     sección «Final» de docs/mockups/explora-vivo/juego.css. Sustituye al modal de Bootstrap morado de antes.
 
-.avatar_container img{
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
+   ÁMBITO
+     Cargada por los 7 juegos (parcial juegos/partials/terminar-css) ANTES de la hoja propia de cada juego. TODO cuelga de
+     `#modal_guardar_resultado`: el id vence por especificidad a las reglas de clase de los juegos y de Bootstrap.
+     Usa solo tokens --ev-* (tokens.css y components.css los carga layouts/juego.blade.php) y los componentes `.ev-dialog`,
+     `.ev-field`, `.ev-input`, `.ev-select`, `.ev-btn` y `.ev-ranking`.
 
-.avatar_container:hover{
-    transform: scale(1.05);
-    cursor: pointer;
-}
+   `!important`
+     Solo en `.ranking_item` (§5): cada hoja de juego pinta esa clase de marrón/negro/morado con `!important` y aquí cada
+     fila es una <tr> que debe verse como la tabla del sistema. El id añade especificidad y gana entre `!important`.
 
-.avatar_container.active{
-    border: 4px solid #48ff00;
-}
+   Índice: 1 base del diálogo · 2 estadísticas y mensajes · 3 formulario y avatares · 4 Top 5 · 5 fila y compatibilidad · 6 pie y adaptaciones
+   ========================================================================== */
 
-
-.container-stats{
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-radius: 10px;
-    background-color: #ffffff;
-    padding: 10px;
-}
-
-.container-stats h5{
-    margin: 0px;
-}
-
-.error_guardar {
-    color: #fffbfb;
-    font-weight: normal;
-    line-height: normal;
-    text-align: center;
-    word-wrap: break-word;
-    font-size: 3rem;
-    word-break: break-word;
-    font-family: 'DS-Digital' !important;
-    font-weight: bold;
-}
-
-.icon_alert{
-    font-size: 7rem;
-    margin: 3rem;
-    color: #68e168;
-}
-
-.icon_alert_error{
-    font-size: 7rem;
-    margin: 3rem;
-    color: #e16868;
-}
-
-
-#ranking_container{
-    width: 100%;
-    height: 90%;
-    border-radius: 10px;
-    padding: 10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.ranking_item{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-radius: 27px;
-    padding: 8px;
-    padding-left: 68px;
-    padding-right: 20px;
-    position: relative;
-    background-color: #3d006b;
-}
-
-.ranking_item_2{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-radius: 27px;
-    padding: 8px;
-    padding-left: 68px;
-    padding-right: 20px;
-    position: relative;
-    background-color: #9100ff;
-}
-
-.info_ranking{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-}
-
-.ranking_item_avatar{
-    width: 45px;
-    height: 45px;
-    border-radius: 50%;
-    position: absolute;
-    left: -2px;
-    top: 4.5px;
-}
-
-.ranking_item_avatar img{
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    position: relative;
-}
-
-.item_coronita{
-    width: 154% !important;
-    height: 161% !important;
-    z-index: 1 !important;
-    position: absolute !important;
-    top: -16.7px !important;
-    left: -12.2px !important;
-}
-
-.ranking_item_nombre{
-    font-size: 1.1rem;
-    font-weight: bold;
-    color: #fffbfb;
-    width: 52%;
-}
-
-.ranking_item_puntos{
-    font-size: 1.1rem;
-    font-weight: bold;
-    color: #fffbfb;
-}
-
-.ranking_item_tiempo i, .ranking_item_puntos i {
-    color: #fffbfb;
-    font-size: 1.1rem;
-}
-
-.ranking_item_tiempo{
-    font-size: 1.1rem;
-    font-weight: bold;
-    color: #fffbfb;
-}
-
-
-.clase_border_avatar{
-    border: 10px solid #9100ff;
-    width: 65px !important;
-    height: 65px !important;
-    top: -6px !important;
-    background-color: #9100ff !important;
-    left: -9px !important;
-}
-
-#modal_guardar_resultado {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 1093 !important;
-    display: none;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    outline: 0;
-
-}
-
-#modal_guardar_resultado .modal-content{
-    border: none !important;
-}
-
-#modal_guardar_resultado .modal-xl{
-    max-width: 1140px !important;
-}
-
-@font-face {
-    font-family: 'Ahorcado';
-    src: url('../juegos/completa/fuente/TitanOne-Regular.ttf') format('truetype');
-}
-
+/* --------------------------------------------------------------------------
+   1. Base del diálogo
+   Algunos juegos declaran `* { font-family: … }` (sopa y ahorcado): el id lo vence sin !important.
+   -------------------------------------------------------------------------- */
+#modal_guardar_resultado,
 #modal_guardar_resultado * {
-    font-family: 'Ahorcado', sans-serif;
-    font-weight: 100 !important;
+  font-family: var(--ev-font-body);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
 }
-
-#modal_guardar_resultado i {
-    font-family: "Font Awesome 6 Free" !important;
+#modal_guardar_resultado h2,
+#modal_guardar_resultado h3,
+#modal_guardar_resultado .ev-num,
+#modal_guardar_resultado .ev-ranking__num,
+#modal_guardar_resultado .ev-ranking__pos { font-family: var(--ev-font-display); }
+#modal_guardar_resultado {
+  width: min(560px, calc(100vw - 2 * var(--ev-space-4)));
+  max-height: min(92dvh, 860px);
+  text-align: left;
+  letter-spacing: normal;
 }
+/* Un <dialog> cerrado no se muestra aunque alguna hoja del juego toque su `display` */
+#modal_guardar_resultado:not([open]) { display: none; }
+/* Título centrado y botón de cerrar en la esquina (no empuja al título) */
+#modal_guardar_resultado .ev-dialog__header { position: relative; justify-content: center; padding: var(--ev-space-5) 64px 0; }
+#modal_guardar_resultado #btn_cerrar_resultado { position: absolute; top: var(--ev-space-2); right: var(--ev-space-2); }
+#modal_guardar_resultado .ev-dialog__title { margin: 0; color: var(--ev-text); font-size: var(--ev-fs-h3); }
+/* El título recibe el foco al abrir: no es un control, sin anillo */
+#modal_guardar_resultado .ev-dialog__title:focus,
+#modal_guardar_resultado .ev-dialog__title:focus-visible { outline: none; box-shadow: none; }
+#modal_guardar_resultado .ev-dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-3);
+  padding-top: var(--ev-space-2);
+}
+/* Sin esto, el contenido se comprime cuando el cuerpo desborda y hace scroll */
+#modal_guardar_resultado .ev-dialog__body > * { flex-shrink: 0; }
+#modal_guardar_resultado p { margin: 0; }
 
+/* --------------------------------------------------------------------------
+   2. Estadísticas y mensajes
+   -------------------------------------------------------------------------- */
+#modal_guardar_resultado .jv-final__msg { font: 600 var(--ev-fs-h4)/1.3 var(--ev-font-display); color: var(--ev-text); text-wrap: balance; }
+#modal_guardar_resultado .jv-final__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ev-space-2); margin: 0; text-align: center; }
+#modal_guardar_resultado .jv-final__stats > div { padding: var(--ev-space-2) var(--ev-space-1); border: 1px solid var(--ev-border); border-radius: var(--ev-radius-md); background: var(--ev-surface-2); }
+#modal_guardar_resultado .jv-final__stats dt { margin: 0; font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-bold); color: var(--ev-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+#modal_guardar_resultado .jv-final__stats dd { margin: 0; font: 600 1.5rem/1.2 var(--ev-font-display); color: var(--ev-text); overflow-wrap: anywhere; }
+#modal_guardar_resultado #final_nivel { font-size: 1.125rem; line-height: 1.6; }
+
+/* Estado de guardado (región role=status): espera · guardando · guardado · error con «Reintentar» */
+#modal_guardar_resultado .jv-save { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--ev-space-2) var(--ev-space-3); min-height: 44px; padding: var(--ev-space-1) var(--ev-space-4); border-radius: var(--ev-radius-pill); background: var(--ev-surface-2); border: 1px solid var(--ev-border); font-size: 0.9375rem; font-weight: var(--ev-fw-bold); color: var(--ev-text-soft); text-align: center; }
+#modal_guardar_resultado .jv-save.is-ok { background: var(--ev-success-soft); border-color: var(--ev-success-bright); color: var(--ev-success-text); }
+#modal_guardar_resultado .jv-save.is-err { background: var(--ev-danger-soft); border-color: var(--ev-danger-bright); color: var(--ev-danger-text); }
+#modal_guardar_resultado .jv-save .ev-icon { width: 1.35em; height: 1.35em; }
+#modal_guardar_resultado .jv-spin { width: 18px; height: 18px; border: 3px solid var(--ev-border-strong); border-top-color: var(--ev-primary-text); border-radius: 50%; animation: ev-spin 700ms linear infinite; }
+/* Aviso de validación o de error del servidor (role=alert); `hidden` lo oculta (base.css) */
+#modal_guardar_resultado .jv-final__aviso { padding: var(--ev-space-3) var(--ev-space-4); border-radius: var(--ev-radius-md); border: 1px solid var(--ev-border-strong); font-weight: var(--ev-fw-bold); text-align: center; }
+#modal_guardar_resultado .jv-final__aviso.is-warn { background: var(--ev-accent-soft); border-color: var(--ev-accent-edge); color: var(--ev-text); }
+#modal_guardar_resultado .jv-final__aviso.is-error { background: var(--ev-danger-soft); border-color: var(--ev-danger-bright); color: var(--ev-danger-text); }
+
+/* --------------------------------------------------------------------------
+   3. Formulario de invitado y avatares
+   -------------------------------------------------------------------------- */
+#modal_guardar_resultado .jv-final__form { display: flex; flex-direction: column; gap: var(--ev-space-3); }
+#modal_guardar_resultado .jv-final__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-3); }
+#modal_guardar_resultado .ev-label { margin: 0; color: var(--ev-text); }
+#modal_guardar_resultado .ev-input.is-invalid,
+#modal_guardar_resultado .ev-select select.is-invalid { border-color: var(--ev-danger); }
+/* Rejilla desplazable de 35 avatares (radiogroup); objetivos táctiles de 56 px */
+#modal_guardar_resultado #div_avatar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: var(--ev-space-2);
+  max-height: 176px;
+  padding: var(--ev-space-2);
+  overflow-y: auto;
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  background: var(--ev-surface-2);
+}
+#modal_guardar_resultado #div_avatar.is-locked { opacity: 0.55; pointer-events: none; }
+#modal_guardar_resultado .avatar_container {
+  width: 56px;
+  height: 56px;
+  margin-inline: auto;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--ev-surface);
+  cursor: pointer;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+#modal_guardar_resultado .avatar_container img { width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { #modal_guardar_resultado .avatar_container:hover { transform: scale(1.06); } }
+/* Elegido: anillo doble (forma, no solo color) */
+#modal_guardar_resultado .avatar_container.active { border-color: var(--ev-primary-text); box-shadow: 0 0 0 2px var(--ev-surface), 0 0 0 5px var(--ev-primary); }
+#modal_guardar_resultado .jv-final__guardar { align-self: center; min-width: 200px; min-height: var(--ev-tap); }
+
+/* --------------------------------------------------------------------------
+   4. Top 5 (tabla .ev-ranking del sistema, versión compacta)
+   -------------------------------------------------------------------------- */
+#modal_guardar_resultado .jv-final__h { margin-top: var(--ev-space-2); font: 600 var(--ev-fs-body)/1.3 var(--ev-font-display); color: var(--ev-text); }
+#modal_guardar_resultado .jv-mini { border-spacing: 0 var(--ev-space-1); text-align: left; }
+#modal_guardar_resultado .jv-mini { table-layout: auto; }
+#modal_guardar_resultado .jv-mini th { padding: 0 var(--ev-space-3); }
+#modal_guardar_resultado .jv-mini td { padding: 4px var(--ev-space-3); }
+/* La columna del jugador absorbe el ancho sobrante y recorta el nombre con «…»; puntaje y tiempo nunca se parten */
+#modal_guardar_resultado .jv-mini td:nth-child(2) { width: 100%; max-width: 0; }
+#modal_guardar_resultado .jv-mini .ev-ranking__num { white-space: nowrap; }
+#modal_guardar_resultado .jv-mini__nombre { overflow: hidden; }
+#modal_guardar_resultado .jv-mini__nombre, #modal_guardar_resultado .jv-mini__grado { text-overflow: ellipsis; white-space: nowrap; }
+#modal_guardar_resultado .jv-mini .ev-ranking__player { font-size: 0.9375rem; }
+#modal_guardar_resultado .jv-mini .ev-ranking__pos { width: 28px; height: 28px; font-size: 0.9375rem; }
+#modal_guardar_resultado .jv-mini__nombre { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+#modal_guardar_resultado .jv-mini__grado { font-size: 0.75rem; font-weight: var(--ev-fw-regular); color: var(--ev-text-muted); }
+#modal_guardar_resultado .jv-mini__vacio { text-align: center; color: var(--ev-text-soft); font-weight: var(--ev-fw-medium); }
+#modal_guardar_resultado .ev-ranking__row.is-me td { font-weight: var(--ev-fw-bold); }
+
+/* --------------------------------------------------------------------------
+   5. Compatibilidad: cada fila conserva la clase `.ranking_item` (contrato con pruebas y juegos)
+   Las hojas de los juegos la pintan con `background-color: … !important` (marrones, negro, morado) pensando en las
+   «píldoras» antiguas. En la tabla nueva el fondo lo ponen las celdas (.ev-ranking td), así que la fila queda transparente.
+   -------------------------------------------------------------------------- */
+#modal_guardar_resultado .ranking_item { background: transparent !important; /* !important: vence al `!important` de la hoja de cada juego */ }
+
+/* --------------------------------------------------------------------------
+   6. Pie y adaptaciones
+   -------------------------------------------------------------------------- */
+#modal_guardar_resultado .ev-dialog__footer { justify-content: center; }
+#modal_guardar_resultado .ev-dialog__footer .ev-btn { min-height: var(--ev-tap); text-decoration: none; }
+@media (max-width: 480px) {
+  #modal_guardar_resultado .jv-final__campos { grid-template-columns: 1fr; }
+  #modal_guardar_resultado .jv-final__stats dd { font-size: 1.25rem; }
+  #modal_guardar_resultado .ev-dialog__body { padding-inline: var(--ev-space-4); }
+  #modal_guardar_resultado .jv-mini th, #modal_guardar_resultado .jv-mini td { padding-inline: var(--ev-space-2); }
+  #modal_guardar_resultado .jv-mini .ev-ranking__player { gap: var(--ev-space-2); }
+  #modal_guardar_resultado .jv-mini .ev-avatar { --_size: 28px; }
+  #modal_guardar_resultado .jv-final__guardar { align-self: stretch; }
+}
+/* Movimiento reducido: el giro del indicador de «Guardando» se detiene (queda un aro estático) */
+@media (prefers-reduced-motion: reduce) {
+  #modal_guardar_resultado .jv-spin { animation: none; }
+  #modal_guardar_resultado .avatar_container:hover { transform: none; }
+}
+/* Horizontal bajo (móvil girado): el diálogo usa todo el alto disponible */
+@media (max-height: 500px) {
+  #modal_guardar_resultado { max-height: 96dvh; }
+  #modal_guardar_resultado #div_avatar { max-height: 120px; }
+}

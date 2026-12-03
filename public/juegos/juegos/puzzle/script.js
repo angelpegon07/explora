@@ -7,14 +7,16 @@ function createPuzzle(nivel, imagen) {
     var PUZZLE_ROWS = nivel;
     var PUZZLE_COLS = nivel;
     numeroPiezas = PUZZLE_ROWS * PUZZLE_COLS;
-    var PIECE_HEIGHT = 540 / PUZZLE_ROWS; // Altura de la pieza
-    var PIECE_WIDTH = 700 / PUZZLE_COLS;  // Ancho de la pieza
-    let pieces = [];
-    let correctPositions = [];
-
-
+    // Piel «Explora vivo»: el tablero ya no mide 700x540 fijos, su tamaño depende de la ventana (css/ev/piel-juego-puzzle.css,
+    // proporción 700:540). Se MIDE aquí; la mecánica (rejilla, arrastrar, soltar) es la de siempre. Respaldo 700x540 si aún no hay layout.
     const $board = $('#puzzle-board');
     const $piecesContainer = $('#pieces-container');
+    var BOARD_WIDTH = $board.width() || 700;
+    var BOARD_HEIGHT = $board.height() || 540;
+    var PIECE_HEIGHT = BOARD_HEIGHT / PUZZLE_ROWS; // Altura de la pieza
+    var PIECE_WIDTH = BOARD_WIDTH / PUZZLE_COLS;  // Ancho de la pieza
+    let pieces = [];
+    let correctPositions = [];
 
     // Limpiar contenedores
     $board.empty();
@@ -51,6 +53,7 @@ function createPuzzle(nivel, imagen) {
                     width: PIECE_WIDTH + 'px',
                     height: PIECE_HEIGHT + 'px',
                     backgroundImage: `url(${PUZZLE_IMAGE})`,
+                    backgroundSize: BOARD_WIDTH + 'px ' + BOARD_HEIGHT + 'px',
                     backgroundPosition: `-${j * PIECE_WIDTH}px -${i * PIECE_HEIGHT}px`,
                     left: Math.random() * ($piecesContainer.width() - PIECE_WIDTH) + 'px',
                     top: Math.random() * ($piecesContainer.height() - PIECE_HEIGHT) + 'px',
@@ -196,7 +199,8 @@ async function elegir() {
     var categorias_html = "";
 
     Object.keys(categorias).forEach(key => {
-        categorias_html += '<div style="margin-bottom: 10px;" onclick="seleccionar(\'' + key + '\')"  class="col-6"><div class="contenedor_categoria"><img class="imagen_categoria" src="' + categorias[key].mapa + '" alt=""> <p class="nombre_categoria" style="margin: 0px;">' + categorias[key].nombre + '</p> </div></div>';
+        // Piel «Explora vivo»: la tarjeta es un <button> (antes un <div onclick> sin foco ni teclado); mismas clases .contenedor_categoria / .nombre_categoria.
+        categorias_html += '<div class="pz-choices__item"><button type="button" onclick="seleccionar(\'' + key + '\')" class="contenedor_categoria"><img class="imagen_categoria" src="' + categorias[key].mapa + '" alt=""><span class="nombre_categoria">' + categorias[key].nombre + '</span></button></div>';
     });
 
     $('#categorias').html(categorias_html);

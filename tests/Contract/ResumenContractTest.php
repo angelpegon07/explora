@@ -14,12 +14,13 @@ class ResumenContractTest extends TestCase
     public function test_contiene_las_claves_que_lee_el_script(): void
     {
         $js = file_get_contents(base_path('public/js/ev/resumen-departamento.js'));
-        // Pares ['Etiqueta', 'clave'] de la lista HECHOS y accesos directos `datos.clave` (el extracto).
-        preg_match_all("/\['[^']+', '([a-z]+)', [a-z]+\]/u", $js, $pares);
+        // El script lee cada campo con accesos directos `datos.clave` (la antigua lista HECHOS de pares [etiqueta, clave]
+        // ya no existe). Desde la tarjeta «Explora vivo» lee capital, población, clima, temperatura (solo para el `title`),
+        // extensión y nombre; el extracto ya no se pinta en la tarjeta, por lo que no forma parte de este contrato.
         preg_match_all('/\bdatos\.([a-z]+)/', $js, $directos);
-        $claves = array_values(array_unique([...$pares[1], ...$directos[1]]));
-        $this->assertGreaterThanOrEqual(6, count($claves), 'Debe leer los 5 datos rápidos y el extracto');
+        $claves = array_values(array_unique($directos[1]));
         $this->assertNotEmpty($claves, 'No se pudo extraer el contrato del script');
+        $this->assertGreaterThanOrEqual(6, count($claves), 'Debe leer capital, población, clima, temperatura, extensión y nombre');
 
         for ($id = 1; $id <= 33; $id++) {
             $r = $this->getJson("/api/v1/departamentos/$id/resumen");

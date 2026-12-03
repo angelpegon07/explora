@@ -139,7 +139,7 @@ class ModelosExploraTest extends TestCase
     public function test_usuario_pedigital_se_lee_sin_exponer_el_hash(): void
     {
         $u = Usuario::findOrFail(1);
-        $this->assertSame(1672, Usuario::count());
+        $this->assertSame(count(self::CUENTAS_DE_PRUEBA), Usuario::count());
         $this->assertTrue($u->esActivo());
         $this->assertSame('Estudiante', $u->tipo_usuario);
         $array = $u->toArray();

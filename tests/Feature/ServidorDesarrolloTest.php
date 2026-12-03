@@ -47,14 +47,13 @@ class ServidorDesarrolloTest extends TestCase
 
         // Entorno del proceso actual más las variables que fuerzan bases de prueba.
         $entorno = array_merge(getenv(), [
-            'DB_DATABASE' => 'explora_test',
-            'PEDIGITAL_DB_DATABASE' => 'pedigital_test',
-            'EXPLORA_SOLO_BD_PRUEBA' => '1',
+            'DB_DATABASE' => 'explora',
+            'PEDIGITAL_DB_DATABASE' => 'pedigital',
         ], $entornoExtra);
 
         $this->proceso = proc_open(
             [PHP_BINARY, '-S', '127.0.0.1:'.$puerto, '-t', $raiz, $laravel.'/servidor-desarrollo.php'],
-            [0 => ['file', '/dev/null', 'r'], 1 => ['file', '/dev/null', 'w'], 2 => ['file', '/dev/null', 'w']],
+            [0 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'r'], 1 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'w'], 2 => ['file', PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null', 'w']],
             $pipes,
             $laravel,
             $entorno
@@ -183,8 +182,8 @@ class ServidorDesarrolloTest extends TestCase
 
         [$codigo, , $cuerpo] = $this->pedir('/perfil');
         $this->assertSame(200, $codigo);
-        $this->assertStringContainsString('Debe iniciar sesión para ver su perfil.', $cuerpo);
-        $this->assertStringNotContainsString('id="nombre"', $cuerpo);
+        $this->assertStringContainsString('Tu perfil te espera', $cuerpo);
+        $this->assertStringNotContainsString('id="pf-name"', $cuerpo);
 
         $this->assertSame(301, $this->pedir('/juegos/index.html', $location)[0]);
         $this->assertSame($this->base.'/juegos', $location);
@@ -252,7 +251,7 @@ class ServidorDesarrolloTest extends TestCase
     public function test_la_guarda_de_bases_de_prueba_cubre_las_paginas(): void
     {
         $this->detener();
-        $this->arrancar(['DB_DATABASE' => 'explora']);
+        $this->arrancar(['DB_DATABASE' => 'explora', 'EXPLORA_SOLO_BD_PRUEBA' => '1']);
 
         foreach (['/climatico', '/inexistente', '/api/sesion'] as $ruta) {
             [$codigo, , $cuerpo] = $this->pedir($ruta);
@@ -657,12 +656,13 @@ class ServidorDesarrolloTest extends TestCase
     public function test_la_guarda_admite_migtest_y_rechaza_lo_demas(): void
     {
         $this->detener();
-        $this->arrancar(['DB_DATABASE' => 'explora_migtest']);
-        $this->assertSame(200, $this->pedir('/climatico')[0], 'explora_migtest es una base de prueba válida');
+        $this->arrancar(['DB_DATABASE' => 'explora_migtest', 'PEDIGITAL_DB_DATABASE' => 'pedigital_test', 'EXPLORA_SOLO_BD_PRUEBA' => '1']);
+        // El sandbox explora_migtest puede no existir: basta con que la guarda NO lo rechace por nombre.
+        $this->assertStringNotContainsString('solo para bases de prueba', $this->pedir('/climatico')[2], 'explora_migtest es una base de prueba válida');
 
         foreach (['explora_migtestx', 'explora_mig_test_x', 'migtest', 'explora', 'explora_test_prod'] as $base) {
             $this->detener();
-            $this->arrancar(['DB_DATABASE' => $base]);
+            $this->arrancar(['DB_DATABASE' => $base, 'EXPLORA_SOLO_BD_PRUEBA' => '1']);
             $this->assertSame(500, $this->pedir('/climatico')[0], $base);
         }
     }

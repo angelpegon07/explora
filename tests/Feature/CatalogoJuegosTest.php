@@ -125,4 +125,14 @@ class CatalogoJuegosTest extends TestCase
         $this->assertSame(count($numerados), CatalogoJuegos::totalAvatares());
         $this->assertSame((int) config('explora.avatares_max'), CatalogoJuegos::totalAvatares());
     }
+
+    /** `porSlug()` (lo usa el HUD del marco de los juegos) devuelve el juego pedido y null si el slug no existe. */
+    public function test_por_slug_devuelve_el_juego_o_null(): void
+    {
+        foreach (config('juegos') as $slug) {
+            $this->assertSame($slug, CatalogoJuegos::porSlug($slug)['slug'] ?? null, $slug);
+        }
+        $this->assertSame('Completa la oración', CatalogoJuegos::porSlug('completa')['titulo']);
+        $this->assertNull(CatalogoJuegos::porSlug('no-existe'));
+    }
 }
