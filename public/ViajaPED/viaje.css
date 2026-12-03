@@ -1,0 +1,1130 @@
+/* ==========================================================================
+   VIAJA Y EXPLORA EL TIEMPO · Rediseño
+   ---------------------------------------------------------------------------
+   Módulo `/ViajaPED/`: viaje por cinco eras de la historia UNIVERSAL
+   (Prehistoria → Contemporánea). Es el hermano de `/lineaTiempo/`, que recorre
+   la historia DE COLOMBIA: comparten lenguaje visual, pero no el mapa, porque
+   la escala es distinta. Aquí el lienzo es la escena ilustrada de cada era.
+
+   QUÉ ARREGLA DEL MÓDULO ANTERIOR
+     - Los puntos interactivos de la escena no se veían clicables: ahora cada
+       hallazgo lleva un marcador visible, numerado y enfocable, colocado sobre
+       la zona real del SVG (se calcula con getBBox, sin coordenadas a mano).
+     - El aviso de pantalla completa tapaba la pantalla y bloqueaba el primer
+       clic: pasa a ser una sugerencia discreta.
+     - No había forma de saber qué habías visto ni de comprobar lo aprendido.
+
+   SE APOYA EN EL SISTEMA DEL SITIO: colores, tipografía, formas y sombras
+   salen de las variables --ev-* de `css/ev/tokens.css`, con contrastes ya
+   calculados para WCAG 2.x.
+
+   ESTRUCTURA
+     1. Variables y atmósfera por era
+     2. Armazón
+     3. Cabecera y progreso
+     4. Portal de eras (las islas)
+     5. Escena de una era
+     6. Marcadores de hallazgo
+     7. Ficha de hallazgo
+     8. Reto de era
+     9. Responsive
+    10. Movimiento reducido e impresión
+   ========================================================================== */
+
+/* ==========================================================================
+   1. VARIABLES Y ATMÓSFERA
+   ========================================================================== */
+
+.vp {
+    --vp-cielo-alto: #14213D;
+    --vp-cielo-bajo: #174E94;
+    --vp-acento: var(--ev-sol-500);
+    --vp-brillo: rgba(255, 200, 61, 0.3);
+    --vp-barra-alto: 72px;
+    --vp-transicion: 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Prehistoria: piedra, ocre y fuego. */
+.vp[data-era="prehistoria"] {
+    --vp-cielo-alto: #4A3524;
+    --vp-cielo-bajo: #7A5600;
+    --vp-acento: var(--ev-sol-300);
+    --vp-brillo: rgba(255, 224, 138, 0.35);
+}
+
+/* Antigua: mármol, mediterráneo y laurel. */
+.vp[data-era="antigua"] {
+    --vp-cielo-alto: #0A4F48;
+    --vp-cielo-bajo: #0A7F72;
+    --vp-acento: var(--ev-sol-500);
+    --vp-brillo: rgba(255, 200, 61, 0.32);
+}
+
+/* Media: piedra fría, vitral y bosque. */
+.vp[data-era="media"] {
+    --vp-cielo-alto: #2A2342;
+    --vp-cielo-bajo: #174E94;
+    --vp-acento: var(--ev-coral-300);
+    --vp-brillo: rgba(255, 138, 120, 0.3);
+}
+
+/* Moderna: tinta, mapas y velas. */
+.vp[data-era="moderna"] {
+    --vp-cielo-alto: #7A2E12;
+    --vp-cielo-bajo: #C2412E;
+    --vp-acento: var(--ev-sol-300);
+    --vp-brillo: rgba(255, 224, 138, 0.35);
+}
+
+/* Contemporánea: acero, neón y espacio. */
+.vp[data-era="contemporanea"] {
+    --vp-cielo-alto: #0B1020;
+    --vp-cielo-bajo: #174E94;
+    --vp-acento: var(--ev-exito-300);
+    --vp-brillo: rgba(76, 203, 130, 0.32);
+}
+
+/* ==========================================================================
+   2. ARMAZÓN
+   ========================================================================== */
+
+.vp {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--ev-tinta-900);
+    color: #FFFFFF;
+    font-family: var(--ev-font-body);
+    overflow-x: hidden;
+}
+
+.vp::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(170deg, var(--vp-cielo-alto) 0%, var(--vp-cielo-bajo) 100%);
+    transition: background var(--vp-transicion);
+    z-index: 0;
+}
+
+.vp::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle at 25% 25%, var(--vp-brillo) 0%, transparent 45%),
+                      radial-gradient(circle at 75% 75%, var(--vp-brillo) 0%, transparent 40%);
+    opacity: 0.55;
+    transition: background-image var(--vp-transicion);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.vp > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* ==========================================================================
+   3. CABECERA Y PROGRESO
+   ========================================================================== */
+
+.vp-cabecera {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: clamp(0.65rem, 2vw, 1.1rem) clamp(1rem, 3vw, 2rem);
+    background: rgba(20, 33, 61, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.vp-marca {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    text-decoration: none;
+}
+
+.vp-marca img {
+    width: clamp(36px, 5vw, 48px);
+    height: auto;
+}
+
+.vp-titulo {
+    font-family: var(--ev-font-display);
+    /* clamp(): el título ya no desborda en móvil. */
+    font-size: clamp(1rem, 0.88rem + 1vw, 1.5rem);
+    font-weight: var(--ev-fw-bold);
+    line-height: var(--ev-lh-tight);
+    margin: 0;
+}
+
+.vp-subtitulo {
+    font-size: var(--ev-fs-caption);
+    color: rgba(255, 255, 255, 0.72);
+    margin: 0.1rem 0 0;
+}
+
+.vp-progreso {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+}
+
+.vp-progreso-barra {
+    width: clamp(70px, 13vw, 150px);
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+}
+
+.vp-progreso-relleno {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: var(--vp-acento);
+    transition: width 500ms ease, background var(--vp-transicion);
+}
+
+.vp-progreso-texto {
+    font-size: var(--ev-fs-caption);
+    font-weight: var(--ev-fw-medium);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Volver al portal desde una era. */
+.vp-volver {
+    display: none;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: var(--ev-fs-small);
+    font-weight: var(--ev-fw-medium);
+    cursor: pointer;
+    transition: background 200ms ease;
+}
+
+.vp-volver:hover { background: rgba(255, 255, 255, 0.2); }
+
+.vp[data-vista="era"] .vp-volver { display: inline-flex; }
+
+/* ==========================================================================
+   4. PORTAL DE ERAS
+   Las islas flotantes del módulo original, que funcionaban bien, pero ahora
+   como rejilla fluida, accesibles por teclado y con su avance a la vista.
+   ========================================================================== */
+
+.vp-portal {
+    /* `relative` ancla la nave, que se posiciona respecto al portal. */
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1rem, 3vw, 2rem);
+    padding: clamp(1rem, 3vw, 2.5rem);
+}
+
+.vp-portal-intro {
+    text-align: center;
+    max-width: 62ch;
+    margin: 0 auto;
+}
+
+.vp-portal-titulo {
+    font-family: var(--ev-font-display);
+    font-size: var(--ev-fs-h2);
+    font-weight: var(--ev-fw-bold);
+    line-height: var(--ev-lh-heading);
+    margin: 0 0 0.4rem;
+}
+
+.vp-portal-texto {
+    font-size: var(--ev-fs-body);
+    line-height: var(--ev-lh-body);
+    color: rgba(255, 255, 255, 0.82);
+    margin: 0;
+}
+
+.vp-islas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: clamp(0.8rem, 2vw, 1.5rem);
+    max-width: 1100px;
+    width: 100%;
+    margin-inline: auto;
+}
+
+.vp-isla {
+    width: 100%;
+    height: 100%;      /* todas las tarjetas igual de altas aunque la isla no lo sea */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 0.75rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--ev-radius-lg, 24px);
+    background: rgba(255, 255, 255, 0.07);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: background 260ms ease, border-color 260ms ease, transform 260ms ease;
+}
+
+.vp-isla:hover,
+.vp-isla:focus-visible {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: var(--ev-sol-500);
+    transform: translateY(-6px);
+}
+
+/* Las islas tienen proporciones distintas: se les da un alto común y se
+   contienen, para que los rótulos de todas las tarjetas queden a la misma
+   altura. La sombra las asienta sobre el fondo transparente. */
+.vp-isla img {
+    width: 100%;
+    max-width: 170px;
+    height: clamp(100px, 13vw, 140px);
+    object-fit: contain;
+    object-position: center bottom;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+    transition: transform 260ms ease;
+}
+
+/* El rótulo empuja el resto abajo: así el rango y los puntos se alinean. */
+.vp-isla-nombre { margin-top: auto; }
+
+.vp-isla:hover img,
+.vp-isla:focus-visible img { transform: scale(1.06); }
+
+.vp-isla-nombre {
+    font-family: var(--ev-font-display);
+    font-size: var(--ev-fs-h4);
+    font-weight: var(--ev-fw-bold);
+    line-height: var(--ev-lh-heading);
+    text-align: center;
+}
+
+.vp-isla-avance {
+    font-size: var(--ev-fs-caption);
+    color: rgba(255, 255, 255, 0.72);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Puntos de avance de la era. */
+.vp-isla-puntos {
+    display: flex;
+    gap: 4px;
+}
+
+.vp-isla-punto {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    opacity: 0.3;
+}
+
+.vp-isla-punto.visto {
+    opacity: 1;
+    background: var(--ev-exito-300);
+}
+
+/* ==========================================================================
+   5. ESCENA DE UNA ERA
+   ========================================================================== */
+
+.vp-escena {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+    min-height: 0;
+}
+
+.vp[data-vista="era"] .vp-escena { display: flex; }
+.vp[data-vista="era"] .vp-portal { display: none; }
+
+.vp-escena-cabecera {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.vp-escena-titulo {
+    font-family: var(--ev-font-display);
+    font-size: var(--ev-fs-h3);
+    font-weight: var(--ev-fw-bold);
+    line-height: var(--ev-lh-heading);
+    margin: 0;
+}
+
+.vp-escena-pista {
+    font-size: var(--ev-fs-small);
+    color: rgba(255, 255, 255, 0.78);
+    margin: 0;
+}
+
+/* Lienzo: la ilustración de la era con sus marcadores encima. */
+.vp-lienzo {
+    position: relative;
+    width: 100%;
+    max-width: 1280px;
+    margin-inline: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--ev-radius-lg, 24px);
+    overflow: hidden;
+    box-shadow: var(--ev-shadow-lg);
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.vp-lienzo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* El SVG de la era se superpone al PNG, alineado exactamente (su viewBox es 1920x1080
+   y el lienzo tiene aspect-ratio 16/9). Trae una zona con la forma de cada elemento:
+   de ahí salen tanto la posición de los marcadores como el resaltado al pasar el ratón.
+   El PNG queda debajo como respaldo si el SVG no carga. */
+.vp-zonas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* La capa no intercepta: solo las zonas reactivan los eventos. */
+    pointer-events: none;
+}
+
+.vp-zonas svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Zona de un hallazgo: invisible hasta que se la señala.
+   Se pinta con `fill`/`stroke` y no con `filter`, porque sobre un elemento SVG el
+   relleno sigue la silueta real del trazado y es lo que el navegador anima bien. */
+.vp-zonas svg .vp-zona,
+.vp-zonas svg .vp-zona * {
+    cursor: pointer;
+    pointer-events: all;
+    fill: transparent;
+    stroke: transparent;
+    stroke-width: 0;
+    transition: fill 200ms ease, stroke 200ms ease, stroke-width 200ms ease;
+}
+
+/* Resaltado: la silueta del elemento se ilumina con su forma exacta.
+   El selector lleva `svg` delante a propósito: los SVG exportados de Illustrator
+   traen su propio <style> con reglas `.stN { fill: none }` de la misma
+   especificidad que `.vp-zona`, y al ir después en el documento ganarían. */
+.vp-zonas svg .vp-zona.activa,
+.vp-zonas svg .vp-zona.activa * {
+    fill: rgba(255, 255, 255, 0.38);
+    stroke: #FFFFFF;
+    stroke-width: 3;
+    stroke-linejoin: round;
+    paint-order: stroke;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vp-zonas svg .vp-zona { transition: none; }
+}
+
+/* ==========================================================================
+   6. MARCADORES DE HALLAZGO
+   El arreglo central: en el módulo anterior las zonas eran invisibles y no se
+   sabía dónde pulsar. Ahora cada una lleva un marcador numerado.
+   ========================================================================== */
+
+.vp-marcador {
+    position: absolute;
+    /* 44px: objetivo táctil mínimo recomendado. */
+    width: 44px;
+    height: 44px;
+    margin: -22px 0 0 -22px;
+    display: grid;
+    place-items: center;
+    border: 3px solid #FFFFFF;
+    border-radius: 50%;
+    background: var(--vp-acento);
+    color: var(--ev-tinta-900);
+    font-family: var(--ev-font-display);
+    font-size: 1rem;
+    font-weight: var(--ev-fw-bold);
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    transition: transform 240ms ease, box-shadow 240ms ease;
+    z-index: 2;
+}
+
+.vp-marcador:hover,
+.vp-marcador:focus-visible,
+.vp-marcador.activo {
+    transform: scale(1.22);
+    box-shadow: 0 0 0 8px rgba(255, 255, 255, 0.28), 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* Hallazgo ya leído: baja el peso visual, pero sigue accesible. */
+.vp-marcador.visto {
+    background: var(--ev-exito-500);
+    color: #FFFFFF;
+}
+
+/* Pulso que señala los que faltan por descubrir. */
+.vp-marcador:not(.visto)::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 50%;
+    border: 2px solid var(--vp-acento);
+    animation: vp-pulso 2.4s ease-out infinite;
+}
+
+@keyframes vp-pulso {
+    0%   { transform: scale(1);   opacity: 0.85; }
+    100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* Etiqueta del marcador al pasar por encima. */
+.vp-marcador-nombre {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--ev-radius-xs, 8px);
+    background: var(--ev-tinta-900);
+    color: #FFFFFF;
+    font-family: var(--ev-font-body);
+    font-size: var(--ev-fs-caption);
+    font-weight: var(--ev-fw-medium);
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms ease;
+}
+
+.vp-marcador:hover .vp-marcador-nombre,
+.vp-marcador:focus-visible .vp-marcador-nombre,
+.vp-marcador.activo .vp-marcador-nombre { opacity: 1; }
+
+/* Lista de hallazgos bajo la escena: la misma información sin depender de la
+   imagen (y la única vía en pantallas pequeñas). */
+.vp-hallazgos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.6rem;
+    max-width: 1280px;
+    width: 100%;
+    margin-inline: auto;
+}
+
+.vp-hallazgo {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-align: left;
+    padding: 0.6rem 0.8rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: var(--ev-radius-md, 16px);
+    background: rgba(255, 255, 255, 0.07);
+    color: inherit;
+    font: inherit;
+    font-size: var(--ev-fs-small);
+    cursor: pointer;
+    transition: background 200ms ease, border-color 200ms ease, transform 200ms ease;
+}
+
+.vp-hallazgo:hover,
+.vp-hallazgo:focus-visible {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: var(--vp-acento);
+    transform: translateY(-2px);
+}
+
+.vp-hallazgo-numero {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--vp-acento);
+    color: var(--ev-tinta-900);
+    font-weight: var(--ev-fw-bold);
+    font-size: 0.8rem;
+}
+
+.vp-hallazgo.visto .vp-hallazgo-numero {
+    background: var(--ev-exito-500);
+    color: #FFFFFF;
+}
+
+/* ==========================================================================
+   7. FICHA DE HALLAZGO
+   ========================================================================== */
+
+.vp-ficha {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: clamp(1rem, 4vw, 3rem);
+    background: rgba(10, 16, 30, 0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 30;
+    opacity: 0;
+    visibility: hidden;
+    /* Cerrada no debe capturar clics: `inset: 0` la pone sobre toda la pantalla y la
+       transición de 280 ms deja una ventana en la que interceptaría el toque. */
+    pointer-events: none;
+    transition: opacity 280ms ease, visibility 280ms;
+}
+
+.vp-ficha.abierta {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.vp-ficha-caja {
+    position: relative;
+    width: min(760px, 100%);
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: clamp(1.2rem, 3vw, 2rem);
+    background: var(--ev-crema-50);
+    color: var(--ev-tinta-900);
+    border-radius: var(--ev-radius-lg, 24px);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+    transform: translateY(18px) scale(0.98);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vp-ficha.abierta .vp-ficha-caja { transform: none; }
+
+.vp-ficha-era {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: var(--ev-tinta-900);
+    color: #FFFFFF;
+    font-size: var(--ev-fs-caption);
+    font-weight: var(--ev-fw-bold);
+}
+
+.vp-ficha-titulo {
+    font-family: var(--ev-font-display);
+    font-size: var(--ev-fs-h3);
+    font-weight: var(--ev-fw-bold);
+    line-height: var(--ev-lh-heading);
+    margin: 0.6rem 0 0.9rem;
+    padding-right: 3rem;
+}
+
+/* El contenido viene como HTML en `data.json`. */
+.vp-ficha-texto {
+    font-size: var(--ev-fs-body);
+    line-height: var(--ev-lh-body);
+    color: var(--ev-tinta-700);
+}
+
+.vp-ficha-texto p { margin: 0 0 0.9rem; }
+.vp-ficha-texto strong { color: var(--ev-tinta-900); }
+.vp-ficha-texto em { color: var(--ev-selva-700); }
+.vp-ficha-texto h2,
+.vp-ficha-texto h3,
+.vp-ficha-texto h4 {
+    font-family: var(--ev-font-display);
+    font-size: var(--ev-fs-h4);
+    color: var(--ev-tinta-900);
+    margin: 1.2rem 0 0.5rem;
+}
+
+.vp-ficha-texto ul,
+.vp-ficha-texto ol { margin: 0 0 0.9rem 1.2rem; }
+.vp-ficha-texto li { margin-bottom: 0.35rem; }
+
+.vp-ficha-texto img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--ev-radius-sm, 12px);
+}
+
+.vp-ficha-cerrar {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(20, 33, 61, 0.78);
+    color: #FFFFFF;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    z-index: 1;
+}
+
+.vp-ficha-cerrar:hover { background: var(--ev-tinta-900); }
+
+/* Control de tamaño de letra: el módulo anterior ya lo tenía y es útil en aula. */
+.vp-ficha-herramientas {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--ev-plata);
+}
+
+.vp-ficha-herramientas span {
+    font-size: var(--ev-fs-caption);
+    color: var(--ev-tinta-500);
+}
+
+.vp-letra {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--ev-plata);
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: var(--ev-tinta-900);
+    font-family: var(--ev-font-display);
+    font-weight: var(--ev-fw-bold);
+    cursor: pointer;
+}
+
+.vp-letra:hover { background: var(--ev-crema-100); }
+
+.vp-ficha-pies {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+}
+
+.vp-boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 44px;
+    padding: 0.55rem 1.1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ev-selva-600);
+    color: #FFFFFF;
+    font-family: var(--ev-font-body);
+    font-size: var(--ev-fs-small);
+    font-weight: var(--ev-fw-bold);
+    cursor: pointer;
+    transition: background 200ms ease, transform 200ms ease;
+}
+
+.vp-boton:hover:not(:disabled) {
+    background: var(--ev-selva-700);
+    transform: translateY(-2px);
+}
+
+.vp-boton:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.vp-boton--sol {
+    background: var(--ev-sol-500);
+    color: var(--ev-tinta-900);
+}
+
+.vp-boton--sol:hover:not(:disabled) { background: var(--ev-sol-600); }
+
+/* ==========================================================================
+   8. RETO DE ERA
+   ========================================================================== */
+
+.vp-reto-intro {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    max-width: 1280px;
+    width: 100%;
+    margin-inline: auto;
+    padding: 0.85rem 1rem;
+    border: 1px dashed var(--vp-acento);
+    border-radius: var(--ev-radius-md, 16px);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.vp-reto-intro p {
+    margin: 0;
+    font-size: var(--ev-fs-small);
+    flex: 1;
+    min-width: 180px;
+}
+
+.vp-pregunta {
+    font-family: var(--ev-font-display);
+    font-size: var(--ev-fs-h4);
+    font-weight: var(--ev-fw-bold);
+    line-height: var(--ev-lh-heading);
+    margin: 0 0 1rem;
+    padding-right: 3rem;
+}
+
+.vp-opciones {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+}
+
+.vp-opcion {
+    width: 100%;
+    min-height: 44px;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--ev-plata);
+    border-radius: var(--ev-radius-sm, 12px);
+    background: #FFFFFF;
+    color: var(--ev-tinta-900);
+    font: inherit;
+    font-size: var(--ev-fs-small);
+    cursor: pointer;
+    transition: border-color 180ms ease, background 180ms ease;
+}
+
+.vp-opcion:hover:not(:disabled) { border-color: var(--ev-selva-500); }
+
+/* Acierto y error llevan icono y texto: no dependen solo del color. */
+.vp-opcion.correcta {
+    border-color: var(--ev-exito-600);
+    background: var(--ev-exito-100);
+    color: var(--ev-exito-700);
+    font-weight: var(--ev-fw-bold);
+}
+
+.vp-opcion.incorrecta {
+    border-color: var(--ev-coral-600);
+    background: var(--ev-coral-100);
+    color: var(--ev-coral-700);
+}
+
+.vp-opcion:disabled { cursor: default; }
+
+.vp-respuesta {
+    margin-top: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--ev-radius-sm, 12px);
+    background: var(--ev-mar-100);
+    color: var(--ev-mar-700);
+    font-size: var(--ev-fs-small);
+    line-height: var(--ev-lh-body);
+}
+
+/* Sugerencia de pantalla completa: discreta, nunca bloquea la pantalla como
+   hacía el modal del módulo anterior. */
+.vp-sugerencia {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-width: min(340px, calc(100vw - 2rem));
+    padding: 0.7rem 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--ev-radius-md, 16px);
+    background: rgba(20, 33, 61, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #FFFFFF;
+    font-size: var(--ev-fs-caption);
+    box-shadow: var(--ev-shadow-lg);
+    z-index: 25;
+}
+
+.vp-sugerencia p { margin: 0; flex: 1; }
+
+.vp-sugerencia button {
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0.35rem 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ev-sol-500);
+    color: var(--ev-tinta-900);
+    font: inherit;
+    font-weight: var(--ev-fw-bold);
+    cursor: pointer;
+}
+
+.vp-sugerencia .vp-sugerencia-cerrar {
+    background: none;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 1.1rem;
+    padding: 0 0.3rem;
+    min-height: 32px;
+}
+
+/* ==========================================================================
+   9. RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 860px) {
+    .vp-islas { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .vp-isla img { max-width: 130px; }
+}
+
+@media (max-width: 680px) {
+    .vp-cabecera { flex-wrap: wrap; }
+
+    .vp-progreso {
+        margin-left: 0;
+        width: 100%;
+        order: 4;
+    }
+
+    .vp-progreso-barra { width: 100%; }
+
+    /* En pantallas pequeñas los marcadores sobre la imagen quedarían
+       diminutos y solapados: se oculta la capa y manda la lista, que es
+       igual de completa y mucho más usable con el dedo. */
+    .vp-marcador { display: none; }
+
+    .vp-lienzo { aspect-ratio: 4 / 3; }
+
+    .vp-hallazgos { grid-template-columns: 1fr; }
+
+    .vp-ficha-pies { flex-direction: column; }
+}
+
+@media (max-width: 420px) {
+    .vp-islas { grid-template-columns: 1fr 1fr; }
+    .vp-isla-nombre { font-size: var(--ev-fs-small); }
+}
+
+/* ==========================================================================
+   10. MOVIMIENTO REDUCIDO E IMPRESIÓN
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+    .vp,
+    .vp::before,
+    .vp::after,
+    .vp-isla,
+    .vp-isla img,
+    .vp-marcador,
+    .vp-hallazgo,
+    .vp-ficha,
+    .vp-ficha-caja,
+    .vp-progreso-relleno {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+
+    .vp-marcador:not(.visto)::after { animation: none; }
+}
+
+@media print {
+    .vp-sugerencia,
+    .vp-progreso,
+    .vp-ficha-cerrar,
+    .vp-marcador { display: none; }
+
+    .vp { background: #FFFFFF; color: #000000; }
+    .vp::before, .vp::after { display: none; }
+}
+
+/* ==========================================================================
+   12. LA MÁQUINA DEL TIEMPO Y EL VÓRTICE
+   La nave flota sobre el portal de eras; al elegir una, se abre un vórtice y
+   la nave lo atraviesa. Es la transición entre el portal y la escena.
+   ========================================================================== */
+
+/* --- La nave flotando en el portal --- */
+
+.vp-nave {
+    /* Flota junto al texto de bienvenida, no sobre la rejilla: encima de las islas
+       taparía una era y parecería un adorno mal colocado. */
+    position: absolute;
+    right: clamp(0.5rem, 4vw, 4rem);
+    top: 0;
+    width: clamp(70px, 10vw, 128px);
+    height: auto;
+    pointer-events: none;
+    z-index: 3;
+    filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.5));
+    animation: vp-flotar 6s ease-in-out infinite;
+    transition: opacity 300ms ease;
+}
+
+/* En pantallas estrechas la rejilla ocupa todo el ancho y no hay hueco: se retira. */
+@media (max-width: 860px) {
+    .vp-nave { display: none; }
+}
+
+/* Solo flota en el portal: en la escena de una era no pinta nada. */
+.vp[data-vista="era"] .vp-nave {
+    opacity: 0;
+    visibility: hidden;
+}
+
+@keyframes vp-flotar {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-18px) rotate(3deg); }
+}
+
+/* --- El vórtice --- */
+
+.vp-vortice {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: radial-gradient(circle at center,
+        rgba(38, 16, 78, 0.96) 0%,
+        rgba(10, 5, 28, 0.99) 60%,
+        #04020c 100%);
+    /* Da profundidad real a los anillos: sin esto el túnel sería plano. */
+    perspective: 520px;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 420ms ease, visibility 420ms;
+}
+
+.vp-vortice.abierto {
+    opacity: 1;
+    visibility: visible;
+    /* Bloquea la interacción mientras dura el viaje. */
+    pointer-events: auto;
+}
+
+.vp-vortice-tunel {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+/* Cada anillo nace al fondo y se abalanza hacia quien mira. */
+.vp-vortice-anillo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 46vmin;
+    height: 46vmin;
+    margin: -23vmin 0 0 -23vmin;
+    border-radius: 50%;
+    border: 4px solid var(--ev-anillo, rgba(255, 255, 255, 0.8));
+    box-shadow: 0 0 60px var(--ev-anillo, rgba(255, 255, 255, 0.7)) inset,
+                0 0 46px var(--ev-anillo, rgba(255, 255, 255, 0.6));
+    opacity: 0;
+}
+
+.vp-vortice.abierto .vp-vortice-anillo {
+    animation: vp-anillo 1.9s linear infinite;
+    animation-delay: var(--ev-retardo, 0s);
+}
+
+@keyframes vp-anillo {
+    0%   { transform: translateZ(-1400px) scale(0.16) rotate(0deg); opacity: 0; }
+    8%   { opacity: 1; }
+    88%  { opacity: 0.85; }
+    100% { transform: translateZ(380px) scale(1.6) rotate(190deg); opacity: 0; }
+}
+
+/* La nave atravesando el vórtice. */
+.vp-vortice-nave {
+    position: relative;
+    z-index: 2;
+    width: clamp(110px, 20vw, 230px);
+    height: auto;
+    filter: drop-shadow(0 0 30px rgba(170, 200, 255, 0.75));
+    opacity: 0;
+}
+
+.vp-vortice.abierto .vp-vortice-nave {
+    animation: vp-nave-viaja 1.8s cubic-bezier(0.45, 0, 0.3, 1) forwards;
+}
+
+@keyframes vp-nave-viaja {
+    0%   { transform: translateY(42vh) scale(0.5) rotate(-12deg); opacity: 0; }
+    18%  { opacity: 1; }
+    55%  { transform: translateY(0) scale(1.05) rotate(4deg); opacity: 1; }
+    100% { transform: translateY(-14vh) scale(0.26) rotate(-6deg); opacity: 0; }
+}
+
+/* Hacia dónde se viaja: ancla el tránsito a un contenido, no solo a un efecto. */
+.vp-vortice-destino {
+    position: absolute;
+    bottom: clamp(2rem, 12vh, 7rem);
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 0 1rem;
+    text-align: center;
+    font-family: var(--ev-fuente-titulo, inherit);
+    font-size: clamp(1.1rem, 3.4vw, 1.9rem);
+    font-weight: 700;
+    color: #FFFFFF;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.8);
+    opacity: 0;
+    z-index: 3;
+}
+
+.vp-vortice.abierto .vp-vortice-destino {
+    animation: vp-destino 1.8s ease forwards;
+}
+
+@keyframes vp-destino {
+    0%, 25% { opacity: 0; transform: translateX(-50%) translateY(12px); }
+    45%     { opacity: 1; transform: translateX(-50%) translateY(0); }
+    85%     { opacity: 1; }
+    100%    { opacity: 0; }
+}
+
+/* Quien pide menos movimiento recibe un fundido, no un viaje: el vórtice entero
+   es movimiento, así que se reduce a su mínima expresión. */
+@media (prefers-reduced-motion: reduce) {
+    .vp-nave { animation: none; }
+    .vp-vortice-tunel { display: none; }
+
+    .vp-vortice.abierto .vp-vortice-nave,
+    .vp-vortice.abierto .vp-vortice-destino {
+        animation: none;
+        opacity: 1;
+    }
+}

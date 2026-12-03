@@ -36,8 +36,10 @@ class PaginasEstaticasTest extends TestCase
     public static function paginas(): array
     {
         return [
-            'lineaTiempo' => ['lineaTiempo', 'Línea de Tiempo Histórica', ['timeline', 'modalOverlay', 'modalClose', 'modalContent', 'goTop', 'toggleMenu', 'navMenu', 'navMenuList'], ['gsap.min.js', 'ScrollTrigger.min.js', 'script.js']],
-            'ViajaPED' => ['ViajaPED', 'Épocas Históricas', ['background', 'tooltip', 'header-title', 'eras-section', 'era-details-section', 'element-modal', 'modal-title', 'modal-content'], ['script.js']],
+            // lineaTiempo es el mapa-tiempo navegable: un solo script propio, sin GSAP (la animación es CSS).
+            'lineaTiempo' => ['lineaTiempo', 'Línea de Tiempo Histórica de Colombia', ['mt-mapa', 'mt-panel', 'mt-riel-pista', 'mt-ficha', 'mt-ficha-cerrar', 'mt-ficha-cuerpo', 'mt-progreso-barra', 'mt-progreso-relleno'], ['mapa-tiempo.js']],
+            // ViajaPED es el viaje por las eras: portal de islas, escena por era y ficha-diálogo. Un solo script propio.
+            'ViajaPED' => ['ViajaPED', 'Viaja y explora el tiempo', ['vp-islas', 'vp-escena', 'vp-lienzo', 'vp-zonas', 'vp-hallazgos', 'vp-reto', 'vp-ficha', 'vp-ficha-cerrar', 'vp-ficha-cuerpo', 'vp-progreso-barra', 'vp-progreso-relleno', 'vp-nave', 'vp-vortice', 'vp-vortice-tunel', 'vp-vortice-nave', 'vp-vortice-destino'], ['viaje.js']],
         ];
     }
 
@@ -93,26 +95,53 @@ class PaginasEstaticasTest extends TestCase
         $this->assertSame(array_map(static fn (string $s): string => url("/$slug/$s"), $scripts), array_slice($m[1], 0, -1));
         // Todos tras el HTML que usan (el último `</div>` del cuerpo precede al primer script).
         $this->assertGreaterThan(strrpos($html, '</div>'), strpos($html, '<script'));
-        // Las hojas de estilo van en el <head>, antes del <body>.
-        $this->assertLessThan(strpos($html, '<body'), strpos($html, "/$slug/styles.css"));
+        // Las hojas de estilo van en el <head>, antes del <body>. Cada módulo rediseñado tiene la suya propia.
+        $hoja = ['lineaTiempo' => 'mapa-tiempo.css', 'ViajaPED' => 'viaje.css'][$slug] ?? 'styles.css';
+        $this->assertLessThan(strpos($html, '<body'), strpos($html, "/$slug/$hoja"));
     }
 
     /**
-     * Particularidades de cada original que se conservan: lineaTiempo trae Font Awesome local y su favicon; ViajaPED no tenía
-     * favicon (y no carga el de los juegos que pone el layout por defecto).
+     * Particularidades de cada página: lineaTiempo (mapa-tiempo) declara su favicon y NO usa el de los juegos; su interfaz
+     * es accesible (diálogo modal y barra de progreso con rol) y ya no depende de Font Awesome ni de GSAP. ViajaPED no
+     * tenía favicon (y no carga el de los juegos que pone el layout por defecto).
      */
     public function test_conservan_sus_particularidades(): void
     {
         $linea = $this->pedir('/lineaTiempo/')->getContent();
-        $this->assertStringContainsString('/vendor/fontawesome/css/all.min.css', $linea);
-        $this->assertStringContainsString('<link rel="icon" type="image/jpg" href="'.url('/lineaTiempo/favicon.png').'" />', $linea);
+        $this->assertStringContainsString('<link rel="icon" type="image/png" href="'.url('/lineaTiempo/favicon.png').'">', $linea);
         $this->assertStringNotContainsString('juegos/images/Isotipo.png', $linea);
+
+        // El rediseño no arrastra las librerías del módulo anterior.
+        $this->assertStringNotContainsString('fontawesome', $linea);
+        $this->assertStringNotContainsString('gsap.min.js', $linea);
+        $this->assertStringNotContainsString('ScrollTrigger.min.js', $linea);
+
+        // La ficha es un diálogo modal y el progreso expone su rol: sin esto el módulo no sería navegable con lector de pantalla.
+        $this->assertStringContainsString('role="dialog"', $linea);
+        $this->assertStringContainsString('aria-modal="true"', $linea);
+        $this->assertStringContainsString('role="progressbar"', $linea);
 
         $viaja = $this->pedir('/ViajaPED/')->getContent();
         $this->assertStringNotContainsString('rel="icon"', $viaja);
         $this->assertStringNotContainsString('shortcut icon', $viaja);
-        $this->assertSame(20, substr_count($viaja, 'class="tunnel-circle"'));
-        $this->assertSame(5, substr_count($viaja, 'class="era-item"'));
+
+        // Mismo lenguaje accesible que lineaTiempo: ficha-diálogo y progreso con rol.
+        $this->assertStringContainsString('role="dialog"', $viaja);
+        $this->assertStringContainsString('aria-modal="true"', $viaja);
+        $this->assertStringContainsString('role="progressbar"', $viaja);
+
+        // La ficha nace cerrada e `inert`, para que su contenido no sea alcanzable con el teclado.
+        $this->assertMatchesRegularExpression('#<div class="vp-ficha"[^>]*\sinert#s', $viaja);
+        $this->assertMatchesRegularExpression('#<div class="mt-ficha"[^>]*\sinert#s', $linea);
+
+        // La máquina del tiempo y el vórtice son decorativos: el cambio de vista lo
+        // anuncian el foco y el título, no la animación.
+        $this->assertMatchesRegularExpression('#<img class="vp-nave".*?aria-hidden="true"#s', $viaja);
+        $this->assertMatchesRegularExpression('#<div class="vp-vortice".*?aria-hidden="true"#s', $viaja);
+
+        // El módulo anterior (túnel del tiempo y lista de eras en el HTML) ya no se sirve.
+        $this->assertStringNotContainsString('class="tunnel-circle"', $viaja);
+        $this->assertStringNotContainsString('class="era-item"', $viaja);
     }
 
     /**
@@ -185,8 +214,8 @@ class PaginasEstaticasTest extends TestCase
      */
     public function test_los_archivos_de_cada_carpeta_existen(): void
     {
-        foreach (['lineaTiempo' => ['eventos.json', 'styles.css', 'gsap.min.js', 'ScrollTrigger.min.js', 'script.js', 'favicon.png', 'img/explora.png'],
-            'ViajaPED' => ['data.json', 'styles.css', 'script.js', 'img/fondo.png', 'img/maquina.png', 'fonts/LondrinaSolid-Regular.ttf']] as $slug => $archivos) {
+        foreach (['lineaTiempo' => ['eventos.json', 'mapa-tiempo.css', 'mapa-tiempo.js', 'styles.css', 'gsap.min.js', 'ScrollTrigger.min.js', 'script.js', 'favicon.png', 'img/explora.png'],
+            'ViajaPED' => ['data.json', 'viaje.css', 'viaje.js', 'styles.css', 'script.js', 'img/fondo.png', 'img/maquina.png', 'fonts/LondrinaSolid-Regular.ttf']] as $slug => $archivos) {
             foreach ($archivos as $archivo) {
                 $this->assertFileExists(public_path("$slug/$archivo"), "$slug/$archivo");
             }
