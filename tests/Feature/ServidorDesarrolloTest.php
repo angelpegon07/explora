@@ -337,7 +337,7 @@ class ServidorDesarrolloTest extends TestCase
      */
     public function test_linea_de_tiempo_y_viajaped_se_sirven_desde_laravel(): void
     {
-        $titulos = ['lineaTiempo' => 'Línea de Tiempo Histórica de Colombia', 'ViajaPED' => 'Épocas Históricas'];
+        $titulos = ['lineaTiempo' => 'Línea de Tiempo Histórica de Colombia', 'ViajaPED' => 'Viaja y explora el tiempo'];
         $this->assertSame(array_keys($titulos), array_values(require dirname(__DIR__, 2).'/config/paginas_estaticas.php'));
 
         foreach ($titulos as $slug => $titulo) {

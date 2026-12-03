@@ -530,6 +530,8 @@
     z-index: 20;
     opacity: 0;
     visibility: hidden;
+    /* Cerrada no debe capturar clics (ver nota equivalente en ViajaPED/viaje.css). */
+    pointer-events: none;
     transition: opacity 280ms ease, visibility 280ms;
 }
 
@@ -537,6 +539,7 @@
 .mt-ficha.abierta {
     opacity: 1;
     visibility: visible;
+    pointer-events: auto;
 }
 
 .mt-ficha-caja {

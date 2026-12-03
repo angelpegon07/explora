@@ -529,6 +529,7 @@
 
         ficha.classList.add('abierta');
         ficha.setAttribute('aria-hidden', 'false');
+        ficha.removeAttribute('inert');
         document.body.style.overflow = 'hidden';
 
         // Si el evento pertenece a otro período, se sincroniza la escena.
@@ -545,6 +546,9 @@
         if (!ficha) { return; }
         ficha.classList.remove('abierta');
         ficha.setAttribute('aria-hidden', 'true');
+        /* Ver nota en ViajaPED/viaje.js: evita que el contenido ya cerrado siga siendo
+           alcanzable con el teclado. */
+        ficha.setAttribute('inert', '');
         document.body.style.overflow = '';
         if (ultimoFoco && ultimoFoco.focus) { ultimoFoco.focus(); }
     }
@@ -620,6 +624,7 @@
 
         ficha.classList.add('abierta');
         ficha.setAttribute('aria-hidden', 'false');
+        ficha.removeAttribute('inert');
         document.body.style.overflow = 'hidden';
 
         var cerrar = $('#mt-ficha-cerrar');

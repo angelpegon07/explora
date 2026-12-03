@@ -38,7 +38,8 @@ class PaginasEstaticasTest extends TestCase
         return [
             // lineaTiempo es el mapa-tiempo navegable: un solo script propio, sin GSAP (la animación es CSS).
             'lineaTiempo' => ['lineaTiempo', 'Línea de Tiempo Histórica de Colombia', ['mt-mapa', 'mt-panel', 'mt-riel-pista', 'mt-ficha', 'mt-ficha-cerrar', 'mt-ficha-cuerpo', 'mt-progreso-barra', 'mt-progreso-relleno'], ['mapa-tiempo.js']],
-            'ViajaPED' => ['ViajaPED', 'Épocas Históricas', ['background', 'tooltip', 'header-title', 'eras-section', 'era-details-section', 'element-modal', 'modal-title', 'modal-content'], ['script.js']],
+            // ViajaPED es el viaje por las eras: portal de islas, escena por era y ficha-diálogo. Un solo script propio.
+            'ViajaPED' => ['ViajaPED', 'Viaja y explora el tiempo', ['vp-islas', 'vp-escena', 'vp-lienzo', 'vp-hallazgos', 'vp-reto', 'vp-ficha', 'vp-ficha-cerrar', 'vp-ficha-cuerpo', 'vp-progreso-barra', 'vp-progreso-relleno'], ['viaje.js']],
         ];
     }
 
@@ -94,8 +95,8 @@ class PaginasEstaticasTest extends TestCase
         $this->assertSame(array_map(static fn (string $s): string => url("/$slug/$s"), $scripts), array_slice($m[1], 0, -1));
         // Todos tras el HTML que usan (el último `</div>` del cuerpo precede al primer script).
         $this->assertGreaterThan(strrpos($html, '</div>'), strpos($html, '<script'));
-        // Las hojas de estilo van en el <head>, antes del <body>. lineaTiempo (mapa-tiempo) tiene la suya propia.
-        $hoja = $slug === 'lineaTiempo' ? 'mapa-tiempo.css' : 'styles.css';
+        // Las hojas de estilo van en el <head>, antes del <body>. Cada módulo rediseñado tiene la suya propia.
+        $hoja = ['lineaTiempo' => 'mapa-tiempo.css', 'ViajaPED' => 'viaje.css'][$slug] ?? 'styles.css';
         $this->assertLessThan(strpos($html, '<body'), strpos($html, "/$slug/$hoja"));
     }
 
@@ -123,8 +124,19 @@ class PaginasEstaticasTest extends TestCase
         $viaja = $this->pedir('/ViajaPED/')->getContent();
         $this->assertStringNotContainsString('rel="icon"', $viaja);
         $this->assertStringNotContainsString('shortcut icon', $viaja);
-        $this->assertSame(20, substr_count($viaja, 'class="tunnel-circle"'));
-        $this->assertSame(5, substr_count($viaja, 'class="era-item"'));
+
+        // Mismo lenguaje accesible que lineaTiempo: ficha-diálogo y progreso con rol.
+        $this->assertStringContainsString('role="dialog"', $viaja);
+        $this->assertStringContainsString('aria-modal="true"', $viaja);
+        $this->assertStringContainsString('role="progressbar"', $viaja);
+
+        // La ficha nace cerrada e `inert`, para que su contenido no sea alcanzable con el teclado.
+        $this->assertMatchesRegularExpression('#<div class="vp-ficha"[^>]*\sinert#s', $viaja);
+        $this->assertMatchesRegularExpression('#<div class="mt-ficha"[^>]*\sinert#s', $linea);
+
+        // El módulo anterior (túnel del tiempo y lista de eras en el HTML) ya no se sirve.
+        $this->assertStringNotContainsString('class="tunnel-circle"', $viaja);
+        $this->assertStringNotContainsString('class="era-item"', $viaja);
     }
 
     /**
@@ -197,8 +209,8 @@ class PaginasEstaticasTest extends TestCase
      */
     public function test_los_archivos_de_cada_carpeta_existen(): void
     {
-        foreach (['lineaTiempo' => ['eventos.json', 'styles.css', 'gsap.min.js', 'ScrollTrigger.min.js', 'script.js', 'favicon.png', 'img/explora.png'],
-            'ViajaPED' => ['data.json', 'styles.css', 'script.js', 'img/fondo.png', 'img/maquina.png', 'fonts/LondrinaSolid-Regular.ttf']] as $slug => $archivos) {
+        foreach (['lineaTiempo' => ['eventos.json', 'mapa-tiempo.css', 'mapa-tiempo.js', 'styles.css', 'gsap.min.js', 'ScrollTrigger.min.js', 'script.js', 'favicon.png', 'img/explora.png'],
+            'ViajaPED' => ['data.json', 'viaje.css', 'viaje.js', 'styles.css', 'script.js', 'img/fondo.png', 'img/maquina.png', 'fonts/LondrinaSolid-Regular.ttf']] as $slug => $archivos) {
             foreach ($archivos as $archivo) {
                 $this->assertFileExists(public_path("$slug/$archivo"), "$slug/$archivo");
             }

@@ -84,7 +84,8 @@
          role="dialog"
          aria-modal="true"
          aria-labelledby="mt-ficha-titulo"
-         aria-hidden="true">
+         aria-hidden="true"
+         inert>
         <div class="mt-ficha-caja">
             <button type="button" class="mt-ficha-cerrar" id="mt-ficha-cerrar" aria-label="Cerrar">✕</button>
             <div id="mt-ficha-cuerpo">
