@@ -176,7 +176,7 @@ class JuegosPaginasTest extends TestCase
             $this->assertStringNotContainsString("/juegos/juegos/$slug/index.html", $html, $slug);
         }
         // Siete tarjetas, una por juego, cada una un enlace directo (ya no hay modal con «location.href» para dos de ellos).
-        $this->assertSame(7, preg_match_all('#<a class="ev-card [^"]*" href="[^"]*/juegos/juegos/[a-z_-]+/"#', $html));
+        $this->assertSame(count(config('juegos')), preg_match_all('#<a class="ev-card [^"]*" href="[^"]*/juegos/juegos/[a-z_-]+/"#', $html));
         $this->assertStringNotContainsString('location.href', $html);
     }
 
@@ -194,7 +194,7 @@ class JuegosPaginasTest extends TestCase
         sort($enHtaccess);
         sort($enConfig);
         $this->assertSame($enConfig, $enHtaccess);
-        $this->assertCount(7, $enConfig);
+        $this->assertCount(count(config('juegos')), $enConfig);
     }
 
     /**
@@ -205,7 +205,7 @@ class JuegosPaginasTest extends TestCase
     {
         $vistas = dirname(__DIR__, 2).'/resources/views';
         $archivos = array_merge(glob("$vistas/juegos/juego/*.blade.php"), glob("$vistas/juegos/partials/*.blade.php"), ["$vistas/layouts/juego.blade.php"]);
-        $this->assertCount(7 + 5 + 1, $archivos);
+        $this->assertCount(count(config('juegos')) + 5 + 1, $archivos);
         foreach ($archivos as $archivo) {
             $sinComentarios = preg_replace('/\{\{--.*?--\}\}/s', '', (string) file_get_contents($archivo));
             $this->assertStringNotContainsString('{!!', $sinComentarios, basename($archivo));

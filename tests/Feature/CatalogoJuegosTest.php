@@ -17,9 +17,9 @@ class CatalogoJuegosTest extends TestCase
     public function test_los_slugs_coinciden_con_config_juegos(): void
     {
         $slugs = array_column(CatalogoJuegos::todos(), 'slug');
-        $this->assertCount(7, $slugs);
+        $this->assertCount(count(config('juegos')), $slugs);
         $this->assertEqualsCanonicalizing(config('juegos'), $slugs);
-        $this->assertCount(7, array_unique(array_column(CatalogoJuegos::todos(), 'id')), 'ids únicos');
+        $this->assertCount(count(config('juegos')), array_unique(array_column(CatalogoJuegos::todos(), 'id')), 'ids únicos');
     }
 
     /** Fondos e ilustraciones existen en `public/` y los enlaces llevan barra final. */
