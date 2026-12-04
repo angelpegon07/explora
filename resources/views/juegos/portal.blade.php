@@ -149,7 +149,7 @@
                                     {{-- Fondo e ilustración decorativos (alt vacío): el título de la tarjeta ya nombra el juego. --}}
                                     <img class="jv-media__bg" src="{{ asset($juego['fondo']) }}" alt="{{ $juego['alt'] }}" width="480" height="300" loading="lazy">
                                     @if ($juego['ilustracion'])
-                                        <img class="jv-media__icon{{ $juego['ancha'] ? ' jv-media__icon--wide' : '' }}" src="{{ asset($juego['ilustracion']) }}" alt="{{ $juego['alt'] }}" width="{{ $juego['ancha'] ? 300 : 200 }}" height="{{ $juego['ancha'] ? 160 : 200 }}" loading="lazy">
+                                        <img class="jv-media__icon{{ $juego['ancha'] ? ' jv-media__icon--wide' : '' }}{{ ! empty($juego['escena']) ? ' jv-media__icon--escena' : '' }}" src="{{ asset($juego['ilustracion']) }}" alt="{{ $juego['alt'] }}" width="{{ $juego['ancha'] ? 300 : 200 }}" height="{{ $juego['ancha'] ? 160 : 200 }}" loading="lazy">
                                     @endif
                                     <span class="ev-card__play" aria-hidden="true"><svg class="ev-icon" focusable="false"><use href="#i-play"/></svg></span>
                                 </span>

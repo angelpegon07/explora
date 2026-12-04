@@ -67,7 +67,7 @@
 .pf-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ev-space-4); margin: 0; padding: 0; list-style: none; }
 .pf-stat {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-areas: "ic num" "ic lbl";
   align-items: center;
   column-gap: var(--ev-space-4);
@@ -86,7 +86,7 @@
 .pf-stat__ic--mar { background: var(--ev-info-soft); color: var(--ev-info-text); }
 .pf-stat__ic--coral { background: var(--ev-danger-soft); color: var(--ev-danger-text); }
 .pf-stat__num { grid-area: num; font: 700 2rem/1.1 var(--ev-font-display); color: var(--ev-text); }
-.pf-stat__num--txt { font-size: 1.1875rem; line-height: 1.2; font-weight: 600; text-wrap: balance; }
+.pf-stat__num--txt { font-size: 1.1875rem; line-height: 1.2; font-weight: 600; text-wrap: balance; min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pf-stat__lbl { grid-area: lbl; font-size: var(--ev-fs-small); font-weight: var(--ev-fw-bold); color: var(--ev-text-muted); }
 @media (max-width: 960px) { .pf-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 420px) {
@@ -133,10 +133,11 @@
   .pf-tablewrap { border: 0; background: transparent; box-shadow: none; overflow: visible; }
   .pf-table, .pf-table tbody { display: block; }
   .pf-table thead { display: none; }
+  /* Cada fila es una tarjeta en tres líneas con flex (las columnas de una rejilla se estiraban y desalineaban la 3.ª línea):
+     juego + puntaje · categoría + nivel · tiempo, fecha y hora. ::before/::after fuerzan los saltos de línea. */
   .pf-table tbody tr {
-    display: grid;
-    grid-template-columns: auto auto 1fr;
-    grid-template-areas: "game game score" "cat nivel score" "time date hora";
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--ev-space-2) var(--ev-space-2);
     margin-bottom: var(--ev-space-3);
@@ -146,15 +147,18 @@
     background: var(--ev-surface);
     box-shadow: var(--ev-shadow-sm);
   }
+  .pf-table tbody tr::before, .pf-table tbody tr::after { content: ""; flex: 0 0 100%; height: 0; margin: -4px 0 0; }
+  .pf-table tbody tr::before { order: 3; }
+  .pf-table tbody tr::after { order: 6; }
   .pf-table tbody td { display: block; padding: 0; border: 0; }
   .pf-table tbody tr:hover td { background: transparent; }
-  .pf-table td[data-k="game"] { grid-area: game; font-size: 1.0625rem; }
-  .pf-table td[data-k="cat"] { grid-area: cat; }
-  .pf-table td[data-k="level"] { grid-area: nivel; }
-  .pf-table td[data-k="score"] { grid-area: score; text-align: right; }
-  .pf-table td[data-k="time"] { grid-area: time; text-align: left; }
-  .pf-table td[data-k="date"] { grid-area: date; text-align: left; }
-  .pf-table td[data-k="hora"] { grid-area: hora; text-align: left; }
+  .pf-table td[data-k="game"] { order: 1; flex: 1 1 0; min-width: 0; font-size: 1.0625rem; }
+  .pf-table td[data-k="score"] { order: 2; flex: none; text-align: right; }
+  .pf-table td[data-k="cat"] { order: 4; }
+  .pf-table td[data-k="level"] { order: 5; }
+  .pf-table td[data-k="time"] { order: 7; }
+  .pf-table td[data-k="date"] { order: 8; }
+  .pf-table td[data-k="hora"] { order: 9; }
   .pf-score { font-size: 1.75rem; }
   .pf-table td[data-k="time"], .pf-table td[data-k="date"], .pf-table td[data-k="hora"] { font-size: var(--ev-fs-small); color: var(--ev-text-muted); }
   .pf-table td[data-k="time"]::before { content: "Tiempo "; }
@@ -163,6 +167,9 @@
   .pf-chips::-webkit-scrollbar { display: none; }
   .pf-chips .ev-chip { flex: none; }
 }
+
+.pf-more { display: flex; justify-content: center; margin-top: var(--ev-space-4); }
+.pf-more [hidden] { display: none; }
 
 .pf-nodata { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--ev-space-5); padding: var(--ev-space-6); border: 2px dashed var(--ev-border-strong); border-radius: var(--ev-radius-lg); background: var(--ev-surface); }
 .pf-nodata[hidden] { display: none; }

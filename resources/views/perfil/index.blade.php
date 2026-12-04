@@ -41,6 +41,8 @@
 
 @section('contenido')
     @php($haySesion = $datos !== null)
+    {{-- slug → título de cada juego (catálogo): perfil.js lo usa para unificar los nombres del historial (ver «NOMBRES DE JUEGO»). --}}
+    @php($tituloPorSlug = collect(\App\Support\CatalogoJuegos::todos())->pluck('titulo', 'slug'))
 
     {{-- ===== Barra superior de vidrio ===== --}}
     <header class="pf-top ev-glass ev-glass--strong">
@@ -158,8 +160,8 @@
 
                 <p class="ev-sr-only" id="hist-status" role="status" aria-live="polite"></p>
 
-                <div class="pf-tablewrap" id="hist-wrap">
-                    <table class="pf-table" id="hist-table">
+                <div class="pf-tablewrap" id="hist-wrap" tabindex="-1">
+                    <table class="pf-table" id="hist-table" data-juegos="{{ $tituloPorSlug->toJson() }}">
                         <caption class="ev-sr-only">Historial de partidas</caption>
                         <thead>
                             <tr>
@@ -172,6 +174,9 @@
                         <tbody id="hist-body"></tbody>
                     </table>
                 </div>
+
+                {{-- Paginación: se muestran 20 partidas y «Ver más» añade otras 20 (la API entrega hasta `explora.historial_max`). --}}
+                <div class="pf-more"><button type="button" class="ev-btn ev-btn--secondary" id="hist-more" hidden></button></div>
 
                 {{-- Estado vacío (sin partidas, un juego sin partidas o error al cargar) --}}
                 <div class="pf-nodata" id="hist-empty" hidden>

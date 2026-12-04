@@ -19,8 +19,9 @@ use Illuminate\Support\Facades\Log;
  *    {@see ConsultaChat}). De `lugar` se leen ≤ 80 caracteres y `categoria` es una clave conocida o null.
  *  - `respuesta` solo se usa si no hay lugar; se limpia (sin HTML ni caracteres de control, ≤ 400 caracteres).
  *  - Nunca se llama a un servicio de internet: solo a `config('chat.url')`.
- *  - Ollama apagado, lento o con basura → null y se queda la respuesta de reglas. Tras un fallo se deja una marca en
- *    caché durante {@see self::SEGUNDOS_APAGADO} segundos para no hacer esperar a cada niño.
+ *  - Ollama apagado, lento o con basura → null y se queda la respuesta de reglas. Tras un fallo de conexión, de tiempo
+ *    o de HTTP se deja una marca en caché durante {@see self::SEGUNDOS_APAGADO} segundos para no hacer esperar a cada
+ *    niño. Un contenido que no es JSON usable solo descarta esa frase: no deja marca.
  */
 final class IntencionOllama
 {
@@ -85,11 +86,17 @@ final class IntencionOllama
             return self::fallar();
         }
 
-        $json = $respuesta->successful() ? json_decode((string) $respuesta->body(), true) : null;
+        if (! $respuesta->successful()) {
+            return self::fallar(); // Error HTTP (modelo sin cargar, 5xx): Ollama no está en condiciones de ayudar.
+        }
+
+        $json = json_decode((string) $respuesta->body(), true);
         $contenido = is_array($json) ? ($json['message']['content'] ?? null) : null;
         $pista = is_string($contenido) ? json_decode($contenido, true) : null;
         if (! is_array($pista)) {
-            return self::fallar(); // Cuerpo inválido: texto libre, sin JSON o con otra forma.
+            // Un modelo pequeño devuelve a veces texto libre o JSON roto: es un fallo de ESA frase. No se marca el
+            // servicio como apagado (apagaría la interpretación para todos los niños durante un minuto).
+            return null;
         }
 
         return self::normalizarPista($pista);

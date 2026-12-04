@@ -14,6 +14,7 @@ namespace App\Support;
  *  - `descripcion`   frase de la tarjeta, ajustada a lo que el juego hace de verdad.
  *  - `fondo`         imagen de fondo de la tarjeta (ruta bajo `public/`).
  *  - `ilustracion`   ilustración centrada sobre el fondo (ruta bajo `public/`) o null; `ancha` indica que es apaisada.
+ *  - `escena`       (opcional) la ilustración es una animación a tarjeta completa con fondo transparente (el astronauta de «Navega y aprende»).
  *  - `alt`           texto alternativo de la ilustración. Es '' a propósito: el título de la tarjeta ya nombra el juego,
  *                    así que fondo e ilustración son DECORATIVAS (un alt descriptivo repetiría el nombre al leerla).
  *  - `niveles`       niveles REALES que ofrece el juego, comprobados en su código (ver abajo). «Normal» es la etiqueta
@@ -68,7 +69,7 @@ class CatalogoJuegos
             [
                 'slug' => 'laberinto', 'id' => 'navega', 'corto' => 'Navega', 'titulo' => 'Navega y aprende',
                 'descripcion' => 'Guía tu nave por el laberinto espacial y responde las preguntas para llegar a cada estación.',
-                'fondo' => 'juegos/juegos/laberinto/css/fondo.webp', 'ilustracion' => null, 'ancha' => false,
+                'fondo' => 'juegos/juegos/laberinto/css/fondo.webp', 'ilustracion' => 'juegos/images/navega.webp', 'ancha' => false, 'escena' => true,
                 'niveles' => $dosNiveles,
                 'ranking' => ['modos' => [['juego' => 'laberinto', 'etiqueta' => 'Navega y aprende']], 'categorias' => self::CATEGORIAS_GENERALES],
             ],

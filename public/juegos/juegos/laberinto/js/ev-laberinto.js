@@ -68,11 +68,24 @@
     return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : NaN;
   }
 
-  /** Refleja el tiempo restante en la barra y marca «poco tiempo». */
+  /** Formatea segundos como «mm:ss» con ceros (04:54), igual que el resto de juegos del marco. */
+  function formatoMmSs(total) {
+    var m = Math.floor(total / 60);
+    var s = total % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  /**
+   * Refleja el tiempo restante en la barra y marca «poco tiempo». Además unifica el formato del reloj: js2.js escribe
+   * «5:00» (minutos sin cero) y los demás juegos muestran «05:00». Solo se reescribe el texto si NO está ya en mm:ss;
+   * así el cambio provoca una única mutación más (que vuelve a entrar aquí, ya con el formato bueno) y no hay bucle.
+   */
   function pintarTiempo() {
     if (!timerTxt) return;
     var s = segundos(timerTxt.textContent);
     if (isNaN(s)) return;
+    var normal = formatoMmSs(s);
+    if (timerTxt.textContent.trim() !== normal) timerTxt.textContent = normal;
     if (barra) barra.style.setProperty('--ev-p', String(Math.max(0, Math.min(1, s / TOTAL_S))));
     if (timerCaja) timerCaja.classList.toggle('is-low', s <= POCO_S);
   }

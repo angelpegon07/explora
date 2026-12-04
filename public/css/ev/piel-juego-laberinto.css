@@ -173,9 +173,11 @@ body.jv-game .jv-hud .lab-score {
 }
 body.jv-game .jv-hud .lab-score--ok { --_edge: var(--ev-success-bright); --_soft: var(--ev-success-soft); --_text: var(--ev-success-text); }
 body.jv-game .jv-hud .lab-score--bad { --_edge: var(--ev-danger-bright); --_soft: var(--ev-danger-soft); --_text: var(--ev-danger-text); }
+body.jv-game .jv-hud .lab-score--lives { --_edge: var(--ev-info-bright); --_soft: var(--ev-info-soft); --_text: var(--ev-info-text); }
 body.jv-game .jv-hud .lab-score .ev-icon { width: 22px; height: 22px; }
 body.jv-game .jv-hud #marcador1,
-body.jv-game .jv-hud #marcador2 {
+body.jv-game .jv-hud #marcador2,
+body.jv-game .jv-hud #marcador_vidas {
   display: block;
   width: auto;
   height: auto;
@@ -542,4 +544,22 @@ body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-dir, .btn_opcion, .l
     outline: 3px solid var(--ev-focus);
     outline-offset: -3px;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Jugabilidad: deslizar con el dedo, nave protegida tras un choque y destino marcado
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="laberinto"] .game-container { touch-action: none; }
+/* Tras un choque la nave parpadea 3 s (no se puede perder otra vida). Sin movimiento: se queda semitransparente. */
+body.jv-game main.jv-stage[data-juego="laberinto"] .player.invulnerable { animation: lab-parpadeo 0.4s steps(2, jump-none) infinite; }
+@keyframes lab-parpadeo { from { opacity: 1; } to { opacity: 0.25; } }
+/* La casilla de destino, además de latir, lleva un contorno fijo (no depende solo del movimiento ni del color). */
+body.jv-game main.jv-stage[data-juego="laberinto"] #mapa td.aumentar_disminuir {
+  outline: 3px solid var(--ev-focus);
+  outline-offset: -3px;
+  box-shadow: 0 0 14px var(--ev-focus);
+}
+body.jv-game main.jv-stage[data-juego="laberinto"] #lab-destino { font-weight: 700; }
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main.jv-stage[data-juego="laberinto"] .player.invulnerable { animation: none; opacity: 0.5; }
 }

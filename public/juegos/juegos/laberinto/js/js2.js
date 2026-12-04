@@ -93,7 +93,67 @@ const mapDataArray = [
     ]
 ];
 
-var mapData = mapDataArray[Math.floor(Math.random() * ((mapDataArray.length -1) - 0 + 1) + 0)];
+/**
+ * Genera un laberinto nuevo de 30x21 con la MISMA forma que los hechos a mano: borde de muros, cuatro túneles «W» en las
+ * esquinas (donde aparecen las preguntas), la nave «o» cerca del centro y pasillos de una casilla de ancho.
+ *
+ * Método: laberinto «perfecto» por búsqueda en profundidad sobre las casillas impares (todas quedan conectadas, sin zonas
+ * aisladas ni salas abiertas) al que luego se le abren algunos callejones sin salida para crear vueltas (así las naves no
+ * arrinconan a nadie y hay más de un camino). La columna 28 queda libre para enlazar los túneles de la derecha.
+ * @param {function(): number} [azar] fuente de azar (por defecto Math.random; las pruebas pasan una con semilla)
+ * @returns {string[]} 21 filas de 30 caracteres
+ */
+function generarMapaAleatorio(azar) {
+    var rnd = azar || Math.random, FILAS = 21, COLS = 30;
+    var g = [], r, c;
+    for (r = 0; r < FILAS; r++) {
+        g.push([]);
+        for (c = 0; c < COLS; c++) g[r].push('*');
+    }
+    var DIRS = [[-2, 0], [2, 0], [0, -2], [0, 2]];
+    function dentro(f, col) { return f >= 1 && f <= FILAS - 2 && col >= 1 && col <= 27 && f % 2 === 1 && col % 2 === 1; }
+    // 1. Pasillos: DFS iterativo desde una casilla al azar.
+    var f0 = 1 + 2 * Math.floor(rnd() * 10), c0 = 1 + 2 * Math.floor(rnd() * 14);
+    g[f0][c0] = '_';
+    var pila = [[f0, c0]];
+    while (pila.length) {
+        var tope = pila[pila.length - 1], vecinos = [];
+        DIRS.forEach(function (d) {
+            var nf = tope[0] + d[0], nc = tope[1] + d[1];
+            if (dentro(nf, nc) && g[nf][nc] === '*') vecinos.push([nf, nc, tope[0] + d[0] / 2, tope[1] + d[1] / 2]);
+        });
+        if (!vecinos.length) { pila.pop(); continue; }
+        var v = vecinos[Math.floor(rnd() * vecinos.length)];
+        g[v[2]][v[3]] = '_'; g[v[0]][v[1]] = '_';
+        pila.push([v[0], v[1]]);
+    }
+    // 2. Vueltas: a la mayoría de los callejones sin salida se les abre un muro hacia una casilla vecina.
+    for (r = 1; r <= FILAS - 2; r += 2) {
+        for (c = 1; c <= 27; c += 2) {
+            var abiertos = DIRS.filter(function (d) { return dentro(r + d[0], c + d[1]) && g[r + d[0] / 2][c + d[1] / 2] === '_'; }).length;
+            if (abiertos !== 1 || rnd() > 0.7) continue;
+            var cerrados = DIRS.filter(function (d) { return dentro(r + d[0], c + d[1]) && g[r + d[0] / 2][c + d[1] / 2] === '*'; });
+            if (!cerrados.length) continue;
+            var d = cerrados[Math.floor(rnd() * cerrados.length)];
+            g[r + d[0] / 2][c + d[1] / 2] = '_';
+        }
+    }
+    // 3. Columna derecha libre, túneles en las esquinas y la nave en una casilla de pasillo cerca del centro.
+    for (r = 1; r <= FILAS - 2; r++) g[r][28] = '_';
+    [[1, 0], [1, COLS - 1], [FILAS - 2, 0], [FILAS - 2, COLS - 1]].forEach(function (p) { g[p[0]][p[1]] = 'W'; });
+    g[9][13] = 'o';
+    return g.map(function (fila) { return fila.join(''); });
+}
+
+// Mapa de la partida: 4 hechos a mano + 2 «generados» (un mapa nuevo cada vez). Fisher-Yates + memoria (EvAzar): no repite el id de la
+// partida anterior. Se COPIA: el juego lo muta (marca al jugador).
+var mapData = (function () {
+    var ids = [0, 1, 2, 3, 'g1', 'g2'];
+    var id = window.EvAzar
+        ? EvAzar.elegirSinRepetir('laberinto:mapa', ids, 1, function (i) { return String(i); })[0]
+        : ids[Math.floor(Math.random() * ids.length)];
+    return typeof id === 'number' ? mapDataArray[id].slice() : generarMapaAleatorio();
+}());
 var mapaLose = Array(21).fill().map((_, i) => i === 0 || i === 20 ? "******************************" : "*                            *");
 
 const $table = $("#mapa");
@@ -105,6 +165,39 @@ let intervaloTimer;
 let segundos = 0;
 let minutos = 5;
 let juego_iniciado = false;
+
+// Dificultad por nivel: Principiante = 4 naves que se mueven cada 1,5 s; Experto = 5 naves cada 1 s. Ambos con 3 vidas.
+var VELOCIDAD_NAVES_MS = 1500;
+var VIDAS_INICIALES = 3;
+var DURACION_INVULNERABLE_MS = 3000;
+var vidas = VIDAS_INICIALES;
+var invulnerable = false;
+
+function pintarVidas() {
+    $('#marcador_vidas').text(vidas);
+    $('#lab-vidas').attr('aria-label', 'Vidas: ' + vidas);
+}
+
+/**
+ * Una nave alcanzó a la jugadora/el jugador: pierde una vida y queda protegido unos segundos (la nave parpadea) para que no le
+ * quiten todas de golpe. Sin vidas se acaba la partida. Se ignora si no hay partida en marcha o ya está protegido.
+ */
+function chocar() {
+    if (!juego_iniciado || invulnerable || vidas <= 0) return;
+    vidas--;
+    pintarVidas();
+    reproducir_audio('../sounds/explosion.mp3');
+    if (vidas <= 0) {
+        generarMapaLose(1);
+        clearInterval(intervaloDragones);
+        clearInterval(intervaloTimer);
+        clearInterval(intervalo_colision);
+        return;
+    }
+    invulnerable = true;
+    $player.addClass('invulnerable');
+    setTimeout(function () { invulnerable = false; $player.removeClass('invulnerable'); }, DURACION_INVULNERABLE_MS);
+}
 
 const rotaciones = {
     ArrowUp: "315deg",
@@ -130,7 +223,7 @@ function generarMapaLose(tipo) {
             });
 
             if(tipo === 1){
-                texto_final = 'Te han alcanzado las naves alienigenas, <br> vuelve a intentarlo, esta vez no te alcanzaran';
+                texto_final = 'Te quedaste sin vidas: las naves alienígenas te alcanzaron, <br> vuelve a intentarlo, esta vez las esquivarás';
             } else if(tipo === 2){
                 texto_final = 'Se te acabo el tiempo, <br> vuelve a intentarlo, esta vez lo haras mejor';
             }
@@ -228,6 +321,7 @@ function mover(newRow, newCol, sigue_igual) {
 
 $(document).on("keydown", (event) => {
     if (!juego_iniciado || !rotaciones[event.key]) return;
+    event.preventDefault(); // las flechas no deben desplazar la página mientras se juega
 
     const { row, col } = playerPosition;
     let newRow = row;
@@ -255,6 +349,12 @@ var posiciones_preguntas =  [
 
 var posicion_pregunta_ir = [1,0];
 
+/** Dice en texto (visible y para lectores de pantalla) a qué esquina hay que ir. */
+function anunciarDestino() {
+    var arriba = posicion_pregunta_ir[0] < 10, izquierda = posicion_pregunta_ir[1] < 15;
+    $('#lab-destino').text('Ve a la esquina ' + (arriba ? 'superior' : 'inferior') + ' ' + (izquierda ? 'izquierda' : 'derecha') + '.');
+}
+
 function seleccionarCoordenadaAzar() {
     var td = $("#mapa tr:eq(" + posicion_pregunta_ir[0] + ") td:eq(" + posicion_pregunta_ir[1] + ")");
     td.removeClass("aumentar_disminuir");
@@ -270,6 +370,7 @@ function seleccionarCoordenadaAzar() {
     
     
     posicion_pregunta_ir = coordenadaSeleccionada;
+    anunciarDestino();
     
     var td = $("#mapa tr:eq(" + posicion_pregunta_ir[0] + ") td:eq(" + posicion_pregunta_ir[1] + ")");
     td.addClass("aumentar_disminuir");
@@ -292,7 +393,7 @@ function actualizarMapa(nuevaFila, nuevaColumna) {
         intervaloDragones = null;
     } else if (!intervaloDragones) {
         moverDragones();
-        intervaloDragones = setInterval(moverDragones, 1500);
+        intervaloDragones = setInterval(moverDragones, VELOCIDAD_NAVES_MS);
     }
 }
 
@@ -331,15 +432,8 @@ function actualizarMapadragones(nuevaFila, nuevaColumna, viejaFila, viejaColumna
     dragonPositions[id] = { ...dragonPositions[id], col: nuevaColumna, row: nuevaFila };
 
     setTimeout(() => {
-        if (nuevaFila === playerPosition.row && nuevaColumna === playerPosition.col) {
-            ruta_audio = '../sounds/explosion.mp3';
-            reproducir_audio(ruta_audio);
-            generarMapaLose(1);
-            clearInterval(intervaloDragones);
-            clearInterval(intervaloTimer);
-            clearInterval(intervalo_colision);
-        }
-    }, 1500);
+        if (nuevaFila === playerPosition.row && nuevaColumna === playerPosition.col) chocar();
+    }, Math.min(1500, VELOCIDAD_NAVES_MS));
 }
 
 function BuscarCaminoMasCercanoAJugador(xD, yD, map) {
@@ -376,7 +470,7 @@ function playPause() {
         $play.removeClass('play').addClass('pausa');
         iniciarTimer();
         iniciar_contador_juego();
-        intervaloDragones = setInterval(moverDragones, 1500);
+        intervaloDragones = setInterval(moverDragones, VELOCIDAD_NAVES_MS);
     } else {
         $play.removeClass('pausa').addClass('play');
         pauseTimer();
@@ -504,15 +598,19 @@ function seleccionar_nivel(nivel) {
 
     if(nivel == 1){
         nivel_seleccionado = "Principiante";
+        VELOCIDAD_NAVES_MS = 1500;
     }else if(nivel == 2){
         nivel_seleccionado = "Experto";
+        VELOCIDAD_NAVES_MS = 1000;
     }
+    vidas = VIDAS_INICIALES;
+    pintarVidas();
 
-    preguntas_array = preguntas["nivel_"+nivel];
-    preguntas_array = desordenar_opciones(preguntas_array);
-    
-    preguntas_array.forEach(pregunta_item => {
-        pregunta_item.opciones = desordenar_opciones(pregunta_item.opciones);
+    // TOTAL_PREGUNTAS al azar del banco, sin repetir las de la partida anterior de esta categoría y nivel.
+    var banco = preguntas["nivel_"+nivel];
+    preguntas_array = EvAzar.elegirSinRepetir('laberinto:' + categoria_query + ':' + nivel, banco, TOTAL_PREGUNTAS, function (p) { return p.pregunta; });
+    preguntas_array = preguntas_array.map(function (pregunta_item) {
+        return Object.assign({}, pregunta_item, { opciones: EvAzar.barajar(pregunta_item.opciones) });
     });
 
     $('#miModal').modal('hide');
@@ -523,10 +621,6 @@ function seleccionar_nivel(nivel) {
     setTimeout(() => {
         $("#contenedor_general").css("opacity", "1");
     }, 500);
-}
-
-function desordenar_opciones(opciones) {
-    return opciones.sort(() => Math.random() - 0.5);
 }
 
 
@@ -543,6 +637,7 @@ function mostrar_pregunta() {
     
     $pregunta.html('');
     $pregunta.append(pregunta_text);
+    pregunta_respondida = false;
 
 
     var html_opciones = '';
@@ -560,12 +655,34 @@ function mostrar_pregunta() {
     pregunta++;
 }
 
+// Reglas de la partida. Puntaje de 0 a 1000 (el máximo que acepta la API): 800 por acertar todo + hasta 200 por rapidez,
+// ambos proporcionales a la fracción de aciertos (quien no acierta nada no cobra bono por terminar rápido).
+var TOTAL_PREGUNTAS = 6;
+var ACIERTOS_PARA_GANAR = 4;
+var TIEMPO_TOTAL_S = 300; // los 5:00 del temporizador
+
+/** Puntaje 0–1000 a partir de los aciertos y los segundos jugados. */
+function calcularPuntaje(aciertos, total, segundosJugados) {
+    var fraccion = Math.max(0, Math.min(1, aciertos / total));
+    var rapidez = Math.max(0, Math.min(1, 1 - segundosJugados / TIEMPO_TOTAL_S));
+    return Math.round(fraccion * (800 + 200 * rapidez));
+}
+
+function formatoTiempo(total) {
+    var m = Math.floor(total / 60), s = total % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
 var contador_preguntas = 0;
+var pregunta_respondida = false; // evita contar dos veces la misma pregunta (doble clic u otra opción)
 var preguntas_correctas = 0;
 var preguntas_incorrectas = 0;
 var $marcador1 = $('#marcador1');
 var $marcador2 = $('#marcador2');
 function verificarRespuesta(boton, respuesta) {
+    if (pregunta_respondida) return;
+    pregunta_respondida = true;
+    $('#opciones_container .btn_opcion').prop('disabled', true);
     contador_preguntas++;
     var div = $('<div></div>');
     var ruta_audio = '';
@@ -594,7 +711,7 @@ function verificarRespuesta(boton, respuesta) {
             $contenedor_pregunta.removeClass('pregunta_animacion');
             $contenedor_pregunta.css('left', '100vw');
 
-            if (contador_preguntas === 4) {
+            if (contador_preguntas >= TOTAL_PREGUNTAS) {
                 $player.css("transition", "all 2s linear");
                 $player.css("left", "100vw");
                 $player.css("top", "50vh");
@@ -617,7 +734,11 @@ function mostrar_finalJuego() {
     $pregunta.addClass('pregunta_animacion');
     const $opciones_container = $('#opciones_container');
     
-    var pregunta_text = 'Has contestado ' + preguntas_correctas + ' de 4 preguntas correctamente <br>';
+    // Se calcula ya (no dentro del setTimeout) para mostrar el mismo tiempo y puntaje que se guardarán.
+    contador_juego = Math.max(0, contador_juego - 4); // sin negativos: la API rechaza tiempos < 0
+    var puntaje_final = calcularPuntaje(preguntas_correctas, TOTAL_PREGUNTAS, contador_juego);
+    var pregunta_text = 'Has contestado ' + preguntas_correctas + ' de ' + TOTAL_PREGUNTAS + ' preguntas correctamente <br>' +
+        'Tiempo: ' + formatoTiempo(contador_juego) + ' · Puntaje: ' + puntaje_final + ' <br>';
     var opciones = ['Si, Jugar', 'No, salir'];
     
     var html_opciones = '';
@@ -631,7 +752,7 @@ function mostrar_finalJuego() {
 
     var ruta_audio = '';
 
-    if(preguntas_correctas > 2 ){
+    if(preguntas_correctas >= ACIERTOS_PARA_GANAR){
         imagen_perdio_gano.attr('src', 'css/gano.png');
         ruta_audio = '../sounds/victory.mp3';
         pregunta_text += '¡Felicidades! Has ganado el juego <br> ¿deseas jugar de nuevo?';
@@ -642,8 +763,7 @@ function mostrar_finalJuego() {
     }
 
     setTimeout(() => {
-        contador_juego = Math.max(0, contador_juego - 4); // sin negativos: la API rechaza tiempos < 0
-        guardar_resultado("laberinto", preguntas_correctas, contador_juego, nivel_seleccionado, categoria_query);
+        guardar_resultado("laberinto", puntaje_final, contador_juego, nivel_seleccionado, categoria_query);
     }, 4000);
 
     $pregunta.html('');
@@ -678,14 +798,7 @@ function verificar_naves_colision(){
         );
     });
 
-    if(colision){
-        ruta_audio = '../sounds/explosion.mp3';
-        reproducir_audio(ruta_audio);
-        generarMapaLose(1);
-        clearInterval(intervaloDragones);
-        clearInterval(intervaloTimer);
-        clearInterval(intervalo_colision);
-    }
+    if(colision) chocar();
 }
 
 function mover_nave(movimiento){
@@ -712,7 +825,7 @@ function reproducir_audio_loop(){
     audio_nave.pause();
     audio_nave.src = '../sounds/fondo_nave.mp3';
     audio_nave.loop = true;
-    audio_nave.play();
+    audio_nave.play().catch(function () { /* el navegador bloqueó el audio: el juego sigue sin sonido */ });
     audio_nave.volume = 0.5;
 }
 
@@ -721,7 +834,7 @@ function reproducir_audio(ruta){
     audio.pause();
     audio.src = ruta;
     audio.volume = 0.29;
-    audio.play();
+    audio.play().catch(function () { /* sin sonido si el navegador lo bloquea */ });
 }
 
 
@@ -736,3 +849,33 @@ function iniciar_contador_juego(){
 function detener_contador_juego(){
     clearInterval(intervalo_contador_juego);
 }
+
+/**
+ * Deslizar el dedo sobre el mapa mueve la nave: cada vez que el dedo recorre (casi) una casilla en una dirección, un paso en esa
+ * dirección (eje dominante). Solo táctil/lápiz: con ratón no hace nada. El CSS pone `touch-action: none` en el tablero para que
+ * el gesto no desplace la página. La cruceta y las flechas siguen funcionando igual.
+ */
+(function () {
+    var zona = document.getElementById('game-container');
+    if (!zona) return;
+    var ancla = null;
+    function umbral() {
+        var celda = parseFloat(getComputedStyle(document.getElementById('contenido-principal') || document.body).getPropertyValue('--lab-cell'));
+        return Math.max(18, (celda || 24) * 0.9);
+    }
+    zona.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse') return;
+        ancla = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    zona.addEventListener('pointermove', function (e) {
+        if (!ancla || e.pointerId !== ancla.id) return;
+        var dx = e.clientX - ancla.x, dy = e.clientY - ancla.y;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < umbral()) return;
+        var tecla = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'ArrowRight' : 'ArrowLeft') : (dy > 0 ? 'ArrowDown' : 'ArrowUp');
+        mover_nave(tecla);
+        ancla.x = e.clientX; ancla.y = e.clientY;
+    });
+    ['pointerup', 'pointercancel'].forEach(function (n) {
+        zona.addEventListener(n, function (e) { if (ancla && e.pointerId === ancla.id) ancla = null; });
+    });
+}());

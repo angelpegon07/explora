@@ -86,20 +86,25 @@ class ConsultaChatTest extends TestCase
     public function test_gracias_adios_y_conversacion(): void
     {
         $casos = [
-            'gracias' => 'Con gusto.',
-            'Muchas gracias!' => 'Con gusto.',
-            'adiós' => 'Hasta luego.',
-            'chao' => 'Hasta luego.',
-            'hasta luego' => 'Hasta luego.',
-            'nos vemos' => 'Hasta luego.',
-            '¿Quién eres?' => 'Soy el chat de Explora. Habla conmigo de lo que quieras.',
-            'cómo te llamas' => 'Soy el chat de Explora. Habla conmigo de lo que quieras.',
-            'qué puedes hacer' => 'Soy el chat de Explora. Habla conmigo de lo que quieras.',
+            'gracias' => 'gracias',
+            'Muchas gracias!' => 'muchas gracias',
+            'adiós' => 'adios',
+            'chao' => 'chao',
+            'hasta luego' => 'hasta luego',
+            'nos vemos' => 'nos vemos',
+            '¿Quién eres?' => 'quien eres',
+            'cómo te llamas' => 'como te llamas',
+            'qué puedes hacer' => 'que puedes hacer',
+            'cómo vas' => 'como vas',
+            '¿Cómo te va?' => 'como te va',
+            'qué haces' => 'que haces',
+            'Que haces' => 'que haces',
+            'todo bien' => 'todo bien',
         ];
-        foreach ($casos as $consulta => $esperado) {
+        foreach ($casos as $consulta => $clave) {
             $j = $this->postJson('/api/v1/chat', ['consulta' => $consulta])->assertOk()->json();
             $this->assertConversacion($j);
-            $this->assertSame($esperado, $j['texto'], $consulta);
+            $this->assertContains($j['texto'], (array) ConsultaChat::CONVERSACION[$clave], $consulta);
         }
 
         foreach (['holis', 'hey', 'hi', 'hello', 'buenas', 'buenos días', 'buenas tardes', 'buenas noches', '¿Qué tal?', 'qué más', 'cómo estás', 'como esta'] as $saludo) {
@@ -117,13 +122,26 @@ class ConsultaChatTest extends TestCase
         }
     }
 
+    /** La charla no repite siempre la misma frase: tras varios intentos aparece más de una variante. */
+    public function test_la_charla_tiene_respuestas_variadas(): void
+    {
+        foreach (['hola', 'como vas', 'que haces', 'gracias'] as $consulta) {
+            $textos = [];
+            for ($i = 0; $i < 40; $i++) {
+                $textos[$this->postJson('/api/v1/chat', ['consulta' => $consulta])->assertOk()->json('texto')] = true;
+            }
+            $this->assertGreaterThan(1, count($textos), $consulta);
+            $this->assertEmpty(array_diff(array_keys($textos), ConsultaChat::CONVERSACION[$consulta]), $consulta);
+        }
+    }
+
     /** Un departamento recordado no cambia una frase de conversación. */
     public function test_conversacion_gana_al_departamento_recordado(): void
     {
         $j = $this->postJson('/api/v1/chat', ['consulta' => 'gracias', 'departamento' => 'Antioquia'])->assertOk()->json();
 
         $this->assertConversacion($j);
-        $this->assertSame('Con gusto.', $j['texto']);
+        $this->assertContains($j['texto'], ConsultaChat::CONVERSACION['gracias']);
     }
 
     /** Solo el departamento: ok true con su descripción (no error ni ejemplos). */
@@ -176,15 +194,15 @@ class ConsultaChatTest extends TestCase
 
         // Cada tipo de mensaje recibe su propia frase (no una plantilla única) y ninguna dice qué preguntar.
         $esperados = [
-            'cuéntame un chiste' => 'Se me da mejor contar de los lugares de Colombia.',
-            'me gusta el futbol' => 'Qué bueno. De eso no tengo datos en Explora.',
-            'xyz' => 'Te escucho. De eso no tengo datos en Explora.',
-            'quién ganó el mundial' => 'De eso no tengo datos en Explora.',
+            'cuéntame un chiste' => ConsultaChat::RESPUESTA_CHISTE,
+            'me gusta el futbol' => ConsultaChat::RESPUESTA_GUSTO,
+            'xyz' => ConsultaChat::RESPUESTA_GENERAL,
+            'quién ganó el mundial' => ConsultaChat::RESPUESTA_PREGUNTA,
         ];
-        foreach ($esperados as $consulta => $texto) {
+        foreach ($esperados as $consulta => $variantes) {
             $j = $this->postJson('/api/v1/chat', ['consulta' => $consulta])->assertOk()->json();
             $this->assertConversacion($j);
-            $this->assertSame($texto, $j['texto'], $consulta);
+            $this->assertContains($j['texto'], $variantes, $consulta);
             $this->assertStringNotContainsString('Boyacá', $j['texto'], $consulta);
             $this->assertStringNotContainsString('Huila', $j['texto'], $consulta);
         }
@@ -224,11 +242,11 @@ class ConsultaChatTest extends TestCase
 
         // «hola» a secas y la charla compuesta siguen siendo conversación.
         $solo = $this->postJson('/api/v1/chat', ['consulta' => 'hola'])->assertOk()->json();
-        $this->assertSame('¡Hola! Qué bueno verte por aquí.', $solo['texto']);
+        $this->assertContains($solo['texto'], ConsultaChat::CONVERSACION['hola']);
 
         $charla = $this->postJson('/api/v1/chat', ['consulta' => 'hola cómo estás'])->assertOk()->json();
         $this->assertConversacion($charla);
-        $this->assertSame('¡Hola! Muy bien, gracias por preguntar.', $charla['texto']);
+        $this->assertContains($charla['texto'], ConsultaChat::CONVERSACION['como estas']);
         $this->assertNull($charla['departamento']);
     }
 

@@ -52,17 +52,35 @@ final class ConsultaChat
     /** Máximo de elementos de `lista`. */
     public const MAX_LISTA = 8;
 
-    /** Último recurso (ni lugar, ni tema, ni charla, ni pregunta): honesto, corto y sin plantilla de consulta. */
-    private const RESPUESTA_GENERAL = 'Te escucho. De eso no tengo datos en Explora.';
+    /** Último recurso (ni lugar, ni tema, ni charla, ni pregunta): honesto, corto y sin plantilla de consulta. Varias frases; sale una al azar. */
+    public const RESPUESTA_GENERAL = [
+        'Te escucho. De eso no tengo datos en Explora.',
+        'Te leo. De eso no sé nada todavía.',
+        'Cuéntame más. Eso no lo tengo en Explora.',
+        'Qué interesante. De eso no tengo datos en Explora.',
+    ];
 
     /** Respuesta cuando el niño pide un chiste. */
-    private const RESPUESTA_CHISTE = 'Se me da mejor contar de los lugares de Colombia.';
+    public const RESPUESTA_CHISTE = [
+        'Se me da mejor contar de los lugares de Colombia.',
+        'Jaja, los chistes no son lo mío. Lo mío es el mapa de Colombia.',
+        'Chistes no tengo, pero de Colombia sí sé bastante.',
+    ];
 
     /** Respuesta cuando el niño dice que algo le gusta. */
-    private const RESPUESTA_GUSTO = 'Qué bueno. De eso no tengo datos en Explora.';
+    public const RESPUESTA_GUSTO = [
+        'Qué bueno. De eso no tengo datos en Explora.',
+        'Qué chévere que te guste. Yo de eso no sé mucho.',
+        'Me alegra. De eso no tengo datos en Explora.',
+    ];
 
     /** Respuesta a una pregunta que no nombró ningún lugar ni tema conocido. */
-    private const RESPUESTA_PREGUNTA = 'De eso no tengo datos en Explora.';
+    public const RESPUESTA_PREGUNTA = [
+        'De eso no tengo datos en Explora.',
+        'Esa no me la sé. En Explora no tengo ese dato.',
+        'Uy, de eso todavía no sé nada.',
+        'No tengo ese dato en Explora.',
+    ];
 
     /** Primeras palabras (normalizadas) que delatan una pregunta. «por que» se comprueba aparte. */
     private const INICIOS_PREGUNTA = ['que', 'quien', 'quienes', 'como', 'cuando', 'donde', 'cual', 'cuales'];
@@ -138,44 +156,65 @@ final class ConsultaChat
      *
      * @var array<string, string>
      */
-    private const CONVERSACION = [
-        // Saludos.
-        'hola' => '¡Hola! Qué bueno verte por aquí.',
-        'holis' => '¡Hola! Qué bueno verte por aquí.',
-        'hey' => '¡Hola! Qué bueno verte por aquí.',
-        'hi' => '¡Hola! Qué bueno verte por aquí.',
-        'hello' => '¡Hola! Qué bueno verte por aquí.',
-        'buenas' => '¡Buenas! Qué gusto saludarte.',
-        'buenos dias' => '¡Buenos días! Qué gusto saludarte.',
-        'buenas tardes' => '¡Buenas tardes! Qué gusto saludarte.',
-        'buenas noches' => '¡Buenas noches! Qué gusto saludarte.',
-        'que tal' => '¡Hola! Todo bien por aquí.',
-        'que mas' => '¡Hola! Todo bien por aquí.',
-        'como estas' => '¡Hola! Muy bien, gracias por preguntar.',
-        'como esta' => '¡Hola! Muy bien, gracias por preguntar.',
+    public const CONVERSACION = [
+        // Saludos (todos empiezan por «¡Saludo!», que es lo que se antepone a una pregunta).
+        'hola' => ['¡Hola! Qué bueno verte por aquí.', '¡Hola! Qué alegría saludarte.', '¡Hola! Aquí estoy para charlar contigo.'],
+        'holis' => ['¡Hola! Qué bueno verte por aquí.', '¡Hola! Qué alegría saludarte.'],
+        'hey' => ['¡Hola! Qué bueno verte por aquí.', '¡Hola! Qué alegría saludarte.'],
+        'hi' => ['¡Hola! Qué bueno verte por aquí.', '¡Hola! Qué alegría saludarte.'],
+        'hello' => ['¡Hola! Qué bueno verte por aquí.', '¡Hola! Qué alegría saludarte.'],
+        'buenas' => ['¡Buenas! Qué gusto saludarte.', '¡Buenas! Qué alegría verte.'],
+        'buenos dias' => ['¡Buenos días! Qué gusto saludarte.', '¡Buenos días! Que tengas un lindo día.'],
+        'buenas tardes' => ['¡Buenas tardes! Qué gusto saludarte.', '¡Buenas tardes! Qué alegría verte.'],
+        'buenas noches' => ['¡Buenas noches! Qué gusto saludarte.', '¡Buenas noches! Qué alegría verte por aquí.'],
+        'que tal' => ['¡Hola! Todo bien por aquí.', '¡Hola! Muy bien, ¿y tú?', '¡Hola! Por aquí todo tranquilo.'],
+        'que mas' => ['¡Hola! Todo bien por aquí.', '¡Hola! Aquí, muy contento de charlar.'],
+        'que hubo' => ['¡Hola! Todo bien por aquí.', '¡Hola! Aquí, charlando contigo.'],
+        'que onda' => ['¡Hola! Todo bien por aquí.', '¡Hola! Aquí, charlando contigo.'],
+        // Cómo está el chat.
+        'como estas' => ['¡Hola! Muy bien, gracias por preguntar.', '¡Hola! Estoy muy bien, gracias. ¿Y tú?', '¡Hola! Feliz de charlar contigo.'],
+        'como esta' => ['¡Hola! Muy bien, gracias por preguntar.', '¡Hola! Estoy muy bien, gracias. ¿Y tú?'],
+        'como vas' => ['Muy bien, gracias por preguntar. ¿Y tú?', 'Voy muy bien, con ganas de charlar.', 'Todo en orden por aquí. ¿Y tú cómo vas?'],
+        'como te va' => ['Muy bien, gracias por preguntar. ¿Y a ti?', 'Me va muy bien, gracias.', 'Todo en orden por aquí. ¿Y a ti cómo te va?'],
+        'como andas' => ['Muy bien, gracias por preguntar. ¿Y tú?', 'Aquí ando, contento de charlar contigo.'],
+        'como sigues' => ['Muy bien, gracias por preguntar. ¿Y tú?', 'Sigo bien y con ánimo.'],
+        'como te sientes' => ['Me siento muy bien, gracias por preguntar.', 'Contento de charlar contigo.'],
+        'como amaneciste' => ['Muy bien, gracias por preguntar. ¿Y tú?', 'Con mucho ánimo hoy.'],
+        'como va todo' => ['Todo va muy bien por aquí. ¿Y por allá?', 'Muy bien, gracias por preguntar.'],
+        'todo bien' => ['Todo bien por aquí. ¿Y por allá?', 'Sí, todo muy bien. Gracias por preguntar.'],
+        'estas bien' => ['Sí, estoy muy bien. Gracias por preguntar.', 'Muy bien, gracias. ¿Y tú?'],
+        // Qué hace el chat.
+        'que haces' => ['Aquí estoy, charlando contigo.', 'Charlando contigo, que es lo que más me gusta.', 'Pensando en mapas y en lo que me quieras contar.'],
+        'que estas haciendo' => ['Aquí estoy, charlando contigo.', 'Charlando contigo, que es lo que más me gusta.'],
+        'que cuentas' => ['Aquí, contento de charlar contigo. ¿Y tú qué cuentas?', 'Pocas novedades por aquí. ¿Y tú?'],
+        'que hay de nuevo' => ['Aquí todo tranquilo. ¿Y tú qué cuentas?', 'Pocas novedades por aquí. ¿Y por allá?'],
         // Agradecimientos y despedidas.
-        'gracias' => 'Con gusto.',
-        'muchas gracias' => 'Con gusto.',
-        'adios' => 'Hasta luego.',
-        'chao' => 'Hasta luego.',
-        'chau' => 'Hasta luego.',
-        'hasta luego' => 'Hasta luego.',
-        'nos vemos' => 'Hasta luego.',
+        'gracias' => ['Con gusto.', 'De nada.', 'Para eso estoy.'],
+        'muchas gracias' => ['Con gusto.', 'De nada, qué amable.', 'Para eso estoy.'],
+        'de nada' => ['Qué amable.', 'Gracias a ti.'],
+        'adios' => ['Hasta luego.', 'Adiós, que te vaya muy bien.', 'Hasta pronto.'],
+        'chao' => ['Hasta luego.', 'Chao, que te vaya muy bien.', 'Hasta pronto.'],
+        'chau' => ['Hasta luego.', 'Chau, que te vaya muy bien.'],
+        'hasta luego' => ['Hasta luego.', 'Hasta luego, que estés muy bien.', 'Hasta pronto.'],
+        'nos vemos' => ['Hasta luego.', 'Nos vemos, que te vaya muy bien.', 'Hasta pronto.'],
         // Quién es el chat.
-        'quien eres' => 'Soy el chat de Explora. Habla conmigo de lo que quieras.',
-        'como te llamas' => 'Soy el chat de Explora. Habla conmigo de lo que quieras.',
-        'que eres' => 'Soy el chat de Explora. Habla conmigo de lo que quieras.',
-        'que puedes hacer' => 'Soy el chat de Explora. Habla conmigo de lo que quieras.',
+        'quien eres' => ['Soy el chat de Explora. Habla conmigo de lo que quieras.', 'Soy el chat de Explora, tu compañero de charla.'],
+        'como te llamas' => ['Soy el chat de Explora. Habla conmigo de lo que quieras.', 'Me llamo Chat de Explora. ¿Y tú?'],
+        'que eres' => ['Soy el chat de Explora. Habla conmigo de lo que quieras.', 'Soy un chat que acompaña tu paseo por Explora.'],
+        'que puedes hacer' => ['Soy el chat de Explora. Habla conmigo de lo que quieras.', 'Puedo charlar contigo y contarte lo que hay en las fichas de Explora.'],
         // Respuestas cortas que siguen la conversación.
-        'bien' => 'Me alegra. Aquí sigo contigo.',
-        'mal' => 'Qué pena. Aquí estoy para escucharte.',
-        'si' => 'Entiendo. Aquí sigo contigo.',
-        'no' => 'Está bien. Aquí sigo contigo.',
-        'jaja' => 'Qué bueno que te diviertas.',
-        'jeje' => 'Qué bueno que te diviertas.',
-        'ok' => 'Perfecto. Aquí sigo contigo.',
-        'vale' => 'Perfecto. Aquí sigo contigo.',
-        'listo' => 'Perfecto. Aquí sigo contigo.',
+        'bien' => ['Me alegra. Aquí sigo contigo.', 'Qué bueno saberlo.', 'Me alegra mucho.'],
+        'muy bien' => ['Me alegra mucho. Aquí sigo contigo.', 'Qué bueno saberlo.'],
+        'genial' => ['Qué bueno. Aquí sigo contigo.', 'Me alegra mucho.'],
+        'chevere' => ['Qué bueno. Aquí sigo contigo.', 'Me alegra mucho.'],
+        'mal' => ['Qué pena. Aquí estoy para escucharte.', 'Ánimo, aquí estoy contigo.'],
+        'si' => ['Entiendo. Aquí sigo contigo.', 'Claro.', 'Muy bien.'],
+        'no' => ['Está bien. Aquí sigo contigo.', 'Vale, sin problema.', 'Entiendo.'],
+        'jaja' => ['Qué bueno que te diviertas.', 'Jaja, me alegra verte contento.'],
+        'jeje' => ['Qué bueno que te diviertas.', 'Jeje, me alegra verte contento.'],
+        'ok' => ['Perfecto. Aquí sigo contigo.', 'Listo.', 'Muy bien.'],
+        'vale' => ['Perfecto. Aquí sigo contigo.', 'Listo.', 'Muy bien.'],
+        'listo' => ['Perfecto. Aquí sigo contigo.', 'Muy bien.', 'Genial.'],
     ];
 
     /** Cómo se nombra cada tema en la pregunta «¿De qué departamento quieres saber …?». */
@@ -331,7 +370,7 @@ final class ConsultaChat
     private static function interpretarConOllama(array $respuesta, string $consulta, Collection $departamentos, ?array &$indice, array $historial = []): array
     {
         // Entran las dos frases de hueco y también las fijas de chiste y gusto: lo cotidiano lo redacta el modelo.
-        $frasesDeRespaldo = [self::RESPUESTA_GENERAL, self::RESPUESTA_PREGUNTA, self::RESPUESTA_CHISTE, self::RESPUESTA_GUSTO];
+        $frasesDeRespaldo = array_merge(self::RESPUESTA_GENERAL, self::RESPUESTA_PREGUNTA, self::RESPUESTA_CHISTE, self::RESPUESTA_GUSTO);
         if (! config('chat.ollama') || ! in_array($respuesta['texto'] ?? null, $frasesDeRespaldo, true)) {
             return $respuesta;
         }
@@ -601,7 +640,7 @@ final class ConsultaChat
             foreach ($saludos as $candidato) {
                 if (str_starts_with($resto, $candidato.' ')) {
                     // «¡Hola! Qué bueno…» → «¡Hola!»: la primera exclamación de la respuesta de conversación.
-                    if ($saludo === null && preg_match('/^¡[^!]*!/u', self::CONVERSACION[$candidato], $m) === 1) {
+                    if ($saludo === null && preg_match('/^¡[^!]*!/u', (string) self::CONVERSACION[$candidato][0], $m) === 1) {
                         $saludo = $m[0];
                     }
                     $resto = trim(substr($resto, strlen($candidato)));
@@ -645,7 +684,7 @@ final class ConsultaChat
             }
         }
 
-        return $mejor === null ? null : self::CONVERSACION[$mejor];
+        return $mejor === null ? null : self::elegir(self::CONVERSACION[$mejor]);
     }
 
     /**
@@ -1193,13 +1232,25 @@ final class ConsultaChat
     }
 
     /**
+     * Una frase al azar entre las variantes (o la propia frase si solo hay una), para que el chat no repita siempre lo mismo.
+     *
+     * @param  string|array<int, string>  $variantes
+     */
+    private static function elegir(string|array $variantes): string
+    {
+        return is_array($variantes) ? $variantes[array_rand($variantes)] : $variantes;
+    }
+
+    /**
      * Respuesta conversacional: misma forma que la ficha, sin departamento, categoría ni título y sin lista.
      *
      * @param  string  $texto  Frase en español (tuteo), sin HTML.
      * @return array{ok: true, departamento: null, categoria: null, titulo: null, texto: string, lista: array{}}
      */
-    private static function conversacion(string $texto): array
+    private static function conversacion(string|array $texto): array
     {
+        $texto = self::elegir($texto);
+
         return ['ok' => true, 'departamento' => null, 'categoria' => null, 'titulo' => null, 'texto' => $texto, 'lista' => []];
     }
 

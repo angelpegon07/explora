@@ -74,7 +74,6 @@ tr {
 
 
 .subir {
-    background-image: url(a.png);
     background-repeat: no-repeat;
     background-size: 100% 100%;
     background-position: center;
@@ -87,7 +86,6 @@ tr {
 }
 
 .bajar {
-    background-image: url(b.png);
     background-repeat: no-repeat;
     background-size: 100% 100%;
     background-position: center;
@@ -100,7 +98,6 @@ tr {
 }
 
 .izquierda {
-    background-image: url(i.png);
     background-repeat: no-repeat;
     background-size: 100% 100%;
     background-position: center;
@@ -113,7 +110,6 @@ tr {
 }
 
 .derecha {
-    background-image: url(d.png);
     background-repeat: no-repeat;
     background-size: 100% 100%;
     background-position: center;
@@ -140,7 +136,6 @@ tr {
 }
 
 .pausa {
-    background-image: url(pausa.png);
     background-repeat: no-repeat;
     background-size: 100% 100%;
     background-position: center;
@@ -188,7 +183,6 @@ body {
 }
 
 #timer {
-    background-image: url(timer.png);
     background-repeat: no-repeat;
     background-size: 100% 100%;
     background-position: center;
@@ -388,7 +382,6 @@ body {
 }
 
 .btn-categoria {
-    background-image: url(opcion.png);
     background-size: 100% 100%;
     background-repeat: no-repeat;
     background-color: transparent;
@@ -422,7 +415,6 @@ body {
 }
 
 .btn_opcion {
-    background-image: url(opcion.png);
     background-size: 100% 100%;
     background-repeat: no-repeat;
     background-color: transparent;

@@ -24,10 +24,10 @@ const JUEGOS = [
 /** Coincide con la petición del ranking (con o sin `?_=` de caché). */
 const RANKING = /\/api\/v1\/ranking(\?.*)?$/;
 
-test('siete tarjetas, cada una con su enlace canónico (barra final) que responde 200', async ({ page, request }) => {
+test('diez tarjetas, cada una con su enlace canónico (barra final) que responde 200', async ({ page, request }) => {
     await page.goto('/juegos');
     const tarjetas = page.locator('.ev-card--juego');
-    await expect(tarjetas).toHaveCount(7);
+    await expect(tarjetas).toHaveCount(10);
 
     for (const j of JUEGOS) {
         const enlace = page.getByRole('link', { name: j.titulo, exact: true });
@@ -81,19 +81,19 @@ test('filtro por nivel: selección única, aria-pressed, anuncio en role=status 
         await expect(estado).toHaveText(texto);
         await expect(page.locator('.jv-grid__item:not(.is-dim)')).toHaveCount(cuantos);
     };
-    await comprobar('Principiante', 6, 'Se destacan 6 de 7 juegos con nivel Principiante.');
+    await comprobar('Principiante', 9, 'Se destacan 9 de 10 juegos con nivel Principiante.');
     await expect(page.locator('.jv-grid__item[data-id="banderas"]')).toHaveClass(/is-dim/);
-    await comprobar('Intermedio', 1, 'Se destacan 1 de 7 juegos con nivel Intermedio.');
+    await comprobar('Intermedio', 1, 'Se destacan 1 de 10 juegos con nivel Intermedio.');
     await expect(page.locator('.jv-grid__item[data-id="puzzle"]')).not.toHaveClass(/is-dim/);
-    await comprobar('Experto', 6, 'Se destacan 6 de 7 juegos con nivel Experto.');
-    await comprobar('Normal', 1, 'Se destacan 1 de 7 juegos con nivel Normal.');
+    await comprobar('Experto', 9, 'Se destacan 9 de 10 juegos con nivel Experto.');
+    await comprobar('Normal', 1, 'Se destacan 1 de 10 juegos con nivel Normal.');
     await expect(page.locator('.jv-grid__item[data-id="banderas"]')).not.toHaveClass(/is-dim/);
 
     // Pulsar el chip activo no deja el filtro sin selección.
     await grupo.getByRole('button', { name: 'Normal', exact: true }).click();
     await expect(grupo.getByRole('button', { pressed: true })).toHaveCount(1);
 
-    await comprobar('Todos', 7, 'Mostrando los 7 juegos.');
+    await comprobar('Todos', 10, 'Mostrando los 10 juegos.');
 });
 
 test('el filtro anima (FLIP) y con movimiento reducido no hay animación', async ({ page }) => {
@@ -119,7 +119,7 @@ test('el filtro anima (FLIP) y con movimiento reducido no hay animación', async
 test('ranking: pestañas con roles WAI-ARIA y teclado (flechas, Inicio, Fin)', async ({ page }) => {
     await page.goto('/juegos');
     const lista = page.getByRole('tablist', { name: 'Ranking por juego' });
-    await expect(lista.getByRole('tab')).toHaveCount(7);
+    await expect(lista.getByRole('tab')).toHaveCount(10);
     await expect(lista.getByRole('tab').first()).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel')).toHaveCount(1); // solo el activo es visible
 
@@ -128,7 +128,7 @@ test('ranking: pestañas con roles WAI-ARIA y teclado (flechas, Inicio, Fin)', a
     await expect(lista.getByRole('tab', { name: 'Banderas' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel')).toHaveAccessibleName('Banderas');
     await page.keyboard.press('End');
-    await expect(lista.getByRole('tab', { name: 'Completa' })).toHaveAttribute('aria-selected', 'true');
+    await expect(lista.getByRole('tab', { name: 'Clasifica' })).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Home');
     await expect(lista.getByRole('tab', { name: 'Navega' })).toHaveAttribute('aria-selected', 'true');
 });
@@ -267,12 +267,12 @@ test('aviso de invitado: solo sin sesión', async ({ page }) => {
     await expect(page.getByRole('complementary', { name: 'Aviso para invitados' })).toHaveCount(0); // oculto: fuera del árbol de accesibilidad
 });
 
-test('cifras del hero: 7 juegos, 3 niveles y los avatares reales, con su texto para lectores de pantalla', async ({ page }) => {
+test('cifras del hero: 10 juegos, 3 niveles y los avatares reales, con su texto para lectores de pantalla', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/juegos');
     const cifras = page.locator('.jv-stat');
     await expect(cifras).toHaveCount(3);
-    await expect(cifras.nth(0)).toHaveText(/7\s*juegos/);
+    await expect(cifras.nth(0)).toHaveText(/10\s*juegos/);
     await expect(cifras.nth(1)).toHaveText(/3\s*niveles/);
     await expect(cifras.nth(2)).toHaveText(/35\s*avatares/);
     // El avatar «35.png» existe y el «36.png» no: la cifra sale de los archivos.
@@ -366,5 +366,39 @@ test('foco visible en tarjetas, chips y pestañas (anillo de foco, no outline:no
         await localizador.focus();
         const sombra = await localizador.evaluate((e) => { const c = getComputedStyle(e); return `${c.outlineStyle}|${c.outlineWidth}|${c.boxShadow}`; });
         expect(sombra, 'sin indicador de foco').not.toMatch(/^none\|0px\|none$/);
+    }
+});
+
+test('tarjetas: los botones «Jugar» de una misma fila comparten el borde inferior, con insignias de una o dos filas', async ({ page }) => {
+    // 1366 (4 columnas) y 1000 (3 columnas, tarjetas más estrechas: las insignias pasan a dos filas).
+    for (const ancho of [1366, 1000]) {
+        await page.setViewportSize({ width: ancho, height: 768 });
+        await page.goto('/juegos');
+        const filas = await page.evaluate(() => {
+            /** @type {Record<number, number[]>} */
+            const porFila = {};
+            document.querySelectorAll('.ev-card--juego').forEach((c) => {
+                const fila = Math.round(c.getBoundingClientRect().top + window.scrollY);
+                (porFila[fila] = porFila[fila] || []).push(Math.round((c.querySelector('.jv-card__go') ?? c).getBoundingClientRect().bottom + window.scrollY));
+            });
+            return Object.values(porFila);
+        });
+        expect(filas.flat().length).toBe(10);
+        for (const bottoms of filas) expect(Math.max(...bottoms) - Math.min(...bottoms), `${ancho}px: ${bottoms.join(',')}`).toBeLessThanOrEqual(1);
+    }
+});
+
+test('pie: el borde derecho del enlace «Volver al mapa» coincide con el del contenido (±1 px)', async ({ page }) => {
+    for (const ancho of [1366, 1280, 1024]) {
+        await page.setViewportSize({ width: ancho, height: 768 });
+        await page.goto('/juegos');
+        const m = await page.evaluate(() => ({
+            enlace: /** @type {Element} */ (document.querySelector('.jv-footer__row a')).getBoundingClientRect().right,
+            contenido: /** @type {Element} */ (document.querySelector('#rejilla')).getBoundingClientRect().right,
+            texto: /** @type {Element} */ (document.querySelector('.jv-footer__row p')).getBoundingClientRect().left,
+            contenidoIzq: /** @type {Element} */ (document.querySelector('#rejilla')).getBoundingClientRect().left,
+        }));
+        expect(Math.abs(m.enlace - m.contenido), `${ancho}px`).toBeLessThanOrEqual(1);
+        expect(Math.abs(m.texto - m.contenidoIzq), `${ancho}px (borde izquierdo)`).toBeLessThanOrEqual(1);
     }
 });

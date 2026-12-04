@@ -92,7 +92,9 @@ body.jv-game main.jv-stage[data-juego="arrastra"] .ar-juego {
 body.jv-game main.jv-stage[data-juego="arrastra"] .ar-grid {
   display: grid;
   grid-template-columns: auto minmax(280px, 400px);
-  align-items: center;
+  /* start (antes center): mapa y panel lateral comparten el borde SUPERIOR; centrado, el panel (más bajo que el mapa) quedaba
+     desplazado hacia abajo respecto al mapa. El conjunto sigue centrado en la pantalla por el flex de .ar-juego. */
+  align-items: start;
   gap: var(--ev-space-5);
   justify-content: center;
   width: 100%;

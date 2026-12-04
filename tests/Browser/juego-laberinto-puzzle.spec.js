@@ -352,17 +352,36 @@ test('puzzle: se arma un rompecabezas arrastrando las 16 piezas, el HUD marca el
     await empezar(page, JUEGOS.puzzle);
     await expect(page.locator('#tiempo')).not.toHaveText('00:00', { timeout: 4000 });
 
-    // Piezas sueltas de la bandeja, y el tablero con la medida que fija el CSS (la rejilla es la de script.js).
+    // Las piezas parten formando la imagen y se esparcen con una animación: hasta que acaba no se pueden coger.
+    await expect(page.locator('#pieces-container')).not.toHaveClass(/pz-animando/, { timeout: 8000 });
     const n = await page.locator('.puzzle-piece').count();
     expect(n).toBe(16);
     for (let i = 0; i < n; i++) {
         const pieza = page.locator('.puzzle-piece').nth(i);
         const id = await pieza.getAttribute('data-correct-id');
-        await pieza.evaluate((el) => { /** @type {HTMLElement} */ (el).style.zIndex = '1000'; }); // la pieza a mover queda por encima de las que la tapan
-        const p = await pieza.boundingBox();
+        // Las piezas se esparcen por toda la zona de juego y pueden taparse un poco: se busca un punto de ESTA pieza que quede a la vista.
+        await pieza.scrollIntoViewIfNeeded();
+        const punto = await pieza.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            for (let fy = 0.5; fy <= 0.96; fy += 0.1) {
+                for (let fx = 0.5; fx <= 0.96; fx += 0.1) {
+                    const x = r.left + r.width * fx, y = r.top + r.height * fy;
+                    if (document.elementFromPoint(x, y) === el) return { x, y };
+                }
+            }
+            for (let fy = 0.04; fy < 0.5; fy += 0.1) {
+                for (let fx = 0.04; fx < 0.5; fx += 0.1) {
+                    const x = r.left + r.width * fx, y = r.top + r.height * fy;
+                    if (document.elementFromPoint(x, y) === el) return { x, y };
+                }
+            }
+            // Totalmente tapada por otras (16 piezas grandes en una mesa pequeña): se trae al frente, como haría la persona al moverlas.
+            el.style.zIndex = '9999';
+            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+        });
         const s = await page.locator(`.puzzle-slot[data-id="${id}"]`).boundingBox();
-        if (!p || !s) throw new Error(`sin caja para la pieza ${id}`);
-        await page.mouse.move(p.x + p.width / 2, p.y + p.height / 2);
+        if (!punto || !s) throw new Error(`sin punto visible o sin casilla para la pieza ${id}`);
+        await page.mouse.move(punto.x, punto.y);
         await page.mouse.down();
         await page.mouse.move(s.x + s.width / 2, s.y + s.height / 2, { steps: 6 });
         await page.mouse.up();
@@ -395,6 +414,21 @@ test('puzzle: las piezas siguen cuadrando con el tablero tras cambiar el tamaño
     expect(b.tablero).toBeLessThan(a.tablero); // la ventana es más pequeña: el tablero encoge
     expect(Math.abs(b.casilla - b.pieza)).toBeLessThan(1.5);
     expect(Math.abs(b.tablero - b.casilla * 4)).toBeLessThan(2);
+});
+
+test('puzzle: los iconos Font Awesome de «Ayuda» y «Reiniciar» usan la fuente de iconos (no cuadros vacíos)', async ({ page }) => {
+    await preparar(page);
+    await page.goto(JUEGOS.puzzle.url);
+    await empezar(page, JUEGOS.puzzle);
+
+    // El `::before` del <i> hereda la `font-family`: una regla genérica del HUD la pisaba con la tipografía del sistema.
+    for (const sel of ['#btn_ayuda i', '#btn_reiniciar i']) {
+        const familia = await page.locator(sel).evaluate((el) => getComputedStyle(el, '::before').fontFamily);
+        expect(familia, `font-family de ${sel}::before`).toContain('Font Awesome');
+    }
+    // La fuente de iconos está realmente cargada (si no, el glifo también sale como cuadro).
+    await page.evaluate(() => document.fonts.load('900 1em "Font Awesome 6 Free"'));
+    expect(await page.evaluate(() => document.fonts.check('900 1em "Font Awesome 6 Free"'))).toBe(true);
 });
 
 test('puzzle: el «volver» propio (#btn_salir) sigue existiendo, oculto, y lleva a /juegos', async ({ page }) => {

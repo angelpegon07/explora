@@ -206,8 +206,16 @@
   /* ---------------------------------------------------------------------
      4. Historial
      --------------------------------------------------------------------- */
+  /**
+   * Color de la insignia de categoría (data-cat de components.css). Las categorías REALES que guardan los juegos son las
+   * de CatalogoJuegos («Mapa Político de Colombia», «Etnias de Colombia»…); se asocian a la categoría del producto más
+   * cercana. Las que no encajan (clima, cordilleras, geografía, «Categoría Única») quedan neutras: el texto lleva el
+   * significado y el color es solo refuerzo. Los nombres de las 11 categorías del producto también se aceptan.
+   */
   var CATS = { 'Departamentos': 1, 'Etnias': 2, 'Sitios de interés': 3, 'Gastronomía': 4, 'Festividades': 5, 'Música y danza': 6,
-    'Personajes célebres': 7, 'Artesanías': 8, 'Fauna': 9, 'Flora': 10, 'Economía': 11 };
+    'Personajes célebres': 7, 'Artesanías': 8, 'Fauna': 9, 'Flora': 10, 'Economía': 11,
+    'Mapa Político de Colombia': 1, 'Mapa de Colombia': 1, 'Capitales de Colombia': 1, 'Etnias de Colombia': 2,
+    'Sitios Turísticos de Colombia': 3, 'Parques Naturales de Colombia': 3, 'Fauna y Flora de Colombia': 9 };
   var NIVELES = {
     'Normal': { orden: 0, color: 'primary' },
     'Principiante': { orden: 1, color: 'success' },
@@ -225,8 +233,27 @@
     date:  { label: 'Fecha',     asc: 'más antigua primero', desc: 'más reciente primero', first: 'desc', cmp: function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : 0; } }
   };
 
+  /**
+   * NOMBRES DE JUEGO. La API guarda el texto que envió cada juego, y no es uniforme: «laberinto» (slug), «Ahorcado»,
+   * «Pinta la bandera»… Se muestran con el título del catálogo (App\Support\CatalogoJuegos) para que el historial, los
+   * chips y el «juego favorito» no dupliquen un mismo juego. Los slugs y títulos llegan en `data-juegos` (los pone la
+   * vista desde el catálogo); LEGADO son los textos antiguos que no son ni slug ni título.
+   */
+  var LEGADO = { 'pinta la bandera': 'Conoce las banderas', 'adivina la bandera': 'Conoce las banderas',
+    'arrastra y suelta': 'Ubica los puntos', 'ahorcado': 'Adivina la palabra' };
+  function claveTexto(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+  var alias = {};
+  (function () {
+    var mapa = {};
+    try { mapa = JSON.parse($('#hist-table').getAttribute('data-juegos') || '{}') || {}; } catch (e) { /* sin catálogo: solo el legado */ }
+    Object.keys(mapa).forEach(function (slug) { alias[claveTexto(slug)] = mapa[slug]; alias[claveTexto(mapa[slug])] = mapa[slug]; });
+    Object.keys(LEGADO).forEach(function (k) { alias[k] = LEGADO[k]; });
+  })();
+  function nombreJuego(crudo) { return alias[claveTexto(crudo)] || String(crudo); }
+
   var historial = [];
-  var estado = { filtro: '', claveOrden: 'date', dir: 'desc' };   // filtro '' = todos
+  var PAGINA = 20;                                                 // filas por «Ver más»
+  var estado = { filtro: '', claveOrden: 'date', dir: 'desc', visibles: PAGINA };   // filtro '' = todos
   var selOrden = $('#hist-sort');
 
   /** Opciones del selector de orden (en móvil sustituye a los encabezados de la tabla). */
@@ -247,7 +274,7 @@
     return (Array.isArray(respuesta) ? respuesta : []).map(function (r) {
       var partes = String(r.fecha || '').split(' ');
       return {
-        game: String(r.nombre_juego || ''), cat: String(r.categoria || ''), level: String(r.nivel || ''),
+        game: nombreJuego(r.nombre_juego || ''), cat: String(r.categoria || ''), level: String(r.nivel || ''),
         score: Number(r.puntaje) || 0, time: Number(r.tiempo) || 0,
         fecha: String(r.fecha || ''), dia: partes[0] || '', hora: partes[1] || ''
       };
@@ -342,10 +369,16 @@
 
     var cuerpo = $('#hist-body');
     cuerpo.textContent = '';
-    filas.forEach(function (h, i) { cuerpo.appendChild(filaTabla(h, i, anunciar)); });
+    var visibles = filas.slice(0, estado.visibles);
+    visibles.forEach(function (h, i) { cuerpo.appendChild(filaTabla(h, i, anunciar)); });
+    var resto = filas.length - visibles.length;
+    var mas = $('#hist-more');
+    mas.hidden = resto <= 0;
+    mas.textContent = 'Ver más (' + resto + (resto === 1 ? ' partida más)' : ' partidas más)');
 
     var quien = estado.filtro === '' ? 'todos los juegos' : estado.filtro;
-    $('#hist-count').textContent = filas.length + (filas.length === 1 ? ' partida' : ' partidas') + ' · ' + quien;
+    $('#hist-count').textContent = (resto > 0 ? visibles.length + ' de ' + filas.length : filas.length) +
+      (filas.length === 1 ? ' partida' : ' partidas') + ' · ' + quien;
 
     if (filas.length === 0) {
       mostrarVacio('Aún no has jugado «' + estado.filtro + '»', 'Cuando termines una partida, aparecerá aquí con su puntaje y tiempo.', true);
@@ -356,7 +389,7 @@
     if (anunciar) {
       $('#hist-status').textContent = filas.length === 0
         ? 'Sin partidas de ' + estado.filtro + '.'
-        : 'Mostrando ' + filas.length + (filas.length === 1 ? ' partida' : ' partidas') + ' de ' + quien + ', ordenadas por ' + col.label.toLowerCase() + ', ' + col[estado.dir] + '.';
+        : 'Mostrando ' + visibles.length + (visibles.length === 1 ? ' partida' : ' partidas') + (resto > 0 ? ' de ' + filas.length : '') + ' de ' + quien + ', ordenadas por ' + col.label.toLowerCase() + ', ' + col[estado.dir] + '.';
     }
   }
 
@@ -366,6 +399,7 @@
     e.stopPropagation();   // selección única propia (ui.js permitiría dejar sin ninguno)
     if (chip.getAttribute('aria-pressed') === 'true') return;
     estado.filtro = chip.getAttribute('data-juego') || '';
+    estado.visibles = PAGINA;
     $$('#hist-chips .ev-chip').forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
     renderHistorial(true);
   });
@@ -375,6 +409,7 @@
       var k = btn.getAttribute('data-sort');
       if (estado.claveOrden === k) estado.dir = estado.dir === 'asc' ? 'desc' : 'asc';
       else { estado.claveOrden = k; estado.dir = COLS[k].first; }
+      estado.visibles = PAGINA;
       renderHistorial(true);
     });
   });
@@ -382,7 +417,15 @@
     var p = selOrden.value.split(':');
     estado.claveOrden = p[0];
     estado.dir = p[1];
+    estado.visibles = PAGINA;
     renderHistorial(true);
+  });
+
+  $('#hist-more').addEventListener('click', function () {
+    estado.visibles += PAGINA;
+    renderHistorial(true);
+    // Si ya no queda nada que mostrar el botón se oculta: el foco pasa a la tabla para no perderlo.
+    if ($('#hist-more').hidden) $('#hist-wrap').focus();
   });
 
   /** GET /api/historial (la API identifica a la persona por su sesión; no se envía ningún id). */

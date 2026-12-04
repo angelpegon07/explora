@@ -270,9 +270,11 @@ body.jv-game[data-slug="banderas-color"] #hud-stats .bnd-marcador--mal { backgro
    6. Avisos de SweetAlert (fin de partida, "no has elegido color"): dentro del marco y con los tokens
    Los `!important` vencen a los de estilo-pagina.css (amarillo, borde marrón, fuente cursiva).
    -------------------------------------------------------------------------- */
-body.jv-game .swal2-container { top: var(--jv-hud-h, 64px); /* no tapa el HUD */ }
+/* `top` baja el telón bajo el HUD; Swal fija `height: 100%`, así que con ese `top` se saldría por abajo (~63 px). `height: auto` + `bottom: 0` lo acota al visor. */
+body.jv-game .swal2-container { top: var(--jv-hud-h, 64px); /* no tapa el HUD */ bottom: 0; height: auto; }
 body.jv-game .swal2-container.swal2-backdrop-show, body.jv-game .swal2-container.swal2-noanimation { background: var(--ev-scrim) !important; }
 body.jv-game .swal2-popup {
+  max-height: calc(100dvh - var(--jv-hud-h, 64px) - 24px); /* el telón ya no ocupa el alto del HUD */
   width: min(32em, calc(100vw - 2 * var(--ev-space-4))) !important;
   border: 2px solid var(--ev-border-strong) !important;
   border-radius: var(--ev-radius-xl) !important;

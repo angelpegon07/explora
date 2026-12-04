@@ -184,7 +184,9 @@ test('arrastra: zoom, desplazamiento, reiniciar y salir son botones ev-btn con n
 });
 
 test('sopa_letras y juego_ahorcado: sus botones propios son ev-btn (Resolver, Saltar, Volver) con los ids de siempre', async ({ page }) => {
-    await page.goto('/juegos/juegos/sopa_letras/');
+    await interceptarApi(page);
+    // «Resolver» solo se ve cuando hay partida: antes de crearla el panel de opciones está oculto (sin fila de paneles colapsada).
+    await arrancarSopa(page);
     await expect(page.locator('button#solve.ev-btn')).toBeVisible();
     await page.goto('/juegos/juegos/juego_ahorcado/');
     await expect(page.locator('button#reset.ev-btn')).toContainText('Saltar');

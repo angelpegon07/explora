@@ -182,6 +182,54 @@ test('el historial se filtra por juego, se ordena por columna y anuncia el cambi
     await expect(filas).toHaveCount(4);
 });
 
+test('los nombres de juego guardados de forma distinta se unifican con el catálogo', async ({ page }) => {
+    await iniciarSesionPorApi(page);
+    await simularHistorial(page, [
+        { nombre_juego: 'laberinto', categoria: 'Mapa Político de Colombia', nivel: 'Principiante', puntaje: 5, tiempo: 60, fecha: '2026-11-05 10:00:00' },
+        { nombre_juego: 'Navega y aprende', categoria: 'Etnias de Colombia', nivel: 'Experto', puntaje: 6, tiempo: 61, fecha: '2026-11-04 10:00:00' },
+        { nombre_juego: 'Ahorcado', categoria: 'Mapa Climático de Colombia', nivel: 'Principiante', puntaje: 7, tiempo: 62, fecha: '2026-11-03 10:00:00' },
+        { nombre_juego: 'Pinta la bandera', categoria: 'Categoría Única', nivel: 'Normal', puntaje: 8, tiempo: 63, fecha: '2026-11-02 10:00:00' },
+        { nombre_juego: 'Adivina la bandera', categoria: 'Categoría Única', nivel: 'Normal', puntaje: 9, tiempo: 64, fecha: '2026-11-01 10:00:00' },
+    ]);
+    await page.goto('/perfil');
+    await expect(page.locator('#hist-body tr')).toHaveCount(5);
+    // Un solo chip por juego: «laberinto» y «Navega y aprende» son lo mismo; las dos banderas también.
+    await expect(page.locator('#hist-chips .ev-chip')).toHaveText([/^Todos\s*5$/, /^Adivina la palabra\s*1$/, /^Conoce las banderas\s*2$/, /^Navega y aprende\s*2$/]);
+    await expect(page.locator('#st-fav')).toHaveText('Conoce las banderas');
+    const juegos = await page.locator('#hist-body td[data-k="game"]').allTextContents();
+    expect(juegos).toEqual(['Navega y aprende', 'Navega y aprende', 'Adivina la palabra', 'Conoce las banderas', 'Conoce las banderas']);
+    // Colores de categoría: las reales se asocian a una del producto; las que no encajan quedan neutras.
+    await expect(page.locator('#hist-body tr').nth(0).locator('.ev-badge[data-cat]').first()).toHaveAttribute('data-cat', '1');
+    await expect(page.locator('#hist-body tr').nth(1).locator('.ev-badge[data-cat]').first()).toHaveAttribute('data-cat', '2');
+    await expect(page.locator('#hist-body tr').nth(2).locator('td[data-k="cat"] .ev-badge')).not.toHaveAttribute('data-cat', /.+/);
+});
+
+test('el historial largo se pagina de 20 en 20 con «Ver más»', async ({ page }) => {
+    await iniciarSesionPorApi(page);
+    const filas = Array.from({ length: 45 }, (_, i) => ({
+        nombre_juego: 'Sopa de letras', categoria: 'Fauna', nivel: 'Principiante', puntaje: 100 + i, tiempo: 60, fecha: '2026-11-' + String(28 - (i % 28)).padStart(2, '0') + ' 10:00:00',
+    }));
+    await simularHistorial(page, filas);
+    await page.goto('/perfil');
+    const cuerpo = page.locator('#hist-body tr');
+    const mas = page.locator('#hist-more');
+    await expect(cuerpo).toHaveCount(20);
+    await expect(mas).toHaveText('Ver más (25 partidas más)');
+    await expect(page.locator('#hist-count')).toContainText('20 de 45 partidas');
+    await expect(page.locator('#st-partidas')).toHaveText('45');   // las estadísticas usan TODAS las partidas
+    await mas.click();
+    await expect(cuerpo).toHaveCount(40);
+    await expect(mas).toHaveText('Ver más (5 partidas más)');
+    await mas.click();
+    await expect(cuerpo).toHaveCount(45);
+    await expect(mas).toBeHidden();
+    await expect(page.locator('#hist-wrap')).toBeFocused();
+    // Cambiar el orden vuelve a la primera página.
+    await page.locator('button.pf-th[data-sort="score"]').click();
+    await expect(cuerpo).toHaveCount(20);
+    await expect(mas).toBeVisible();
+});
+
 test('sin partidas muestra el estado vacío y estadísticas en cero', async ({ page }) => {
     await iniciarSesionPorApi(page);
     await simularHistorial(page, []);

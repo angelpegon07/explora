@@ -16,6 +16,9 @@ const JUEGOS = [
     { slug: 'sopa_letras', datos: 'datos.json' },
     { slug: 'juego_ahorcado', datos: 'pistas.json' },
     { slug: 'completa', datos: 'completa.json' },
+    { slug: 'parejas', datos: 'datos.json' },
+    { slug: 'ordena', datos: 'datos.json' },
+    { slug: 'clasifica', datos: 'datos.json' },
     // arrastra no usa JSON: sus datos son el script data.js (se comprueba que la página lo cargó con 200).
     { slug: 'arrastra', datos: 'data.js' },
 ];

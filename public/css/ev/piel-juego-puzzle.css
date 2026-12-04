@@ -51,7 +51,7 @@ body.jv-game main.jv-stage[data-juego="puzzle"] {
   --pz-gap: 16px;
   --pz-edge: 7px; /* bordes del marco de vidrio (6 px arriba + 1 px abajo): también restan del alto disponible */
   /* Vertical (por defecto): bandeja bajo el tablero */
-  --pz-tray-h: clamp(140px, 24svh, 240px);
+  --pz-tray-h: clamp(180px, 34svh, 340px);
   --pz-w: min(700px,
               calc(100vw - 2 * var(--pz-pad) - 2 * var(--pz-frame)),
               calc((100svh - var(--jv-hud-h, 64px) - 2 * var(--pz-pad) - 2 * var(--pz-frame) - var(--pz-edge) - var(--pz-gap) - var(--pz-tray-h)) * 1.2963));
@@ -83,7 +83,7 @@ body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-container {
 /* Apaisado: tablero a la izquierda y bandeja a la derecha */
 @media (min-aspect-ratio: 1/1) {
   body.jv-game main.jv-stage[data-juego="puzzle"] {
-    --pz-tray-w: clamp(160px, 24vw, 300px);
+    --pz-tray-w: clamp(200px, 34vw, 460px); /* mesa grande: caben todas las piezas a la vista */
     --pz-w: min(700px,
                 calc(100vw - 2 * var(--pz-pad) - 2 * var(--pz-frame) - var(--pz-gap) - var(--pz-tray-w)),
                 calc((100svh - var(--jv-hud-h, 64px) - 2 * var(--pz-pad) - 2 * var(--pz-frame) - var(--pz-edge)) * 1.2963));
@@ -133,7 +133,14 @@ body.jv-game main.jv-stage[data-juego="puzzle"] #pieces-container {
   border: 2px dashed var(--ev-border-strong);
   border-radius: var(--ev-radius-lg);
   background: var(--ev-surface-2);
+  /* La mesa NO recorta ni desplaza: las piezas se esparcen por ella (todas a la vista) y se mueven libremente dentro de ella.
+     Va por encima del tablero (z-index) para que la animación inicial (las piezas salen del tablero) y el arrastre se vean sobre él. */
+  position: relative;
+  z-index: 2;
+  overflow: visible;
 }
+/* Mientras dura la animación de esparcir no se pueden coger las piezas */
+body.jv-game main.jv-stage[data-juego="puzzle"] #pieces-container.pz-animando .puzzle-piece { pointer-events: none; }
 @media (min-aspect-ratio: 1/1) {
   body.jv-game main.jv-stage[data-juego="puzzle"] #pieces-container {
     width: var(--pz-tray-w);
@@ -150,6 +157,31 @@ body.jv-game main.jv-stage[data-juego="puzzle"] #pieces-container::before {
   text-transform: uppercase;
   color: var(--ev-text-muted);
   pointer-events: none;
+}
+/* Acierto: la pieza encaja con un rebote y un aro verde que se expande y se desvanece (solo transform y opacity).
+   El aro es el ::after de la pieza; la animación la quita script.js al terminar (animationend). */
+@keyframes pz-acierto-rebote {
+  0%   { transform: scale(1.18); }
+  45%  { transform: scale(0.94); }
+  75%  { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+@keyframes pz-acierto-aro {
+  0%   { transform: scale(1); opacity: .9; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-piece.pz-acierto {
+  z-index: 50 !important; /* !important: jQuery UI (stack) fija z-index en línea; el aro debe verse sobre las piezas vecinas */
+  animation: pz-acierto-rebote 520ms cubic-bezier(.3, 1.4, .5, 1);
+}
+body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-piece.pz-acierto::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 3px solid #2fbf71;
+  border-radius: 6px;
+  pointer-events: none;
+  animation: pz-acierto-aro 650ms ease-out forwards;
 }
 body.jv-game main.jv-stage[data-juego="puzzle"] .message { margin: 0; }
 
@@ -345,4 +377,7 @@ body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-piece:focus-visible {
   body.jv-game main.jv-stage[data-juego="puzzle"] :is(.pz-choice, .contenedor_categoria):active { transform: none; }
   /* styles.css: la pieza crece (scale 1.05) al pasar el ratón */
   body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-piece:hover { transform: none; }
+  /* Sin movimiento: el acierto solo muestra el aro un instante, sin rebote ni expansión */
+  body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-piece.pz-acierto { animation: none; }
+  body.jv-game main.jv-stage[data-juego="puzzle"] .puzzle-piece.pz-acierto::after { animation: none; opacity: .9; }
 }

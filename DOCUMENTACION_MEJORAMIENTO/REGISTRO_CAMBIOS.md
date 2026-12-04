@@ -513,3 +513,40 @@ Cuatro verificadores independientes (rastreo y consistencia, seguridad, equivale
 - **Tamaño (2026-12-03):** un adjetivo suelto (`grande`, `pequeño`, color, rango) ya no elige un ítem de la ficha. «más grande», «el departamento más pequeño» y las otras formas de comparar el tamaño responden con la extensión guardada (`Amazonas`, 109.652 km²; `San Andrés`, 52 km²). El nombre completo del ítem sigue valiendo («el mirlo grande»). Prueba: `ConsultaChatTest`.
 - **Tour en mapas temáticos (2026-12-03):** al entrar a un mapa temático ya no se abre solo el aviso de accesibilidad (a los 3 s) ni se cierra solo (a los 5,5 s). El recorrido sigue arrancando con «Empezar tour» o «Tutorial de uso». `public/driver/tutorial.js`. Prueba: `MapasTematicosTest`.
 - **Tour con el diseño Explora vivo (2026-12-03):** `iniciarTour()` arma los pasos una sola vez y en el mismo orden en la portada y en los mapas: Accesibilidad, tema, controles del mapa (un solo paso para `#pv-controles-mapa`), Categorías (siempre abre el panel antes), lista y buscador según el mapa, «Dato de interés» si existe, menú «+» y sus ítems. Ya no recorre los botones del panel heredado de accesibilidad (el diálogo es modal), se corrigieron las faltas y se quitó el `console.log`. El texto del diálogo dice «Un recorrido por esta página.». `public/driver/tutorial.js`, `partials/dialogo-accesibilidad.blade.php`. Prueba: `MapasTematicosTest`.
+
+## Explora vivo · Juegos: correcciones de alineación tras la auditoría visual (2026-12-03)
+
+- **Cambio:** correcciones de alineación en el marco, el portal y las pieles de los juegos, halladas en la auditoría visual.
+  - **Marco (`piel-juego.css`):** a partir de 900 px el HUD es una rejilla de 3 columnas (`minmax(0,1fr) minmax(360px,520px) minmax(0,1fr)`) y `#hud-stats` queda centrado en los 7 juegos.
+  - **Portal (`portal-juegos.css`):** `.jv-card` con `height: 100%` y pie con `margin-top: auto`. Los defectos de los botones «Jugar» y del pie no se reprodujeron; solo se añadieron guardas.
+  - **Laberinto (`ev-laberinto.js`):** el cronómetro se normaliza a `mm:ss`.
+  - **Completa:** la insignia de la cuenta atrás queda dentro del hueco.
+  - **Puzzle (`ev-puzzle.js`, `script.js`):** la bandeja es una rejilla sin solapes, con scroll vertical (`ordenarBandeja()`); el helper clone se crea en `body`.
+  - **Sopa y ahorcado:** el telón de SweetAlert queda bajo el HUD (`top: var(--jv-hud-h)`), «Omitir» se alinea al contenedor, los paneles vacíos se ocultan con `:has` (`.sl-grid` en la sopa, `.ah-grid` en el ahorcado) y el teclado del ahorcado es una rejilla de 13 columnas.
+  - **Arrastra:** `.ar-grid` con `align-items: start`.
+- **Pruebas:** nuevas en `tests/Browser/marco-juego.spec.js`, `portal-juegos.spec.js` y `juego-*.spec.js`; 110 aprobadas en total entre los 5 specs.
+- **Banderas-color (telón):** el telón de SweetAlert tenía `height: 100%` con el `top` desplazado y se salía ~63 px por debajo del visor; ahora `height: auto` + `bottom: 0` y el `max-height` del popup resta el HUD (`piel-juego-banderas.css`). Prueba nueva en `juego-completa-banderas.spec.js`. Ya no queda pendiente conocido.
+- **Iconos Font Awesome del HUD (puzzle):** «Ayuda» y «Reiniciar» se veían como cuadros vacíos porque la regla genérica de tipografía de HUD/diálogos de `piel-juego.css` pisaba la `font-family` de `.fas` (el `::before` heredaba Nunito). Esa regla excluye ahora `.fa`, `.fas`, `.far`, `.fab`, `.fa-solid`, `.fa-regular`, `.fa-brands` y `[class*="fa-"]`. Prueba nueva en `juego-laberinto-puzzle.spec.js` (`font-family` del `::before` y `document.fonts.check`).
+
+
+## Juegos nuevos: Parejas, Ordena la historia y Clasifica al vuelo (2026-12-04)
+
+El portal pasa de 7 a **10 juegos**. Diseño: `docs/superpowers/specs/2026-12-04-tres-juegos-nuevos-design.md`; plan: `docs/superpowers/plans/2026-12-04-tres-juegos-nuevos.md`.
+
+| Juego (slug) | Mecánica | Niveles | Bancos (`datos.json`) |
+|---|---|---|---|
+| Parejas (`parejas`) | Memoria: voltear tarjetas de dos en dos. 10 puntos por pareja, −2 por fallo | Principiante 6 parejas, Experto 10 | «Departamentos y capitales» (31), «Ciudades y departamentos» (22) |
+| Ordena la historia (`ordena`) | Secuenciar: reordenar tarjetas (botones, teclado o arrastre) y «Comprobar», 3 comprobaciones | Principiante 5 tarjetas, Experto 8 | «Historia de Colombia» (19), «Fundación de ciudades» (16), «Departamentos por tamaño» (19) |
+| Clasifica al vuelo (`clasifica`) | Reflejos: cae una tarjeta y se envía a su región natural (botones o teclas 1–5), 3 vidas | Principiante 3 regiones y 12 tarjetas, Experto 5 y 20 | «Fauna y flora» (36), «Cultura y lugares» (34) |
+
+**Azar (requisito del responsable: que el niño no vea siempre lo mismo).** `public/juegos/js/ev-azar.js` (`EvAzar`): barajado Fisher-Yates (los juegos antiguos usan `sort(() => Math.random() - 0.5)`, que está sesgado; **pendiente, no se tocaron**) y `elegirSinRepetir`, que guarda en `localStorage` (clave `ev-azar:<juego>:<categoría>:<nivel>`) lo jugado y lo excluye en la partida siguiente mientras el banco alcance; si no alcanza, completa con lo menos reciente; sin `localStorage` funciona sin memoria. Además: las tarjetas de Parejas se barajan, el orden inicial de Ordena nunca es el correcto, y en Clasifica (Principiante) las 3 regiones se sortean entre las 5 y la posición de cada tarjeta es aleatoria. Pruebas: `tests/Unit/js/ev-azar.test.mjs` (`node --test tests/Unit/js/ev-azar.test.mjs`) y una prueba Playwright por juego que juega partidas seguidas y exige contenido distinto.
+
+**Piezas compartidas.** `public/juegos/js/ev-partida.js` (categoría → nivel → HUD → resultados → `guardar_resultado`), `resources/views/juegos/partials/partida-nueva.blade.php`, `public/css/ev/piel-juego-nuevos.css` (derivada de `piel-juego-completa.css`; añade `box-sizing: border-box` porque estas vistas NO cargan Bootstrap, FontAwesome ni SweetAlert). Cada juego añade su vista, su `juego.js`, su piel y su banco.
+
+**Alta de cada juego (lista).** `config/juegos.php`, regla de `public/.htaccess`, `config/explora.php` (lista blanca de la API), `docs/openapi.yaml`, `AppSupportCatalogoJuegos`, y filas en `JuegosPaginasTest`, `JuegosRutasTest`, `JuegosTest`. Los conteos de «7» de las pruebas PHP pasaron a derivarse de `config('juegos')`.
+
+**Decisiones respecto al plan** (ver el libro de decisiones de la ejecución): se descartaron las categorías «Parques y animales», «Platos y departamentos», «Etapas de la bandera» y «Ríos por longitud» porque no se pudo verificar un banco amplio sin ambigüedad (una pareja o un ítem con dos respuestas posibles daría por mal una respuesta correcta); los bancos son algo menores de lo planeado (≥ 30 en Clasifica en lugar de ≥ 40). Clasifica envía **una tarjeta a la vez** y se responde con botones o teclas (sin arrastre). Con `prefers-reduced-motion` la tarjeta no cae y espera la respuesta.
+
+**Pruebas.** PHPUnit 553 aprobadas (44 omitidas); Playwright: `juego-parejas` 9, `juego-ordena` 9, `juego-clasifica` 11, y `portal-juegos`, `marco-juego`, `juegos-paginas` y `recursos` actualizados a 10 juegos.
+
+**Ordena la historia · mejora de interacción (2026-12-04).** Se arrastra la tarjeta ENTERA con ratón/lápiz (con el dedo, solo el asa ⋮⋮ para no bloquear el desplazamiento); la tarjeta sigue al puntero, las demás se apartan con animación (FLIP, Web Animations API; se omite con `prefers-reduced-motion`) y al soltar se asienta; autodesplazamiento cerca del borde de la ventana; los números se actualizan en vivo; flechas ↑/↓ sobre los botones Subir/Bajar; y etiquetas de extremos por categoría (`arriba`/`abajo` en `datos.json`: «Más antiguo» arriba, «Más reciente» abajo). Los eventos de movimiento y soltado van en `document` porque al recolocar la tarjeta en el DOM el navegador libera la captura del puntero. Pruebas: 5 nuevas en `juego-ordena.spec.js` (14 en total).

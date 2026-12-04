@@ -191,11 +191,25 @@ body.jv-game .jv-hud .jv-hud__mundo svg { fill: currentColor; stroke: none; }
 body.jv-game .jv-hud__stats { display: flex; align-items: center; gap: var(--ev-space-4); flex: 1 1 100%; order: 3; min-width: 0; }
 body.jv-game .jv-hud__stats:empty,
 body.jv-game .jv-hud__stats[hidden] { display: none; } /* `display:flex` anularía el atributo hidden */
+/* Escritorio (≥900 px): el HUD pasa a rejilla de TRES columnas `1fr · estadísticas · 1fr`. Como las dos columnas
+   laterales son iguales (1fr), la columna central queda SIEMPRE centrada en el contenedor (y por tanto en el visor),
+   sin depender de cuánto midan el título o los botones, que era lo que descentraba #hud-stats (x≈765 en unos juegos,
+   pegado al título en otros). El botón «volver» y el título comparten la columna 1 (el título se desplaza el ancho del
+   botón con un margen) para no tener que envolverlos en el marcado; los botones van a la columna 3, alineados a la derecha.
+   Las estadísticas se centran en su caja (justify-content) y tienen un ancho acotado igual en los siete juegos. */
 @media (min-width: 900px) {
-  body.jv-game .jv-hud__title { flex: 0 1 320px; }
-  body.jv-game .jv-hud__stats { flex: 1 1 0; order: 1; max-width: 620px; margin-inline: auto; }
-  body.jv-game .jv-hud__tools { order: 2; margin-left: auto; }
-  body.jv-game .jv-hud__title { order: 0; }
+  body.jv-game .jv-hud__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 520px) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--ev-space-3);
+  }
+  /* Sin estadísticas (oculto o vacío) la columna central se anula y el título recupera el sitio. */
+  body.jv-game .jv-hud__main:has(> .jv-hud__stats:is(:empty, [hidden])) { grid-template-columns: minmax(0, 1fr) 0 minmax(0, 1fr); column-gap: 0; }
+  body.jv-game .jv-hud__back { grid-column: 1; grid-row: 1; justify-self: start; }
+  body.jv-game .jv-hud__title { grid-column: 1; grid-row: 1; margin-left: calc(var(--ev-tap) + var(--ev-space-3)); flex: none; }
+  body.jv-game .jv-hud__stats { grid-column: 2; grid-row: 1; flex: none; max-width: none; margin: 0; justify-content: center; }
+  body.jv-game .jv-hud__tools { grid-column: 3; grid-row: 1; justify-self: end; margin-left: 0; }
 }
 @media (max-width: 719px) {
   /* El nombre del juego puede ocupar dos líneas en vez de cortarse con «…» */
@@ -208,7 +222,8 @@ body.jv-game .jv-hud__stats[hidden] { display: none; } /* `display:flex` anular�
 }
 /* Horizontal bajo (móvil girado): HUD compacto en una sola fila y sin subtítulo */
 @media (max-height: 500px) {
-  body.jv-game .jv-hud__main { flex-wrap: nowrap; padding-block: 4px; }
+  body.jv-game .jv-hud__main { display: flex; flex-wrap: nowrap; padding-block: 4px; }
+  body.jv-game .jv-hud__title { margin-left: 0; flex: 0 1 320px; }
   body.jv-game .jv-hud__sub { display: none; }
   body.jv-game .jv-hud__stats { order: 1; flex: 1 1 0; margin: 0; max-width: none; }
   body.jv-game .jv-hud__tools { order: 2; margin-left: 0; }
@@ -331,8 +346,10 @@ body.jv-game .modal-backdrop {
 body.jv-game .modal { z-index: calc(var(--ev-z-sticky, 100) - 5); }
 body.jv-game .modal-backdrop { z-index: calc(var(--ev-z-sticky, 100) - 6); }
 /* Tipografía del sistema en HUD y diálogos aunque el juego fije `font-family` en `*`, `button`, `td`...
-   Se excluyen h1-h4: los títulos conservan Fredoka (reglas propias del HUD y de .ev-dialog). */
-body.jv-game :is(.jv-hud, .ev-dialog) :where(:not(h1, h2, h3, h4)) { font-family: var(--ev-font-body); }
+   Se excluyen h1-h4: los títulos conservan Fredoka (reglas propias del HUD y de .ev-dialog).
+   Se excluyen también los iconos de Font Awesome: su `::before` hereda la `font-family` del <i>; si esta regla la pisa
+   con Nunito, el glifo se dibuja como un cuadro vacío (botones «Ayuda» y «Reiniciar» del puzzle). */
+body.jv-game :is(.jv-hud, .ev-dialog) :where(:not(h1, h2, h3, h4, .fa, .fas, .far, .fab, .fa-solid, .fa-regular, .fa-brands, [class*="fa-"])) { font-family: var(--ev-font-body); }
 /* Tarjetas de nivel/categoría: foco visible con el anillo del sistema (ya viene de base.css) y respuesta al tacto */
 body.jv-game :is(.card_nivel, .nivel-container, .cajon_juego)[role="button"] {
   border-radius: var(--ev-radius-lg);

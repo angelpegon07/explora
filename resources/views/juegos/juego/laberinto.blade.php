@@ -65,7 +65,7 @@
                 <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
             </button>
         </div>
-        <p class="lab-hint ev-caption ev-soft">Usa las flechas del teclado o la cruceta.<span class="lab-hint__start"> Pulsa «Jugar» para empezar.</span></p>
+        <p class="lab-hint ev-caption ev-soft">Flechas, cruceta o desliza el dedo.<span class="lab-hint__start"> Pulsa «Jugar» para empezar.</span> <span id="lab-destino" aria-live="polite"></span></p>
     </div>
 </div>
 
@@ -86,6 +86,10 @@
     <div class="lab-score lab-score--bad" role="group" aria-label="Fallos">
         <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-x-circle"/></svg>
         <div id="marcador2">0</div>
+    </div>
+    <div class="lab-score lab-score--lives" id="lab-vidas" role="group" aria-label="Vidas: 3">
+        <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z" fill="currentColor" stroke="none"/></svg>
+        <div id="marcador_vidas">3</div>
     </div>
     <div class="lab-ctrl">
         {{-- Las clases .play / .pausa las alterna playPause() de js2.js: el icono y el texto cambian por CSS según la clase. --}}
@@ -125,12 +129,12 @@
                     <button type="button" class="card_nivel lab-choice" onclick="seleccionar_nivel(1)">
                         <span class="lab-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
                         <span class="lab-choice__name">Principiante</span>
-                        <span class="lab-choice__desc">4 naves alienígenas</span>
+                        <span class="lab-choice__desc">4 naves lentas · 3 vidas</span>
                     </button>
                     <button type="button" class="card_nivel lab-choice" onclick="seleccionar_nivel(2)">
                         <span class="lab-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
                         <span class="lab-choice__name">Experto</span>
-                        <span class="lab-choice__desc">5 naves alienígenas</span>
+                        <span class="lab-choice__desc">5 naves rápidas · 3 vidas</span>
                     </button>
                 </div>
             </div>
@@ -157,6 +161,7 @@
         @include('juegos.partials.terminar-js')
         <script src="{{ asset_v('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
         @include('juegos.partials.pantalla-js')
+        <script src="{{ asset_v('juegos/js/ev-azar.js') }}"></script>
         <script src="{{ asset_v('juegos/juegos/laberinto/js/js2.js') }}"></script>
         {{-- Después de js2.js: traslada el HUD propio y ajusta el tamaño de celda (necesita las funciones y variables de js2.js). --}}
         <script src="{{ asset_v('juegos/juegos/laberinto/js/ev-laberinto.js') }}"></script>

@@ -70,9 +70,26 @@ function createPuzzle(nivel, imagen) {
     }
 
     // Hacer las piezas arrastrables
+    // Piel «Explora vivo»: las piezas se mueven LIBREMENTE por la mesa de piezas (#pieces-container); `stack` trae al frente la que
+    // se coge. El tablero es SOLO para armar: una pieza que no acaba en su casilla correcta (soltada en otra casilla o fuera de la
+    // mesa) vuelve con una animación al punto de la mesa de donde salió. ev-puzzle.js las esparce con una animación al empezar.
     $('.puzzle-piece').draggable({
         containment: 'window',
         revert: false,
+        stack: '.puzzle-piece',
+        start: function () {
+            $(this).data('origenLeft', parseFloat(this.style.left) || 0).data('origenTop', parseFloat(this.style.top) || 0);
+        },
+        stop: function () {
+            var $p = $(this);
+            if (!$p.parent().is('#pieces-container')) return; // ya encajó en el tablero
+            var mesa = document.getElementById('pieces-container').getBoundingClientRect();
+            var c = this.getBoundingClientRect();
+            var cx = c.left + c.width / 2, cy = c.top + c.height / 2;
+            if (cx < mesa.left || cx > mesa.right || cy < mesa.top || cy > mesa.bottom) {
+                $p.animate({ left: $p.data('origenLeft') + 'px', top: $p.data('origenTop') + 'px' }, 500, 'easeOutBounce');
+            }
+        },
     });
 
     // Hacer el tablero receptivo
@@ -91,19 +108,13 @@ function createPuzzle(nivel, imagen) {
                     left: $slot.css('left'),
                     top: $slot.css('top')
                 });
+                // Piel «Explora vivo»: animación de acierto (la pieza «rebota» y un aro verde se expande; ver .pz-acierto en piel-juego-puzzle.css)
+                $piece.addClass('pz-acierto');
+                setTimeout(function () { $piece.removeClass('pz-acierto'); }, 750); // con movimiento reducido no hay animationend: temporizador
                 piezasCorrectas++;
                 checkPuzzle();
-            } else {
-                // Obtener la posición inicial de la pieza
-                const initialLeft = $piece.data('initialLeft');
-                const initialTop = $piece.data('initialTop');
-
-                // Animar el retorno a la posición inicial
-                $piece.animate({
-                    left: initialLeft + 'px',
-                    top: initialTop + 'px'
-                }, 500, 'easeOutBounce');
             }
+            // Pieza en una casilla equivocada: no se hace nada aquí; `stop` del arrastre (arriba) la devuelve a la mesa.
         }
     });
     iniciarTiempo();

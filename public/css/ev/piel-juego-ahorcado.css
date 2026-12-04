@@ -198,6 +198,13 @@ body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #palabra.encuadre { padd
    -------------------------------------------------------------------------- */
 body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-teclado { box-sizing: border-box; padding: var(--ev-space-3); }
 body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; }
+/* Teclado en REJILLA uniforme (escritorio): 37 teclas (A–Z, Ñ y 0–9) en 13 columnas de ancho idéntico = 3 filas alineadas en columnas
+   (13 + 13 + 11; la última deja libres sus dos últimas columnas). Antes era un flex con wrap centrado: cada fila se centraba por su cuenta
+   (A–Ñ, O–2 y 3–9 con distinto número de teclas) y las columnas no coincidían. Por debajo de 720 px se conserva el flex con wrap
+   (13 teclas de 44 px no caben en un móvil). */
+@media (min-width: 720px) {
+  body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario { display: grid; grid-template-columns: repeat(13, max-content); justify-content: center; }
+}
 body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #abcdario .letra {
   position: relative;
   box-sizing: border-box;
@@ -313,7 +320,19 @@ body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #bienvenida {
   to { bottom: -110%; opacity: 0; }
 }
 /* «Omitir»: esquina superior izquierda del overlay (el original lo ponía en línea con 30 px y color negro) */
-body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-omitir { position: absolute; top: var(--ev-space-3); left: var(--ev-space-3); z-index: 5; }
+/* Se alinea con el contenedor del HUD (mismo borde izquierdo que el botón «volver»): el contenedor mide como máximo --ev-container,
+   va centrado y lleva --ev-gutter de relleno. Antes quedaba pegado al borde (x≈12). */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-omitir {
+  position: absolute;
+  top: var(--ev-space-3);
+  left: calc(max(0px, (100% - var(--ev-container)) / 2) + var(--ev-gutter));
+  z-index: 5;
+}
+
+/* Hasta que ahorcado.js genera el teclado (inicio(), tras elegir categoría) el juego está VACÍO: título «Adivina la palabra «»», sin
+   palabra ni pista y la barra del teclado aplastada. Se oculta todo el marcado hasta que existan las teclas (.letra), de modo que
+   no se ve ese estado vacío ni durante la ~1,5 s previa a la intro de Genio ni mientras se elige la categoría. */
+body.jv-game main.jv-stage[data-juego="juego_ahorcado"] .ah-grid:not(:has(#abcdario .letra)) { display: none; }
 
 /* Final: panel de vidrio centrado bajo el HUD (ahorcado.js pone display:flex y opacity:1 en línea) */
 body.jv-game main.jv-stage[data-juego="juego_ahorcado"] #final {
@@ -360,10 +379,12 @@ body.jv-game .swal2-container :is(button, [role="button"], [tabindex="0"]):focus
    7. SweetAlert2: selección de categoría y nivel, y avisos Correcto!/Incorrecto!
    -------------------------------------------------------------------------- */
 /* Telón: el de SweetAlert2 es blanco translúcido y en oscuro deslumbraría; se usa el telón del sistema */
-body.jv-game[data-slug="juego_ahorcado"] .swal2-container { background: var(--ev-scrim) !important; /* !important: Swal lo pinta con una clase propia */ }
+/* El contenedor de Swal (fixed, inset 0) cubría TAMBIÉN el HUD y lo atenuaba; arranca bajo el HUD, igual que en «banderas-color»
+   (piel-juego-banderas.css). Swal fija height:100%: con `top` desplazado se saldría por abajo, de ahí height:auto (inset:0 lo acota). */
+body.jv-game[data-slug="juego_ahorcado"] .swal2-container { top: var(--jv-hud-h, 64px); height: auto; background: var(--ev-scrim) !important; /* !important: Swal lo pinta con una clase propia */ }
 body.jv-game[data-slug="juego_ahorcado"] .swal2-popup {
   width: min(880px, 94vw) !important; /* !important: estilo-ahoracado.css fija .swal2-modal en 1100px con !important */
-  max-height: calc(100dvh - 24px);
+  max-height: calc(100dvh - var(--jv-hud-h, 64px) - 24px); /* el contenedor ya no ocupa el alto del HUD */
   padding: 0 0 var(--ev-space-4);
   background: var(--ev-surface) !important; /* !important: estilo-ahoracado.css lo pinta granate con !important */
   border: 1px solid var(--ev-border) !important; /* !important: idem (borde de 10 px) */

@@ -176,11 +176,16 @@ body.jv-game main[data-juego="completa"] .espacio-arrastrable.correcta { color: 
 body.jv-game main[data-juego="completa"] .espacio-arrastrable.incorrecta { color: var(--ev-danger-text); border-bottom-color: var(--ev-danger-bright); background: var(--ev-danger-soft); }
 /* Respuesta colocada en el hueco (la crea soltarOpcion): solo texto, sin marco propio */
 body.jv-game main[data-juego="completa"] .opcion-arrastrada { display: inline; padding: 0; margin: 0; background: none; font: inherit; color: inherit; }
-/* Cuenta atrás de 2 s antes de pasar a la siguiente pregunta (la crea iniciarTemporizadorCambio) */
+/* Cuenta atrás de 2 s antes de pasar a la siguiente pregunta (la crea iniciarTemporizadorCambio como hijo del hueco).
+   Antes iba a caballo sobre la esquina superior derecha del hueco (top/right negativos); ahora queda DENTRO del hueco,
+   centrada en vertical y pegada a su borde derecho. El hueco reserva ese espacio a la derecha mientras el contador existe,
+   para que la insignia no pise la respuesta colocada. */
+body.jv-game main[data-juego="completa"] .espacio-arrastrable:has(.contador-cambio) { padding-right: calc(28px + var(--ev-space-2) * 2); }
 body.jv-game main[data-juego="completa"] .contador-cambio {
   position: absolute;
-  top: -14px;
-  right: -12px;
+  top: calc(50% - 2.5px); /* 2,5 px = mitad del borde inferior de 5 px: centra respecto al fondo visible del hueco */
+  right: var(--ev-space-2);
+  transform: translateY(-50%);
   display: grid;
   place-items: center;
   width: 28px;

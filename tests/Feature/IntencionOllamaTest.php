@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\ConsultaChat;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -16,8 +17,16 @@ use Tests\TestCase;
  */
 class IntencionOllamaTest extends TestCase
 {
-    /** Hueco de las reglas para una frase que no nombra nada reconocible. */
-    private const HUECO = 'De eso no tengo datos en Explora.';
+    /** Todas las frases de respaldo de las reglas (los «huecos» que el intérprete local puede sustituir). */
+    private static function respaldos(): array
+    {
+        return array_merge(
+            ConsultaChat::RESPUESTA_GENERAL,
+            ConsultaChat::RESPUESTA_PREGUNTA,
+            ConsultaChat::RESPUESTA_CHISTE,
+            ConsultaChat::RESPUESTA_GUSTO
+        );
+    }
 
     /** Frase con errores de ortografía que las reglas no resuelven («cpital», «csar»). */
     private const FRASE_ROTA = 'kual es la cpital del csar';
@@ -42,7 +51,7 @@ class IntencionOllamaTest extends TestCase
         $this->assertTrue($j['ok']);
         $this->assertNull($j['departamento']);
         $this->assertNull($j['categoria']);
-        $this->assertStringContainsString(self::HUECO, $j['texto']);
+        $this->assertContains($j['texto'], self::respaldos());
     }
 
     /** El modelo devuelve un lugar válido: se contesta con la ficha, no con el texto del modelo. */
@@ -57,7 +66,7 @@ class IntencionOllamaTest extends TestCase
         $this->assertSame('capital', $j['categoria']);
         $this->assertNotSame('', trim((string) $j['texto']));
         $this->assertSame($j['texto'], strip_tags($j['texto']));
-        $this->assertStringNotContainsString(self::HUECO, $j['texto']);
+        $this->assertNotContains($j['texto'], self::respaldos());
 
         // Petición esperada: modelo y bandera del contrato, solo contra el Ollama local.
         Http::assertSent(function (Request $r) {
@@ -150,6 +159,17 @@ class IntencionOllamaTest extends TestCase
 
         $this->assertHueco($j);
         $this->assertStringNotContainsString('secreto', json_encode($j));
+        // Es un fallo de esa frase, no del servicio: no se marca Ollama como apagado.
+        $this->assertFalse(Cache::has('chat.ollama.apagado'));
+    }
+
+    /** Un error HTTP del servicio (p. ej. 500) sí lo marca como apagado. */
+    public function test_un_error_http_marca_ollama_como_apagado(): void
+    {
+        Http::fake(['*' => Http::response('boom', 500)]);
+
+        $this->assertHueco($this->postJson('/api/v1/chat', ['consulta' => self::FRASE_ROTA])->assertOk()->json());
+        $this->assertTrue(Cache::has('chat.ollama.apagado'));
     }
 
     /** Sin lugar, la frase del modelo es lo que ve el niño: exacta, como conversación y sin el hueco de reglas. */

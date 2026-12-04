@@ -432,3 +432,20 @@ Al retirarlos hay que actualizar `tests/Feature/ServidorDesarrolloTest.php` (usa
 - *Zoom (`mapplic/mapplic_generico.js`):* se porta de `mapplic.js` la opción `alejar` y lo que la acompaña (`escalaMinima`, `alturaBarraSuperior`, `margenSuperiorTapado`, `espacioTapadoIzquierda`, `MARGEN_INFERIOR`; cambios en `resize`, `normalizeX/Y/Scale`, `zoomTo` y el botón «Alejar»). Antes el mapa arrancaba a 1366×1366 en un visor de 768 de alto, salía cortado y «Alejar» estaba desactivado desde el inicio. Ahora: encuadre inicial y «Reencuadrar» igual que antes (cubre), pero se puede alejar hasta ver el mapa ENTERO bajo la barra superior; «Alejar» solo se desactiva en el mínimo real; al elegir un lugar se centra en el espacio libre a la derecha del panel «Categorías» (antes quedaba detrás); la tarjeta de un lugar no se coloca bajo la barra superior. `mapa-tematico.js` activa `alejar: true`.
 - *Selector de mapas (`#modalOpcionesAtlas`, compartido con la portada):* ancho 960 px (antes `modal-xl`) y tarjetas de altura acotada (150-230 px) que caben en dos filas; distintivo «Estás aquí» y `aria-current` en el mapa actual (`mapa-comun.js`, por `EXPLORA_MAPA.slug`); Enter/Espacio activan las tarjetas; `role="dialog"`, `aria-modal`, `aria-labelledby`, `tabindex="-1"` y Escape cierra (`data-keyboard="true"`; el fondo sigue estático).
 - Pruebas en `tests/Browser/mapas-tematicos-piel.spec.js` (zoom en los 5 mapas, marca del mapa actual en 6 páginas, Escape y Enter).
+
+## Fase 2: piel por juego (2026-12-03)
+
+Las pieles por juego están descritas en `REGISTRO_CAMBIOS.md`, «Juegos, fase 2: piel por juego y cierre del marco».
+
+### Correcciones de alineación (auditoría visual)
+
+- **Marco (`piel-juego.css`):** desde 900 px el HUD es una rejilla de 3 columnas, `minmax(0,1fr) minmax(360px,520px) minmax(0,1fr)`, y `#hud-stats` queda centrado en los 7 juegos.
+- **Portal (`portal-juegos.css`):** `.jv-card` con `height: 100%` y pie con `margin-top: auto`. Los defectos de los botones «Jugar» y del pie no se reprodujeron; solo se dejaron guardas.
+- **Laberinto:** el cronómetro se normaliza a `mm:ss` (`ev-laberinto.js`).
+- **Completa:** la insignia de la cuenta atrás queda dentro del hueco.
+- **Puzzle:** la bandeja es una rejilla sin solapes, con scroll vertical (`ordenarBandeja()` en `ev-puzzle.js`); el helper clone va en `body` (`script.js`).
+- **Sopa y ahorcado:** el telón de SweetAlert queda bajo el HUD (`top: var(--jv-hud-h)`); «Omitir» se alinea al contenedor; los paneles vacíos se ocultan con `:has` (`.sl-grid` en la sopa, `.ah-grid` en el ahorcado); el teclado del ahorcado es una rejilla de 13 columnas.
+- **Arrastra:** `.ar-grid` con `align-items: start`.
+- **Pruebas:** nuevas en `marco-juego`, `portal-juegos` y `juego-*.spec.js`; 110 aprobadas entre los 5 specs.
+- **Pendiente conocido:** el telón de `banderas-color` tiene `height: 100%` con el `top` desplazado (unos 63 px de sobra).
+

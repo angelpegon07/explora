@@ -13,7 +13,7 @@ import { test, expect } from '@playwright/test';
  * las pruebas del propio diálogo (título con «pantalla completa») no lo hacen.
  */
 
-/** Los 7 juegos: carpeta, nombre real (App\Support\CatalogoJuegos) y mundo inicial (@section('mundo') de cada vista). */
+/** Los 10 juegos: carpeta, nombre real (App\Support\CatalogoJuegos) y mundo inicial (@section('mundo') de cada vista). */
 const JUEGOS = [
     { slug: 'laberinto', titulo: 'Navega y aprende', mundo: 'espacio' },
     { slug: 'banderas-color', titulo: 'Conoce las banderas', mundo: 'aula' },
@@ -22,6 +22,9 @@ const JUEGOS = [
     { slug: 'juego_ahorcado', titulo: 'Adivina la palabra', mundo: 'playa' },
     { slug: 'arrastra', titulo: 'Ubica los puntos', mundo: 'montana' },
     { slug: 'completa', titulo: 'Completa la oración', mundo: 'desierto' },
+    { slug: 'parejas', titulo: 'Parejas', mundo: 'pradera' },
+    { slug: 'ordena', titulo: 'Ordena la historia', mundo: 'aula' },
+    { slug: 'clasifica', titulo: 'Clasifica al vuelo', mundo: 'espacio' },
 ];
 
 /** Errores de JS HEREDADOS de los juegos (ver juegos-paginas.spec.js): el marco no los introduce. */
@@ -119,6 +122,62 @@ for (const { slug, titulo, mundo } of JUEGOS) {
         expect(medidas.minAncho).toBeGreaterThanOrEqual(44);
     });
 }
+
+/**
+ * Deja visible el grupo de estadísticas `#hud-stats` de cada juego. Laberinto, puzzle, sopa, ahorcado y arrastra lo muestran
+ * al cargar; «completa» y «banderas-color» solo cuando empieza la partida (su hueco nace oculto).
+ * @param {import('@playwright/test').Page} page
+ * @param {string} slug
+ */
+async function mostrarEstadisticas(page, slug) {
+    await page.goto(`/juegos/juegos/${slug}/`);
+    if (slug === 'completa') {
+        await page.locator('.btn-categoria').first().click();
+        await page.locator('.btn-nivel').first().click();
+    } else if (['parejas', 'ordena', 'clasifica'].includes(slug)) {
+        await page.locator('#categorias-container .jv-choice').first().click(); // juegos nuevos: categoría y nivel (ev-partida.js)
+        await page.locator('#niveles-container .jv-choice').first().click();
+    } else if (slug === 'banderas-color') {
+        await page.locator('#myModal .cajon_juego').nth(0).click(); // «Adivina la bandera»
+    }
+    await expect(page.locator('#hud-stats')).toBeVisible();
+}
+
+for (const { slug } of JUEGOS) {
+    test(`HUD ${slug}: #hud-stats queda centrado en el visor (±2 px) y sin pisar el título ni los botones a 1366×768`, async ({ page }) => {
+        await page.setViewportSize({ width: 1366, height: 768 });
+        await mostrarEstadisticas(page, slug);
+        const m = await page.evaluate(() => {
+            const r = (/** @type {string} */ sel) => /** @type {Element} */ (document.querySelector(sel)).getBoundingClientRect();
+            const s = r('#hud-stats');
+            return { centro: (s.left + s.right) / 2, visor: document.documentElement.clientWidth / 2, izq: s.left, der: s.right, tituloDer: r('.jv-hud__title').right, botonesIzq: r('.jv-hud__tools').left };
+        });
+        expect(Math.abs(m.centro - m.visor), `centro ${m.centro} vs visor ${m.visor}`).toBeLessThanOrEqual(2);
+        expect(m.izq).toBeGreaterThanOrEqual(m.tituloDer);
+        expect(m.der).toBeLessThanOrEqual(m.botonesIzq);
+    });
+}
+
+test('HUD: los siete juegos centran #hud-stats en la MISMA x (diferencia ≤ 2 px)', async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    /** @type {number[]} */
+    const centros = [];
+    for (const { slug } of JUEGOS) {
+        await mostrarEstadisticas(page, slug);
+        centros.push(await page.locator('#hud-stats').evaluate((el) => { const r = el.getBoundingClientRect(); return (r.left + r.right) / 2; }));
+    }
+    expect(Math.max(...centros) - Math.min(...centros), centros.join(', ')).toBeLessThanOrEqual(2);
+});
+
+test('laberinto: el cronómetro usa el formato mm:ss con ceros (05:00), como los demás juegos', async ({ page }) => {
+    await page.goto('/juegos/juegos/laberinto/');
+    const reloj = page.locator('#hud-stats #timer_text');
+    await expect(reloj).toHaveText(/^\d{2}:\d{2}$/);
+    await expect(reloj).toHaveText('05:00');
+    // Al arrancar baja y conserva el formato (js2.js ya rellena con ceros; el normalizador no debe pelear con él).
+    await page.locator('#play_pause').click();
+    await expect.poll(async () => (await reloj.textContent()) ?? '', { timeout: 6000 }).toMatch(/^04:5\d$/);
+});
 
 test('«Saltar al contenido» lleva el foco al <main> también en laberinto y banderas-color (antes no lo tenían)', async ({ page }) => {
     for (const slug of ['laberinto', 'banderas-color']) {

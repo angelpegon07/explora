@@ -178,6 +178,23 @@ test.describe('banderas-color', () => {
         expect(errores.filter((m) => !ERRORES_HEREDADOS.includes(m))).toEqual([]);
     });
 
+    test('el telón de SweetAlert empieza bajo el HUD y llega justo al borde inferior del visor', async ({ page }) => {
+        await page.goto(BANDERAS);
+        await page.locator('#myModal .cajon_juego').nth(1).click();
+        await expect(page.locator('#contenedor_juego1')).toBeVisible();
+        // Clic en una franja sin elegir color: el juego abre un SweetAlert («No has seleccionado un color»).
+        await page.locator('#contenedor_bandera .seccion_bandera').first().click();
+        const telon = page.locator('.swal2-container');
+        await expect(telon).toBeVisible();
+        // Swal fija height:100%; con `top` desplazado por el HUD el telón se saldría por abajo si la piel no lo acota.
+        const m = await telon.evaluate((el) => {
+            const r = el.getBoundingClientRect();
+            return { top: r.top, bottom: r.bottom, vh: window.innerHeight, hud: document.querySelector('#hud').getBoundingClientRect().bottom };
+        });
+        expect(Math.abs(m.bottom - m.vh)).toBeLessThanOrEqual(1);
+        expect(Math.abs(m.top - m.hud)).toBeLessThanOrEqual(1);
+    });
+
     test('Adivina la bandera: arranca, HUD con reloj y marcadores, y responder suma un marcador', async ({ page }) => {
         const errores = [];
         page.on('pageerror', (e) => errores.push(e.message));
