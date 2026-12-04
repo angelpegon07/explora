@@ -199,8 +199,11 @@
         el.resultado = $('np-resultado-texto');
         construirHud();
         if (el.hud) { el.hud.hidden = true; }
-        pintarCategorias();
-        mostrar('seccion-categorias');
+        // Como los demás juegos: primero el aviso de pantalla completa (pantalla_completa.js; no pregunta si ya está en
+        // pantalla completa, si el navegador no la soporta o si se marcó «No volver a preguntar») y después las categorías.
+        mostrar(''); // nada a la vista mientras se pregunta
+        var arrancar = function () { pintarCategorias(); mostrar('seccion-categorias'); };
+        if (typeof global.pantalla_completa === 'function') { global.pantalla_completa().then(arrancar, arrancar); } else { arrancar(); }
         var r = $('np-reiniciar');
         if (r) { r.addEventListener('click', cancelar); }
         var j = $('np-jugar-de-nuevo');

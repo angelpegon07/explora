@@ -106,6 +106,7 @@ test('sin localStorage el juego sigue funcionando', async ({ page }) => {
         Object.defineProperty(window, 'localStorage', { get() { throw new Error('bloqueado'); } });
     });
     await page.goto(URL);
+    await page.locator('#fs-no').click(); // sin localStorage no se puede recordar «No volver a preguntar»: el aviso aparece
     await page.getByRole('button', { name: /Departamentos y capitales/ }).click();
     await page.getByRole('button', { name: /Principiante/ }).click();
     await expect(page.locator('#np-tablero .pj-carta')).toHaveCount(12);
