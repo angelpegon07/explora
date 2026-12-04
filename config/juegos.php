@@ -29,4 +29,5 @@ return [
     'completa',
     'parejas',
     'ordena',
+    'clasifica',
 ];

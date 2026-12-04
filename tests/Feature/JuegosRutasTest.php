@@ -36,6 +36,7 @@ class JuegosRutasTest extends TestCase
         'juego_ahorcado' => ['ahorcado.js', 'estilo-ahoracado.css', 'estilo-pagina.css'],
         'arrastra' => ['game.js', 'data.js', 'styles.css', 'estilo-pagina.css'],
         'completa' => ['script.js', 'styles.css', 'estilo-pagina.css'],
+        'clasifica' => ['juego.js', 'estilo-pagina.css'],
         'ordena' => ['juego.js', 'estilo-pagina.css'],
         'parejas' => ['juego.js', 'estilo-pagina.css'],
     ];

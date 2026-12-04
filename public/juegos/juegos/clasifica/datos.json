@@ -1,0 +1,356 @@
+{
+  "Fauna y flora": [
+    {
+      "id": "ff-oso-de-anteojos",
+      "texto": "Oso de anteojos",
+      "region": "Andina"
+    },
+    {
+      "id": "ff-condor-de-los-andes",
+      "texto": "Cóndor de los Andes",
+      "region": "Andina"
+    },
+    {
+      "id": "ff-frailejon",
+      "texto": "Frailejón",
+      "region": "Andina"
+    },
+    {
+      "id": "ff-palma-de-cera-del-quindio",
+      "texto": "Palma de cera del Quindío",
+      "region": "Andina"
+    },
+    {
+      "id": "ff-gallito-de-roca-andino",
+      "texto": "Gallito de roca andino",
+      "region": "Andina"
+    },
+    {
+      "id": "ff-tapir-de-montana",
+      "texto": "Tapir de montaña",
+      "region": "Andina"
+    },
+    {
+      "id": "ff-orquidea-cattleya-trianae",
+      "texto": "Orquídea Cattleya trianae",
+      "region": "Andina"
+    },
+    {
+      "id": "ff-cucarachero-de-apolinar",
+      "texto": "Cucarachero de Apolinar",
+      "region": "Andina"
+    },
+    {
+      "id": "ff-pava-caucana",
+      "texto": "Pava caucana",
+      "region": "Andina"
+    },
+    {
+      "id": "ff-titi-cabeciblanco",
+      "texto": "Tití cabeciblanco",
+      "region": "Caribe"
+    },
+    {
+      "id": "ff-flamenco-rosado",
+      "texto": "Flamenco rosado",
+      "region": "Caribe"
+    },
+    {
+      "id": "ff-cardon-guajiro",
+      "texto": "Cardón guajiro",
+      "region": "Caribe"
+    },
+    {
+      "id": "ff-cardenal-guajiro",
+      "texto": "Cardenal guajiro",
+      "region": "Caribe"
+    },
+    {
+      "id": "ff-trupillo",
+      "texto": "Trupillo",
+      "region": "Caribe"
+    },
+    {
+      "id": "ff-coral-cuerno-de-alce",
+      "texto": "Coral cuerno de alce",
+      "region": "Caribe"
+    },
+    {
+      "id": "ff-hicotea",
+      "texto": "Hicotea",
+      "region": "Caribe"
+    },
+    {
+      "id": "ff-chavarri",
+      "texto": "Chavarrí",
+      "region": "Caribe"
+    },
+    {
+      "id": "ff-ballena-jorobada",
+      "texto": "Ballena jorobada",
+      "region": "Pacífica"
+    },
+    {
+      "id": "ff-rana-dorada-venenosa",
+      "texto": "Rana dorada venenosa",
+      "region": "Pacífica"
+    },
+    {
+      "id": "ff-tiburon-martillo-de-malpelo",
+      "texto": "Tiburón martillo de Malpelo",
+      "region": "Pacífica"
+    },
+    {
+      "id": "ff-lagartija-azul-de-gorgona",
+      "texto": "Lagartija azul de Gorgona",
+      "region": "Pacífica"
+    },
+    {
+      "id": "ff-tortuga-golfina",
+      "texto": "Tortuga golfina",
+      "region": "Pacífica"
+    },
+    {
+      "id": "ff-piangua",
+      "texto": "Piangua",
+      "region": "Pacífica"
+    },
+    {
+      "id": "ff-borojo",
+      "texto": "Borojó",
+      "region": "Pacífica"
+    },
+    {
+      "id": "ff-chiguiro",
+      "texto": "Chigüiro",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "ff-caiman-del-orinoco",
+      "texto": "Caimán del Orinoco",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "ff-oso-palmero",
+      "texto": "Oso palmero",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "ff-palma-de-moriche",
+      "texto": "Palma de moriche",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "ff-corocora",
+      "texto": "Corocora",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "ff-alcaravan",
+      "texto": "Alcaraván",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "ff-pirarucu",
+      "texto": "Pirarucú",
+      "region": "Amazonía"
+    },
+    {
+      "id": "ff-victoria-regia",
+      "texto": "Victoria regia",
+      "region": "Amazonía"
+    },
+    {
+      "id": "ff-caiman-negro",
+      "texto": "Caimán negro",
+      "region": "Amazonía"
+    },
+    {
+      "id": "ff-copoazu",
+      "texto": "Copoazú",
+      "region": "Amazonía"
+    },
+    {
+      "id": "ff-araza",
+      "texto": "Arazá",
+      "region": "Amazonía"
+    },
+    {
+      "id": "ff-titi-pigmeo",
+      "texto": "Tití pigmeo",
+      "region": "Amazonía"
+    }
+  ],
+  "Cultura y lugares": [
+    {
+      "id": "cl-bandeja-paisa",
+      "texto": "Bandeja paisa",
+      "region": "Andina"
+    },
+    {
+      "id": "cl-ajiaco-santafereno",
+      "texto": "Ajiaco santafereño",
+      "region": "Andina"
+    },
+    {
+      "id": "cl-bambuco",
+      "texto": "Bambuco",
+      "region": "Andina"
+    },
+    {
+      "id": "cl-catedral-de-sal-de-zipaquira",
+      "texto": "Catedral de Sal de Zipaquirá",
+      "region": "Andina"
+    },
+    {
+      "id": "cl-paisaje-cultural-cafetero",
+      "texto": "Paisaje Cultural Cafetero",
+      "region": "Andina"
+    },
+    {
+      "id": "cl-nevado-del-ruiz",
+      "texto": "Nevado del Ruiz",
+      "region": "Andina"
+    },
+    {
+      "id": "cl-pasillo",
+      "texto": "Pasillo",
+      "region": "Andina"
+    },
+    {
+      "id": "cl-vallenato",
+      "texto": "Vallenato",
+      "region": "Caribe"
+    },
+    {
+      "id": "cl-cumbia",
+      "texto": "Cumbia",
+      "region": "Caribe"
+    },
+    {
+      "id": "cl-carnaval-de-barranquilla",
+      "texto": "Carnaval de Barranquilla",
+      "region": "Caribe"
+    },
+    {
+      "id": "cl-ciudad-amurallada-de-cartagena",
+      "texto": "Ciudad Amurallada de Cartagena",
+      "region": "Caribe"
+    },
+    {
+      "id": "cl-ciudad-perdida",
+      "texto": "Ciudad Perdida",
+      "region": "Caribe"
+    },
+    {
+      "id": "cl-cabo-de-la-vela",
+      "texto": "Cabo de la Vela",
+      "region": "Caribe"
+    },
+    {
+      "id": "cl-sombrero-vueltiao",
+      "texto": "Sombrero vueltiao",
+      "region": "Caribe"
+    },
+    {
+      "id": "cl-mote-de-queso",
+      "texto": "Mote de queso",
+      "region": "Caribe"
+    },
+    {
+      "id": "cl-pueblo-wayuu",
+      "texto": "Pueblo wayuu",
+      "region": "Caribe"
+    },
+    {
+      "id": "cl-currulao",
+      "texto": "Currulao",
+      "region": "Pacífica"
+    },
+    {
+      "id": "cl-marimba-de-chonta",
+      "texto": "Marimba de chonta",
+      "region": "Pacífica"
+    },
+    {
+      "id": "cl-encocado-de-pescado",
+      "texto": "Encocado de pescado",
+      "region": "Pacífica"
+    },
+    {
+      "id": "cl-bahia-solano",
+      "texto": "Bahía Solano",
+      "region": "Pacífica"
+    },
+    {
+      "id": "cl-quibdo",
+      "texto": "Quibdó",
+      "region": "Pacífica"
+    },
+    {
+      "id": "cl-tumaco",
+      "texto": "Tumaco",
+      "region": "Pacífica"
+    },
+    {
+      "id": "cl-joropo",
+      "texto": "Joropo",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "cl-arpa-llanera",
+      "texto": "Arpa llanera",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "cl-coleo",
+      "texto": "Coleo",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "cl-ternera-a-la-llanera",
+      "texto": "Ternera a la llanera",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "cl-yopal",
+      "texto": "Yopal",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "cl-puerto-carreno",
+      "texto": "Puerto Carreño",
+      "region": "Orinoquía"
+    },
+    {
+      "id": "cl-leticia",
+      "texto": "Leticia",
+      "region": "Amazonía"
+    },
+    {
+      "id": "cl-puerto-narino",
+      "texto": "Puerto Nariño",
+      "region": "Amazonía"
+    },
+    {
+      "id": "cl-maloca",
+      "texto": "Maloca",
+      "region": "Amazonía"
+    },
+    {
+      "id": "cl-pueblo-tikuna",
+      "texto": "Pueblo tikuna",
+      "region": "Amazonía"
+    },
+    {
+      "id": "cl-mitu",
+      "texto": "Mitú",
+      "region": "Amazonía"
+    },
+    {
+      "id": "cl-mocoa",
+      "texto": "Mocoa",
+      "region": "Amazonía"
+    }
+  ]
+}

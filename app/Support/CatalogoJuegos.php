@@ -140,6 +140,13 @@ class CatalogoJuegos
                 'niveles' => $dosNiveles,
                 'ranking' => ['modos' => [['juego' => 'Ordena la historia', 'etiqueta' => 'Ordena la historia']], 'categorias' => ['Historia de Colombia', 'Fundación de ciudades', 'Departamentos por tamaño']],
             ],
+            [
+                'slug' => 'clasifica', 'id' => 'clasifica', 'corto' => 'Clasifica', 'titulo' => 'Clasifica al vuelo',
+                'descripcion' => 'Atrapa cada tarjeta que cae y envíala a su región natural: Andina, Caribe, Pacífica, Orinoquía o Amazonía.',
+                'fondo' => 'juegos/juegos/completa/fondo.webp', 'ilustracion' => null, 'ancha' => false,
+                'niveles' => $dosNiveles,
+                'ranking' => ['modos' => [['juego' => 'Clasifica al vuelo', 'etiqueta' => 'Clasifica al vuelo']], 'categorias' => ['Fauna y flora', 'Cultura y lugares']],
+            ],
         ];
 
         return array_map(static function (array $j): array {

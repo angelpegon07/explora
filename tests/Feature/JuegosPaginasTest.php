@@ -51,6 +51,7 @@ class JuegosPaginasTest extends TestCase
             'completa' => ['completa', 'Completa la Oración', ['seccion-categorias', 'categorias-container', 'opciones-container', 'btn-siguiente', 'puntuacion'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'parejas' => ['parejas', 'Parejas', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-tablero', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'ordena' => ['ordena', 'Ordena la historia', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-tablero', 'np-comprobar', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'clasifica' => ['clasifica', 'Clasifica al vuelo', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-campo', 'np-regiones', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
         ];
     }
 

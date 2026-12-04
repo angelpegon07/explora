@@ -65,4 +65,24 @@ class BancosJuegosNuevosTest extends TestCase
             $this->assertCount(count($items), array_unique($valores), "$categoria: valor repetido (el orden sería ambiguo)");
         }
     }
+
+    public function test_clasifica_banco(): void
+    {
+        $banco = $this->banco('clasifica');
+        $regiones = ['Andina', 'Caribe', 'Pacífica', 'Orinoquía', 'Amazonía'];
+        $this->assertEqualsCanonicalizing(['Fauna y flora', 'Cultura y lugares'], array_keys($banco));
+        foreach ($banco as $categoria => $items) {
+            $this->assertMatchesRegularExpression(self::PATRON_CATEGORIA, $categoria);
+            $this->assertGreaterThanOrEqual(30, count($items), $categoria);
+            $this->assertCount(count($items), array_unique(array_column($items, 'id')), "$categoria: id repetido");
+            $this->assertCount(count($items), array_unique(array_column($items, 'texto')), "$categoria: texto repetido");
+            foreach ($items as $i) {
+                $this->assertContains($i['region'], $regiones, "$categoria: región inválida en {$i['texto']}");
+            }
+            $porRegion = array_count_values(array_column($items, 'region'));
+            foreach ($regiones as $r) {
+                $this->assertGreaterThanOrEqual(6, $porRegion[$r] ?? 0, "$categoria: pocas tarjetas de $r");
+            }
+        }
+    }
 }

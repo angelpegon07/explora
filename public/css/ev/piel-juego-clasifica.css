@@ -1,0 +1,75 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego-clasifica.css  («Clasifica al vuelo»: campo de caída y botones de región)
+   Lo común (escenario, preparación, HUD, resultados, foco) está en piel-juego-nuevos.css. Aquí solo el campo.
+   Movimiento: la tarjeta se mueve con transform desde juego.js; con prefers-reduced-motion juego.js NO la mueve.
+   ========================================================================== */
+body.jv-game main[data-juego="clasifica"] .cl-cabecera { display: flex; align-items: center; justify-content: space-between; gap: var(--ev-space-3); margin-bottom: var(--ev-space-3); }
+body.jv-game main[data-juego="clasifica"] .np-contexto { margin: 0; color: var(--ev-text-soft); }
+body.jv-game main[data-juego="clasifica"] .cl-vidas { display: flex; gap: 4px; margin: 0; font-size: 1.5rem; line-height: 1; color: var(--ev-danger); }
+body.jv-game main[data-juego="clasifica"] .cl-vida.is-perdida { color: var(--ev-border-strong); opacity: 0.6; }
+body.jv-game main[data-juego="clasifica"] .np-estado { min-height: 1.5em; margin: var(--ev-space-3) 0 0; font-weight: var(--ev-fw-bold); color: var(--ev-text-soft); }
+body.jv-game main[data-juego="clasifica"] .np-estado.is-ok { color: var(--ev-success-text); }
+body.jv-game main[data-juego="clasifica"] .np-estado.is-bad { color: var(--ev-danger-text); }
+body.jv-game main[data-juego="clasifica"] .np-pista { margin-top: var(--ev-space-2); color: var(--ev-text-muted); }
+@media (hover: none) { body.jv-game main[data-juego="clasifica"] .np-pista { display: none; } }
+
+body.jv-game main[data-juego="clasifica"] .cl-campo {
+  position: relative;
+  height: clamp(240px, 42vh, 360px);
+  overflow: hidden;
+  border: 2px solid var(--ev-border);
+  border-radius: var(--ev-radius-lg);
+  background: linear-gradient(180deg, var(--ev-surface-2), var(--ev-surface));
+}
+body.jv-game main[data-juego="clasifica"] .cl-carta {
+  position: absolute;
+  top: 0;
+  width: 44%;
+  min-height: 56px;
+  display: grid;
+  place-items: center;
+  padding: var(--ev-space-2) var(--ev-space-3);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border);
+  text-align: center;
+  will-change: transform;
+}
+body.jv-game main[data-juego="clasifica"] .cl-carta__texto { font: 600 1.0625rem/1.2 var(--ev-font-display); color: var(--ev-text); overflow-wrap: anywhere; }
+body.jv-game main[data-juego="clasifica"] .cl-carta.is-ok { border-color: var(--ev-success); background: var(--ev-success-soft); box-shadow: 0 3px 0 var(--ev-success-edge); }
+body.jv-game main[data-juego="clasifica"] .cl-carta.is-bad { border-color: var(--ev-danger); background: var(--ev-danger-soft); box-shadow: 0 3px 0 var(--ev-danger-edge); }
+
+body.jv-game main[data-juego="clasifica"] .cl-regiones { display: grid; grid-template-columns: repeat(var(--cl-n, 3), minmax(0, 1fr)); gap: var(--ev-space-2); margin-top: var(--ev-space-3); }
+body.jv-game main[data-juego="clasifica"] .cl-region {
+  min-height: var(--ev-tap);
+  margin: 0;
+  padding: var(--ev-space-2);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border);
+  color: var(--ev-text);
+  font: 600 0.95rem/1.2 var(--ev-font-display);
+  cursor: pointer;
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+@media (hover: hover) { body.jv-game main[data-juego="clasifica"] .cl-region:hover { transform: translateY(-3px); } }
+body.jv-game main[data-juego="clasifica"] .cl-region:active { transform: translateY(1px) scale(0.98); }
+body.jv-game main[data-juego="clasifica"] .cl-region:focus-visible,
+body.jv-game main[data-juego="clasifica"] .ev-btn:focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+@media (max-width: 519px) {
+  body.jv-game main[data-juego="clasifica"] .cl-regiones { gap: var(--ev-space-1); }
+  body.jv-game main[data-juego="clasifica"] .cl-region { padding: var(--ev-space-1); font-size: 0.8rem; overflow-wrap: anywhere; }
+  body.jv-game main[data-juego="clasifica"] .cl-carta { width: 52%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main[data-juego="clasifica"] .cl-region { transition: none; }
+  body.jv-game main[data-juego="clasifica"] .cl-region:hover, body.jv-game main[data-juego="clasifica"] .cl-region:active { transform: none; }
+  /* La tarjeta no cae: queda centrada arriba, sin desplazarse. */
+  body.jv-game main[data-juego="clasifica"] .cl-carta { left: 28% !important; /* !important: juego.js fija `left` en línea para la posición al azar, que aquí no aplica */ }
+}
