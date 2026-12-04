@@ -36,9 +36,11 @@
             <div class="jv-q ev-glass ev-glass--strong">
                 <p class="np-contexto ev-caption" id="np-contexto"></p>
                 <h2 class="od-consigna" id="np-consigna"></h2>
+                <p class="od-extremo od-extremo--arriba" id="np-extremo-arriba"></p>
                 <ol id="np-tablero" class="od-lista" aria-label="Tarjetas por ordenar"></ol>
+                <p class="od-extremo od-extremo--abajo" id="np-extremo-abajo"></p>
                 <p class="np-estado" id="np-estado" role="status" aria-live="polite" aria-atomic="true"></p>
-                <p class="np-pista ev-caption">Sube o baja cada tarjeta con sus botones, o arrástrala por el asa <span aria-hidden="true">⋮⋮</span>. Cuando creas que está bien, pulsa «Comprobar».</p>
+                <p class="np-pista ev-caption">Arrastra cada tarjeta (en el móvil, por el asa <span aria-hidden="true">⋮⋮</span>), o sube y baja con sus botones o las flechas ↑ ↓. Cuando creas que está bien, pulsa «Comprobar».</p>
                 <div class="game-header od-acciones">
                     <button id="np-comprobar" type="button" class="ev-btn">
                         <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Comprobar

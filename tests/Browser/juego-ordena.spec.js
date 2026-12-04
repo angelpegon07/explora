@@ -168,3 +168,76 @@ test('un único h1, HUD con reloj y puntaje, y sin desborde a 375 px', async ({ 
     await expect(page.locator('#np-reloj')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Mejoras de interacción: arrastre desde toda la tarjeta, tarjeta que sigue al puntero, flechas y etiquetas de extremos.
+// ---------------------------------------------------------------------------------------------------------------------
+test('se arrastra desde el cuerpo de la tarjeta (ratón) y la tarjeta sigue al puntero mientras se arrastra', async ({ page }) => {
+    await page.goto(URL);
+    await empezar(page);
+    const antes = await textos(page);
+    const items = page.locator('#np-tablero .od-item');
+    const a = await items.nth(0).locator('.od-item__texto').boundingBox();
+    const b = await items.nth(3).boundingBox();
+    if (!a || !b) throw new Error('sin caja');
+    await page.mouse.move(a.x + 10, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(a.x + 10, b.y + b.height * 0.3, { steps: 6 });
+    // En pleno arrastre: la tarjeta lleva una transformación (sigue al puntero) y está marcada.
+    const movil = page.locator('#np-tablero .od-item.is-arrastrando');
+    await expect(movil).toHaveCount(1);
+    expect(await movil.evaluate((e) => getComputedStyle(e).transform)).not.toBe('none');
+    await page.mouse.up();
+    await expect(page.locator('#np-tablero .od-item.is-arrastrando')).toHaveCount(0);
+    const despues = await textos(page);
+    expect(despues.indexOf(antes[0])).toBeGreaterThanOrEqual(2);
+    // Soltada: ya no queda transformación fija (la animación de asentado termina).
+    await expect.poll(() => items.nth(despues.indexOf(antes[0])).evaluate((e) => /** @type {HTMLElement} */ (e).style.transform)).toBe('');
+});
+
+test('pulsar un botón no inicia un arrastre', async ({ page }) => {
+    await page.goto(URL);
+    await empezar(page);
+    await page.locator('#np-tablero .od-item').nth(2).getByRole('button', { name: /Subir/ }).click();
+    await expect(page.locator('#np-tablero .od-item.is-arrastrando')).toHaveCount(0);
+});
+
+test('las flechas arriba y abajo mueven la tarjeta con el foco en su botón', async ({ page }) => {
+    await page.goto(URL);
+    await empezar(page);
+    const antes = await textos(page);
+    const boton = page.locator('#np-tablero .od-item').nth(1).getByRole('button', { name: /Subir/ });
+    await boton.focus();
+    await page.keyboard.press('ArrowUp');
+    expect((await textos(page))[0]).toBe(antes[1]);
+    await expect(page.locator('#np-tablero .od-item').nth(0).getByRole('button', { name: /Subir/ })).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    expect((await textos(page))[1]).toBe(antes[1]);
+});
+
+test('los extremos de la lista dicen qué va arriba y qué va abajo en cada categoría', async ({ page }) => {
+    await page.goto(URL);
+    await empezar(page, HISTORIA);
+    await expect(page.locator('#np-extremo-arriba')).toContainText('Más antiguo');
+    await expect(page.locator('#np-extremo-abajo')).toContainText('Más reciente');
+    await page.locator('#np-reiniciar').click();
+    await empezar(page, 'Departamentos por tamaño');
+    await expect(page.locator('#np-extremo-arriba')).toContainText('Más grande');
+    await expect(page.locator('#np-extremo-abajo')).toContainText('Más pequeño');
+});
+
+test('con movimiento reducido el arrastre y las flechas funcionan igual', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(URL);
+    await empezar(page);
+    const antes = await textos(page);
+    const items = page.locator('#np-tablero .od-item');
+    const a = await items.nth(0).locator('.od-item__texto').boundingBox();
+    const b = await items.nth(2).boundingBox();
+    if (!a || !b) throw new Error('sin caja');
+    await page.mouse.move(a.x + 10, a.y + a.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(a.x + 10, b.y + b.height * 0.8, { steps: 6 });
+    await page.mouse.up();
+    expect((await textos(page)).indexOf(antes[0])).toBeGreaterThan(0);
+});

@@ -11,9 +11,11 @@
  * Termina al acertar todo o al fallar la tercera comprobación (se muestra el orden correcto en el resultado).
  * El esqueleto (categoría → nivel → HUD → resultados → guardar resultado) lo pone EvPartida (public/juegos/js/ev-partida.js).
  *
+ * Interacción: botones Subir/Bajar (o flechas ↑/↓ sobre ellos), arrastre de la tarjeta entera con ratón y del asa ⋮⋮ con el dedo;
+ * la tarjeta sigue al puntero y las demás se apartan con animación (se omite con prefers-reduced-motion). Las etiquetas de los
+ * extremos («Más antiguo» arriba, «Más reciente» abajo) dicen cómo se ordena.
  * Accesibilidad: cada tarjeta tiene botones Subir/Bajar con nombre propio (sirven con teclado y lector de pantalla); cada
- * cambio se anuncia en #np-estado (aria-live) y el foco se queda en el botón de la tarjeta movida. El arrastre con puntero
- * (asa ⋮⋮) es un extra. Todo el texto se pinta con textContent.
+ * cambio se anuncia en #np-estado (aria-live) y el foco se queda en el botón de la tarjeta movida. Todo el texto se pinta con textContent.
  * =============================================================================
  */
 (function () {
@@ -28,6 +30,8 @@
     var estado = document.getElementById('np-estado');
     var contexto = document.getElementById('np-contexto');
     var consigna = document.getElementById('np-consigna');
+    var extremoArriba = document.getElementById('np-extremo-arriba');
+    var extremoAbajo = document.getElementById('np-extremo-abajo');
     var btnComprobar = document.getElementById('np-comprobar');
     var banco = null;
     var partida = null; // { correcto:[item], comprobaciones, terminada }
@@ -79,12 +83,33 @@
         anunciar('«' + li._item.texto + '» ahora en la posición ' + posicion(li) + ' de ' + lista.children.length + '.', '');
     }
 
+    function reducido() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    /**
+     * Ejecuta `cambio` (que reordena el DOM) y anima cada tarjeta desde su posición anterior a la nueva (técnica FLIP con la
+     * Web Animations API). `salvo` es la tarjeta que se arrastra: la mueve el puntero, no la animación.
+     */
+    function animarCambio(cambio, salvo) {
+        var antes = filas().map(function (li) { return [li, li.offsetTop]; });
+        cambio();
+        if (reducido()) { return; }
+        antes.forEach(function (par) {
+            var li = par[0], delta = par[1] - li.offsetTop;
+            if (li === salvo || delta === 0 || !li.animate) { return; }
+            li.animate([{ transform: 'translateY(' + delta + 'px)' }, { transform: 'translateY(0)' }], { duration: 180, easing: 'ease-out' });
+        });
+    }
+
     function mover(li, delta, tipoBoton) {
         if (!partida || partida.terminada) { return; }
         var f = filas();
         var i = f.indexOf(li), j = i + delta;
         if (j < 0 || j >= f.length) { return; }
-        if (delta < 0) { lista.insertBefore(li, f[j]); } else { lista.insertBefore(f[j], li); }
+        animarCambio(function () {
+            if (delta < 0) { lista.insertBefore(li, f[j]); } else { lista.insertBefore(f[j], li); }
+        }, null);
         quitarMarcas();
         renumerar();
         anunciarPosicion(li);
@@ -92,37 +117,75 @@
         if (b) { b.focus(); }
     }
 
-    /** Arrastre con puntero: la tarjeta sigue al puntero y se recoloca entre sus vecinas. */
+    /**
+     * Arrastre con puntero. Con ratón o lápiz se agarra la tarjeta ENTERA (menos sus botones); con el dedo, solo el asa ⋮⋮
+     * (así el resto de la tarjeta deja desplazar la página). La tarjeta sigue al puntero, las demás se apartan con animación
+     * y al soltar se asienta en su hueco. Cerca del borde de la ventana la página se desplaza sola.
+     */
     function enlazarArrastre(li, asa) {
-        asa.addEventListener('pointerdown', function (e) {
+        li.addEventListener('pointerdown', function (e) {
             if (!partida || partida.terminada || (e.button !== undefined && e.button > 0)) { return; }
+            if (e.target.closest && e.target.closest('.od-btn')) { return; }
+            var desdeAsa = e.target === asa || (asa.contains && asa.contains(e.target));
+            if (e.pointerType === 'touch' && !desdeAsa) { return; }
             e.preventDefault();
-            asa.setPointerCapture(e.pointerId);
+            li.setPointerCapture(e.pointerId);
             li.classList.add('is-arrastrando');
             var inicio = posicion(li);
-            function alMover(ev) {
-                var y = ev.clientY;
+            var agarre = e.clientY - li.getBoundingClientRect().top; // dónde dentro de la tarjeta se agarró
+            var dy = 0;
+
+            /** «top» de una tarjeta en coordenadas de la lista (offsetTop va relativo al mismo ancestro posicionado que la lista). */
+            function posLista(x) { return x.offsetTop - lista.offsetTop; }
+
+            function colocar(clientY) {
+                var arriba = lista.getBoundingClientRect().top;
+                var deseado = clientY - arriba - agarre;                 // «top» deseado de la tarjeta, en coordenadas de la lista
+                var centro = deseado + li.offsetHeight / 2;
                 var otras = filas().filter(function (x) { return x !== li; });
                 var destino = null;
                 for (var k = 0; k < otras.length; k++) {
-                    var r = otras[k].getBoundingClientRect();
-                    if (y < r.top + r.height / 2) { destino = otras[k]; break; }
+                    if (centro < posLista(otras[k]) + otras[k].offsetHeight / 2) { destino = otras[k]; break; }
                 }
-                if (destino !== li.nextElementSibling) { lista.insertBefore(li, destino); }
+                if (destino !== li.nextElementSibling) {
+                    animarCambio(function () { lista.insertBefore(li, destino); }, li);
+                    renumerar(); // los números siguen al orden mientras se arrastra
+                }
+                dy = deseado - posLista(li);
+                li.style.transform = 'translateY(' + Math.round(dy) + 'px)';
+            }
+            function alMover(ev) {
+                if (ev.pointerId !== e.pointerId) { return; }
+                if (ev.clientY < 70) { window.scrollBy(0, -14); } else if (ev.clientY > window.innerHeight - 70) { window.scrollBy(0, 14); }
+                colocar(ev.clientY);
             }
             function alSoltar(ev) {
-                asa.removeEventListener('pointermove', alMover);
-                asa.removeEventListener('pointerup', alSoltar);
-                asa.removeEventListener('pointercancel', alSoltar);
-                try { asa.releasePointerCapture(ev.pointerId); } catch (x) { /* ya liberado */ }
+                if (ev.pointerId !== e.pointerId) { return; }
+                document.removeEventListener('pointermove', alMover);
+                document.removeEventListener('pointerup', alSoltar);
+                document.removeEventListener('pointercancel', alSoltar);
+                try { li.releasePointerCapture(ev.pointerId); } catch (x) { /* ya liberado */ }
+                var resto = dy;
                 li.classList.remove('is-arrastrando');
+                li.style.transform = '';
+                if (!reducido() && li.animate && Math.abs(resto) > 1) {
+                    li.animate([{ transform: 'translateY(' + Math.round(resto) + 'px)' }, { transform: 'translateY(0)' }], { duration: 160, easing: 'ease-out' });
+                }
                 renumerar();
                 if (posicion(li) !== inicio) { quitarMarcas(); anunciarPosicion(li); }
             }
-            asa.addEventListener('pointermove', alMover);
-            asa.addEventListener('pointerup', alSoltar);
-            asa.addEventListener('pointercancel', alSoltar);
+            // En el documento y no en la tarjeta: al recolocarla en el DOM el navegador libera la captura del puntero.
+            document.addEventListener('pointermove', alMover);
+            document.addEventListener('pointerup', alSoltar);
+            document.addEventListener('pointercancel', alSoltar);
         });
+    }
+
+    /** Flechas ↑/↓ sobre un botón de la tarjeta: la mueven y el foco la acompaña (sin cambiar de botón). */
+    function flecha(e, li, tipoBoton) {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') { return; }
+        e.preventDefault();
+        mover(li, e.key === 'ArrowUp' ? -1 : 1, tipoBoton);
     }
 
     function fila(item) {
@@ -144,10 +207,12 @@
         sube.type = 'button';
         sube.setAttribute('aria-label', 'Subir «' + item.texto + '»');
         sube.addEventListener('click', function () { mover(li, -1, '.od-subir'); });
+        sube.addEventListener('keydown', function (e) { flecha(e, li, '.od-subir'); });
         var baja = nodo('button', 'od-btn od-bajar', '▼');
         baja.type = 'button';
         baja.setAttribute('aria-label', 'Bajar «' + item.texto + '»');
         baja.addEventListener('click', function () { mover(li, 1, '.od-bajar'); });
+        baja.addEventListener('keydown', function (e) { flecha(e, li, '.od-bajar'); });
         botones.appendChild(sube);
         botones.appendChild(baja);
         li.appendChild(botones);
@@ -200,6 +265,8 @@
         barajado.forEach(function (it) { lista.appendChild(fila(it)); });
         renumerar();
         consigna.textContent = cat.instruccion;
+        extremoArriba.textContent = '▲ ' + cat.arriba + ' (arriba)';
+        extremoAbajo.textContent = '▼ ' + cat.abajo + ' (abajo)';
         contexto.textContent = nivel + ' · ' + categoria;
         anunciar('Ordena las ' + barajado.length + ' tarjetas y pulsa «Comprobar».', '');
         pintarHud();

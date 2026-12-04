@@ -56,6 +56,8 @@ class BancosJuegosNuevosTest extends TestCase
             $c = $banco[$categoria];
             $this->assertIsString($c['instruccion'], $categoria);
             $this->assertIsBool($c['mayor_primero'], $categoria);
+            $this->assertNotSame('', $c['arriba'] ?? '', "$categoria: falta la etiqueta del extremo de arriba");
+            $this->assertNotSame('', $c['abajo'] ?? '', "$categoria: falta la etiqueta del extremo de abajo");
             $items = $c['items'];
             $this->assertGreaterThanOrEqual($minimo, count($items), $categoria);
             $this->assertCount(count($items), array_unique(array_column($items, 'id')), "$categoria: id repetido");

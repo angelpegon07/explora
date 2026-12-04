@@ -2,6 +2,8 @@
   "Historia de Colombia": {
     "instruccion": "Ordena los hechos del más antiguo al más reciente.",
     "mayor_primero": false,
+    "arriba": "Más antiguo",
+    "abajo": "Más reciente",
     "items": [
       {
         "id": "h-alonso-de-ojeda-llega-a-la-guajira",
@@ -103,6 +105,8 @@
   "Fundación de ciudades": {
     "instruccion": "Ordena las ciudades de la más antigua a la más reciente, según su año de fundación.",
     "mayor_primero": false,
+    "arriba": "Fundada primero",
+    "abajo": "Fundada después",
     "items": [
       {
         "id": "f-santa-marta",
@@ -189,6 +193,8 @@
   "Departamentos por tamaño": {
     "instruccion": "Ordena los departamentos del más grande al más pequeño (por su superficie en km²).",
     "mayor_primero": true,
+    "arriba": "Más grande",
+    "abajo": "Más pequeño",
     "items": [
       {
         "id": "d-amazonas",
