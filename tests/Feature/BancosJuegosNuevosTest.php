@@ -45,4 +45,24 @@ class BancosJuegosNuevosTest extends TestCase
             }
         }
     }
+
+    public function test_ordena_banco(): void
+    {
+        $banco = $this->banco('ordena');
+        $minimos = ['Historia de Colombia' => 16, 'Fundación de ciudades' => 16, 'Departamentos por tamaño' => 16];
+        $this->assertEqualsCanonicalizing(array_keys($minimos), array_keys($banco));
+        foreach ($minimos as $categoria => $minimo) {
+            $this->assertMatchesRegularExpression(self::PATRON_CATEGORIA, $categoria);
+            $c = $banco[$categoria];
+            $this->assertIsString($c['instruccion'], $categoria);
+            $this->assertIsBool($c['mayor_primero'], $categoria);
+            $items = $c['items'];
+            $this->assertGreaterThanOrEqual($minimo, count($items), $categoria);
+            $this->assertCount(count($items), array_unique(array_column($items, 'id')), "$categoria: id repetido");
+            $this->assertCount(count($items), array_unique(array_column($items, 'texto')), "$categoria: texto repetido");
+            $valores = array_column($items, 'valor');
+            $this->assertCount(count($items), array_filter($valores, 'is_int'), "$categoria: valor no entero");
+            $this->assertCount(count($items), array_unique($valores), "$categoria: valor repetido (el orden sería ambiguo)");
+        }
+    }
 }

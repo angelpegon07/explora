@@ -1,0 +1,290 @@
+{
+  "Historia de Colombia": {
+    "instruccion": "Ordena los hechos del más antiguo al más reciente.",
+    "mayor_primero": false,
+    "items": [
+      {
+        "id": "h-alonso-de-ojeda-llega-a-la-guajira",
+        "texto": "Alonso de Ojeda llega a La Guajira",
+        "valor": 1499
+      },
+      {
+        "id": "h-se-funda-santa-marta",
+        "texto": "Se funda Santa Marta",
+        "valor": 1525
+      },
+      {
+        "id": "h-se-funda-cartagena-de-indias",
+        "texto": "Se funda Cartagena de Indias",
+        "valor": 1533
+      },
+      {
+        "id": "h-se-funda-bogota",
+        "texto": "Se funda Bogotá",
+        "valor": 1538
+      },
+      {
+        "id": "h-se-crea-el-virreinato-de-la-nueva-granada",
+        "texto": "Se crea el Virreinato de la Nueva Granada",
+        "valor": 1717
+      },
+      {
+        "id": "h-rebelion-de-los-comuneros",
+        "texto": "Rebelión de los Comuneros",
+        "valor": 1781
+      },
+      {
+        "id": "h-grito-de-independencia-del-20-de-julio",
+        "texto": "Grito de Independencia del 20 de julio",
+        "valor": 1810
+      },
+      {
+        "id": "h-batalla-de-boyaca",
+        "texto": "Batalla de Boyacá",
+        "valor": 1819
+      },
+      {
+        "id": "h-constitucion-de-cucuta",
+        "texto": "Constitución de Cúcuta",
+        "valor": 1821
+      },
+      {
+        "id": "h-muere-simon-bolivar",
+        "texto": "Muere Simón Bolívar",
+        "valor": 1830
+      },
+      {
+        "id": "h-constitucion-de-rionegro",
+        "texto": "Constitución de Rionegro",
+        "valor": 1863
+      },
+      {
+        "id": "h-constitucion-de-1886",
+        "texto": "Constitución de 1886",
+        "valor": 1886
+      },
+      {
+        "id": "h-comienza-la-guerra-de-los-mil-dias",
+        "texto": "Comienza la Guerra de los Mil Días",
+        "valor": 1899
+      },
+      {
+        "id": "h-panama-se-separa-de-colombia",
+        "texto": "Panamá se separa de Colombia",
+        "valor": 1903
+      },
+      {
+        "id": "h-asesinato-de-jorge-eliecer-gaitan",
+        "texto": "Asesinato de Jorge Eliécer Gaitán",
+        "valor": 1948
+      },
+      {
+        "id": "h-llega-la-television-a-colombia",
+        "texto": "Llega la televisión a Colombia",
+        "valor": 1954
+      },
+      {
+        "id": "h-plebiscito-del-frente-nacional",
+        "texto": "Plebiscito del Frente Nacional",
+        "valor": 1957
+      },
+      {
+        "id": "h-nueva-constitucion-politica",
+        "texto": "Nueva Constitución Política",
+        "valor": 1991
+      },
+      {
+        "id": "h-acuerdo-de-paz-con-las-farc",
+        "texto": "Acuerdo de paz con las FARC",
+        "valor": 2016
+      }
+    ]
+  },
+  "Fundación de ciudades": {
+    "instruccion": "Ordena las ciudades de la más antigua a la más reciente, según su año de fundación.",
+    "mayor_primero": false,
+    "items": [
+      {
+        "id": "f-santa-marta",
+        "texto": "Santa Marta",
+        "valor": 1525
+      },
+      {
+        "id": "f-cartagena-de-indias",
+        "texto": "Cartagena de Indias",
+        "valor": 1533
+      },
+      {
+        "id": "f-cali",
+        "texto": "Cali",
+        "valor": 1536
+      },
+      {
+        "id": "f-popayan",
+        "texto": "Popayán",
+        "valor": 1537
+      },
+      {
+        "id": "f-bogota",
+        "texto": "Bogotá",
+        "valor": 1538
+      },
+      {
+        "id": "f-tunja",
+        "texto": "Tunja",
+        "valor": 1539
+      },
+      {
+        "id": "f-riohacha",
+        "texto": "Riohacha",
+        "valor": 1545
+      },
+      {
+        "id": "f-ibague",
+        "texto": "Ibagué",
+        "valor": 1550
+      },
+      {
+        "id": "f-medellin",
+        "texto": "Medellín",
+        "valor": 1616
+      },
+      {
+        "id": "f-bucaramanga",
+        "texto": "Bucaramanga",
+        "valor": 1622
+      },
+      {
+        "id": "f-cucuta",
+        "texto": "Cúcuta",
+        "valor": 1733
+      },
+      {
+        "id": "f-villavicencio",
+        "texto": "Villavicencio",
+        "valor": 1840
+      },
+      {
+        "id": "f-manizales",
+        "texto": "Manizales",
+        "valor": 1849
+      },
+      {
+        "id": "f-pereira",
+        "texto": "Pereira",
+        "valor": 1863
+      },
+      {
+        "id": "f-leticia",
+        "texto": "Leticia",
+        "valor": 1867
+      },
+      {
+        "id": "f-armenia",
+        "texto": "Armenia",
+        "valor": 1889
+      }
+    ]
+  },
+  "Departamentos por tamaño": {
+    "instruccion": "Ordena los departamentos del más grande al más pequeño (por su superficie en km²).",
+    "mayor_primero": true,
+    "items": [
+      {
+        "id": "d-amazonas",
+        "texto": "Amazonas",
+        "valor": 109665
+      },
+      {
+        "id": "d-vichada",
+        "texto": "Vichada",
+        "valor": 100242
+      },
+      {
+        "id": "d-caqueta",
+        "texto": "Caquetá",
+        "valor": 88965
+      },
+      {
+        "id": "d-guainia",
+        "texto": "Guainía",
+        "valor": 72238
+      },
+      {
+        "id": "d-antioquia",
+        "texto": "Antioquia",
+        "valor": 63612
+      },
+      {
+        "id": "d-guaviare",
+        "texto": "Guaviare",
+        "valor": 53460
+      },
+      {
+        "id": "d-choco",
+        "texto": "Chocó",
+        "valor": 46530
+      },
+      {
+        "id": "d-narino",
+        "texto": "Nariño",
+        "valor": 33268
+      },
+      {
+        "id": "d-santander",
+        "texto": "Santander",
+        "valor": 30537
+      },
+      {
+        "id": "d-cauca",
+        "texto": "Cauca",
+        "valor": 29308
+      },
+      {
+        "id": "d-cordoba",
+        "texto": "Córdoba",
+        "valor": 25020
+      },
+      {
+        "id": "d-la-guajira",
+        "texto": "La Guajira",
+        "valor": 20848
+      },
+      {
+        "id": "d-huila",
+        "texto": "Huila",
+        "valor": 19890
+      },
+      {
+        "id": "d-sucre",
+        "texto": "Sucre",
+        "valor": 10670
+      },
+      {
+        "id": "d-caldas",
+        "texto": "Caldas",
+        "valor": 7888
+      },
+      {
+        "id": "d-risaralda",
+        "texto": "Risaralda",
+        "valor": 4140
+      },
+      {
+        "id": "d-atlantico",
+        "texto": "Atlántico",
+        "valor": 3388
+      },
+      {
+        "id": "d-quindio",
+        "texto": "Quindío",
+        "valor": 1845
+      },
+      {
+        "id": "d-san-andres-y-providencia",
+        "texto": "San Andrés y Providencia",
+        "valor": 52
+      }
+    ]
+  }
+}

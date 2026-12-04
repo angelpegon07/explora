@@ -133,6 +133,13 @@ class CatalogoJuegos
                 'niveles' => $dosNiveles,
                 'ranking' => ['modos' => [['juego' => 'Parejas', 'etiqueta' => 'Parejas']], 'categorias' => ['Departamentos y capitales', 'Ciudades y departamentos']],
             ],
+            [
+                'slug' => 'ordena', 'id' => 'ordena', 'corto' => 'Ordena', 'titulo' => 'Ordena la historia',
+                'descripcion' => 'Ordena hechos, ciudades y departamentos en su orden correcto: del más antiguo al más reciente o del más grande al más pequeño.',
+                'fondo' => 'juegos/juegos/puzzle/img/fondo.png', 'ilustracion' => null, 'ancha' => false,
+                'niveles' => $dosNiveles,
+                'ranking' => ['modos' => [['juego' => 'Ordena la historia', 'etiqueta' => 'Ordena la historia']], 'categorias' => ['Historia de Colombia', 'Fundación de ciudades', 'Departamentos por tamaño']],
+            ],
         ];
 
         return array_map(static function (array $j): array {

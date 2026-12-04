@@ -493,7 +493,7 @@ components:
       type: [string, integer, number, boolean, 'null']
     Juego:
       type: string
-      enum: [laberinto, Sopa de letras, Completa la oración, Arrastra y suelta, Rompecabezas, Ahorcado, Pinta la bandera, Adivina la bandera, Parejas]
+      enum: [laberinto, Sopa de letras, Completa la oración, Arrastra y suelta, Rompecabezas, Ahorcado, Pinta la bandera, Adivina la bandera, Parejas, Ordena la historia]
     Nivel:
       type: string
       enum: [Principiante, Intermedio, Experto, Normal]

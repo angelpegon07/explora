@@ -22,6 +22,7 @@ return [
         'laberinto', 'Sopa de letras', 'Completa la oración', 'Arrastra y suelta',
         'Rompecabezas', 'Ahorcado', 'Pinta la bandera', 'Adivina la bandera',
         'Parejas',
+        'Ordena la historia',
     ],
 
     /* Niveles de dificultad que usan los juegos («Normal» lo usan los juegos de banderas, que no tienen niveles). */

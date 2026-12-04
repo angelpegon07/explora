@@ -28,4 +28,5 @@ return [
     'arrastra',
     'completa',
     'parejas',
+    'ordena',
 ];
