@@ -1,0 +1,271 @@
+{
+  "Departamentos y capitales": [
+    {
+      "id": "dc-amazonas",
+      "a": "Amazonas",
+      "b": "Leticia"
+    },
+    {
+      "id": "dc-antioquia",
+      "a": "Antioquia",
+      "b": "Medellín"
+    },
+    {
+      "id": "dc-atlantico",
+      "a": "Atlántico",
+      "b": "Barranquilla"
+    },
+    {
+      "id": "dc-bolivar",
+      "a": "Bolívar",
+      "b": "Cartagena de Indias"
+    },
+    {
+      "id": "dc-boyaca",
+      "a": "Boyacá",
+      "b": "Tunja"
+    },
+    {
+      "id": "dc-caldas",
+      "a": "Caldas",
+      "b": "Manizales"
+    },
+    {
+      "id": "dc-caqueta",
+      "a": "Caquetá",
+      "b": "Florencia"
+    },
+    {
+      "id": "dc-casanare",
+      "a": "Casanare",
+      "b": "Yopal"
+    },
+    {
+      "id": "dc-cauca",
+      "a": "Cauca",
+      "b": "Popayán"
+    },
+    {
+      "id": "dc-cesar",
+      "a": "Cesar",
+      "b": "Valledupar"
+    },
+    {
+      "id": "dc-choco",
+      "a": "Chocó",
+      "b": "Quibdó"
+    },
+    {
+      "id": "dc-cordoba",
+      "a": "Córdoba",
+      "b": "Montería"
+    },
+    {
+      "id": "dc-cundinamarca",
+      "a": "Cundinamarca",
+      "b": "Bogotá"
+    },
+    {
+      "id": "dc-guainia",
+      "a": "Guainía",
+      "b": "Inírida"
+    },
+    {
+      "id": "dc-guaviare",
+      "a": "Guaviare",
+      "b": "San José del Guaviare"
+    },
+    {
+      "id": "dc-huila",
+      "a": "Huila",
+      "b": "Neiva"
+    },
+    {
+      "id": "dc-la-guajira",
+      "a": "La Guajira",
+      "b": "Riohacha"
+    },
+    {
+      "id": "dc-magdalena",
+      "a": "Magdalena",
+      "b": "Santa Marta"
+    },
+    {
+      "id": "dc-meta",
+      "a": "Meta",
+      "b": "Villavicencio"
+    },
+    {
+      "id": "dc-narino",
+      "a": "Nariño",
+      "b": "Pasto"
+    },
+    {
+      "id": "dc-norte-de-santander",
+      "a": "Norte de Santander",
+      "b": "Cúcuta"
+    },
+    {
+      "id": "dc-putumayo",
+      "a": "Putumayo",
+      "b": "Mocoa"
+    },
+    {
+      "id": "dc-quindio",
+      "a": "Quindío",
+      "b": "Armenia"
+    },
+    {
+      "id": "dc-risaralda",
+      "a": "Risaralda",
+      "b": "Pereira"
+    },
+    {
+      "id": "dc-san-andres-y-providencia",
+      "a": "San Andrés y Providencia",
+      "b": "San Andrés"
+    },
+    {
+      "id": "dc-santander",
+      "a": "Santander",
+      "b": "Bucaramanga"
+    },
+    {
+      "id": "dc-sucre",
+      "a": "Sucre",
+      "b": "Sincelejo"
+    },
+    {
+      "id": "dc-tolima",
+      "a": "Tolima",
+      "b": "Ibagué"
+    },
+    {
+      "id": "dc-valle-del-cauca",
+      "a": "Valle del Cauca",
+      "b": "Cali"
+    },
+    {
+      "id": "dc-vaupes",
+      "a": "Vaupés",
+      "b": "Mitú"
+    },
+    {
+      "id": "dc-vichada",
+      "a": "Vichada",
+      "b": "Puerto Carreño"
+    }
+  ],
+  "Ciudades y departamentos": [
+    {
+      "id": "cd-sogamoso",
+      "a": "Sogamoso",
+      "b": "Boyacá"
+    },
+    {
+      "id": "cd-barrancabermeja",
+      "a": "Barrancabermeja",
+      "b": "Santander"
+    },
+    {
+      "id": "cd-buenaventura",
+      "a": "Buenaventura",
+      "b": "Valle del Cauca"
+    },
+    {
+      "id": "cd-girardot",
+      "a": "Girardot",
+      "b": "Cundinamarca"
+    },
+    {
+      "id": "cd-ipiales",
+      "a": "Ipiales",
+      "b": "Nariño"
+    },
+    {
+      "id": "cd-maicao",
+      "a": "Maicao",
+      "b": "La Guajira"
+    },
+    {
+      "id": "cd-apartado",
+      "a": "Apartadó",
+      "b": "Antioquia"
+    },
+    {
+      "id": "cd-cienaga",
+      "a": "Ciénaga",
+      "b": "Magdalena"
+    },
+    {
+      "id": "cd-lorica",
+      "a": "Lorica",
+      "b": "Córdoba"
+    },
+    {
+      "id": "cd-aguachica",
+      "a": "Aguachica",
+      "b": "Cesar"
+    },
+    {
+      "id": "cd-ocana",
+      "a": "Ocaña",
+      "b": "Norte de Santander"
+    },
+    {
+      "id": "cd-garzon",
+      "a": "Garzón",
+      "b": "Huila"
+    },
+    {
+      "id": "cd-espinal",
+      "a": "Espinal",
+      "b": "Tolima"
+    },
+    {
+      "id": "cd-calarca",
+      "a": "Calarcá",
+      "b": "Quindío"
+    },
+    {
+      "id": "cd-dosquebradas",
+      "a": "Dosquebradas",
+      "b": "Risaralda"
+    },
+    {
+      "id": "cd-la-dorada",
+      "a": "La Dorada",
+      "b": "Caldas"
+    },
+    {
+      "id": "cd-magangue",
+      "a": "Magangué",
+      "b": "Bolívar"
+    },
+    {
+      "id": "cd-soledad",
+      "a": "Soledad",
+      "b": "Atlántico"
+    },
+    {
+      "id": "cd-santander-de-quilichao",
+      "a": "Santander de Quilichao",
+      "b": "Cauca"
+    },
+    {
+      "id": "cd-puerto-asis",
+      "a": "Puerto Asís",
+      "b": "Putumayo"
+    },
+    {
+      "id": "cd-aguazul",
+      "a": "Aguazul",
+      "b": "Casanare"
+    },
+    {
+      "id": "cd-granada",
+      "a": "Granada",
+      "b": "Meta"
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego-nuevos.css  (Parejas, Ordena la historia, Clasifica al vuelo)
+   ---------------------------------------------------------------------------
+   PROPÓSITO
+     Piel COMPARTIDA por los tres juegos nuevos: escenario, preparación (categoría y nivel con tarjetas `jv-choice`),
+     mensaje de la partida, resultados, HUD del marco y foco. Es la misma piel de `piel-juego-completa.css` (secciones
+     0, 1 y 4–8) con el ámbito ampliado a los tres juegos y las clases de la escena renombradas (`np-*`).
+     Lo propio de cada tablero vive en piel-juego-parejas.css, piel-juego-ordena.css y piel-juego-clasifica.css.
+     El marcado lo escribe resources/views/juegos/partials/partida-nueva.blade.php y public/juegos/js/ev-partida.js.
+
+   ÁMBITO
+     main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) y, para el HUD (FUERA de <main>),
+     body.jv-game:is([data-slug=…]) #hud-stats. Sin !important salvo `.oculto`, igual que en completa.
+
+   Índice: 0 Escenario · 1 Preparación · 4 Mensaje y botones · 5 Resultados · 6 HUD · 7 Foco · 8 Movimiento reducido
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   0. Escenario y base tipográfica
+   -------------------------------------------------------------------------- */
+/* piel-juego.css §3 lo centra en columna con overflow:hidden; aquí el contenido manda y la página se desplaza si no cabe. */
+body.jv-game main.jv-stage:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  overflow: visible;
+  font-family: var(--ev-font-body);
+  color: var(--ev-text);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .np-escena {
+  width: 100%;
+  max-width: 920px;
+  margin-inline: auto;
+  padding: var(--ev-space-5) var(--ev-gutter, 16px);
+}
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .seccion { width: 100%; text-align: left; }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) :is(h2, p) { margin: 0; color: inherit; font-family: inherit; -webkit-text-stroke: 0; text-shadow: none; }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) h2 { font: 600 clamp(1.5rem, 1.1rem + 1.6vw, 2rem)/1.2 var(--ev-font-display); color: var(--ev-text); text-transform: none; letter-spacing: 0; }
+/* script.js alterna esta clase para cambiar de sección */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .oculto { display: none !important; /* !important: igual que styles.css; ningún estilo debe volver a mostrarla */ }
+
+/* --------------------------------------------------------------------------
+   1. Preparación (categorías, niveles y resultados comparten panel)
+   -------------------------------------------------------------------------- */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-prep__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-5);
+  padding: clamp(18px, 3vw, 32px);
+  animation: ev-pop-in var(--ev-dur-slow) var(--ev-spring) both;
+}
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-prep__head h2 { margin-top: var(--ev-space-1); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-prep__head .ev-soft { margin-top: var(--ev-space-1); max-width: 56ch; }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-prep__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ev-space-3) var(--ev-space-6); }
+
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choices { display: grid; gap: var(--ev-space-3); margin: 0; }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choices--cat { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choices--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* La tarjeta es un <button> (teclado y lector de pantalla gratis): se anula el aspecto de botón de Bootstrap */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice__box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 84px;
+  height: 100%;
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border);
+  transition: transform var(--ev-dur-base) var(--ev-spring);
+}
+@media (hover: hover) {
+  body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice:hover .jv-choice__box { transform: translateY(-3px); }
+}
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice:active .jv-choice__box { transform: translateY(1px) scale(0.98); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice__name { font: 600 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice__stars { display: flex; gap: 2px; margin-bottom: 2px; color: var(--ev-accent-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice__stars .ev-icon { width: 18px; height: 18px; }
+/* Categorías: color propio (tokens de categoría 1..11, rotación decidida por script.js en data-cat) + filete superior */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice--cat .jv-choice__box { border-top: 6px solid var(--_strong, var(--ev-border-strong)); background: var(--_soft, var(--ev-surface)); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice--cat :is(.jv-choice__name, .jv-choice__desc) { color: var(--_text, var(--ev-text)); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice[data-cat="1"]  { --_soft: var(--ev-cat-1-soft);  --_strong: var(--ev-cat-1-strong);  --_text: var(--ev-cat-1-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice[data-cat="2"]  { --_soft: var(--ev-cat-2-soft);  --_strong: var(--ev-cat-2-strong);  --_text: var(--ev-cat-2-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice[data-cat="3"]  { --_soft: var(--ev-cat-3-soft);  --_strong: var(--ev-cat-3-strong);  --_text: var(--ev-cat-3-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice[data-cat="4"]  { --_soft: var(--ev-cat-4-soft);  --_strong: var(--ev-cat-4-strong);  --_text: var(--ev-cat-4-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice[data-cat="5"]  { --_soft: var(--ev-cat-5-soft);  --_strong: var(--ev-cat-5-strong);  --_text: var(--ev-cat-5-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice[data-cat="6"]  { --_soft: var(--ev-cat-6-soft);  --_strong: var(--ev-cat-6-strong);  --_text: var(--ev-cat-6-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice[data-cat="7"]  { --_soft: var(--ev-cat-7-soft);  --_strong: var(--ev-cat-7-strong);  --_text: var(--ev-cat-7-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice[data-cat="8"]  { --_soft: var(--ev-cat-8-soft);  --_strong: var(--ev-cat-8-strong);  --_text: var(--ev-cat-8-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice[data-cat="9"]  { --_soft: var(--ev-cat-9-soft);  --_strong: var(--ev-cat-9-strong);  --_text: var(--ev-cat-9-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice[data-cat="10"] { --_soft: var(--ev-cat-10-soft); --_strong: var(--ev-cat-10-strong); --_text: var(--ev-cat-10-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice[data-cat="11"] { --_soft: var(--ev-cat-11-soft); --_strong: var(--ev-cat-11-strong); --_text: var(--ev-cat-11-text); }
+@media (max-width: 519px) {
+  body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choices--cat,
+  body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choices--2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* --------------------------------------------------------------------------
+   4. Mensaje y botones de la partida
+   -------------------------------------------------------------------------- */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-feedback { display: flex; align-items: center; gap: var(--ev-space-4); min-height: 56px; margin-top: var(--ev-space-4); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-feedback__msg { flex: 1; min-width: 0; font-weight: var(--ev-fw-bold); font-size: 1.0625rem; line-height: 1.35; color: var(--ev-text-soft); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-feedback__msg.is-ok { color: var(--ev-success-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-feedback__msg.is-bad { color: var(--ev-danger-text); }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-q__hint { margin-top: var(--ev-space-2); color: var(--ev-text-muted); font-size: var(--ev-fs-caption); }
+@media (hover: none) { body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-q__hint { display: none; } }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; border: 1px solid var(--ev-border-strong); border-radius: 6px; background: var(--ev-surface-2); color: var(--ev-text); font: 700 0.75rem/1.5 var(--ev-font-body); text-align: center; }
+/* Reiniciar / Salir (.game-header: script.js solo le alterna `oculto`) */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .game-header { display: flex; flex-wrap: wrap; gap: var(--ev-space-2); margin-top: var(--ev-space-3); padding-top: var(--ev-space-3); border-top: 1px solid var(--ev-border); }
+/* Los botones .ev-btn miden ≥ 44 px y no heredan el estilo de <button> de Bootstrap */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .ev-btn { min-height: var(--ev-tap); text-decoration: none; }
+/* Los ids de la lógica (#btn-volver, #btn-actualizar…) ya no llevan imagen de fondo: styles.css la quitó, esto lo asegura */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) :is(#btn-volver, #btn-actualizar, #btn-reiniciar, #btn-volver-final) { background-image: none; }
+
+/* --------------------------------------------------------------------------
+   5. Resultados
+   -------------------------------------------------------------------------- */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .np-resultados { align-items: center; text-align: center; }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .np-resultado-texto { max-width: 36ch; font: 600 1.25rem/1.4 var(--ev-font-display); color: var(--ev-text); text-wrap: balance; }
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .np-resultados .jv-prep__actions { justify-content: center; }
+
+/* --------------------------------------------------------------------------
+   6. HUD del marco (#hud-stats, FUERA de <main>): contador de pregunta, puntaje y reloj
+   -------------------------------------------------------------------------- */
+body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats[hidden] { display: none; /* el flex de piel-juego.css ganaría al atributo `hidden` */ }
+body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats { justify-content: space-between; gap: var(--ev-space-3) var(--ev-space-5); flex-wrap: wrap; }
+body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats .jv-hudtxt { margin: 0; font: 700 0.875rem/1.2 var(--ev-font-display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ev-text-soft); white-space: nowrap; }
+body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats .jv-hudtxt .ev-num { color: var(--ev-text); font-size: 1.125rem; }
+body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats .jv-score { display: flex; align-items: center; gap: 6px; flex: none; margin: 0; font: 700 1.375rem/1 var(--ev-font-display); color: var(--ev-text); }
+body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats .jv-score__lbl { font-size: 0.875rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ev-text-soft); }
+body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats .jv-star-ic { width: 24px; height: 24px; fill: var(--ev-accent); stroke: var(--ev-accent-edge); stroke-width: 2; stroke-linejoin: round; }
+body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats .jv-timer { display: flex; align-items: center; gap: var(--ev-space-2); flex: none; color: var(--ev-text-soft); }
+body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats .jv-timer__txt { min-width: 2.7ch; font: 600 1.25rem/1 var(--ev-font-display); color: var(--ev-text); text-align: right; }
+
+/* --------------------------------------------------------------------------
+   7. Foco visible (el mismo anillo de tres capas del marco; el outline transparente lo mantiene en alto contraste)
+   -------------------------------------------------------------------------- */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) :is(.opcion, .ev-btn):focus-visible,
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice:focus-visible .jv-choice__box {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-choice:focus { outline: none; }
+
+/* --------------------------------------------------------------------------
+   8. Movimiento reducido
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) :is(.jv-prep__panel, .jv-q, .opcion, .espacio-arrastrable) { animation: none; }
+  body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) :is(.jv-choice__box, .opcion, .opcion::after) { transition: none; }
+  body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) :is(.jv-choice:hover .jv-choice__box, .jv-choice:active .jv-choice__box, .opcion:hover, .opcion:active) { transform: none; }
+}
+
+/* HUD en móvil: una sola fila (el rótulo «Puntaje» se queda para lectores de pantalla; el icono de estrella basta a la vista) */
+@media (max-width: 559px) {
+  body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats { flex-wrap: nowrap; gap: var(--ev-space-3); }
+  body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats .jv-score__lbl { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body.jv-game:is([data-slug="parejas"], [data-slug="ordena"], [data-slug="clasifica"]) #hud-stats .jv-hudtxt { font-size: 0.75rem; }
+}
+
+/* --------------------------------------------------------------------------
+   9. Caja de bordes (estos juegos NO cargan Bootstrap, cuyo reboot ponía `box-sizing: border-box` en todo)
+   -------------------------------------------------------------------------- */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) :is(*, *::before, *::after) { box-sizing: border-box; }
+
+/* Tarjeta de la partida (`jv-q`): el relleno y el radio que en completa daba su sección «tarjeta de pregunta». */
+body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-q {
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: var(--ev-radius-xl, 24px);
+  animation: ev-pop-in var(--ev-dur-slow) var(--ev-spring) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main:is([data-juego="parejas"], [data-juego="ordena"], [data-juego="clasifica"]) .jv-q { animation: none; }
+}

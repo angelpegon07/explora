@@ -1,0 +1,82 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego-parejas.css  («Parejas»: el tablero de tarjetas)
+   Lo común (escenario, preparación, HUD, resultados, foco) está en piel-juego-nuevos.css. Aquí solo el tablero.
+   Movimiento: solo transform/opacity; se detiene con prefers-reduced-motion (la carta se muestra/oculta sin giro).
+   ========================================================================== */
+body.jv-game main[data-juego="parejas"] .np-contexto { margin: 0 0 var(--ev-space-3); color: var(--ev-text-soft); }
+body.jv-game main[data-juego="parejas"] .np-estado { min-height: 1.5em; margin: var(--ev-space-3) 0 0; font-weight: var(--ev-fw-bold); color: var(--ev-text-soft); }
+body.jv-game main[data-juego="parejas"] .np-estado.is-ok { color: var(--ev-success-text); }
+body.jv-game main[data-juego="parejas"] .np-estado.is-bad { color: var(--ev-danger-text); }
+body.jv-game main[data-juego="parejas"] .np-pista { margin-top: var(--ev-space-2); color: var(--ev-text-muted); }
+
+body.jv-game main[data-juego="parejas"] .pj-tablero {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ev-space-3);
+}
+@media (min-width: 720px) {
+  body.jv-game main[data-juego="parejas"] .pj-tablero[data-n="20"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 519px) {
+  body.jv-game main[data-juego="parejas"] .pj-tablero { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ev-space-2); }
+  body.jv-game main[data-juego="parejas"] .pj-tablero[data-n="20"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+body.jv-game main[data-juego="parejas"] .pj-carta {
+  position: relative;
+  min-height: 84px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  perspective: 700px;
+  -webkit-tap-highlight-color: transparent;
+}
+body.jv-game main[data-juego="parejas"] .pj-carta__cara {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--ev-space-2);
+  border: 2px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-lg);
+  background: var(--ev-surface);
+  box-shadow: 0 3px 0 var(--ev-border);
+  transform-style: preserve-3d;
+  transition: transform var(--ev-dur-slow) var(--ev-spring);
+}
+body.jv-game main[data-juego="parejas"] .pj-carta__dorso,
+body.jv-game main[data-juego="parejas"] .pj-carta__texto {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  text-align: center;
+  line-height: 1.2;
+}
+body.jv-game main[data-juego="parejas"] .pj-carta__dorso { font: 700 1.75rem/1 var(--ev-font-display); color: var(--ev-accent-text); }
+body.jv-game main[data-juego="parejas"] .pj-carta__texto { transform: rotateY(180deg); font: 600 clamp(0.8rem, 0.7rem + 0.6vw, 1rem)/1.2 var(--ev-font-display); color: var(--ev-text); overflow-wrap: anywhere; }
+body.jv-game main[data-juego="parejas"] .pj-carta.is-abierta .pj-carta__cara { transform: rotateY(180deg); background: var(--ev-surface-2); }
+body.jv-game main[data-juego="parejas"] .pj-carta.is-acierto .pj-carta__cara { border-color: var(--ev-success); background: var(--ev-success-soft); box-shadow: 0 3px 0 var(--ev-success-edge); }
+body.jv-game main[data-juego="parejas"] .pj-carta.is-fallo .pj-carta__cara { border-color: var(--ev-danger); background: var(--ev-danger-soft); box-shadow: 0 3px 0 var(--ev-danger-edge); }
+body.jv-game main[data-juego="parejas"] .pj-carta:disabled { cursor: default; opacity: 1; }
+@media (hover: hover) {
+  body.jv-game main[data-juego="parejas"] .pj-carta:not(.is-abierta):hover .pj-carta__cara { transform: translateY(-3px); }
+}
+body.jv-game main[data-juego="parejas"] .pj-carta:focus-visible .pj-carta__cara {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+body.jv-game main[data-juego="parejas"] .pj-carta:focus { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main[data-juego="parejas"] .pj-carta__cara { transition: none; transform: none; }
+  /* Sin giro: la carta abierta cambia de contenido (dorso oculto, texto visible) en lugar de voltearse. */
+  body.jv-game main[data-juego="parejas"] .pj-carta__texto { transform: none; visibility: hidden; }
+  body.jv-game main[data-juego="parejas"] .pj-carta.is-abierta .pj-carta__cara { transform: none; }
+  body.jv-game main[data-juego="parejas"] .pj-carta.is-abierta .pj-carta__texto { visibility: visible; }
+  body.jv-game main[data-juego="parejas"] .pj-carta.is-abierta .pj-carta__dorso { visibility: hidden; }
+  body.jv-game main[data-juego="parejas"] .pj-carta:hover .pj-carta__cara { transform: none; }
+}

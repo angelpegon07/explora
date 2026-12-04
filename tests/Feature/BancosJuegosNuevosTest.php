@@ -1,0 +1,48 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+
+/**
+ * Integridad de los bancos de datos de los juegos nuevos (Parejas, Ordena la historia, Clasifica al vuelo).
+ *
+ * El azar de cada partida depende del TAMAÑO del banco (se excluye lo de la partida anterior), y la corrección del juego
+ * depende de que cada respuesta sea única e inequívoca: por eso se vigilan los mínimos y las unicidades.
+ */
+class BancosJuegosNuevosTest extends TestCase
+{
+    /** Patrón de categoría que acepta la API (ver App\Http\Requests\Concerns\ReglasDeJuego). */
+    private const PATRON_CATEGORIA = '/^[\p{L}\p{N}][\p{L}\p{N} .,:;()\/¿?¡!_-]{0,99}$/u';
+
+    /** @return array<string, mixed> */
+    private function banco(string $slug): array
+    {
+        $ruta = dirname(__DIR__, 2)."/public/juegos/juegos/$slug/datos.json";
+        $this->assertFileExists($ruta);
+        $datos = json_decode((string) file_get_contents($ruta), true);
+        $this->assertIsArray($datos, "$slug/datos.json no es JSON válido");
+
+        return $datos;
+    }
+
+    public function test_parejas_banco(): void
+    {
+        $banco = $this->banco('parejas');
+        $minimos = ['Departamentos y capitales' => 24, 'Ciudades y departamentos' => 20];
+        $this->assertEqualsCanonicalizing(array_keys($minimos), array_keys($banco));
+        foreach ($minimos as $categoria => $minimo) {
+            $this->assertMatchesRegularExpression(self::PATRON_CATEGORIA, $categoria);
+            $pares = $banco[$categoria];
+            $this->assertGreaterThanOrEqual($minimo, count($pares), $categoria);
+            foreach (['id', 'a', 'b'] as $campo) {
+                $valores = array_column($pares, $campo);
+                $this->assertCount(count($pares), array_filter($valores, fn ($v) => is_string($v) && $v !== ''), "$categoria: $campo vacío");
+                $this->assertCount(count($pares), array_unique($valores), "$categoria: $campo repetido");
+            }
+            foreach ($pares as $p) {
+                $this->assertNotSame($p['a'], $p['b'], "$categoria: pareja con textos iguales");
+            }
+        }
+    }
+}

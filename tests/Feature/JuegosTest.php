@@ -163,7 +163,7 @@ class JuegosTest extends TestCase
     /** Se aceptan los 8 juegos y los 4 niveles reales (valores exactos que envía el frontend, con tildes y mayúsculas). */
     public function test_acepta_los_juegos_y_niveles_reales_del_frontend(): void
     {
-        $juegos = ['laberinto', 'Sopa de letras', 'Completa la oración', 'Arrastra y suelta', 'Rompecabezas', 'Ahorcado', 'Pinta la bandera', 'Adivina la bandera'];
+        $juegos = ['laberinto', 'Sopa de letras', 'Completa la oración', 'Arrastra y suelta', 'Rompecabezas', 'Ahorcado', 'Pinta la bandera', 'Adivina la bandera', 'Parejas'];
         foreach ($juegos as $i => $juego) {
             $this->withServerVariables(['REMOTE_ADDR' => "10.5.0.$i"])
                 ->postJson('/api/resultados', $this->cuerpo(['juego' => $juego]))->assertStatus(201);
@@ -172,7 +172,7 @@ class JuegosTest extends TestCase
             $this->withServerVariables(['REMOTE_ADDR' => "10.5.1.$j"])
                 ->postJson('/api/resultados', $this->cuerpo(['nivel' => $nivel]))->assertStatus(201);
         }
-        $this->assertSame(12, $this->filasDePrueba());
+        $this->assertSame(count($juegos) + 4, $this->filasDePrueba());
     }
 
     /** Categorías reales con tildes, signos y la «Categoría Única» de los juegos de banderas. */

@@ -36,6 +36,7 @@ class JuegosRutasTest extends TestCase
         'juego_ahorcado' => ['ahorcado.js', 'estilo-ahoracado.css', 'estilo-pagina.css'],
         'arrastra' => ['game.js', 'data.js', 'styles.css', 'estilo-pagina.css'],
         'completa' => ['script.js', 'styles.css', 'estilo-pagina.css'],
+        'parejas' => ['juego.js', 'estilo-pagina.css'],
     ];
 
     /** @var list<string> Referencias rotas ya conocidas («juego: archivo que la contiene -> ruta resuelta»). */

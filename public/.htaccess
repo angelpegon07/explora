@@ -88,7 +88,7 @@ RedirectMatch 404 (^|/)node_modules(/|$)
     # haber redirigido antes a la forma con barra: es equivalente. No afecta a los archivos de esas carpetas (el patrón
     # termina en el slug) y no habilita listados (`-Indexes` sigue vigente). La lista debe coincidir con config/juegos.php:
     # lo vigila tests/Feature/JuegosPaginasTest. `/juegos/juegos/<slug>/index.html` ya no existe y cae en la regla genérica.
-    RewriteRule ^juegos/juegos/(laberinto|banderas-color|puzzle|sopa_letras|juego_ahorcado|arrastra|completa)/?$ index.php [L]
+    RewriteRule ^juegos/juegos/(laberinto|banderas-color|puzzle|sopa_letras|juego_ahorcado|arrastra|completa|parejas)/?$ index.php [L]
 
     # Línea de tiempo y ViajaPED (Fase 15): igual que los juegos, son CARPETAS reales (JS, CSS, JSON, imágenes) sin index.html
     # desde que su HTML pasó a Blade. Esta regla manda al front controller EXACTAMENTE `/lineaTiempo/` y `/ViajaPED/` (y

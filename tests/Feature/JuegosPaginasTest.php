@@ -49,6 +49,7 @@ class JuegosPaginasTest extends TestCase
             'juego_ahorcado' => ['juego_ahorcado', 'Adivina la Palabra', ['principal', 'categoria', 'numero', 'image6', 'imagen_final'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'arrastra' => ['arrastra', 'Arrastra y Suelta', ['categoryModal', 'categoriesGrid', 'gameArea', 'optionsContainer', 'checkAnswers'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'completa' => ['completa', 'Completa la Oración', ['seccion-categorias', 'categorias-container', 'opciones-container', 'btn-siguiente', 'puntuacion'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'parejas' => ['parejas', 'Parejas', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-tablero', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
         ];
     }
 
@@ -205,7 +206,7 @@ class JuegosPaginasTest extends TestCase
     {
         $vistas = dirname(__DIR__, 2).'/resources/views';
         $archivos = array_merge(glob("$vistas/juegos/juego/*.blade.php"), glob("$vistas/juegos/partials/*.blade.php"), ["$vistas/layouts/juego.blade.php"]);
-        $this->assertCount(count(config('juegos')) + 5 + 1, $archivos);
+        $this->assertCount(count(config('juegos')) + 6 + 1, $archivos);
         foreach ($archivos as $archivo) {
             $sinComentarios = preg_replace('/\{\{--.*?--\}\}/s', '', (string) file_get_contents($archivo));
             $this->assertStringNotContainsString('{!!', $sinComentarios, basename($archivo));

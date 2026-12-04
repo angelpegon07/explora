@@ -126,6 +126,13 @@ class CatalogoJuegos
                 'niveles' => $dosNiveles,
                 'ranking' => ['modos' => [['juego' => 'Completa la oración', 'etiqueta' => 'Completa la oración']], 'categorias' => self::CATEGORIAS_GENERALES],
             ],
+            [
+                'slug' => 'parejas', 'id' => 'parejas', 'corto' => 'Parejas', 'titulo' => 'Parejas',
+                'descripcion' => 'Voltea las tarjetas y encuentra cada departamento con su capital o cada ciudad con su departamento.',
+                'fondo' => 'juegos/juegos/arrastra/img/fondo.png', 'ilustracion' => null, 'ancha' => false,
+                'niveles' => $dosNiveles,
+                'ranking' => ['modos' => [['juego' => 'Parejas', 'etiqueta' => 'Parejas']], 'categorias' => ['Departamentos y capitales', 'Ciudades y departamentos']],
+            ],
         ];
 
         return array_map(static function (array $j): array {

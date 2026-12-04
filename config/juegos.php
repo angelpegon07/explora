@@ -27,4 +27,5 @@ return [
     'juego_ahorcado',
     'arrastra',
     'completa',
+    'parejas',
 ];
