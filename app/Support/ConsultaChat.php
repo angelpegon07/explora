@@ -10,6 +10,7 @@ use App\Models\Explora\FestividadItem;
 use App\Models\Explora\FloraItem;
 use App\Models\Explora\PersonajeItem;
 use App\Models\Explora\SitioItem;
+use App\Models\Explora\SeccionDepartamento;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -154,7 +155,7 @@ final class ConsultaChat
      * Conversación breve: frase COMPLETA ya normalizada (sin tildes ni signos) → respuesta. Ninguna respuesta le dice
      * al niño qué preguntar ni nombra departamentos.
      *
-     * @var array<string, string>
+     * @var array<string, list<string>>
      */
     public const CONVERSACION = [
         // Saludos (todos empiezan por «¡Saludo!», que es lo que se antepone a una pregunta).
@@ -1075,7 +1076,7 @@ final class ConsultaChat
     {
         $clase = self::LISTAS[$item['categoria']];
         $fila = $clase::query()->find($item['id']);
-        $nombre = trim((string) (ResumenDepartamento::texto($fila?->nombre ?? $item['nombre']) ?? $item['nombre']));
+        $nombre = trim((string) (ResumenDepartamento::texto($fila->nombre ?? $item['nombre']) ?? $item['nombre']));
         $detalle = $fila === null ? null : self::cortar($fila->contenido);
 
         return [
@@ -1513,7 +1514,7 @@ final class ConsultaChat
      */
     private static function contenido(string $categoria, DepartamentoDescripcion $d): array
     {
-        $unaFila = fn (string $relacion): ?Model => $d->load($relacion)->getRelation($relacion);
+        $unaFila = fn (string $relacion): mixed => $d->load($relacion)->getRelation($relacion);
 
         switch ($categoria) {
             case 'capital':
@@ -1607,7 +1608,7 @@ final class ConsultaChat
     /**
      * Convierte filas de una lista 1:N de la ficha (columnas `nombre` y `contenido`) en elementos `{nombre, detalle}`.
      *
-     * @param  Collection<int, Model>  $items  Filas ordenadas por id.
+     * @param  Collection<int, covariant SeccionDepartamento>  $items  Filas ordenadas por id.
      * @return array<int, array{nombre: string, detalle: string}> Hasta {@see self::MAX_LISTA} elementos con nombre.
      */
     private static function itemsALista(Collection $items): array

@@ -20,7 +20,7 @@ class Departamento extends Model
     /**
      * Descripción de este departamento (1:1): `departamento_descripcion.departamento` apunta a `list_departamentos.id`. Su `id` es la clave de las demás secciones.
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoDescripcion}.
+     * @return HasOne<DepartamentoDescripcion, $this> Relación 1:1 hacia {@see DepartamentoDescripcion}.
      */
     public function descripcion(): HasOne
     {

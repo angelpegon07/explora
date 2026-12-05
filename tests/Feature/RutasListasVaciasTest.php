@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -45,9 +46,8 @@ class RutasListasVaciasTest extends TestCase
      * Con una sola lista vacía: el resto del sitio funciona, esas URL dan 404 y nada lanza excepciones al compilar rutas.
      *
      * @param  list<string>  $lista
-     *
-     * @dataProvider listas
      */
+    #[DataProvider('listas')]
     public function test_una_lista_vacia_no_rompe_las_demas_rutas(array $lista, string $urlAusente): void
     {
         $this->recargarRutasConListasVacias($lista);

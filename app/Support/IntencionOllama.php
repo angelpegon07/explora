@@ -119,7 +119,7 @@ final class IntencionOllama
     /**
      * Deja la marca de fallo y un aviso fijo en el log. Nunca se registra la consulta del niño ni la respuesta.
      */
-    private static function fallar(): ?array
+    private static function fallar(): null
     {
         Cache::put(self::CLAVE_APAGADO, true, self::SEGUNDOS_APAGADO);
         Log::warning('Ollama no respondió');
@@ -193,7 +193,7 @@ final class IntencionOllama
     /**
      * El mensaje de usuario: la frase nueva y, si hay, los turnos anteriores, para que una continuación se entienda.
      *
-     * @param  array<int, array<string, mixed>>  $historial  Turnos `{rol: yo|chat, texto}` ya acotados.
+     * @param  array<int, mixed>  $historial  Turnos `{rol: yo|chat, texto}` ya acotados.
      */
     private static function mensajeUsuario(string $consulta, array $historial): string
     {

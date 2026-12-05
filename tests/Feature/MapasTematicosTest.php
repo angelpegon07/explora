@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -41,9 +42,8 @@ class MapasTematicosTest extends TestCase
 
     /**
      * Cada ruta responde 200 con su título, el objeto EXPLORA_MAPA correcto y el tutorial de su mapa.
-     *
-     * @dataProvider mapas
      */
+    #[DataProvider('mapas')]
     public function test_cada_mapa_se_sirve_con_sus_datos(string $slug, string $titulo, string $json, string $carpeta, string $tutorial): void
     {
         $respuesta = $this->get('/'.$slug);
@@ -71,9 +71,8 @@ class MapasTematicosTest extends TestCase
 
     /**
      * Explora vivo: los mapas temáticos llevan la piel de la portada (`ev-piel` en <body> y sus hojas, al final del <head>).
-     *
-     * @dataProvider mapas
      */
+    #[DataProvider('mapas')]
     public function test_los_mapas_llevan_la_piel_explora_vivo(string $slug): void
     {
         $html = $this->get('/'.$slug)->getContent();
@@ -88,9 +87,8 @@ class MapasTematicosTest extends TestCase
 
     /**
      * Explora vivo: el <style> propio del mapa no impone Comic Sans ni el blanco fijo del panel (los pone la piel con tokens).
-     *
-     * @dataProvider mapas
      */
+    #[DataProvider('mapas')]
     public function test_el_css_inline_no_pisa_la_piel(string $slug): void
     {
         $html = $this->get('/'.$slug)->getContent();
@@ -103,9 +101,8 @@ class MapasTematicosTest extends TestCase
      * Fase 11: el `.modal-body.quizmodal` de la ventana del test ya no se repite anidado en ningún mapa (antes lo hacían
      * coordilleras, etnias, parques_naturales y vertientes), y el `</div>` sobrante tras #contenedorVideo desapareció
      * (se comprueba que los <div> de la página quedan equilibrados).
-     *
-     * @dataProvider mapas
      */
+    #[DataProvider('mapas')]
     public function test_el_quizmodal_ya_no_esta_anidado_y_los_div_estan_equilibrados(string $slug): void
     {
         $html = $this->get('/'.$slug)->getContent();
@@ -118,9 +115,8 @@ class MapasTematicosTest extends TestCase
 
     /**
      * Todas las URL de recursos son absolutas (asset()): nada relativo ni con `../`.
-     *
-     * @dataProvider mapas
      */
+    #[DataProvider('mapas')]
     public function test_las_urls_de_recursos_son_absolutas(string $slug): void
     {
         $html = $this->get('/'.$slug)->getContent();
@@ -137,9 +133,8 @@ class MapasTematicosTest extends TestCase
 
     /**
      * La URL antigua `/x.html` redirige con 301 a `/x` (conserva la consulta).
-     *
-     * @dataProvider mapas
      */
+    #[DataProvider('mapas')]
     public function test_la_url_html_antigua_redirige_con_301(string $slug): void
     {
         $this->get('/'.$slug.'.html')->assertStatus(301)->assertRedirect(url('/'.$slug));
@@ -158,9 +153,8 @@ class MapasTematicosTest extends TestCase
 
     /**
      * Solo climatico lleva el panel #dato_interes, su CSS y los onclick que lo abren.
-     *
-     * @dataProvider mapas
      */
+    #[DataProvider('mapas')]
     public function test_solo_climatico_lleva_el_dato_de_interes(string $slug): void
     {
         $html = $this->get('/'.$slug)->getContent();
@@ -176,9 +170,8 @@ class MapasTematicosTest extends TestCase
 
     /**
      * Solo vertientes lleva la variante de Mapplic y el ocultado de niveles; el resto no.
-     *
-     * @dataProvider mapas
      */
+    #[DataProvider('mapas')]
     public function test_solo_vertientes_lleva_la_variante(string $slug): void
     {
         $cfg = $this->configuracionJs($this->get('/'.$slug)->getContent());
@@ -188,9 +181,8 @@ class MapasTematicosTest extends TestCase
 
     /**
      * Ninguna página arrastra el texto suelto «iv>» de vertientes.html (cierre de volcanes mal escrito).
-     *
-     * @dataProvider mapas
      */
+    #[DataProvider('mapas')]
     public function test_no_hay_texto_suelto_iv(string $slug): void
     {
         $html = $this->get('/'.$slug)->getContent();

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -64,9 +65,8 @@ class ServiciosRetiradosTest extends TestCase
 
     /**
      * Cada ruta da 410 con el JSON exacto, con todos los métodos HTTP (también POST sin token CSRF: no es un 419).
-     *
-     * @dataProvider serviciosRetirados
      */
+    #[DataProvider('serviciosRetirados')]
     public function test_responde_410_con_el_json_exacto_con_todos_los_metodos(string $ruta): void
     {
         foreach (self::METODOS as $metodo) {
@@ -81,9 +81,8 @@ class ServiciosRetiradosTest extends TestCase
 
     /**
      * La comparación no distingue mayúsculas (como el `[NC]` de los `.htaccess` retirados y como el router de desarrollo).
-     *
-     * @dataProvider serviciosRetirados
      */
+    #[DataProvider('serviciosRetirados')]
     public function test_no_distingue_mayusculas(string $ruta): void
     {
         foreach ([strtoupper($ruta), strtolower($ruta), ucwords($ruta, '/_')] as $variante) {
@@ -95,9 +94,8 @@ class ServiciosRetiradosTest extends TestCase
     /**
      * La respuesta no revela nada interno: sin cookies (no arranca sesión), sin cabecera de PHP/Laravel, sin rutas del
      * sistema ni trazas, y no refleja los datos de la petición.
-     *
-     * @dataProvider serviciosRetirados
      */
+    #[DataProvider('serviciosRetirados')]
     public function test_no_filtra_cabeceras_ni_trazas_internas(string $ruta): void
     {
         $respuesta = $this->pedir('POST', $ruta, ['usuario' => '<script>alert(1)</script>', 'contrasena' => 'secreto-de-prueba']);

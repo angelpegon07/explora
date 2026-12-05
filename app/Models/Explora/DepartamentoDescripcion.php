@@ -30,7 +30,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Fila de `list_departamentos` a la que pertenece esta descripción (nombre y capital). Se usa la columna `departamento` como clave foránea.
      *
-     * @return BelongsTo Relación N:1 hacia {@see Departamento}.
+     * @return BelongsTo<Departamento, $this> Relación N:1 hacia {@see Departamento}.
      */
     public function listaDepartamento(): BelongsTo
     {
@@ -40,7 +40,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Sección «capital» (1:1, tabla departamento_capital).
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoCapital}.
+     * @return HasOne<DepartamentoCapital, $this> Relación 1:1 hacia {@see DepartamentoCapital}.
      */
     public function capital(): HasOne
     {
@@ -50,7 +50,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Sección «clima» (1:1, tabla departamento_clima). Se llama así porque esta tabla ya tiene una columna `clima`.
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoClima}.
+     * @return HasOne<DepartamentoClima, $this> Relación 1:1 hacia {@see DepartamentoClima}.
      */
     public function climaDetalle(): HasOne
     {
@@ -60,7 +60,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Sección «cultura» (1:1, tabla departamento_cultura).
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoCultura}.
+     * @return HasOne<DepartamentoCultura, $this> Relación 1:1 hacia {@see DepartamentoCultura}.
      */
     public function cultura(): HasOne
     {
@@ -70,7 +70,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Sección «demografía» (1:1, tabla departamento_demografia).
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoDemografia}.
+     * @return HasOne<DepartamentoDemografia, $this> Relación 1:1 hacia {@see DepartamentoDemografia}.
      */
     public function demografia(): HasOne
     {
@@ -80,7 +80,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Sección «economía» (1:1, tabla departamento_economia).
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoEconomia}.
+     * @return HasOne<DepartamentoEconomia, $this> Relación 1:1 hacia {@see DepartamentoEconomia}.
      */
     public function economia(): HasOne
     {
@@ -90,7 +90,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Texto general de etnografía (1:1, tabla departamento_etnografia).
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoEtnografia}.
+     * @return HasOne<DepartamentoEtnografia, $this> Relación 1:1 hacia {@see DepartamentoEtnografia}.
      */
     public function etnografia(): HasOne
     {
@@ -100,7 +100,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Textos generales de fauna y flora (1:1, tabla departamento_fauna_flora).
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoFaunaFlora}.
+     * @return HasOne<DepartamentoFaunaFlora, $this> Relación 1:1 hacia {@see DepartamentoFaunaFlora}.
      */
     public function faunaFlora(): HasOne
     {
@@ -110,7 +110,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Sección «gastronomía» (1:1, tabla departamento_gastronomia).
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoGastronomia}.
+     * @return HasOne<DepartamentoGastronomia, $this> Relación 1:1 hacia {@see DepartamentoGastronomia}.
      */
     public function gastronomia(): HasOne
     {
@@ -120,7 +120,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Sección «geografía» (1:1, tabla departamento_geografia). Se llama así porque esta tabla ya tiene una columna `geografia`.
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoGeografia}.
+     * @return HasOne<DepartamentoGeografia, $this> Relación 1:1 hacia {@see DepartamentoGeografia}.
      */
     public function geografiaDetalle(): HasOne
     {
@@ -130,7 +130,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Sección «hidrografía» (1:1, tabla departamento_hidrografia).
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoHidrografia}.
+     * @return HasOne<DepartamentoHidrografia, $this> Relación 1:1 hacia {@see DepartamentoHidrografia}.
      */
     public function hidrografia(): HasOne
     {
@@ -140,7 +140,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Sección «historia» (1:1, tabla departamento_historia).
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoHistoria}.
+     * @return HasOne<DepartamentoHistoria, $this> Relación 1:1 hacia {@see DepartamentoHistoria}.
      */
     public function historia(): HasOne
     {
@@ -150,7 +150,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Referencias bibliográficas (1:1, tabla departamento_referencia).
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoReferencia}.
+     * @return HasOne<DepartamentoReferencia, $this> Relación 1:1 hacia {@see DepartamentoReferencia}.
      */
     public function referencia(): HasOne
     {
@@ -160,7 +160,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Lista de etnias (1:N, tabla departamento_etnografia_list).
      *
-     * @return HasMany Relación 1:N hacia {@see EtnografiaItem}.
+     * @return HasMany<EtnografiaItem, $this> Relación 1:N hacia {@see EtnografiaItem}.
      */
     public function etnias(): HasMany
     {
@@ -170,7 +170,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Lista de animales destacados (1:N, tabla departamento_fauna_list).
      *
-     * @return HasMany Relación 1:N hacia {@see FaunaItem}.
+     * @return HasMany<FaunaItem, $this> Relación 1:N hacia {@see FaunaItem}.
      */
     public function fauna(): HasMany
     {
@@ -180,7 +180,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Lista de plantas destacadas (1:N, tabla departamento_flora_list).
      *
-     * @return HasMany Relación 1:N hacia {@see FloraItem}.
+     * @return HasMany<FloraItem, $this> Relación 1:N hacia {@see FloraItem}.
      */
     public function flora(): HasMany
     {
@@ -190,7 +190,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Lista de festividades (1:N, tabla departamento_festividad_list).
      *
-     * @return HasMany Relación 1:N hacia {@see FestividadItem}.
+     * @return HasMany<FestividadItem, $this> Relación 1:N hacia {@see FestividadItem}.
      */
     public function festividades(): HasMany
     {
@@ -200,7 +200,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Lista de personajes (1:N, tabla departamento_personaje_list).
      *
-     * @return HasMany Relación 1:N hacia {@see PersonajeItem}.
+     * @return HasMany<PersonajeItem, $this> Relación 1:N hacia {@see PersonajeItem}.
      */
     public function personajes(): HasMany
     {
@@ -210,7 +210,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Lista de sitios de interés (1:N, tabla departamento_sitios_list).
      *
-     * @return HasMany Relación 1:N hacia {@see SitioItem}.
+     * @return HasMany<SitioItem, $this> Relación 1:N hacia {@see SitioItem}.
      */
     public function sitios(): HasMany
     {
@@ -220,7 +220,7 @@ class DepartamentoDescripcion extends Model
     /**
      * Preguntas del quiz de este departamento (1:N). En `preguntas`, la columna `departamento` guarda el id de ESTA descripción, no el de list_departamentos.
      *
-     * @return HasMany Relación 1:N hacia {@see Pregunta}.
+     * @return HasMany<Pregunta, $this> Relación 1:N hacia {@see Pregunta}.
      */
     public function preguntas(): HasMany
     {

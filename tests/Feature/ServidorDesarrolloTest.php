@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -460,9 +461,8 @@ class ServidorDesarrolloTest extends TestCase
     /**
      * Los PHP sustituidos responden 410 con JSON `{"status":"error","mensaje":"Servicio retirado"}`. Desde la Fase 15 sus
      * archivos ya no existen: el 410 lo da el propio router (en Apache, la ruta de Laravel; ver ServiciosRetiradosTest).
-     *
-     * @dataProvider phpSustituidos
      */
+    #[DataProvider('phpSustituidos')]
     public function test_los_php_sustituidos_responden_410(string $ruta): void
     {
         [$codigo, $tipo, $cuerpo] = $this->pedir($ruta);
@@ -521,9 +521,8 @@ class ServidorDesarrolloTest extends TestCase
     /**
      * Código, credenciales, repositorio, documentación y volcados no se sirven nunca (404), y el PHP «no
      * sustituido» tampoco se ejecuta.
-     *
-     * @dataProvider rutasProhibidas
      */
+    #[DataProvider('rutasProhibidas')]
     public function test_las_rutas_sensibles_responden_404(string $ruta): void
     {
         $this->assertSame(404, $this->pedir($ruta)[0]);

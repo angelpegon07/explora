@@ -6,6 +6,7 @@ use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -56,9 +57,7 @@ class SinSesionTest extends TestCase
         return $datos;
     }
 
-    /**
-     * @dataProvider rutasSinSesion
-     */
+    #[DataProvider('rutasSinSesion')]
     public function test_sin_cabecera_set_cookie(string $ruta, int $estado): void
     {
         $r = $this->pedir($ruta);

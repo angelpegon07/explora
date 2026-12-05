@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -452,9 +453,7 @@ class ExternalizarImagenesTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider destinosInvalidos
-     */
+    #[DataProvider('destinosInvalidos')]
     public function test_destinos_fuera_de_public_se_rechazan(string $destino): void
     {
         $destino = str_replace('@PUBLIC@', public_path(), $destino);

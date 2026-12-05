@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Support\Assets;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -106,9 +107,7 @@ class AssetsVersionadosTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider paginas
-     */
+    #[DataProvider('paginas')]
     public function test_las_paginas_versionan_sus_css_y_js_propios(string $url): void
     {
         // Misma mecánica que PaginasEstaticasTest: petición directa al kernel contra http://localhost (la ruta de

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -59,9 +60,8 @@ class JuegosPaginasTest extends TestCase
      * Cada juego responde 200 con barra final, con su `<title>`, sus ids críticos y recursos con URL absolutas.
      *
      * @param  list<string>  $ids
-     *
-     * @dataProvider juegosProvider
      */
+    #[DataProvider('juegosProvider')]
     public function test_cada_juego_se_sirve_con_barra_final(string $slug, string $titulo, array $ids): void
     {
         $respuesta = $this->pedir("/juegos/juegos/$slug/");
@@ -86,9 +86,8 @@ class JuegosPaginasTest extends TestCase
     /**
      * Orden de carga de los scripts clave: jQuery < explora-api < terminar_juego (dependencias) y, en sopa_letras,
      * pantalla_completa ANTES de terminar_juego (orden inverso al resto, que se conserva).
-     *
-     * @dataProvider juegosProvider
      */
+    #[DataProvider('juegosProvider')]
     public function test_orden_de_los_scripts_clave(string $slug, string $titulo, array $ids, string $jquery, bool $pantallaAntes): void
     {
         $html = $this->pedir("/juegos/juegos/$slug/")->getContent();
@@ -134,9 +133,8 @@ class JuegosPaginasTest extends TestCase
 
     /**
      * La forma sin barra y la antigua `/index.html` redirigen (301) a la URL canónica CON barra, conservando la consulta.
-     *
-     * @dataProvider juegosProvider
      */
+    #[DataProvider('juegosProvider')]
     public function test_sin_barra_e_index_html_redirigen_a_la_forma_canonica(string $slug): void
     {
         // Se compara la cabecera Location EXACTA: assertRedirect(url(...)) recortaría la barra final de ambos lados y
@@ -248,9 +246,8 @@ class JuegosPaginasTest extends TestCase
     /**
      * Marco «Explora vivo» (fase 1): los 7 juegos llevan el HUD con su nombre real, el botón de volver, la capa de mundo,
      * los diálogos comunes y UN solo `<main id="contenido-principal">` (sin `role="main"` ni ids repetidos).
-     *
-     * @dataProvider juegosProvider
      */
+    #[DataProvider('juegosProvider')]
     public function test_cada_juego_lleva_el_marco_comun(string $slug): void
     {
         $html = $this->pedir("/juegos/juegos/$slug/")->getContent();
@@ -286,9 +283,8 @@ class JuegosPaginasTest extends TestCase
     /**
      * Cascada y scripts del marco: fuentes y components ANTES de las hojas del juego, piel-juego.css la ÚLTIMA; NO se carga
      * base.css (reset global incompatible con Bootstrap); ui.js y marco-juego.js ANTES de los scripts del juego.
-     *
-     * @dataProvider juegosProvider
      */
+    #[DataProvider('juegosProvider')]
     public function test_el_marco_carga_sus_recursos_en_orden(string $slug): void
     {
         $html = $this->pedir("/juegos/juegos/$slug/")->getContent();

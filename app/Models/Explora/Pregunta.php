@@ -24,7 +24,7 @@ class Pregunta extends Model
     /**
      * Descripción del departamento a la que pertenece la pregunta (la columna `departamento` guarda el id de departamento_descripcion).
      *
-     * @return BelongsTo Relación N:1 hacia {@see DepartamentoDescripcion}.
+     * @return BelongsTo<DepartamentoDescripcion, $this> Relación N:1 hacia {@see DepartamentoDescripcion}.
      */
     public function descripcion(): BelongsTo
     {
@@ -34,7 +34,7 @@ class Pregunta extends Model
     /**
      * Opciones de una pregunta de tipo «multiple» (cada una con su indicador `correcta`).
      *
-     * @return HasMany Relación 1:N hacia {@see OpcionMultiple}.
+     * @return HasMany<OpcionMultiple, $this> Relación 1:N hacia {@see OpcionMultiple}.
      */
     public function opcionesMultiple(): HasMany
     {
@@ -44,7 +44,7 @@ class Pregunta extends Model
     /**
      * Respuesta de una pregunta de tipo «verfal» (verdadero/falso): una sola fila con `respuesta`. La tabla se llama `opciones_verfal` (sic).
      *
-     * @return HasMany Relación 1:N hacia {@see OpcionVerdaderoFalso}.
+     * @return HasMany<OpcionVerdaderoFalso, $this> Relación 1:N hacia {@see OpcionVerdaderoFalso}.
      */
     public function opcionesVerdaderoFalso(): HasMany
     {
