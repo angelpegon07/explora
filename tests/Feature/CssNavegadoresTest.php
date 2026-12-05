@@ -28,7 +28,7 @@ class CssNavegadoresTest extends TestCase
                 $this->assertStringContainsString(
                     ':is(',
                     $antes,
-                    basename($archivo) . ': pseudo-selector con prefijo de motor fuera de :is(...); Firefox invalidaría la regla entera.'
+                    basename($archivo).': pseudo-selector con prefijo de motor fuera de :is(...); Firefox invalidaría la regla entera.'
                 );
             }
         }

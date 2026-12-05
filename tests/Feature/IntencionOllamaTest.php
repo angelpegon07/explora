@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Support\ConsultaChat;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
@@ -40,7 +41,7 @@ class IntencionOllamaTest extends TestCase
     }
 
     /** Respuesta de Ollama con `message.content` igual al texto dado. */
-    private function ollama(string $contenido): \GuzzleHttp\Promise\PromiseInterface
+    private function ollama(string $contenido): PromiseInterface
     {
         return Http::response(['model' => 'qwen3.5:4b', 'message' => ['role' => 'assistant', 'content' => $contenido], 'done' => true]);
     }

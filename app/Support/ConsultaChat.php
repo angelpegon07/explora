@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Enums\SeccionFicha;
 use App\Models\Explora\Departamento;
 use App\Models\Explora\DepartamentoDescripcion;
 use App\Models\Explora\EtnografiaItem;
@@ -9,8 +10,8 @@ use App\Models\Explora\FaunaItem;
 use App\Models\Explora\FestividadItem;
 use App\Models\Explora\FloraItem;
 use App\Models\Explora\PersonajeItem;
-use App\Models\Explora\SitioItem;
 use App\Models\Explora\SeccionDepartamento;
+use App\Models\Explora\SitioItem;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -737,7 +738,7 @@ final class ConsultaChat
      * @param  Collection<int, Departamento>  $departamentos  Filas de `list_departamentos`.
      * @param  array<string, mixed>|null  $indice  Índice de ítems (se construye aquí la primera vez que hace falta).
      * @return array{dep: Departamento, via: string, item: array<string, mixed>|null, variante: string|null}|null
-     *         `via` es `nombre`, `capital` o `item`; `variante` es la frase del ítem que casó (null si no aplica).
+     *                                                                                                            `via` es `nombre`, `capital` o `item`; `variante` es la frase del ítem que casó (null si no aplica).
      */
     private static function resolverLugar(string $texto, Collection $departamentos, ?array &$indice): ?array
     {
@@ -762,10 +763,10 @@ final class ConsultaChat
      * imágenes en base64.
      *
      * @param  Collection<int, Departamento>  $departamentos  Filas de `list_departamentos`: las palabras de sus nombres y
-     *                                                      capitales no se indexan como palabra suelta de un ítem
-     *                                                      («puerto», de «Puerto Carreño», no elige a Vichada).
+     *                                                        capitales no se indexan como palabra suelta de un ítem
+     *                                                        («puerto», de «Puerto Carreño», no elige a Vichada).
      * @return array{entradas: array<int, array<string, mixed>>, deptosPorPalabra: array<string, array<int, bool>>, entradasPorPalabra: array<string, array<int, array<string, mixed>>>}
-     *         Cada entrada: `categoria`, `id`, `nombre`, `dep` (id en list_departamentos), `completas` y `palabras`.
+     *                                                                                                                                                                                   Cada entrada: `categoria`, `id`, `nombre`, `dep` (id en list_departamentos), `completas` y `palabras`.
      */
     private static function construirIndice(Collection $departamentos): array
     {
@@ -1058,6 +1059,7 @@ final class ConsultaChat
         foreach ($candidatos as [, , $e]) {
             $items[$e['categoria'].':'.$e['id']] = $e;
         }
+
         // Un solo ítem → se cuenta; varios del mismo departamento → su descripción.
         return count($items) === 1
             ? ['dep' => $dep, 'via' => 'item', 'item' => reset($items), 'variante' => null]
@@ -1317,6 +1319,7 @@ final class ConsultaChat
      * @param  string  $texto  Consulta (o nombre recordado por el cliente).
      * @param  Collection<int, Departamento>  $departamentos  Filas de `list_departamentos` (con `id`, `nombre` y `capital`).
      * @return Departamento|null El departamento, o null si el texto no nombra ninguno ni su capital.
+     *
      * @see self::detectarPorNombre() y self::detectarPorCapital() para las reglas de cada pasada.
      */
     public static function detectarDepartamento(string $texto, Collection $departamentos): ?Departamento
@@ -1506,7 +1509,7 @@ final class ConsultaChat
     }
 
     /**
-     * Texto y lista de una categoría, leídos con las mismas relaciones que la ficha ({@see \App\Enums\SeccionFicha}).
+     * Texto y lista de una categoría, leídos con las mismas relaciones que la ficha ({@see SeccionFicha}).
      *
      * @param  string  $categoria  Clave de categoría.
      * @param  DepartamentoDescripcion  $d  Fila de `departamento_descripcion` (su `id` es la clave de las secciones hijas).

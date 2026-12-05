@@ -133,7 +133,7 @@ function explora_entorno_e2e_valido(): bool
     if (getenv('PEDIGITAL_DB_DRIVER') !== 'sqlite') {
         return false;
     }
-    if (basename(str_replace('\\', '/',(string) getenv('PEDIGITAL_DB_DATABASE'))) !== 'pedigital-e2e.sqlite') {
+    if (basename(str_replace('\\', '/', (string) getenv('PEDIGITAL_DB_DATABASE'))) !== 'pedigital-e2e.sqlite') {
         return false;
     }
     $host = explora_leer_variable('DB_HOST') ?? '127.0.0.1';

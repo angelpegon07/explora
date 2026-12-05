@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\CatalogoJuegos;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
@@ -251,7 +252,7 @@ class JuegosPaginasTest extends TestCase
     public function test_cada_juego_lleva_el_marco_comun(string $slug): void
     {
         $html = $this->pedir("/juegos/juegos/$slug/")->getContent();
-        $catalogo = \App\Support\CatalogoJuegos::porSlug($slug);
+        $catalogo = CatalogoJuegos::porSlug($slug);
         $this->assertNotNull($catalogo, "$slug debe existir en el catálogo");
 
         // HUD: nombre real del juego en el h1 y botón de volver al portal.

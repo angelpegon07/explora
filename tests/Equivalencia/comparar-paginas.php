@@ -107,6 +107,8 @@
 use App\Models\Pedigital\Usuario;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Tests\Support\PedigitalSqlite;
 
 require __DIR__.'/../../vendor/autoload.php';
 
@@ -115,9 +117,9 @@ $app->make(Kernel::class)->bootstrap();
 
 // `pedigital` real es de solo lectura y no tiene `usuario1`: la comprobación del perfil usa una SQLite EN MEMORIA con las cuentas de
 // prueba (mismo esquema que PHPUnit y Playwright). Las demás páginas no usan la base.
-config(['database.connections.pedigital' => Tests\Support\PedigitalSqlite::configuracion(':memory:')]);
-Illuminate\Support\Facades\DB::purge('pedigital');
-Tests\Support\PedigitalSqlite::crearYSembrar(Illuminate\Support\Facades\DB::connection('pedigital'));
+config(['database.connections.pedigital' => PedigitalSqlite::configuracion(':memory:')]);
+DB::purge('pedigital');
+PedigitalSqlite::crearYSembrar(DB::connection('pedigital'));
 $http = $app->make(Illuminate\Contracts\Http\Kernel::class);
 
 $verAdmitidas = in_array('--ver-diferencias', $argv, true);
@@ -360,8 +362,8 @@ function comprobarPerfil($app, $http): int
     $pedir = static function () use ($http): string {
         $r = $http->handle(Request::create('http://localhost/perfil', 'GET'));
         if ($r->getStatusCode() !== 200) {
-            fwrite(STDERR, 'perfil: HTTP '.$r->getStatusCode()."
-");
+            fwrite(STDERR, 'perfil: HTTP '.$r->getStatusCode().'
+');
             exit(2);
         }
 
@@ -415,8 +417,8 @@ function comprobarPerfil($app, $http): int
         }
     }
 
-    printf("%-18s estructura: ids=%d  avatares=%d  NO admitidas=%d
-", 'perfil', count($idsEsperados), $opciones, $fallos);
+    printf('%-18s estructura: ids=%d  avatares=%d  NO admitidas=%d
+', 'perfil', count($idsEsperados), $opciones, $fallos);
 
     return $fallos;
 }

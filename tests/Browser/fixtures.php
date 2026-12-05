@@ -27,10 +27,11 @@
 
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
+use Tests\Support\PedigitalSqlite;
 
 $raiz = dirname(__DIR__, 2);
 require $raiz.'/vendor/autoload.php';
-$rutaSqlite = Tests\Support\PedigitalSqlite::rutaE2E($raiz);
+$rutaSqlite = PedigitalSqlite::rutaE2E($raiz);
 
 // 1. Forzar `pedigital` = SQLite temporal en TODAS las vías por las que Laravel lee el entorno (antes de arrancarlo).
 //    (`explora` no se fuerza: es la base real local del .env; `verificarBasesDePrueba()` exige que sea local.)
@@ -90,7 +91,7 @@ function crearPedigitalSqlite(string $rutaSqlite): void
     // El conector SQLite de Laravel exige que el archivo exista; se parte siempre de uno vacío (idempotencia).
     file_put_contents($rutaSqlite, '');
     DB::purge('pedigital');
-    Tests\Support\PedigitalSqlite::crearYSembrar(DB::connection('pedigital'));
+    PedigitalSqlite::crearYSembrar(DB::connection('pedigital'));
     DB::purge('pedigital');
 }
 
