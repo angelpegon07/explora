@@ -31,7 +31,7 @@ class AccesibilidadBasicaTest extends TestCase
      */
     private function html(string $uri): string
     {
-        $respuesta = $this->createTestResponse($this->app->make(Kernel::class)->handle(Request::create('http://localhost'.$uri, 'GET')));
+        $respuesta = $this->createTestResponse($this->app->make(Kernel::class)->handle($peticion = Request::create('http://localhost'.$uri, 'GET')), $peticion);
         $respuesta->assertOk();
 
         return $respuesta->getContent();

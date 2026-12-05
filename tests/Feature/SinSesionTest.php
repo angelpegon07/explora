@@ -22,7 +22,7 @@ class SinSesionTest extends TestCase
      */
     private function pedir(string $uri): TestResponse
     {
-        return $this->createTestResponse($this->app->make(Kernel::class)->handle(Request::create('http://localhost'.$uri, 'GET')));
+        return $this->createTestResponse($this->app->make(Kernel::class)->handle($peticion = Request::create('http://localhost'.$uri, 'GET')), $peticion);
     }
 
     /**

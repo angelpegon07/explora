@@ -113,7 +113,7 @@ class AssetsVersionadosTest extends TestCase
     {
         // Misma mecánica que PaginasEstaticasTest: petición directa al kernel contra http://localhost (la ruta de
         // `/lineaTiempo/` redirige si el host no es el canónico).
-        $respuesta = $this->createTestResponse($this->app->make(Kernel::class)->handle(Request::create('http://localhost'.$url, 'GET')));
+        $respuesta = $this->createTestResponse($this->app->make(Kernel::class)->handle($peticion = Request::create('http://localhost'.$url, 'GET')), $peticion);
         $html = $respuesta->assertOk()->getContent();
 
         preg_match_all('/<(?:script[^>]*\ssrc|link[^>]*\shref)="([^"]+\.(?:js|css)[^"]*)"/', (string) $html, $m);

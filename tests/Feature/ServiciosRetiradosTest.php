@@ -30,7 +30,7 @@ class ServiciosRetiradosTest extends TestCase
      */
     private function pedir(string $metodo, string $uri, array $datos = []): TestResponse
     {
-        return $this->createTestResponse($this->app->make(Kernel::class)->handle(Request::create('http://localhost'.$uri, $metodo, $datos)));
+        return $this->createTestResponse($this->app->make(Kernel::class)->handle($peticion = Request::create('http://localhost'.$uri, $metodo, $datos)), $peticion);
     }
 
     /**

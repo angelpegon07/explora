@@ -80,7 +80,7 @@ class HostConfiableTest extends TestCase
 
         foreach (['/', '/climatico', '/juegos/juegos/puzzle/'] as $ruta) {
             // Request::create directo: `$this->get()` recortaría la barra final de la URL canónica del juego.
-            $r = $this->createTestResponse($this->app->make(Kernel::class)->handle(Request::create('https://explora.example'.$ruta, 'GET')));
+            $r = $this->createTestResponse($this->app->make(Kernel::class)->handle($peticion = Request::create('https://explora.example'.$ruta, 'GET')), $peticion);
             $r->assertOk();
         }
         $this->get('https://explora.example:8443/')->assertOk();
