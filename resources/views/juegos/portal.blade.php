@@ -49,7 +49,7 @@
     {{-- ===== Barra superior de vidrio ===== --}}
     <header class="jv-top ev-glass ev-glass--strong">
         <div class="ev-container jv-top__row">
-            <a class="jv-brand" href="{{ url('/') }}" aria-label="Explora, ir a la portada">
+            <a class="jv-brand" href="{{ url('/explora') }}" aria-label="Explora, ir a la portada">
                 <img src="{{ asset('img/Isotipo.png') }}" alt="" width="40" height="40">
                 <span class="jv-brand__name">Explora</span>
             </a>
@@ -250,7 +250,7 @@
     <footer class="jv-footer">
         <div class="ev-container jv-footer__row">
             <p class="ev-small ev-muted">&copy; <span id="year">{{ date('Y') }}</span> Explora · Juegos educativos de Colombia. Todos los derechos reservados.</p>
-            <a class="ev-btn ev-btn--ghost ev-btn--sm" href="{{ url('/') }}"><svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-back"/></svg> Volver al mapa</a>
+            <a class="ev-btn ev-btn--ghost ev-btn--sm" href="{{ url('/explora') }}"><svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-back"/></svg> Volver al mapa</a>
         </div>
     </footer>
 

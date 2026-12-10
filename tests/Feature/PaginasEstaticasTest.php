@@ -154,7 +154,7 @@ class PaginasEstaticasTest extends TestCase
      */
     public function test_el_menu_circular_enlaza_a_las_urls_canonicas(): void
     {
-        foreach (['/', '/climatico', '/etnias'] as $pagina) {
+        foreach (['/explora', '/climatico', '/etnias'] as $pagina) {
             $html = $this->pedir($pagina)->getContent();
             $this->assertStringContainsString('id="btn_menu_linea_tiempo" class="ev-radial__item" data-icon="timeline" href="'.url('/lineaTiempo').'/" target="_blank"', $html, $pagina);
             $this->assertStringContainsString('id="btn_menu_viaja_ped" class="ev-radial__item" data-icon="trip" href="'.url('/ViajaPED').'/" target="_blank"', $html, $pagina);

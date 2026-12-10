@@ -41,9 +41,9 @@ class ExternalizarImagenesTest extends TestCase
     {
         parent::setUp();
 
-        config(['database.connections.migtest' => array_merge(config('database.connections.mysql'), ['database' => 'explora_migtest'])]);
+        config(['database.connections.migtest' => array_merge(config('database.connections.explora'), ['database' => 'explora_migtest'])]);
         // Para la guarda: una base cuyo nombre NO acaba en _test/_migtest (information_schema: solo lectura, sin tablas base).
-        config(['database.connections.simulada_real' => array_merge(config('database.connections.mysql'), ['database' => 'information_schema'])]);
+        config(['database.connections.simulada_real' => array_merge(config('database.connections.explora'), ['database' => 'information_schema'])]);
 
         try {
             DB::connection('migtest')->getPdo();

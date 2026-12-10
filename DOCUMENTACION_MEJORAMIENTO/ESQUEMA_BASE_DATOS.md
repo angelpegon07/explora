@@ -20,10 +20,20 @@ Fuente: dumps `explora.sql` (MySQL 8.0.41, SQLyog; ~360 MB) y `pedigial.sql` (~3
 
 ### Juegos y usuarios
 - `resultado_juegos` (`id`, `nombre_juego`, `nivel`, `tiempo` int, `jugador`, `avatar`, `grado`, `puntaje` int, `categoria`, `id_usuario` int, `fecha`) — **todas las columnas de texto son `text`, incluida `fecha`**; sin FK; 113 filas en producción. **Cambios de la Fase 16B (aplicados SOLO a `explora_test`/`explora_migtest`, NO a la base real):** columna nueva `creado_en DATETIME NULL` (rellenada desde `fecha`; `fecha` y los tipos existentes no cambian) e índices `idx_resultado_ranking (nombre_juego(32), nivel(16), categoria(100), puntaje DESC, tiempo ASC)` e `idx_resultado_historial (id_usuario, id)` (migración `2026_11_21_000003`). `id_usuario` apunta a `pedigital.users.id` (otra base: sin FK posible).
-- `users` (nombre_usuario, login_usuario, pasword_usuario, tipo_usuario, email_usuario, foto_usuario, estado_usuario, remember_token, timestamps; utf8mb3) — **no la usa el código revisado**.
+- `users` (nombre_usuario, login_usuario, pasword_usuario, tipo_usuario, email_usuario, foto_usuario, estado_usuario, remember_token, timestamps; utf8mb3) — **residuo del clon: la identidad real vive en `pedigital.users`**; no la usa el código (la migración baseline la crea solo si no existe).
 
-## 2. Base `pedigital` — tabla `users` (1 tabla en el dump)
+## 2. Base `pedigital` — principal y de solo lectura (3 tablas en el dump: `users`, `alumnos`, `profesores`)
+Es la conexión por defecto de Laravel (`DB_CONNECTION=pedigital`); lo propio de Explora está en la conexión `explora` (sección 1). Hoy la aplicación **solo usa `users`**; `alumnos` y `profesores` existen pero **no se usan por ahora**.
+
+### `users`
 `id`, `nombre_usuario`, `login_usuario`, `pasword_usuario varchar(100)`, `tipo_usuario`, `email_usuario`, `remember_token`, `created_at`, `updated_at`, `estado_usuario`, `grado_usuario varchar(2)`, `avatar_explora int DEFAULT 1`. utf8mb3. Sí existen **roles/estado** (`tipo_usuario`, `estado_usuario`); sus valores no se leyeron.
+
+
+### `alumnos` (sin uso por ahora; InnoDB, utf8; AUTO_INCREMENT 909)
+`id`, `ident_alumno`, `nombre_alumno`, `apellido_alumno`, `sexo_alumno`, `nacimiento_alumno`, `grado_alumno varchar(2)`, `grupo`, `direccion_alumno`, `telefono_alumno`, `email_alumno`, `usuario_alumno`, `estado_alumno`, `remember_token`, `foto_alumno`, `pw_kid` (hash bcrypt de la clave de emojis del login infantil), `created_at`, `updated_at`, `jornada` (default `JM`). Contiene datos personales de menores: si algún día se usa, solo lectura y con mínimo de columnas.
+
+### `profesores` (sin uso por ahora; InnoDB, utf8; AUTO_INCREMENT 18)
+`id`, `identificacion`, `nombre`, `apellido`, `direccion`, `telefono`, `email`, `usuario_profesor`, `estado`, `remember_token`, `created_at`, `updated_at`, `foto`, `jornada`.
 
 ## 3. Observaciones para el diseño de la migración
 1. Las convenciones (`remember_token`, `created_at`/`updated_at`) indican que el esquema nació de una aplicación tipo Laravel (probable panel de administración externo). **Posible escritor de estas tablas**: confirmar con el responsable, porque Laravel solo debe leer/escribir lo que corresponda.

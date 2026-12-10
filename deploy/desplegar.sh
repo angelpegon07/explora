@@ -119,8 +119,11 @@ ok "estructura del repositorio"
 case "$(leer_env APP_URL)" in http://*|https://*) ok ".env: APP_ENV=production, APP_DEBUG=false, APP_KEY y APP_URL definidos" ;; *) fallo "APP_URL debe ser una URL con http(s)://." ;; esac
 case "$(leer_env APP_URL)" in https://*) [ "$(leer_env SESSION_SECURE_COOKIE)" = "true" ] || fallo "con APP_URL https, SESSION_SECURE_COOKIE debe ser true." ;; *) aviso "APP_URL no es https: solo es válido en un ensayo." ;; esac
 case "$(leer_env CACHE_DRIVER)$(leer_env SESSION_DRIVER)" in *array*) fallo "SESSION_DRIVER/CACHE_DRIVER no pueden ser array en producción." ;; esac
-BASE_DATOS="$(leer_env DB_DATABASE)"
-[ -n "$BASE_DATOS" ] || fallo "DB_DATABASE vacío en .env."
+# La base propia de Explora (la única donde se migra y se escribe) es la conexión `explora`: EXPLORA_DB_DATABASE (o, en un .env antiguo, DB_DATABASE).
+BASE_DATOS="$(leer_env EXPLORA_DB_DATABASE)"
+[ -n "$BASE_DATOS" ] || BASE_DATOS="$(leer_env DB_DATABASE)"
+[ -n "$BASE_DATOS" ] || fallo "EXPLORA_DB_DATABASE (o DB_DATABASE) vacío en .env."
+[ "$(leer_env DB_CONNECTION)" = "pedigital" ] || aviso "DB_CONNECTION debería ser pedigital (conexión por defecto, solo lectura); ver deploy/env.produccion.ejemplo."
 ok "base de datos configurada: $BASE_DATOS"
 # .env legible solo por su dueño y el grupo (contiene credenciales).
 PERM_ENV="$(stat -c '%a' .env 2>/dev/null || stat -f '%Lp' .env)"
@@ -152,9 +155,12 @@ ejecutar "$COMPOSER" install --no-dev --optimize-autoloader --no-interaction
 HAY_VENDOR=0; [ -f vendor/autoload.php ] && HAY_VENDOR=1
 artisan() { "$PHP" artisan "$@"; }
 # artisan con el usuario de esquema (DDL_DB_*) si se definió; si no, con el del .env. Las variables solo viven en ESE proceso.
+# Se sustituyen las credenciales de la conexión `explora` (EXPLORA_DB_*) y, por si el .env es antiguo y solo trae DB_*, también
+# estas (la conexión `pedigital` NO se toca: es de solo lectura y las migraciones nunca la usan).
 artisan_ddl() {
     if [ -n "${DDL_DB_USERNAME:-}" ]; then
-        DB_USERNAME="$DDL_DB_USERNAME" DB_PASSWORD="${DDL_DB_PASSWORD:-}" "$PHP" artisan "$@"
+        EXPLORA_DB_USERNAME="$DDL_DB_USERNAME" EXPLORA_DB_PASSWORD="${DDL_DB_PASSWORD:-}" \
+            DB_USERNAME="$DDL_DB_USERNAME" DB_PASSWORD="${DDL_DB_PASSWORD:-}" "$PHP" artisan "$@"
     else
         "$PHP" artisan "$@"
     fi
@@ -174,7 +180,7 @@ PENDIENTES=()
 if [ "$HAY_VENDOR" -eq 1 ]; then
     # En un PRIMER despliegue la tabla `migrations` aún no existe: migrate:status falla con «Migration table not found» y TODAS las
     # migraciones están pendientes (`migrate` crea esa tabla sola). Cualquier otro fallo (credenciales, base caída) sí detiene el script.
-    ESTADO="$(artisan migrate:status --no-ansi 2>&1)" || true
+    ESTADO="$(artisan migrate:status --database=explora --no-ansi 2>&1)" || true
     if echo "$ESTADO" | grep -q "Migration table not found"; then
         aviso "la tabla migrations no existe: es el primer despliegue; TODAS las migraciones están pendientes (la baseline es idempotente)."
         ESTADO=""
@@ -205,10 +211,10 @@ elif [ "$MIGRAR" -eq 1 ]; then
         artisan down --retry=60 --secret="$SECRETO"
         EN_MANTENIMIENTO=1
         echo "  Para entrar durante el mantenimiento: <APP_URL>/$SECRETO  (anótelo; no se guarda en ningún archivo del repositorio)"
-        for f in ${PENDIENTES[@]+"${PENDIENTES[@]}"}; do ejecutar artisan_ddl migrate --force --path="$f"; done
+        for f in ${PENDIENTES[@]+"${PENDIENTES[@]}"}; do ejecutar artisan_ddl migrate --database=explora --force --path="$f"; done
     else
         echo "  [SIMULADO] auditoría, php artisan down --retry=60 --secret=<aleatorio>, y por cada migración pendiente:"
-        for f in ${PENDIENTES[@]+"${PENDIENTES[@]}"}; do echo "  [SIMULADO] $PHP artisan migrate --force --path=$f"; done
+        for f in ${PENDIENTES[@]+"${PENDIENTES[@]}"}; do echo "  [SIMULADO] $PHP artisan migrate --database=explora --force --path=$f"; done
     fi
 else
     if [ "${#PENDIENTES[@]}" -gt 0 ]; then aviso "hay ${#PENDIENTES[@]} migración(es) pendiente(s): el código nuevo puede necesitarlas (p. ej. resultado_juegos.creado_en). Use --migrar."; fi

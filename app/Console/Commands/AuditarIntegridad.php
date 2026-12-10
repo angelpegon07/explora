@@ -11,7 +11,7 @@ use Throwable;
  * Auditoría de SOLO LECTURA de la integridad de la base de Explora (Fase 16B; DAT-03, DAT-04 y DAT-05).
  *
  * Responde, antes de tocar nada, a la pregunta «¿se pueden añadir las claves foráneas que faltan?» y deja a la vista
- * el resto de la deuda de datos. Se ejecuta contra la base de la conexión por defecto (o `--conexion=`).
+ * el resto de la deuda de datos. Se ejecuta contra la base de la conexión `explora` (o `--conexion=`).
  *
  * Qué informa:
  *  1. Relaciones lógicas (FK existentes, candidatas y previstas): ¿hay FK?, filas huérfanas (con los ids concretos, hasta
@@ -40,7 +40,7 @@ class AuditarIntegridad extends Command
     protected $signature = 'explora:auditar-integridad
         {--json : Salida en JSON (sin texto adicional), para scripts}
         {--max-ids=20 : Máximo de ids/filas de ejemplo por anomalía}
-        {--conexion= : Conexión de base de datos (por defecto la del proyecto)}';
+        {--conexion= : Conexión de base de datos (por defecto `explora`, la base propia de Explora)}';
 
     /** @var string */
     protected $description = 'Informe de solo lectura: huérfanos, duplicados, FK, fechas, índices y charsets (código 2 si hay bloqueantes para añadir FK)';
@@ -104,7 +104,7 @@ class AuditarIntegridad extends Command
         $this->problemas = [];
         $this->maxIds = max(1, min(200, (int) $this->option('max-ids')));
 
-        $nombreConexion = (string) ($this->option('conexion') ?: config('database.default'));
+        $nombreConexion = (string) ($this->option('conexion') ?: 'explora');
         if (! is_array(config("database.connections.$nombreConexion"))) {
             $this->error("La conexión '$nombreConexion' no existe.");
 

@@ -16,7 +16,7 @@ test.use({ viewport: { width: 1366, height: 768 } });
  * @param {import('@playwright/test').Page} page
  */
 async function abrirPortada(page) {
-    await page.goto('/');
+    await page.goto('/explora');
     await expect(page.locator('#pv-cats-toggle')).toBeVisible({ timeout: 20000 });
     await expect(page.locator('#pv-buscador .mapplic-search-input')).toBeVisible();
     await cerrarAvisoInicial(page);

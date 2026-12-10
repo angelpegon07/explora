@@ -282,7 +282,7 @@ test('cerrar sesión desde el perfil limpia la sesión del servidor y la caché 
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();
     await expect(page.locator('#dlg-salir')).toBeVisible();
     await page.locator('#salir-ok').click();
-    await page.waitForURL((url) => url.pathname === '/');
+    await page.waitForURL((url) => url.pathname === '/explora');
     expect(await page.evaluate(() => window.localStorage.getItem('usuario'))).toBeNull();
 
     await page.goto('/perfil');

@@ -47,7 +47,7 @@
     {{-- ===== Barra superior de vidrio ===== --}}
     <header class="pf-top ev-glass ev-glass--strong">
         <div class="ev-container pf-top__row">
-            <a class="pf-brand" href="{{ url('/') }}" aria-label="Explora, ir a la portada">
+            <a class="pf-brand" href="{{ url('/explora') }}" aria-label="Explora, ir a la portada">
                 <img src="{{ asset('img/Isotipo.png') }}" alt="" width="40" height="40">
                 <span class="pf-brand__name">Explora</span>
             </a>
@@ -206,7 +206,7 @@
                     </ul>
                     <div class="ev-cluster pf-guest__cta">
                         <button type="button" class="ev-btn ev-btn--lg" data-ev-open-dialog="dlg-login">Iniciar sesión</button>
-                        <a class="ev-btn ev-btn--secondary ev-btn--lg" href="{{ url('/') }}"><svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> Volver a la portada</a>
+                        <a class="ev-btn ev-btn--secondary ev-btn--lg" href="{{ url('/explora') }}"><svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> Volver a la portada</a>
                     </div>
                 </div>
             </section>

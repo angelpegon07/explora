@@ -23,11 +23,11 @@
 
     VARIANTE «portal de juegos» (`@include('partials.menu-radial', ['paginaActual' => 'juegos'])`, Fase Juegos): en
     `/juegos` no existen el modal del atlas (Bootstrap) ni `mostrarChat()` (viven solo en la portada), así que
-    en esa variante Mapa y Chat son enlaces simples a la portada `/` (que es donde esas funciones existen) y
+    en esa variante Mapa y Chat son enlaces simples al mapa `/explora` (que es donde esas funciones existen) y
     «Juegos» queda marcado como página actual con `aria-current="page"` y sin abrir pestaña nueva. Sin la variable el
     marcado es EXACTAMENTE el de siempre (lo vigilan PerfilPortalTest e InicioTest).
 
-    VARIANTE «perfil» (`['paginaActual' => 'perfil']`): igual que la de juegos (Mapa y Chat → `/`, Juegos → `/juegos` sin
+    VARIANTE «perfil» (`['paginaActual' => 'perfil']`): igual que la de juegos (Mapa y Chat → `/explora`, Juegos → `/juegos` sin
     pestaña nueva) pero NINGÚN ítem lleva `aria-current`: el perfil no es una entrada del menú.
 --}}
 @php($enJuegos = ($paginaActual ?? null) === 'juegos')
@@ -43,9 +43,9 @@
         <nav class="ev-radial__nav" id="ev-radial-nav" aria-label="Menú de opciones" inert aria-hidden="true">
             <ul class="ev-radial__list">
                 @if ($enSubpagina)
-                <li class="ev-radial__li"><a id="btn_menu_opciones_atlas" class="ev-radial__item" data-icon="map" href="{{ url('/') }}"><span class="ev-radial__label">Mapa</span></a></li>
+                <li class="ev-radial__li"><a id="btn_menu_opciones_atlas" class="ev-radial__item" data-icon="map" href="{{ url('/explora') }}"><span class="ev-radial__label">Mapa</span></a></li>
                 <li class="ev-radial__li"><a id="btn_menu_juegos" class="ev-radial__item" data-icon="game" href="{{ url('/juegos') }}"@if ($enJuegos) aria-current="page"@endif><span class="ev-radial__label">Juegos</span></a></li>
-                <li class="ev-radial__li"><a id="btn_menu_chat" class="ev-radial__item" data-icon="chat" href="{{ url('/') }}"><span class="ev-radial__label">Chat</span></a></li>
+                <li class="ev-radial__li"><a id="btn_menu_chat" class="ev-radial__item" data-icon="chat" href="{{ url('/explora') }}"><span class="ev-radial__label">Chat</span></a></li>
                 @else
                 <li class="ev-radial__li"><a id="btn_menu_opciones_atlas" class="ev-radial__item" data-icon="map" href="#" data-toggle="modal" data-target="#modalOpcionesAtlas"><span class="ev-radial__label">Mapa</span></a></li>
                 <li class="ev-radial__li"><a id="btn_menu_juegos" class="ev-radial__item" data-icon="game" href="{{ url('/juegos') }}" target="_blank" rel="noopener"><span class="ev-radial__label">Juegos</span></a></li>

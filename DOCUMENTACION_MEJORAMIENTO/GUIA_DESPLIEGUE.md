@@ -112,8 +112,9 @@ La plantilla completa y comentada está en `deploy/env.produccion.ejemplo`; lo i
 | `TRUSTED_HOSTS` | alias separados por comas (`www.su-dominio`), o vacío | Nombres exactos, sin esquema ni puerto. |
 | `SESSION_SECURE_COOKIE` | **`true`** con HTTPS | Con `false` la cookie de sesión viaja también por HTTP. El ensayo en HTTP usó `false` solo por eso; con HTTPS (ensayado) la cookie sale con `secure; httponly; samesite=lax`. |
 | `SESSION_DRIVER` / `CACHE_DRIVER` | `file` / `file` | Probado. Nunca `array` en producción. |
-| `DB_*` | base `explora`, usuario de la aplicación (§4) | |
-| `PEDIGITAL_DB_*` | base `pedigital`, usuario **solo SELECT** (§4) | |
+| `DB_CONNECTION` | `pedigital` | Conexión por defecto de Laravel: la base principal, de **solo lectura**. |
+| `PEDIGITAL_DB_*` | base `pedigital` (principal), usuario **solo SELECT** (§4) | Solo se usa la tabla `users`; `alumnos` y `profesores` existen pero no se usan. |
+| `EXPLORA_DB_*` | base `explora` (propia), usuario de la aplicación (§4) | Contenido, quiz, resultados, perfiles. Sustituye a los antiguos `DB_HOST/PORT/DATABASE/USERNAME/PASSWORD` (que siguen valiendo como respaldo si faltan estas). |
 | `FICHAS_MEMORIA` | `512M` al desplegar; `128M` tras externalizar y verificar | Con imágenes base64 la ficha del depto 10 pesa 48 MB. |
 | `API_POR_MINUTO` / `RESULTADOS_POR_MINUTO` | `300` / `10` o lo que necesite el colegio | Las aulas comparten IP por NAT: súbalos si ve 429. |
 | `LOG_LEVEL` | `warning` | |
@@ -128,7 +129,7 @@ La plantilla completa y comentada está en `deploy/env.produccion.ejemplo`; lo i
 Cree **tres** usuarios con contraseñas largas y distintas (sustituya `<…>`; las contraseñas **nunca** se escriben en el repositorio ni en un chat):
 
 ```sql
--- 1) Usuario de la aplicación (el del .env: DB_USERNAME).
+-- 1) Usuario de la aplicación (el del .env: EXPLORA_DB_USERNAME).
 CREATE USER 'explora_app'@'localhost' IDENTIFIED BY '<clave-1>';
 GRANT SELECT ON explora.* TO 'explora_app'@'localhost';
 GRANT INSERT ON explora.resultado_juegos TO 'explora_app'@'localhost';
@@ -150,7 +151,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, INDEX, REFERENCES, TR
 
 **Rotación de credenciales (checklist; sin valores).** Las contraseñas antiguas de MySQL están escritas en `chat.php`/`chat copy.php` **y en el historial de git** (también en la etiqueta `pre-retiro-legado`): borrar archivos no las invalida.
 - [ ] Crear los tres usuarios nuevos con contraseñas nuevas y únicas.
-- [ ] Poner las nuevas en el `.env` de producción (`DB_*`, `PEDIGITAL_DB_*`) y repetir `php artisan config:cache`.
+- [ ] Poner las nuevas en el `.env` de producción (`EXPLORA_DB_*`, `PEDIGITAL_DB_*`) y repetir `php artisan config:cache`.
 - [ ] Cambiar la contraseña del usuario/`root` antiguo cuyas credenciales están en el código, o retirarlo.
 - [ ] Si se conserva el chat: pasar sus credenciales a un usuario de solo lectura (`SELECT` sobre `explora`) y sacarlas del archivo (variables de entorno del pool de PHP-FPM, que usa `clear_env = yes`).
 - [ ] Decidir si se limpia el historial de git (decisión del responsable; no se ha hecho).
@@ -216,18 +217,18 @@ curl -s -o /dev/null -w '%{http_code}\n' https://su-dominio/api/sesion  # 503
 
 ### 5.5 Migrar (≈ 0,5 s cada una con los datos reales)
 
-> **Siempre con `--path`, una a una. NUNCA `php artisan migrate` a secas:** Laravel Sanctum trae en `vendor/` la migración `2019_12_14_000001_create_personal_access_tokens_table`, que `migrate:status` muestra como *Pending* y que `migrate` crearía (tabla que Explora no usa). Es normal verla «Pending»: se deja así.
+> **Siempre con `--database=explora` y `--path`, una a una. NUNCA `php artisan migrate` a secas:** la conexión por defecto es `pedigital` (solo lectura): el registro `migrations` y las tablas deben crearse en `explora`. (Si se olvida `--database`, `AppServiceProvider` usa `explora` en ese proceso, pero no confíe en ello.) Laravel Sanctum trae en `vendor/` la migración `personal_access_tokens`; desde el cambio de conexiones `AppServiceProvider` la desactiva (`Sanctum::ignoreMigrations()`), así que ya no aparece como *Pending*. Las cuatro migraciones llevan `$connection = 'explora'`.
 > `migrate --pretend` **no es informativo** con estas migraciones (usan comprobaciones previas y muestran «tabla no existe»): revise su código o ensáyelas en una copia.
 
 ```bash
 # Con usuario de esquema (config sin cachear): variables SOLO para este comando.
-export DB_USERNAME=explora_ddl DB_PASSWORD='…'     # o use desplegar.sh --migrar, que lo hace con DDL_DB_USERNAME
-php artisan migrate:status --no-ansi
+export EXPLORA_DB_USERNAME=explora_ddl EXPLORA_DB_PASSWORD='…'     # o use desplegar.sh --migrar, que lo hace con DDL_DB_USERNAME
+php artisan migrate:status --database=explora --no-ansi
 for m in 2026_11_18_000001_baseline_esquema_explora 2026_11_18_000002_crear_perfiles_explora \
          2026_11_21_000003_ampliar_resultado_juegos_creado_en_e_indices 2026_11_21_000004_agregar_indices_y_fk_de_integridad; do
-  php artisan migrate --force --path=database/migrations/$m.php
+  php artisan migrate --database=explora --force --path=database/migrations/$m.php
 done
-unset DB_USERNAME DB_PASSWORD
+unset EXPLORA_DB_USERNAME EXPLORA_DB_PASSWORD
 ```
 - **Primer despliegue** (la base original tiene 39 tablas y **no** tiene tabla `migrations`): `migrate:status` responde «Migration table not found» y las **cuatro** migraciones están pendientes; la `baseline` es idempotente (no toca las tablas existentes), `crear_perfiles_explora` crea `perfiles_explora`. Salida: `Creating migration table … DONE`, y las cuatro `DONE`. **Ahora** ejecute los dos `GRANT` sobre `perfiles_explora` de §4.
 - **Actualización** (solo las dos de la Fase 16B): `…000003 AVISO: resultado_juegos.creado_en: 5 filas rellenadas, 0 con fecha no interpretable` (≈ 0,1 s) y `…000004 … DONE` (≈ 0,3 s). La 000004 muestra un AVISO si no pudo crear la FK. Con 200.000 filas sintéticas tardó ≈ 22-24 s.
@@ -238,7 +239,7 @@ unset DB_USERNAME DB_PASSWORD
 ```bash
 php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan event:cache
 ```
-(o `php artisan optimize` + `view:cache`; Laravel solo admite UN comando por llamada). Ejecútelo **sin** `DB_USERNAME`/`DB_PASSWORD` en el entorno: `config.php` guarda lo que haya en ese momento.
+(o `php artisan optimize` + `view:cache`; Laravel solo admite UN comando por llamada). Ejecútelo **sin** `EXPLORA_DB_USERNAME`/`EXPLORA_DB_PASSWORD` (ni `DB_USERNAME`/`DB_PASSWORD`) en el entorno: `config.php` guarda lo que haya en ese momento.
 Permisos (el usuario de despliegue es el dueño; el del servidor web, el grupo):
 ```bash
 sudo chgrp -R www-data storage bootstrap/cache .env public/contenido 2>/dev/null
@@ -373,9 +374,9 @@ Las diferencias entre el servidor de desarrollo (`servidor-desarrollo.php`) y Ap
 - [ ] Respaldo (`deploy/respaldar.sh --con-contenido`): archivo no vacío, «Dump completed», fuera del docroot. Guardado fuera del servidor.
 - [ ] `php artisan explora:auditar-integridad`: código 2 solo por las 4 filas huérfanas conocidas; sin huérfanas en `departamento_descripcion`.
 - [ ] `php artisan down` y 503 comprobado.
-- [ ] Migraciones **una a una con `--path`** (nunca `migrate` a secas); `GRANT` sobre `perfiles_explora` en un primer despliegue.
+- [ ] Migraciones **una a una con `--database=explora --path`** (nunca `migrate` a secas); `GRANT` sobre `perfiles_explora` en un primer despliegue.
 - [ ] Auditoría posterior: 5 índices y FK «presente».
-- [ ] `config:cache`, `route:cache`, `view:cache`, `event:cache` sin `DB_USERNAME`/`DB_PASSWORD` en el entorno; permisos (`storage`, `bootstrap/cache`, `public/contenido` escribibles por el servidor web; `o-rwx`).
+- [ ] `config:cache`, `route:cache`, `view:cache`, `event:cache` sin `EXPLORA_DB_USERNAME`/`EXPLORA_DB_PASSWORD` en el entorno; permisos (`storage`, `bootstrap/cache`, `public/contenido` escribibles por el servidor web; `o-rwx`).
 - [ ] `php artisan up`. `deploy/verificar.sh https://dominio`: **0 fallos**.
 - [ ] Guardar una partida y comprobar `fecha` y `creado_en`; navegador: portada, ficha del depto 10, quiz, juego, perfil.
 - [ ] Externalizar: simulación con las cifras esperadas → `--aplicar --base-real --confirmo-respaldo` → `--verificar` con 0 problemas → segunda simulación con 0 filas.

@@ -29,7 +29,7 @@ Nota: desde 2026-12-03 la ventana del chat de la portada ya no llama a ese PHP; 
 | 7B | Modernizar el frontend (Vite, unificar librerías, Mapplic, optimizar medios) | parcial |
 | 9 | Cimientos Blade: `public/` es el único documento raíz y contiene todo el sitio (HTML intacto, solo movido) | ✔ |
 | 10 | Mapas temáticos (`/climatico`, `/coordilleras`, `/etnias`, `/parques_naturales`, `/vertientes`): una vista Blade parametrizada + layout y parciales reutilizables | ✔ |
-| 11 | Portada (`/`): mapa general + ficha de departamento + quiz en Blade, con los mismos layout y parciales; `/index.html` redirige a `/` | ✔ |
+| 11 | Mapa general (hoy `/explora`; en esta fase era `/`): ficha de departamento + quiz en Blade, con los mismos layout y parciales; `/index.html` redirige a `/explora` | ✔ |
 | 12 | Perfil (`/perfil`) y portal de juegos (`/juegos`) en Blade con la sesión pintada en servidor | ✔ |
 | 13 | Los 7 juegos (`/juegos/juegos/<slug>/`) en Blade con un layout común de juego | ✔ |
 | 14 | Chat y corrector con IA | cancelada en este repositorio (chat aplazado; el corrector se desarrolla en otro proyecto) |
@@ -52,15 +52,72 @@ cp .env.example .env        # y completar las credenciales (el .env NO se versio
 php artisan key:generate
 ```
 
-Bases de datos (en `.env`):
+### Bases de datos: pedigital principal, explora propia
 
-| Conexión | Variables | Uso |
-|---|---|---|
-| `mysql` (por defecto) | `DB_*` | Base `explora` (contenido, quiz, resultados, `perfiles_explora`) |
-| `pedigital` | `PEDIGITAL_DB_*` | Usuarios de la plataforma pednia/ambientes. **SOLO LECTURA**: el usuario MySQL debe tener únicamente `SELECT` |
+La **base principal** (conexión por defecto de Laravel) es `pedigital`: la identidad de la plataforma pednia/ambientes. Es de **solo
+lectura**: la aplicación nunca escribe en ella. Todo lo propio de Explora vive en la base `explora`, que usa la conexión con nombre
+`explora` (lectura y escritura).
+
+| Conexión | Variables (`.env`) | Qué vive en ella | Escritura |
+|---|---|---|---|
+| `pedigital` (**por defecto**, `DB_CONNECTION=pedigital`) | `PEDIGITAL_DB_HOST/PORT/DATABASE/USERNAME/PASSWORD` | Usuarios/identidad: tabla `users` (modelo `App\Models\Pedigital\Usuario`) | **Nunca** (usuario MySQL solo `SELECT`; modelos con `SoloLectura`) |
+| `explora` | `EXPLORA_DB_HOST/PORT/DATABASE/USERNAME/PASSWORD` | Contenido de departamentos y regiones, preguntas del quiz, `resultado_juegos`, `perfiles_explora`, y la tabla `migrations` | Sí |
+
+- Si faltan las `EXPLORA_DB_*`, la conexión `explora` usa los `DB_HOST/PORT/DATABASE/USERNAME/PASSWORD` de siempre (compatibilidad con un
+  `.env` anterior a este cambio). El `.env.example` y `deploy/env.produccion.ejemplo` traen el esquema nuevo.
+- La antigua conexión `mysql` **ya no existe** (era la de `explora` y la por defecto). Los modelos `App\Models\Explora\*` fijan su
+  conexión con el trait `App\Models\Concerns\UsaConexionExplora`; el panel (`App\Models\Admin\*`, `DepartamentoController`) y el
+  explorador usan `DB::connection('explora')` y tablas **sin** prefijo de base (antes `explora.<tabla>`).
+- **Tablas `alumnos` y `profesores` de `pedigital`:** existen en la base (ver `DOCUMENTACION_MEJORAMIENTO/ESQUEMA_BASE_DATOS.md`) pero
+  **no se usan por ahora**: la aplicación solo lee `users`.
+- **Residuo:** la migración baseline crea (si no existe) una tabla `users` en `explora`. Es un residuo del clon: la identidad real
+  vive en `pedigital.users`; esa tabla no se lee ni se escribe.
+- Sesiones, caché y colas usan `file`/`sync` (no tocan ninguna base). Si algún día usan `database`, sus tablas van a `explora`
+  (`config/session.php`, `config/cache.php`, `config/queue.php` ya lo fijan), nunca a `pedigital`.
+- Los comandos `explora:auditar-integridad` y `explora:externalizar-imagenes` usan `explora` por defecto (`--conexion=` la cambia).
+
+**Migraciones (siempre contra `explora`).** Las cuatro migraciones llevan `$connection = 'explora'` y el registro `migrations` debe
+vivir también en `explora`, así que el comando correcto es:
+
+```bash
+php artisan migrate:status --database=explora
+php artisan migrate --database=explora --force --path=database/migrations/<archivo>.php   # una a una
+```
+
+Si se olvida `--database`, `AppServiceProvider` usa `explora` en ese proceso de consola (para no intentar escribir en `pedigital`),
+pero conviene indicarlo siempre. Laravel Sanctum (sin uso) tenía una migración que se cargaba sola: `Sanctum::ignoreMigrations()` la
+desactiva para que no cree `personal_access_tokens` en la conexión por defecto.
 
 ⚠️ **No ejecutar `php artisan migrate` sin `--path`** sobre una base real: las migraciones son aditivas e idempotentes,
 pero conviene aplicarlas de una en una y solo en bases de prueba hasta que se autorice el despliegue.
+
+## Mapa de URL principales (portada, mapa y panel)
+
+| URL | Qué es |
+|---|---|
+| `/` | Portada con dos tarjetas: «Explora» (mapa interactivo de Colombia) y «Explorador» (administración de contenidos). Sin sesión. |
+| `/explora` | El mapa general de departamentos (antes servido en `/`) con su ficha y el test. |
+| `/admin` | Panel de administración «Explorador» (se integra aparte, ver `routes/admin.php`). |
+| `/index.html` | Redirige (301) a `/explora`, conservando la consulta. |
+
+
+## Panel de administración (/admin)
+
+Portado del proyecto «explorador» (Laravel 8). Las rutas están en `routes/admin.php` (prefijo `/admin`, nombres `admin.*`, con sesión y CSRF) y las del módulo de estudiantes en `routes/explorador.php`.
+
+| URL | Qué es |
+|---|---|
+| `/admin/login`, `/admin/logout` | Acceso y salida del panel (GET y POST en `logout`). |
+| `/admin/administracion` | Tablero (`/admin` redirige aquí). |
+| `/admin/departamentos/gestionar`, `/admin/regiones/gestionar` | Gestión de contenido (departamentos, regiones, preguntas, etnias, festividades, sitios, fauna, flora, personajes); sus endpoints AJAX cuelgan de `/admin/…`. |
+| `/admin/usuarios` | Consulta de cuentas (solo lectura). |
+| `/Explorar…` | Explorador público de los estudiantes: sin cuenta, sin sesión y sin cookies (solo lectura). |
+
+- **Roles** (`config/explorador.php`, middleware `rol:<área>`): *panel* y *contenido* = `root`, `Administrador`, `Profesor`; *usuarios* = `root`, `Administrador`. Un Estudiante no entra (el login lo dice con un mensaje claro). Sin sesión las páginas redirigen a `/admin/login`; los endpoints AJAX (y todo método distinto de GET) responden JSON 401 (sin sesión) o 403 (sin permiso).
+- **Login con pedigital.** No hay usuarios propios del panel: se entra con la cuenta de la plataforma pedigital (guard `web`, la misma sesión que `/perfil` y los juegos; cerrar sesión aquí la cierra en todo Explora). Se aplican las mismas defensas que la API de sesión: mensaje único de error, comparación bcrypt siempre ejecutada, límite de 5 intentos/min por usuario+IP (`admin-login`) y 20 fallos por cuenta en 15 min (compartido con la API).
+- **Usuarios en solo lectura.** `pedigital` solo permite SELECT: la pantalla únicamente lista (10 por página) y busca por nombre o usuario; no hay alta, edición, borrado ni verificación de usuario. Para administrar cuentas hay que usar la plataforma de origen. El contenido del panel sí se escribe, en la base `explora` (`DB::connection('explora')`, tablas sin prefijo de base: el nombre de la base lo fija `EXPLORA_DB_DATABASE`).
+- **Vistas.** `resources/views/admin/**` (plantilla en `admin/plantilla`, todo en minúsculas) y `resources/views/explorador/`.
+- **Assets.** `public/app-assets/` (~14 MB; el origen pesaba 225 MB) contiene solo lo que cargan esas vistas: `css/` (`vendors_css.css` y `style.css` recortados: sus `@import` solo traen lo usado), `js/` (jQuery+Bootstrap 5 en `vendors.min.js`, `template.js`, `demo.js`), `fonts/` (Poppins, Happy Kiddy), `images/`, `icons/` (Font Awesome, Themify, Material Design, Icomoon, Feather), `vendor_components/` (CKEditor 4, select2, bootstrap-select, jquery-steps, jquery-validation, `swal1` = SweetAlert 1.x, perfect-scrollbar, animate, bootstrap) y `vendor_plugins/bootstrap-wysihtml5`. Para añadir otra librería hay que copiarla allí a mano; no se copian `.map`, `scss` ni `node_modules`.
 
 ## Estructura del código
 
@@ -103,13 +160,14 @@ resources/views/
                             CSS por página) y `script_mapplic`, y pilas `estilos`/`scripts`
   layouts/juego.blade.php   Layout común de los 7 juegos (extiende `base`; pilas `cabecera` y `pie`, ver «Los 7 juegos (Fase 13)»)
   juegos/juego/<slug>       Una vista por juego; juegos/partials: terminar-css/js, explora-api, pantalla-css/js
-  inicio.blade.php          La portada `/` (mapa general + ficha + quiz)
+  inicio.blade.php          El mapa general `/explora` (mapa + ficha + quiz)
+  portada.blade.php         La portada `/` con las dos tarjetas («Explora» → `/explora`, «Explorador» → `/admin`); CSS en `public/css/portada.css`
   partials/                 Bloques reutilizables de portada y mapas: mapa-contenedor, panel-contenido, chat (variante `chatCompleto`),
                             modal-pantalla-completa (`relleno`), modal-tipo-mapa, multimedia (video/imágenes), test-quiz (portada),
                             test-aviso (mapas), ficha-departamento, lightbox-imagen, menu-circular, menu-accesibilidad, final
   paginas/                  lineaTiempo.blade.php y ViajaPED.blade.php (layout `base`; Fase 15)
   mapas/                    tematico.blade.php (la página), estilos.blade.php (CSS por mapa) y dato-interes.blade.php (solo climatico)
-routes/web.php           `GET /` (portada), `GET /index.html` -> 301 a `/`, `GET /{slug}` (lista cerrada desde config/mapas.php) y `GET /{slug}.html` -> 301
+routes/web.php           `GET /` (portada de tarjetas), `GET /explora` (mapa), `GET /index.html` -> 301 a `/explora`, `GET /{slug}` (lista cerrada desde config/mapas.php) y `GET /{slug}.html` -> 301
 public/js/mapa-comun.js  JS común de portada y mapas (acordeón, modales, pestañas de la ficha, visores, accesibilidad); lee `window.EXPLORA_MAPA`
 public/js/inicio.js      JS de la portada (Mapplic con sus opciones, búho del test, visor ampliado de imágenes)
 public/js/mapa-tematico.js  JS de los mapas temáticos (dato de interés y opciones de Mapplic temática)
@@ -422,7 +480,7 @@ php artisan test --testsuite=Feature     # modelos, perfil, autenticación, jueg
 php tests/Equivalencia/comparar-paginas.php   # compuerta de equivalencia de las páginas migradas
 ```
 
-`phpunit.xml` fuerza `APP_DEBUG=false` y apunta `explora` (conexión `mysql`) a la base real local; `tests/TestCase.php` aborta si esa
+`phpunit.xml` fuerza `APP_DEBUG=false` y apunta `explora` (conexión `explora`, `EXPLORA_DB_DATABASE`) a la base real local; `tests/TestCase.php` aborta si esa
 conexión no es local. **`pedigital` NUNCA se toca en las pruebas:** es de solo lectura y no tiene las cuentas de prueba, así que
 `tests/Concerns/PedigitalEnMemoria.php` sustituye la conexión `pedigital` por una base **SQLite en memoria** (requiere la extensión
 `pdo_sqlite`) con la tabla `users` del legado y las cuentas `usuario1`, `usuario2` y `usuario3` (contraseña `password`; ids 1 a 3).
@@ -510,7 +568,7 @@ Dos migraciones ADITIVAS (no borran ni cambian el tipo de ninguna columna) y un 
 | `2026_11_21_000003_ampliar_resultado_juegos_creado_en_e_indices` | DAT-03, fase «expandir»: añade `resultado_juegos.creado_en DATETIME NULL` y la rellena desde `fecha` (texto `d-m-Y H:i:s`) donde el formato es válido; lo no interpretable (vacío, basura, `31-02-2026`…) queda en NULL y se cuenta en el aviso. Crea `idx_resultado_ranking (nombre_juego(32), nivel(16), categoria(100), puntaje DESC, tiempo ASC)` e `idx_resultado_historial (id_usuario, id)`. Idempotente; `down()` elimina solo eso |
 | `2026_11_21_000004_agregar_indices_y_fk_de_integridad` | DAT-04: índices `preguntas(departamento)` y `opciones_verfal(pregunta)`; FK `departamento_descripcion.departamento → list_departamentos.id` (ON UPDATE CASCADE, ON DELETE RESTRICT) **solo si no hay huérfanas** (si las hay: no falla, avisa con los ids). Idempotente; `down()` elimina solo lo añadido |
 
-**Orden de despliegue obligatorio: respaldo → `explora:auditar-integridad` → mantenimiento → `php artisan migrate --force --path=<migración>` (una a una) → código y cachés → `php artisan up` → `explora:externalizar-imagenes`.**
+**Orden de despliegue obligatorio: respaldo → `explora:auditar-integridad` → mantenimiento → `php artisan migrate --database=explora --force --path=<migración>` (una a una) → código y cachés → `php artisan up` → `explora:externalizar-imagenes`.**
 El código nuevo (`ResultadoJuegoController`/`ResultadoJuego`) escribe TAMBIÉN `creado_en`: sin la migración 000003 aplicada, guardar un resultado falla.
 (Con el código viejo y la migración aplicada no pasa nada: la columna admite NULL; esas filas quedan con `creado_en` NULL y la auditoría las cuenta.)
 La API no cambia: ranking e historial siguen leyendo y devolviendo `fecha` como texto `d-m-Y H:i:s`; leer `creado_en` y retirar `fecha` es la fase «contraer», pendiente y con autorización.
@@ -530,9 +588,9 @@ formatos de `resultado_juegos.fecha` (válidos/no interpretables, con muestra) y
 de `opciones_verfal` apuntan a preguntas inexistentes (ids 223, 277, 278, 279); esa FK NO se crea (decisión del dueño del contenido). Se reportan y NO se tocan: `preguntas.departamento` (polimórfica, sin FK
 posible), `UNIQUE(departamento)` en las tablas 1:1 (hay duplicados), las FK autorreferenciadas de `regiones_*` (DAT-02), las FK entre bases (`id_usuario`, `usuario_id` → `pedigital.users`) y las colaciones (`utf8mb3`/`utf8mb4`).
 
-**Pruebas.** `tests/Feature/EsquemaIntegridadTest.php` (17) usa el sandbox `explora_migtest` como conexión por defecto (comprueba `SELECT DATABASE()` antes de escribir; nunca toca `explora_test`),
+**Pruebas.** `tests/Feature/EsquemaIntegridadTest.php` (17) usa el sandbox `explora_migtest` como conexión por defecto y como conexión `explora` (comprueba `SELECT DATABASE()` antes de escribir; nunca toca `explora_test`),
 parte del estado «antes de la 16B» en cada prueba y lo restaura al terminar. Para que el código nuevo pase el resto de la suite, las dos migraciones deben estar aplicadas también en `explora_test`
-(`DB_DATABASE=explora_test php artisan migrate --path=database/migrations/<archivo>`, una a una).
+(`EXPLORA_DB_DATABASE=explora_test php artisan migrate --database=explora --path=database/migrations/<archivo>`, una a una).
 
 ### Retiro del PHP legado (Fase 15)
 
@@ -602,7 +660,7 @@ con la salida esperada de cada comando, verificación, marcha atrás por escenar
 | `deploy/desplegar.sh` | Guiado e idempotente; **simula por defecto**; `--aplicar`, `--migrar` y `--externalizar` exigen `--respaldo` y confirmación |
 | `deploy/verificar.sh https://dominio` | Solo lectura: tabla OK/FALLO con lo esperado; código de salida 1 si algo falla |
 
-Resumen del orden crítico: **respaldo → auditoría → mantenimiento → migrar (una a una con `--path`; nunca `migrate` a secas, aplicaría también la tabla de Sanctum) → código y cachés → quitar
+Resumen del orden crítico: **respaldo → auditoría → mantenimiento → migrar (una a una con `--database=explora --path`; nunca `migrate` a secas) → código y cachés → quitar
 mantenimiento → externalizar imágenes → `FICHAS_MEMORIA=128M`**. `desplegar.sh` y `verificar.sh` se ejercitaron en el ensayo; `PROPUESTA_DESPLIEGUE.md` solo apunta a la guía.
 
 ## Variables de entorno propias
@@ -618,7 +676,8 @@ mantenimiento → externalizar imágenes → `FICHAS_MEMORIA=128M`**. `desplegar
 | `CSP_REPORT_ONLY` | `true` | Envía `Content-Security-Policy-Report-Only` (solo informa, no bloquea). `false` la quita |
 | `API_POR_MINUTO` | `300` | Peticiones de lectura por minuto, por IP (o por usuario con sesión). Subido de 60 porque un aula entera comparte una IP (NAT) y cada página sincroniza la sesión al cargar |
 | `RESULTADOS_POR_MINUTO` | `10` | Partidas que puede guardar cada usuario (o IP, si es invitado) por minuto |
-| `PEDIGITAL_DB_*` | — | Conexión de solo lectura a la base de usuarios |
+| `PEDIGITAL_DB_*` | — | Conexión principal (por defecto) de solo lectura a la base de usuarios |
+| `EXPLORA_DB_*` | `DB_*` | Conexión `explora` (base propia, lectura/escritura). Si faltan, se usan `DB_HOST/PORT/DATABASE/USERNAME/PASSWORD` |
 | `PEDIGITAL_DB_DRIVER` / `EXPLORA_E2E` | `mysql` / — | **Solo las pasa `playwright.config.js` al servidor de pruebas**: sustituyen `pedigital` por el SQLite temporal de las pruebas y activan la guarda E2E del router. No definir en `.env` |
 | `LEGACY_DB_USER/PASS` | — | **Histórico, ya sin uso en las pruebas** (ver «Pruebas»): antes servía para preparar escenarios en `pedigital_test`, base que se eliminó. `LEGACY_DB_HOST`, `LEGACY_BASE_URL` y `LEGACY_MEMORY` ya no se usan (arnés retirado en la Fase 15) |
 

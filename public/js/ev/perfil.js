@@ -151,10 +151,10 @@
   if (btnSalir) {
     btnSalir.addEventListener('click', function () {
       btnSalir.disabled = true;
-      // Pase lo que pase (incluso si la petición falla) se limpia la caché local y se vuelve a la portada.
+      // Pase lo que pase (incluso si la petición falla) se limpia la caché local y se vuelve al mapa.
       Api.peticion('DELETE', 'sesion').always(function () {
         Api.limpiarSesionLocal();
-        window.location.href = '/';
+        window.location.href = '/explora';
       });
     });
   }

@@ -99,7 +99,7 @@ for (const mapa of MAPAS) {
 }
 
 /** Tarjeta del selector de mapas que corresponde a cada página. */
-const TARJETA_ACTUAL = { '/': 'general', '/vertientes': 'hidrico', '/coordilleras': 'coordilleras', '/climatico': 'climatico', '/parques_naturales': 'parques_naturales', '/etnias': 'etnias' };
+const TARJETA_ACTUAL = { '/explora': 'general', '/vertientes': 'hidrico', '/coordilleras': 'coordilleras', '/climatico': 'climatico', '/parques_naturales': 'parques_naturales', '/etnias': 'etnias' };
 
 for (const [ruta, clave] of Object.entries(TARJETA_ACTUAL)) {
     test(`selector de mapas en ${ruta}: marca «${clave}» como el mapa actual`, async ({ page }) => {

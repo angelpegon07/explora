@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
  * Protege las rutas compartidas de librerías y los WebP que sustituyeron a los GIF.
  */
 const PAGINAS = [
-    '/', '/climatico', '/coordilleras', '/etnias', '/parques_naturales', '/vertientes', '/perfil', '/juegos',
+    '/', '/explora', '/climatico', '/coordilleras', '/etnias', '/parques_naturales', '/vertientes', '/perfil', '/juegos',
     '/juegos/juegos/arrastra/', '/juegos/juegos/banderas-color/',
     '/juegos/juegos/completa/', '/juegos/juegos/juego_ahorcado/',
     '/juegos/juegos/laberinto/', '/juegos/juegos/puzzle/', '/juegos/juegos/sopa_letras/',

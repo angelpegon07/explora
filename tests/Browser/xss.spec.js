@@ -45,7 +45,7 @@ test('el resumen de la tarjeta del mapa muestra el HTML hostil como texto litera
             temperatura: hostil, extension: '<b>ext</b>', extracto: hostil,
         }),
     }));
-    await page.goto('/');
+    await page.goto('/explora');
     await expect(page.locator('.mapplic-list-location a').first()).toBeAttached({ timeout: 15000 });
     await page.evaluate(() => /** @type {any} */ (window).jQuery('.mapplic-list-location[link-id="cundinamarca"] a').trigger('click'));
     const resumen = page.locator('.mapplic-tooltip:not(.mapplic-hovertip) .ev-resumen:not(.ev-resumen--cargando)');

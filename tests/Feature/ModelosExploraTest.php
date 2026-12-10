@@ -67,10 +67,10 @@ class ModelosExploraTest extends TestCase
     public function test_los_valores_del_modelo_coinciden_con_la_tabla(): void
     {
         $d = DepartamentoDescripcion::where('departamento', 2)->firstOrFail();
-        $crudo = DB::table('departamento_clima')->where('departamento', $d->id)->value('clima');
+        $crudo = DB::connection('explora')->table('departamento_clima')->where('departamento', $d->id)->value('clima');
         $this->assertSame($crudo, $d->climaDetalle->clima);
         $this->assertSame(
-            DB::table('departamento_sitios_list')->where('departamento', $d->id)->count(),
+            DB::connection('explora')->table('departamento_sitios_list')->where('departamento', $d->id)->count(),
             $d->sitios()->count()
         );
     }

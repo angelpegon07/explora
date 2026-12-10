@@ -45,7 +45,7 @@ class AccesibilidadBasicaTest extends TestCase
     public static function paginasProvider(): array
     {
         return [
-            'portada' => ['/'],
+            'portada' => ['/explora'],
             'portal de juegos' => ['/juegos'],
             'mapa temático' => ['/vertientes'],
             'juego: sopa de letras' => ['/juegos/juegos/sopa_letras/'],
@@ -98,7 +98,7 @@ class AccesibilidadBasicaTest extends TestCase
      */
     public function test_el_boton_del_menu_de_accesibilidad_tiene_nombre_accesible(): void
     {
-        foreach (['/', '/vertientes'] as $uri) {
+        foreach (['/explora', '/vertientes'] as $uri) {
             $html = $this->html($uri);
 
             $this->assertSame(1, preg_match('/<button\b[^>]*id="btn_menu_accesibilidad"[^>]*>/s', $html, $m), "Falta el botón en $uri");
@@ -163,7 +163,7 @@ class AccesibilidadBasicaTest extends TestCase
         $this->assertStringContainsString('.saltar-contenido', $css);
         $this->assertStringContainsString('.sr-only', $css);
         // El layout base lo carga en todas las páginas.
-        $this->assertStringContainsString('css/accesibilidad.css', $this->html('/'));
+        $this->assertStringContainsString('css/accesibilidad.css', $this->html('/explora'));
     }
 
     /**

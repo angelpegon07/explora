@@ -5,7 +5,7 @@ namespace Tests\Feature;
 use Tests\TestCase;
 
 /**
- * Pruebas de la portada (`GET /`, vista `inicio`; Fase 11): el mapa general de departamentos con su ficha y el test.
+ * Pruebas de la portada (`GET /explora`, vista `inicio`; Fase 11): el mapa general de departamentos con su ficha y el test.
  *
  * Comprueban que la ruta responde con el contenido esperado, que los ids de los que dependen verMas.js, quiz.js y el
  * resto del JS siguen en la página, que se usa la Mapplic de la portada (no la genérica de los mapas) y que la URL
@@ -19,7 +19,7 @@ class InicioTest extends TestCase
      */
     public function test_la_portada_se_sirve_con_sus_bloques(): void
     {
-        $respuesta = $this->get('/');
+        $respuesta = $this->get('/explora');
         $respuesta->assertOk();
         $respuesta->assertSee('<title>Explora Colombia y aprende</title>', false);
 
@@ -48,7 +48,7 @@ class InicioTest extends TestCase
             $this->assertStringContainsString($trozo, $html, "El aviso no contiene $trozo");
         }
         $this->assertStringNotContainsString('Seguir en modo normal', $html, 'La portada ya no lleva el modal de Bootstrap');
-        // Barra superior: logo que enlaza a `/`, grupo de controles del mapa, accesibilidad (UNA sola vez) y tema.
+        // Barra superior: logo que enlaza a `/explora`, grupo de controles del mapa, accesibilidad (UNA sola vez) y tema.
         foreach (['class="pv-top"', 'id="pv-controles-mapa"', 'data-ev-theme-toggle', 'img/Isotipo.png'] as $trozo) {
             $this->assertStringContainsString($trozo, $html, "La barra superior no contiene $trozo");
         }
@@ -82,7 +82,7 @@ class InicioTest extends TestCase
      */
     public function test_la_portada_carga_los_scripts_en_orden(): void
     {
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/explora')->getContent();
 
         $this->assertStringContainsString(asset('mapplic/mapplic.js').'?v=', $html);
         $this->assertStringNotContainsString('mapplic_generico.js', $html);
@@ -114,7 +114,7 @@ class InicioTest extends TestCase
      */
     public function test_el_orden_de_las_hojas_es_el_de_la_portada(): void
     {
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/explora')->getContent();
         $general = strpos($html, asset('css/general.css'));
         $utilidad = strpos($html, asset('css/utilidad.css'));
         $this->assertNotFalse($general);
@@ -130,7 +130,7 @@ class InicioTest extends TestCase
      */
     public function test_el_tutorial_y_las_urls_de_la_portada(): void
     {
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/explora')->getContent();
         $this->assertStringContainsString('id="pv-a11y-tour"', $html);
         $this->assertStringContainsString("iniciarTour('inicio')", file_get_contents(public_path('js/ev/accesibilidad-portada.js')));
         $this->assertDoesNotMatchRegularExpression('/(^|[^<\/dnl])iv>/', $html);
@@ -153,17 +153,17 @@ class InicioTest extends TestCase
      */
     public function test_los_div_de_la_portada_estan_equilibrados(): void
     {
-        $html = preg_replace(['/<!--.*?-->/s', '#<script\b.*?</script>#is'], '', $this->get('/')->getContent());
+        $html = preg_replace(['/<!--.*?-->/s', '#<script\b.*?</script>#is'], '', $this->get('/explora')->getContent());
         $this->assertSame(substr_count($html, '<div'), substr_count($html, '</div>'));
     }
 
     /**
-     * `/index.html` (marcadores antiguos) redirige con 301 a `/` y conserva la consulta.
+     * `/index.html` (marcadores antiguos) redirige con 301 a `/explora` y conserva la consulta.
      */
     public function test_index_html_redirige_con_301_a_la_raiz(): void
     {
-        $this->get('/index.html')->assertStatus(301)->assertRedirect(url('/'));
-        $this->get('/index.html?x=1')->assertStatus(301)->assertRedirect(url('/?x=1'));
+        $this->get('/index.html')->assertStatus(301)->assertRedirect(url('/explora'));
+        $this->get('/index.html?x=1')->assertStatus(301)->assertRedirect(url('/explora?x=1'));
     }
 
     /**
@@ -172,7 +172,7 @@ class InicioTest extends TestCase
     public function test_general_js_usa_urls_sin_html(): void
     {
         $js = file_get_contents(public_path('mapplic/js/general.js'));
-        foreach (['/', '/vertientes', '/coordilleras', '/climatico', '/parques_naturales', '/etnias'] as $ruta) {
+        foreach (['/explora', '/vertientes', '/coordilleras', '/climatico', '/parques_naturales', '/etnias'] as $ruta) {
             $this->assertStringContainsString("window.location.href = '$ruta';", $js);
         }
         // Ninguna asignación apunta ya a un `*.html` (el comentario de documentación sí lo menciona).
@@ -187,7 +187,7 @@ class InicioTest extends TestCase
      */
     public function test_la_portada_usa_el_dialogo_de_accesibilidad(): void
     {
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/explora')->getContent();
 
         $this->assertSame(1, preg_match('/<dialog\b[^>]*id="contenido_menu_accesibilidad"[^>]*>/', $html, $dialogo));
         $this->assertStringContainsString('aria-labelledby="pv-a11y-titulo"', $dialogo[0]);
@@ -210,7 +210,7 @@ class InicioTest extends TestCase
      */
     public function test_la_ficha_es_un_panel_con_barra_de_secciones(): void
     {
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/explora')->getContent();
 
         foreach (['id="ev_ficha_ampliar"', 'id="ev_ficha_flecha_izq"', 'id="ev_ficha_flecha_der"', 'id="ev_ficha_test"',
             'data-backdrop="false"', 'data-focus="false"', 'id="nombreDepartamento"'] as $trozo) {

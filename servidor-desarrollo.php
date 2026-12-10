@@ -44,9 +44,13 @@
  *     `RewriteRule ^ index.php` de `public/.htaccess` en Apache. Así funcionan las páginas Blade (`/climatico`),
  *     sus redirecciones (`/climatico.html` -> 301) y el 404 propio de Laravel para lo desconocido. Una ruta con «/»
  *     final que no es carpeta se redirige (301) sin esa barra, como la regla «Trailing Slashes» de Apache.
+ *     Panel de administración y estudiantes (portados de «explorador»): `/admin`, `/admin/*` y `/Explorar…` NO existen en disco (no hay
+ *     `public/admin` ni `public/Explorar`), así que caen en este punto 7 y los atiende Laravel (routes/admin.php y routes/explorador.php).
+ *     Sus estáticos están en `/app-assets/…` (archivos reales, punto 6; se sirven directamente, salvo `.map`/`.md`… del punto 5). Una
+ *     carpeta como `/app-assets/css/` sin index.html da 404, igual que en Apache (`-Indexes`).
  *
  * Protección de bases de datos: con `EXPLORA_SOLO_BD_PRUEBA=1` el router se niega (500) a atender CUALQUIER ruta que
- * llegue a Laravel (`/api` y las páginas) si `DB_DATABASE` o `PEDIGITAL_DB_DATABASE` no acaban en `_test` (o `_migtest`, el sandbox de la Fase 16A): las páginas
+ * llegue a Laravel (`/api` y las páginas) si `EXPLORA_DB_DATABASE` (o, en un .env antiguo, `DB_DATABASE`) o `PEDIGITAL_DB_DATABASE` no acaban en `_test` (o `_migtest`, el sandbox de la Fase 16A): las páginas
  * Blade arrancan la sesión y podrían tocar la base. Así las pruebas automáticas nunca tocan datos reales.
  *
  * Modo E2E (`EXPLORA_E2E=1`, solo el servidor de Playwright): `explora` es la base real local y `pedigital` debe ser el SQLite temporal
@@ -136,7 +140,8 @@ function explora_entorno_e2e_valido(): bool
     if (basename(str_replace('\\', '/',(string) getenv('PEDIGITAL_DB_DATABASE'))) !== 'pedigital-e2e.sqlite') {
         return false;
     }
-    $host = explora_leer_variable('DB_HOST') ?? '127.0.0.1';
+    // Host de la conexión `explora` (EXPLORA_DB_HOST; en un .env antiguo, DB_HOST).
+    $host = explora_leer_variable('EXPLORA_DB_HOST') ?? explora_leer_variable('DB_HOST') ?? '127.0.0.1';
 
     return in_array($host, ['127.0.0.1', 'localhost', '::1'], true);
 }
@@ -153,9 +158,11 @@ function explora_delegar_en_laravel(bool $esApi): bool
 {
     $rechazar = false;
     if (getenv('EXPLORA_SOLO_BD_PRUEBA') === '1') {
-        foreach (['DB_DATABASE', 'PEDIGITAL_DB_DATABASE'] as $clave) {
+        // La base de `explora` es EXPLORA_DB_DATABASE; si no existe, la conexión cae a DB_DATABASE (igual que config/database.php).
+        $baseExplora = explora_leer_variable('EXPLORA_DB_DATABASE') ?? explora_leer_variable('DB_DATABASE');
+        foreach ([$baseExplora, explora_leer_variable('PEDIGITAL_DB_DATABASE')] as $base) {
             // `_test` (copias de prueba) o `_migtest` (sandbox de la Fase 16A para probar el comando de imágenes).
-            if (preg_match('/_(mig)?test$/', (string) explora_leer_variable($clave)) !== 1) {
+            if (preg_match('/_(mig)?test$/', (string) $base) !== 1) {
                 $rechazar = true;
             }
         }

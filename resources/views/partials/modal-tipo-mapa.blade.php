@@ -1,7 +1,7 @@
 {{--
     Modal «SELECCIONE EL MAPA QUE DESEA EXPLORAR» (#modalOpcionesAtlas). Cada tarjeta llama a seleccionarTipoMapa(),
     definida en public/mapplic/js/general.js (compartida por la portada y los mapas): desde la Fase 11 navega directo a
-    las URL de Laravel sin `.html` (`/`, `/etnias`…); las `*.html` antiguas solo redirigen (301) para marcadores viejos.
+    las URL de Laravel sin `.html` (`/explora`, `/etnias`…); las `*.html` antiguas solo redirigen (301) para marcadores viejos.
 --}}
 {{-- Explora vivo: diálogo con nombre (aria-labelledby) y Escape lo cierra (data-keyboard); el fondo sigue siendo estático. --}}
 <div class="modal fade" id="modalOpcionesAtlas" tabindex="-1" data-backdrop="static" data-keyboard="true" role="dialog" aria-modal="true" aria-labelledby="titulo-tipo-mapa">

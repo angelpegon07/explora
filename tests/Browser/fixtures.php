@@ -9,14 +9,14 @@
  *     php tests/Browser/fixtures.php limpiar   # borra las filas E2E y restaura el perfil del usuario 1
  *     php tests/Browser/fixtures.php contar    # imprime cuántas filas E2E quedan (solo un número)
  *
- * Bases: `explora` (conexión `mysql`) es la base real LOCAL (decisión del responsable, 2026-12-02): solo se escriben filas
+ * Bases: `explora` (conexión `explora`, variables EXPLORA_DB_*) es la base real LOCAL (decisión del responsable, 2026-12-02): solo se escriben filas
  * «E2E-» de `resultado_juegos` y el perfil del usuario 1, que `limpiar` borra y restaura. `pedigital` es de solo lectura y no
  * tiene las cuentas de prueba, así que se SUSTITUYE por un SQLite temporal (`storage/framework/testing/pedigital-e2e.sqlite`,
  * ignorado por Git) que `sembrar` crea con las cuentas `usuario1..3` (contraseña `password`) y `limpiar` borra. El servidor de
  * pruebas de Playwright lee ese mismo archivo (variables de entorno de playwright.config.js).
  *
  * Seguridad: el proceso FUERZA el driver `sqlite` de `pedigital` en su entorno antes de arrancar Laravel y ABORTA (código 1)
- * si `pedigital` no resulta ser ese archivo SQLite o si `mysql` no es local. Nunca toca el MySQL real de `pedigital`, no ejecuta
+ * si `pedigital` no resulta ser ese archivo SQLite o si `explora` no es local. Nunca toca el MySQL real de `pedigital`, no ejecuta
  * migraciones y nunca imprime credenciales ni datos personales.
  *
  * Por qué se siembra directamente en la base: la API rechaza HTML en los campos de texto, así que la única forma de
@@ -59,16 +59,16 @@ function terminar(string $mensaje, int $codigo = 1): never
 }
 
 /**
- * Aborta si las conexiones no son las esperadas: `mysql` debe ser un servidor local y `pedigital` el SQLite temporal de las
+ * Aborta si las conexiones no son las esperadas: `explora` debe ser un servidor local y `pedigital` el SQLite temporal de las
  * pruebas (nunca MySQL).
  *
  * @param  string  $rutaSqlite  Ruta esperada del archivo SQLite de `pedigital`.
  */
 function verificarBasesDePrueba(string $rutaSqlite): void
 {
-    $mysql = config('database.connections.mysql');
-    if (! in_array((string) ($mysql['host'] ?? ''), ['127.0.0.1', 'localhost', '::1'], true)) {
-        terminar("ABORTADO: la conexión 'mysql' no es local.");
+    $explora = config('database.connections.explora');
+    if (! in_array((string) ($explora['host'] ?? ''), ['127.0.0.1', 'localhost', '::1'], true)) {
+        terminar("ABORTADO: la conexión 'explora' no es local.");
     }
 
     $ped = config('database.connections.pedigital');
@@ -107,7 +107,7 @@ $esE2E = fn ($q) => $q->where('jugador', 'like', 'E2E-%')
  * Borra las filas E2E de resultado_juegos.
  */
 $borrarE2E = function () use ($esE2E): void {
-    DB::connection('mysql')->table('resultado_juegos')->where($esE2E)->delete();
+    DB::connection('explora')->table('resultado_juegos')->where($esE2E)->delete();
 };
 
 $accion = $argv[1] ?? '';
@@ -116,7 +116,7 @@ switch ($accion) {
     case 'sembrar':
         // Respaldo del perfil del usuario 1 (solo si no hay ya uno: así repetir `sembrar` no pisa el original).
         if (! is_file($ruta)) {
-            $filas = DB::connection('mysql')->table('perfiles_explora')->where('usuario_id', 1)->get()
+            $filas = DB::connection('explora')->table('perfiles_explora')->where('usuario_id', 1)->get()
                 ->map(fn ($f) => (array) $f)->all();
             file_put_contents($ruta, json_encode($filas));
         }
@@ -126,7 +126,7 @@ switch ($accion) {
 
         // Idempotencia: se parte siempre de cero antes de insertar.
         $borrarE2E();
-        DB::connection('mysql')->table('resultado_juegos')->insert([
+        DB::connection('explora')->table('resultado_juegos')->insert([
             // (a) Ranking con XSS en el nombre del jugador (invitado: id_usuario 0).
             [
                 'nombre_juego' => 'Ahorcado', 'nivel' => 'Principiante', 'categoria' => 'E2E-XSS',
@@ -166,10 +166,10 @@ switch ($accion) {
             if (! is_array($filas)) {
                 terminar('ABORTADO: el respaldo del perfil está dañado.');
             }
-            DB::connection('mysql')->transaction(function () use ($filas): void {
-                DB::connection('mysql')->table('perfiles_explora')->where('usuario_id', 1)->delete();
+            DB::connection('explora')->transaction(function () use ($filas): void {
+                DB::connection('explora')->table('perfiles_explora')->where('usuario_id', 1)->delete();
                 foreach ($filas as $fila) {
-                    DB::connection('mysql')->table('perfiles_explora')->insert($fila);
+                    DB::connection('explora')->table('perfiles_explora')->insert($fila);
                 }
             });
             unlink($ruta);
@@ -183,7 +183,7 @@ switch ($accion) {
         break;
 
     case 'contar':
-        echo DB::connection('mysql')->table('resultado_juegos')->where($esE2E)->count().PHP_EOL;
+        echo DB::connection('explora')->table('resultado_juegos')->where($esE2E)->count().PHP_EOL;
         break;
 
     default:

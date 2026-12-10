@@ -1,0 +1,21 @@
+{{-- Pie del panel. Se retiraron: chat-popup.js (plantilla demo sin elementos en el panel) y CKEditor 5 por CDN (solo se usa el CKEditor 4 local), para no depender de recursos externos. SweetAlert 1.x (API swal(opciones, callback) que usan las pantallas) vive en vendor_components/swal1, con ese nombre porque NO es SweetAlert2 (el de public/vendor) y no debe confundirse con una copia duplicada. --}}
+<footer class="main-footer">
+	  &copy; <script>document.write(new Date().getFullYear())</script> <a href="{{ url('/') }}">Explora</a>. Todos los derechos reservados.
+  </footer>
+
+  <script src="{{ asset('app-assets/js/vendors.min.js') }}"></script>
+  <script src="{{ asset('app-assets/icons/feather-icons/feather.min.js') }}"></script>
+  <script src="{{ asset('app-assets/vendor_components/ckeditor/ckeditor.js') }}"></script>
+  <script src="{{ asset('app-assets/vendor_components/bootstrap-select/dist/js/bootstrap-select.js') }}"></script>
+  <script src="{{ asset('app-assets/vendor_components/select2/dist/js/select2.full.js') }}"></script>
+  <script src="{{ asset('app-assets/vendor_components/jquery-steps-master/build/jquery.steps.js') }}"></script>
+  <script src="{{ asset('app-assets/vendor_components/jquery-validation-1.17.0/dist/jquery.validate.min.js') }}"></script>
+  <script src="{{ asset('app-assets/vendor_components/swal1/swal1.min.js') }}"></script>
+  <script src="{{ asset('app-assets/vendor_plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.all.js') }}"></script>
+
+
+
+
+  <!-- InvestX App -->
+  <script src="{{ asset('app-assets/js/demo.js') }}"></script>
+  <script src="{{ asset('app-assets/js/template.js') }}"></script>

@@ -99,7 +99,7 @@ class AssetsVersionadosTest extends TestCase
     public static function paginas(): array
     {
         return [
-            'inicio' => ['/'],
+            'inicio' => ['/explora'],
             'portal de juegos' => ['/juegos'],
             'vertientes' => ['/vertientes'],
             'línea de tiempo' => ['/lineaTiempo/'],

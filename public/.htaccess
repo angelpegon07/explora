@@ -111,6 +111,10 @@ RedirectMatch 404 (^|/)node_modules(/|$)
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]
 
+    # Panel de administración y módulo de estudiantes (portados de «explorador»): /admin, /admin/* y /Explorar… no existen
+    # como archivo ni carpeta (no hay public/admin ni public/Explorar), así que caen en esta regla y los atiende Laravel (routes/admin.php y
+    # routes/explorador.php). Sus estáticos (/app-assets/…) son archivos reales y Apache los sirve directamente. No hace falta una regla aparte.
+
     # Front controller de Laravel: todo lo que no sea un archivo o carpeta real (p. ej. /api/...) lo atiende
     # index.php, que ve la ruta COMPLETA con el prefijo «api». También recoge las 7 URL de los PHP legados retirados
     # (`/mapplic/php/iniciarSesion.php`, `/juegos/php/guardar_resultado.php`…), que ya no existen como archivo: Laravel

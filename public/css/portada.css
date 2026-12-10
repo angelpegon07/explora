@@ -1,0 +1,108 @@
+/* ==========================================================================
+   PORTADA DEL SITIO UNIFICADO · public/css/portada.css  (vista resources/views/portada.blade.php)
+   ---------------------------------------------------------------------------
+   Dos tarjetas-enlace: «Explora» (/explora) y «Explorador» (/admin). Usa SOLO los tokens --ev-* de css/ev/tokens.css
+   (que ya cubren modo claro y oscuro) para heredar colores y tipografía del sitio. Prefijo `pt-` para no chocar con
+   las demás hojas. Contrastes: texto --ev-tinta-900 sobre superficie blanca ≈ 16:1; en oscuro lo resuelven los tokens
+   semánticos --ev-text / --ev-surface.
+   ========================================================================== */
+
+.pt-page {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ev-bg, #FFF8EC);
+  color: var(--ev-text, #14213D);
+  font-family: var(--ev-font-body, system-ui, sans-serif);
+  font-size: var(--ev-fs-body, 1rem);
+  line-height: var(--ev-lh-body, 1.6);
+}
+
+.pt-main {
+  box-sizing: border-box;
+  max-width: 60rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2rem;
+}
+
+/* El destino del enlace «Saltar al contenido» recibe el foco por código: sin recuadro raro. */
+.pt-main:focus { outline: none; }
+
+.pt-cabecera { text-align: center; }
+.pt-logo { display: block; margin: 0 auto .5rem; width: 72px; height: 72px; }
+.pt-titulo {
+  margin: 0;
+  font-family: var(--ev-font-display, system-ui, sans-serif);
+  font-size: var(--ev-fs-h1, 2.25rem);
+  line-height: var(--ev-lh-tight, 1.15);
+  font-weight: var(--ev-fw-bold, 800);
+}
+.pt-lema { margin: .5rem 0 0; color: var(--ev-text-soft, #3E4A66); }
+
+/* Rejilla: una columna en móvil y dos desde ~640 px. */
+.pt-tarjetas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+@media (min-width: 640px) {
+  .pt-tarjetas { grid-template-columns: 1fr 1fr; gap: 1.75rem; }
+}
+
+.pt-tarjeta {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  background: var(--ev-surface, #FFFFFF);
+  border: 2px solid var(--ev-border, #7C8AA5);
+  border-radius: var(--ev-radius-lg, 24px);
+  box-shadow: var(--ev-shadow-md, 0 4px 12px rgba(20,33,61,.1));
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.pt-tarjeta:hover { transform: translateY(-3px); box-shadow: var(--ev-shadow-lg, 0 12px 28px rgba(20,33,61,.14)); }
+.pt-tarjeta--explora:hover, .pt-tarjeta--explora:focus-visible { border-color: var(--ev-selva-600, #0A7F72); }
+.pt-tarjeta--explorador:hover, .pt-tarjeta--explorador:focus-visible { border-color: var(--ev-mar-600, #1F66BD); }
+
+/* Foco visible con doble anillo (sol + tinta), como el resto del sitio: se ve sobre fondos claros y oscuros. */
+.pt-tarjeta:focus-visible {
+  outline: 3px solid var(--ev-tinta-900, #14213D);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px var(--ev-oro, #FFC83D);
+}
+
+.pt-tarjeta__img { width: 120px; height: 120px; object-fit: contain; }
+.pt-tarjeta__titulo {
+  font-family: var(--ev-font-display, system-ui, sans-serif);
+  font-size: var(--ev-fs-h2, 1.75rem);
+  font-weight: var(--ev-fw-bold, 800);
+  line-height: var(--ev-lh-heading, 1.25);
+}
+.pt-tarjeta__texto { color: var(--ev-text-soft, #3E4A66); }
+.pt-tarjeta__accion {
+  margin-top: .5rem;
+  padding: .5rem 1.25rem;
+  border-radius: var(--ev-radius-pill, 999px);
+  font-weight: var(--ev-fw-medium, 600);
+  color: #FFFFFF;
+}
+.pt-tarjeta--explora .pt-tarjeta__accion { background: #0A7F72; }      /* 4.89:1 con texto blanco */
+.pt-tarjeta--explorador .pt-tarjeta__accion { background: #1F66BD; }   /* 5.69:1 con texto blanco */
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-tarjeta { transition: none; }
+  .pt-tarjeta:hover { transform: none; }
+}

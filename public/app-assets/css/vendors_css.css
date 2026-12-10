@@ -1,0 +1,10 @@
+/****************************/
+/** Imports Plugin css **/
+/****************************/
+@import url(../vendor_components/bootstrap/dist/css/bootstrap.css);
+@import url(../vendor_components/perfect-scrollbar/css/perfect-scrollbar.css);
+@import url(../vendor_components/swal1/swal1.css);
+@import url(../vendor_components/select2/dist/css/select2.css);
+@import url(../vendor_components/bootstrap-select/dist/css/bootstrap-select.css);
+@import url(../vendor_plugins/bootstrap-wysihtml5/bootstrap3-wysihtml5.css);
+

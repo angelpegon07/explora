@@ -405,7 +405,7 @@ class PerfilPortalTest extends TestCase
         $this->assertFalse($this->estaOculto($html, 'btn-iniciar'));
         $this->assertFalse($this->estaOculto($html, 'banner-invitado'), 'El aviso de invitado debe verse sin sesión');
         $this->assertStringContainsString('href="'.url('/perfil').'"', $this->etiquetaDe($html, 'btn-perfil'));
-        $this->assertMatchesRegularExpression('/<a class="jv-brand" href="'.preg_quote(url('/'), '/').'"/', $html);
+        $this->assertMatchesRegularExpression('/<a class="jv-brand" href="'.preg_quote(url('/explora'), '/').'"/', $html);
 
         // Una tarjeta por juego (ya no hay modal de tipos de juego ni fichas que giran).
         $this->assertSame(count(config('juegos')), substr_count($html, 'ev-card--juego'));
@@ -494,7 +494,7 @@ class PerfilPortalTest extends TestCase
         $this->assertFileDoesNotExist(public_path('miPerfil.html'));
         $this->assertFileDoesNotExist(public_path('juegos/index.html'));
 
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/explora')->getContent();
         $this->assertStringContainsString('id="btn_menu_juegos" class="ev-radial__item" data-icon="game" href="'.url('/juegos').'"', $html);
         $this->assertStringNotContainsString('juegos/index.html', $html);
     }

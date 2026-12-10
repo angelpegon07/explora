@@ -65,7 +65,7 @@ for (const ruta of PRIVADOS) {
     });
 }
 
-for (const ruta of ['/', '/perfil', '/juegos', '/juegos/', '/lineaTiempo/', '/ViajaPED/']) {
+for (const ruta of ['/', '/explora', '/perfil', '/juegos', '/juegos/', '/lineaTiempo/', '/ViajaPED/']) {
     // Comprueba que el router sigue sirviendo la portada (Laravel) y las páginas estáticas legítimas.
     test(`200 en ${ruta}`, async ({ request }) => {
         const r = await request.get(ruta);

@@ -328,10 +328,10 @@ test('menú radial: presente, «Juegos» es la página actual y Mapa y Chat llev
     await expect(fab).toHaveAttribute('aria-expanded', 'false');
     await expect(fab).toBeFocused();
 
-    // «Chat» te lleva a la portada, donde sí existe.
+    // «Chat» te lleva al mapa (/explora), donde sí existe.
     await fab.click();
     await page.getByRole('link', { name: 'Chat', exact: true }).click();
-    await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/?$/);
+    await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/explora$/);
 });
 
 test('estructura accesible: un h1, landmarks, enlace de salto y sin Bootstrap ni recursos antiguos', async ({ page }) => {

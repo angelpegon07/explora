@@ -28,7 +28,7 @@ async function retenerMapa(page) {
 
 test('con el mapa retrasado el cargador es accesible y visible; al cargar desaparece y el mapa y el aviso aparecen', async ({ page }) => {
     const liberar = await retenerMapa(page);
-    await page.goto('/', { waitUntil: 'commit' });
+    await page.goto('/explora', { waitUntil: 'commit' });
 
     const carga = page.locator('#ev-carga-mapa');
     await expect(carga).toBeVisible();
@@ -63,7 +63,7 @@ test('mapa rápido: el cargador no se cierra antes de 600 ms (sin parpadeo) y lu
     // Reloj falso en pausa: el tiempo solo avanza con `runFor`, de modo que el mínimo de 600 ms se comprueba sin carreras.
     await page.clock.install({ time: 0 });
     await page.clock.pauseAt(1000);
-    await page.goto('/', { waitUntil: 'commit' });
+    await page.goto('/explora', { waitUntil: 'commit' });
     const carga = page.locator('#ev-carga-mapa');
     await expect(carga).toBeVisible();
     await page.waitForFunction(() => document.readyState === 'complete'); // el script de la portada ya se ejecutó
@@ -83,7 +83,7 @@ test('mapa rápido: el cargador no se cierra antes de 600 ms (sin parpadeo) y lu
 test('con movimiento reducido el cargador no tiene animaciones activas (contorno y texto estáticos)', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const liberar = await retenerMapa(page);
-    await page.goto('/', { waitUntil: 'commit' });
+    await page.goto('/explora', { waitUntil: 'commit' });
 
     const carga = page.locator('#ev-carga-mapa');
     await expect(carga).toBeVisible();
@@ -104,7 +104,7 @@ test('con movimiento reducido el cargador no tiene animaciones activas (contorno
 
 test('con las animaciones activas el cargador sí anima (dibujo del contorno)', async ({ page }) => {
     const liberar = await retenerMapa(page);
-    await page.goto('/', { waitUntil: 'commit' });
+    await page.goto('/explora', { waitUntil: 'commit' });
     await expect(page.locator('#ev-carga-mapa')).toBeVisible();
     const animaciones = await page.locator('#ev-carga-mapa').evaluate((el) => el.getAnimations({ subtree: true }).map((a) => /** @type {any} */ (a).animationName));
     expect(animaciones).toContain('ev-carga-trazo');
@@ -122,7 +122,7 @@ test('tope de seguridad: si el mapa nunca avisa, el cargador se oculta a los 15 
     page.on('console', (m) => { if (m.type() === 'warning') avisos.push(m.text()); });
     await page.clock.install({ time: 0 });
     await page.clock.pauseAt(1000); // en pausa: solo avanza con runFor (si no, una carga lenta consumiría los 15 s reales)
-    await page.goto('/', { waitUntil: 'commit' });
+    await page.goto('/explora', { waitUntil: 'commit' });
 
     const carga = page.locator('#ev-carga-mapa');
     await expect(carga).toBeVisible();

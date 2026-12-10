@@ -43,7 +43,7 @@ class ExternalizarImagenes extends Command
         {--columna= : Limita a estas columnas (separadas por comas)}
         {--limite= : Máximo de filas a procesar por columna}
         {--destino= : Carpeta de destino (dentro de public/) en vez de explora.contenido_dir}
-        {--conexion= : Conexión de base de datos (por defecto la del proyecto)}';
+        {--conexion= : Conexión de base de datos (por defecto `explora`, la base propia de Explora)}';
 
     /** @var string */
     protected $description = 'Externaliza a archivos las imágenes base64 del contenido de las fichas (dry-run por defecto)';
@@ -112,7 +112,7 @@ class ExternalizarImagenes extends Command
         $modo = array_key_first($modos) ?? 'dry-run';
         $escribe = in_array($modo, ['aplicar', 'revertir'], true);
 
-        $nombreConexion = (string) ($this->option('conexion') ?: config('database.default'));
+        $nombreConexion = (string) ($this->option('conexion') ?: 'explora');
         if (! is_array(config("database.connections.$nombreConexion"))) {
             return $this->fallo("La conexión '$nombreConexion' no existe.");
         }

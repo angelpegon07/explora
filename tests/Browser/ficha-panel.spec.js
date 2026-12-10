@@ -23,7 +23,7 @@ import { cerrarAvisoInicial } from './helpers/aviso.js';
  * @param {{categoria?: string, lugar?: string}} [destino] Lugar de origen (categoría de Mapplic y título).
  */
 async function abrirFicha(page, destino = {}) {
-    await page.goto('/');
+    await page.goto('/explora');
     await expect(page.locator('.mapplic-list-location a').first()).toBeAttached({ timeout: 15000 });
     try {
         await cerrarAvisoInicial(page, { timeout: 4000 });
@@ -51,7 +51,7 @@ const cajaFab = (page) => page.locator('#btn_menu_circular').boundingBox();
 test('ficha: abre como panel a la izquierda, sin velo, oculta Categorías (y la restaura al cerrar) y el «+» del menú radial ni se mueve ni se tapa', async ({ page }) => {
     test.setTimeout(180000);
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto('/');
+    await page.goto('/explora');
     await expect(page.locator('#btn_menu_circular')).toBeVisible();
     const antes = await cajaFab(page);
     await expect(page.locator('.mapplic-sidebar')).toBeVisible();
@@ -298,7 +298,7 @@ test('ficha a 375 px: el panel cabe en la pantalla y no desborda por dentro', as
 test('ficha: al abrirla se cierra la tarjeta del mapa y, con la ficha abierta, otro departamento abre SU tarjeta y «Ver ficha» recarga la ficha', async ({ page }) => {
     test.setTimeout(240000);
     await page.setViewportSize({ width: 1280, height: 720 });
-    await page.goto('/');
+    await page.goto('/explora');
     await expect(page.locator('.mapplic-list-location a').first()).toBeAttached({ timeout: 15000 });
     try {
         await cerrarAvisoInicial(page, { timeout: 4000 });

@@ -3,6 +3,7 @@
 namespace App\Models\Explora;
 
 use App\Contracts\ProveedorIdentidad;
+use App\Models\Concerns\UsaConexionExplora;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class PerfilExplora extends Model
 {
+    use UsaConexionExplora;
+
     protected $table = 'perfiles_explora';
 
     protected $fillable = ['usuario_id', 'avatar'];

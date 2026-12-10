@@ -5,6 +5,7 @@ use App\Http\Controllers\JuegoController;
 use App\Http\Controllers\MapaTematicoController;
 use App\Http\Controllers\PaginaEstaticaController;
 use App\Http\Controllers\PerfilController;
+use App\Http\Controllers\PortadaController;
 use App\Http\Controllers\PortalJuegosController;
 use App\Http\Middleware\EncryptCookies;
 use App\Http\Middleware\VerifyCsrfToken;
@@ -36,7 +37,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 | `XSRF-TOKEN`), con lo que ningún proxy/CDN podía cachear la página. Por eso se las excluye del grupo con
 | `withoutMiddleware()` (en Laravel 10 funciona también con middleware que vienen de un GRUPO: se comprueba por clase).
 |
-|  - SIN sesión: la portada `/`, los 5 mapas, los 7 juegos, `/lineaTiempo/`, `/ViajaPED/` y TODAS las redirecciones 301.
+|  - SIN sesión: la portada `/`, el mapa `/explora`, los 5 mapas, los 7 juegos, `/lineaTiempo/`, `/ViajaPED/` y TODAS las redirecciones 301.
 |  - CON sesión (no están en estos grupos): `/perfil` y `/juegos` (pintan el estado de sesión del usuario) y toda la API.
 |
 | El login por JavaScript sigue funcionando en las páginas sin sesión: la cookie CSRF (`XSRF-TOKEN`) y la de sesión las
@@ -65,20 +66,27 @@ $sinSesion = [
 
 /*
 |--------------------------------------------------------------------------
-| Portada (Fase 11)
+| Portada y mapa general (Fase 11; unificación con el panel de administración)
 |--------------------------------------------------------------------------
 |
-| `/` es el mapa general (vista `inicio`). El antiguo `public/index.html` se eliminó: su URL, que usan marcadores,
-| enlaces externos y la propia aplicación, redirige con 301 a `/` y conserva la cadena de consulta (el fragmento
-| `#…` del «deeplinking» de Mapplic lo mantiene el navegador).
+| `/` es la portada del sitio unificado: dos tarjetas, «Explora» (el mapa, `/explora`) y «Explorador» (la administración,
+| `/admin`). El mapa general de departamentos (vista `inicio`) vive ahora en `/explora`. El antiguo `public/index.html` se
+| eliminó: su URL, que usan marcadores, enlaces externos y la propia aplicación, redirige con 301 a `/explora` (el mapa, que
+| es lo que ese archivo era) y conserva la cadena de consulta (el fragmento `#…` del «deeplinking» de Mapplic lo mantiene
+| el navegador).
+|
+| `/explora` es una ruta literal declarada ANTES de `/{slug}`, `/{pagina}` y `/{servicio}`: Laravel las evalúa en orden de
+| registro, y además esos patrones son listas cerradas (`where()`) que no incluyen «explora».
 */
 Route::withoutMiddleware($sinSesion)->group(static function (): void {
-    Route::get('/', InicioController::class)->name('inicio');
+    Route::get('/', PortadaController::class)->name('portada');
+
+    Route::get('/explora', InicioController::class)->name('inicio');
 
     Route::get('/index.html', static function (Request $request) {
         $consulta = $request->getQueryString();
 
-        return redirect()->to('/'.($consulta !== null && $consulta !== '' ? '?'.$consulta : ''), 301);
+        return redirect()->to('/explora'.($consulta !== null && $consulta !== '' ? '?'.$consulta : ''), 301);
     });
 });
 

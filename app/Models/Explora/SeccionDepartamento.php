@@ -3,6 +3,7 @@
 namespace App\Models\Explora;
 
 use App\Models\Concerns\SoloLectura;
+use App\Models\Concerns\UsaConexionExplora;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -11,6 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 abstract class SeccionDepartamento extends Model
 {
+    use UsaConexionExplora;
     use SoloLectura;
 
     protected $hidden = ['remember_token'];

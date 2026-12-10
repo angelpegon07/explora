@@ -2,6 +2,7 @@
 
 namespace App\Models\Explora;
 
+use App\Models\Concerns\UsaConexionExplora;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class ResultadoJuego extends Model
 {
+    use UsaConexionExplora;
+
     protected $table = 'resultado_juegos';
 
     public $timestamps = false;

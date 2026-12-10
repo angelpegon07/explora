@@ -69,9 +69,9 @@ export default defineConfig({
         reuseExistingServer: false,
         timeout: 60000,
         env: {
-            // `explora` es la base real local (decisión del responsable): las specs solo escriben filas «E2E-» de resultado_juegos y
+            // `explora` (conexión propia, EXPLORA_DB_*) es la base real local (decisión del responsable): las specs solo escriben filas «E2E-» de resultado_juegos y
             // el perfil del usuario 1, que fixtures.php restaura en el globalTeardown.
-            DB_DATABASE: 'explora',
+            EXPLORA_DB_DATABASE: 'explora',
             // `pedigital` NUNCA es MySQL aquí: SQLite temporal con usuario1..3 (solo para este proceso; no se toca .env).
             PEDIGITAL_DB_DRIVER: 'sqlite',
             PEDIGITAL_DB_DATABASE: pedigitalE2E,
