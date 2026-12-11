@@ -68,14 +68,16 @@ class VerificarRol
 
         // Una cuenta desactivada en pedigital pierde el acceso aunque su sesión siga abierta (se cierra la sesión local;
         // no se escribe nada en pedigital).
+        $sesionPerdida = false;
         if ($usuario instanceof IdentidadUsuario && ! $usuario->esActivo()) {
+            $sesionPerdida = true;
             Auth::guard('web')->logout();
             $request->session()->invalidate();
             $usuario = null;
         }
 
         if (! $usuario instanceof IdentidadUsuario) {
-            return $this->rechazar($request, 401, 'Su sesión ha terminado. Inicie sesión de nuevo.');
+            return $this->rechazar($request, 401, 'Su sesión ha terminado. Inicie sesión de nuevo.', $sesionPerdida);
         }
 
         if (! self::permite($usuario->rol(), $area)) {
@@ -91,15 +93,20 @@ class VerificarRol
      * @param  Request  $request  Petición rechazada.
      * @param  int  $estado  401 (sin sesión) o 403 (sin permiso).
      * @param  string  $mensaje  Texto para la persona.
+     * @param  bool  $sesionPerdida  true si había una cuenta con sesión y la perdió (desactivada): solo entonces se avisa en el formulario.
      */
-    private function rechazar(Request $request, int $estado, string $mensaje): Response
+    private function rechazar(Request $request, int $estado, string $mensaje, bool $sesionPerdida = false): Response
     {
         if ($request->expectsJson() || $request->ajax() || ! $request->isMethod('GET')) {
             return response()->json(['success' => false, 'message' => $mensaje], $estado, [], JSON_UNESCAPED_UNICODE);
         }
 
         if ($estado === 401) {
-            return redirect()->route('admin.login')->with('error', $mensaje);
+            // Navegación normal sin sesión (p. ej. entrar a /admin por primera vez): basta con mostrar el formulario. El aviso de
+            // «sesión terminada» solo se añade si la cuenta tenía sesión y la perdió (ver handle()), no ante un visitante nuevo.
+            $redireccion = redirect()->route('admin.login');
+
+            return $sesionPerdida ? $redireccion->with('error', $mensaje) : $redireccion;
         }
 
         abort($estado, $mensaje);

@@ -57,15 +57,20 @@ class UsuariosController extends Controller
         $filas = '';
         /** @var IdentidadUsuario $cuenta */
         foreach ($cuentas as $cuenta) {
+            // El rol va en una insignia (.ev-rol) cuyo matiz sale de la clase ev-rol--{rol}; el texto es el mismo de siempre.
+            // El sufijo se limita a letras minúsculas para que un rol inesperado nunca inyecte atributos.
+            $rol = $cuenta->rol();
+            $sufijoRol = preg_replace('/[^a-z]/', '', strtolower($rol));
             $filas .= '<tr>'
                 .'<td>'.e($cuenta->nombreCompleto()).'</td>'
                 .'<td>'.e($cuenta->login()).'</td>'
-                .'<td>'.e($cuenta->rol()).'</td>'
+                .'<td><span class="ev-rol ev-rol--'.$sufijoRol.'">'.e($rol).'</span></td>'
                 .'</tr>';
         }
 
         if ($filas === '') {
-            $filas = '<tr><td colspan="3" class="text-center text-fade">No hay usuarios que coincidan.</td></tr>';
+            // Estado vacío: lo estiliza .ev-vacio en piel-admin.css (el texto es el que esperan las pruebas).
+            $filas = '<tr><td colspan="3" class="text-center text-fade ev-vacio">No hay usuarios que coincidan.</td></tr>';
         }
 
         return response()->json([

@@ -28,6 +28,33 @@ test('login desde el menú de accesibilidad guarda la sesión sin exponer el has
     expect(await page.content()).not.toContain('$2y$');
 });
 
+// El botón de sesión de la barra superior abre el modal y, tras el login, se convierte en «Salir» (icono de salida).
+test('el botón de sesión de la barra pasa a «Salir» tras iniciar sesión', async ({ page }) => {
+    await page.goto('/explora');
+    await esperarFinTutorialAutomatico(page);
+    const boton = page.locator('#pv-btn-login-barra');
+    await expect(boton).toHaveAttribute('aria-label', 'Iniciar sesión');
+    await expect(boton).not.toHaveClass(/is-sesion/);
+
+    await boton.click();
+    const modal = page.locator('#modalLogin');
+    await expect(modal).toBeVisible();
+    await modal.locator('#usuario').fill(USUARIO);
+    await modal.locator('#contrasena').fill(CLAVE);
+    await modal.getByRole('button', { name: /iniciar sesión/i }).click();
+
+    await expect(boton).toHaveAttribute('aria-label', 'Cerrar sesión');
+    await expect(boton).toHaveClass(/is-sesion/);
+    await expect(boton.locator('use')).toHaveAttribute('href', '#i-exit');
+    await expect(page.locator('symbol#i-exit')).toHaveCount(1); // el icono existe en el sprite (si no, el botón se vería vacío)
+
+    // Salir: confirma en el aviso y el botón vuelve a ser el de iniciar sesión.
+    await boton.click();
+    await page.getByRole('button', { name: 'Si, salir' }).click();
+    await expect(boton).toHaveAttribute('aria-label', 'Iniciar sesión');
+    await expect(boton.locator('use')).toHaveAttribute('href', '#i-user');
+});
+
 // Comprueba que si la API de la ficha falla, el usuario no queda con un spinner eterno sino con un aviso de error.
 test('ficha: un 500 cierra el spinner y muestra un error', async ({ page }) => {
     await page.route('**/api/v1/departamentos/*/ficha', (route) =>

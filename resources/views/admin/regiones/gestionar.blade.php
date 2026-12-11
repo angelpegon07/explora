@@ -1,5 +1,5 @@
 @extends('admin.plantilla.principal')
-@section('title', 'Gestionar departamentos')
+@section('title', 'Gestionar regiones')
 @section('Contenido')
 
     <div class="content-header">

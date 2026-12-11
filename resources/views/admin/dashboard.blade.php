@@ -1,63 +1,8 @@
 @extends('admin.plantilla.principal')
 @section('title', 'Tablero Inicial')
 @section('Contenido')
-    <style>
-        /* Cabecera de seccion: icono redondeado junto al titulo */
-        .seccion-icono {
-            width: 42px;
-            height: 42px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        .seccion-cabecera .card-header {
-            gap: 10px;
-        }
-
-        /* Esqueleto de carga: ocupa el sitio de las tarjetas mientras llega
-           la respuesta, para que el contenido no salte al aparecer. */
-        .esqueleto-tarjeta {
-            border-radius: 8px;
-            background: rgba(0, 0, 0, .06);
-            overflow: hidden;
-            position: relative;
-        }
-
-        .esqueleto-tarjeta::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            transform: translateX(-100%);
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent);
-            animation: esqueletoBrillo 1.2s infinite;
-        }
-
-        @keyframes esqueletoBrillo {
-            100% { transform: translateX(100%); }
-        }
-
-        /* Quien prefiere menos movimiento no ve la animacion. */
-        @media (prefers-reduced-motion: reduce) {
-            .esqueleto-tarjeta::after { animation: none; }
-        }
-
-        /* Mensaje cuando una seccion no tiene datos que mostrar. */
-        .seccion-vacia {
-            text-align: center;
-            padding: 30px 15px;
-            color: #8a98ac;
-        }
-
-        .seccion-vacia i,
-        .seccion-vacia svg {
-            display: block;
-            margin: 0 auto 10px;
-            opacity: .55;
-        }
-    </style>
+    {{-- Los estilos de la cabecera de seccion, el esqueleto de carga y el aviso de seccion vacia (.seccion-icono,
+         .seccion-cabecera, .esqueleto-tarjeta, .seccion-vacia) viven ahora en public/css/ev/piel-admin.css (seccion 9). --}}
 
     <section class="content">
         <div class="row" id="listDepartamentos">

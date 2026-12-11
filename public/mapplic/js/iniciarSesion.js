@@ -173,6 +173,8 @@ function mensajeLogin(texto) {
  * @returns {void}
  */
 function mostrarModalIniciarSesion(tipo) {
+    // Solo se reabre el menú de accesibilidad al cerrar si el modal se lanzó DESDE él (no desde el botón de la barra).
+    menuAbiertoAlLanzarLogin = !!(window.ExploraAccesibilidad && window.ExploraAccesibilidad.estaAbierto());
     if (window.ExploraAccesibilidad) {
         // Portada: el diálogo de accesibilidad se cierra AL INSTANTE (sin animación): si siguiera en la capa superior durante
         // su animación, este diálogo quedaría inerte y no recibiría el foco ni lo que se escribe.
@@ -296,6 +298,21 @@ function mostrarModalIniciarSesion(tipo) {
     } else {
         dialogo.showModal();
     }
+
+    // «Atrás» del navegador cierra el modal y deja al usuario en el mapa (en vez de sacarlo de la página).
+    if (!(history.state && history.state.evLogin)) {
+        history.pushState({ evLogin: true }, '');
+    }
+    window.addEventListener('popstate', alAtrasCerrarLogin);
+}
+
+/**
+ * «Atrás» con el modal de sesión abierto: lo cierra (la entrada de historial ya se consumió).
+ * @returns {void}
+ */
+function alAtrasCerrarLogin() {
+    window.removeEventListener('popstate', alAtrasCerrarLogin);
+    cerrarModalIniciarSesion();
 }
 
 /**
@@ -329,6 +346,8 @@ function seleccionar_avatar(id) {
 
 /** Evita abrir y cerrar el menú de accesibilidad dos veces si el cierre se dispara otra vez durante la animación. */
 var cierreLoginHecho = false;
+/** true si el diálogo de accesibilidad estaba abierto cuando se lanzó el modal de sesión. */
+var menuAbiertoAlLanzarLogin = false;
 
 /**
  * Quita el diálogo de inicio de sesión y, en páginas raíz, vuelve a abrir el menú
@@ -340,6 +359,10 @@ function finalizarCierreLogin() {
         return;
     }
     cierreLoginHecho = true;
+    window.removeEventListener('popstate', alAtrasCerrarLogin);
+    if (history.state && history.state.evLogin) {
+        history.back(); // cierre por botón/Escape/éxito: retira la entrada de historial que añadió el modal
+    }
     var elemento = document.getElementById('modalLogin');
     if (elemento) {
         if (elemento.open && typeof elemento.close === 'function') {
@@ -349,9 +372,10 @@ function finalizarCierreLogin() {
     }
     $('.modal-backdrop').remove();
     $('body').removeClass('modal-open').css({ overflow: '', 'padding-right': '' });
-    if (esPaginaRaiz()) {
+    if (esPaginaRaiz() && menuAbiertoAlLanzarLogin) {
         toggleMenuAccesibilidadSeguro();
     }
+    menuAbiertoAlLanzarLogin = false;
 }
 
 /**
@@ -421,6 +445,17 @@ function verificarSesion() {
         return;
     }
     var hayUsuario = !!localStorage.getItem('usuario');
+    var botonBarra = document.getElementById('pv-btn-login-barra');
+    if (botonBarra) {
+        var etiqueta = hayUsuario ? 'Cerrar sesión' : 'Iniciar sesión';
+        botonBarra.setAttribute('aria-label', etiqueta);
+        botonBarra.title = etiqueta;
+        botonBarra.classList.toggle('is-sesion', hayUsuario); // con sesión: botón «Salir»
+        var uso = botonBarra.querySelector('use');
+        if (uso) {
+            uso.setAttribute('href', hayUsuario ? '#i-exit' : '#i-user');
+        }
+    }
     var visibilidad = {
         'btn-perfil': hayUsuario,
         'btn-cerrar': hayUsuario,

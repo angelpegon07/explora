@@ -126,6 +126,13 @@
 /* Estado «menú abierto» del botón de accesibilidad */
 .ev-piel .pv-round[aria-expanded="true"] { background-color: var(--ev-tint-press); }
 
+/* Botón de sesión de la barra: un .pv-round (44 px, igual que accesibilidad y tema) con el color primario. */
+.ev-piel .pv-round.pv-login-btn { background: var(--ev-primary); color: var(--ev-on-primary); }
+@media (hover: hover) {
+  .ev-piel .pv-round.pv-login-btn:hover { background: var(--ev-primary); filter: brightness(1.1); }
+}
+.ev-piel .pv-round.pv-login-btn:active { background: var(--ev-primary); filter: brightness(.92); }
+
 /* Icono del sprite inline (los <symbol> llevan su propio trazo con currentColor) */
 .ev-piel .pv-ico { width: 22px; height: 22px; flex: none; color: inherit; }
 

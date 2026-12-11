@@ -32,19 +32,22 @@
                              lectura: esta pantalla es únicamente de consulta (sin alta, edición ni borrado). --}}
                         <p class="text-fade">Consulta de las cuentas de la plataforma pedigital. Para crear,
                             modificar o desactivar cuentas use la plataforma de origen: aquí son de solo lectura.</p>
-                        <div class="box-controls pull-right">
+                        <div class="box-controls ev-buscador">
                             <div class="box-header-actions">
                                 <div class="input-group input-group-merge">
-                                    <input type="text" id="busqueda" class="form-control"
-                                        placeholder="Buscar por nombre o usuario" autocomplete="off">
+                                    <input type="search" id="busqueda" class="form-control"
+                                        placeholder="Buscar por nombre o usuario" autocomplete="off"
+                                        aria-label="Buscar por nombre o usuario">
                                     <div class="input-group-text" data-password="false">
-                                        <span class="fa fa-search"></span>
+                                        <span class="fa fa-search" aria-hidden="true"></span>
                                     </div>
                                 </div>
 
                             </div>
                         </div>
-                        <table class="table table-striped">
+                        {{-- .table-responsive: en pantallas estrechas la tabla se desplaza en horizontal sin romper el layout. --}}
+                        <div class="table-responsive ev-tabla-usuarios">
+                        <table class="table table-striped table-hover">
                             <thead>
                                 <tr>
                                     <th style="width:50%;">Nombre</th>
@@ -56,6 +59,7 @@
 
                             </tbody>
                         </table>
+                        </div>
                         <div id="pagination-links" class="text-center ml-1 mt-2">
 
                         </div>

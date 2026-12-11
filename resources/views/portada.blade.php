@@ -1,5 +1,5 @@
 {{--
-    Portada del sitio unificado (`/`): dos tarjetas que llevan a las dos mitades de la aplicación.
+    Portada del sitio unificado (`/`): dos botones redondos que entran rodando desde los costados y llevan a las dos mitades de la aplicación.
       - «Explora»    → `/explora`  el mapa interactivo de Colombia (antes vivía en `/`).
       - «Explorador» → `/admin`    el panel de administración de contenidos.
     Es una página estática y sin sesión (ver `PortadaController` y `routes/web.php`). Usa el layout `base` (sin Bootstrap ni
@@ -31,29 +31,38 @@
 
 @section('contenido')
     <main class="pt-main" role="main" id="contenido-principal" tabindex="-1">
+        {{-- Fondo: la ilustración del mapa de Explora, desenfocada de fondo y nítida encima (decorativo). --}}
+        <div class="pt-fondo" aria-hidden="true">
+            <div class="pt-fondo__mar"></div>
+            <img class="pt-fondo__mapa" src="{{ asset('img/mapa-explora.webp') }}" alt="" width="1400" height="1477"
+                fetchpriority="high">
+        </div>
+
         <header class="pt-cabecera">
-            <img class="pt-logo" src="{{ asset('img/Isotipo.png') }}" alt="" width="72" height="72">
+            <img class="pt-logo" src="{{ asset('img/Isotipo.png') }}" alt="" width="140" height="140">
             <h1 class="pt-titulo">Explora</h1>
             <p class="pt-lema">Elige por dónde quieres empezar.</p>
         </header>
 
-        <ul class="pt-tarjetas" role="list">
+        <ul class="pt-bolas" role="list">
             <li>
-                <a class="pt-tarjeta pt-tarjeta--explora" id="tarjeta-explora" href="{{ url('/explora') }}">
-                    <img class="pt-tarjeta__img" src="{{ asset('img/general.png') }}" alt="" width="120"
-                        height="120">
-                    <span class="pt-tarjeta__titulo">Explora</span>
-                    <span class="pt-tarjeta__texto">Mapa interactivo de Colombia</span>
-                    <span class="pt-tarjeta__accion" aria-hidden="true">Entrar →</span>
+                <a class="pt-bola pt-bola--explora" id="tarjeta-explora" href="{{ url('/explora') }}">
+                    <span class="pt-bola__disco">
+                        <img class="pt-bola__img" src="{{ asset('img/general.png') }}" alt="" width="220"
+                            height="220">
+                    </span>
+                    <span class="pt-bola__nombre">Explora</span>
+                    <span class="pt-bola__texto">Mapa interactivo de Colombia</span>
                 </a>
             </li>
             <li>
-                <a class="pt-tarjeta pt-tarjeta--explorador" id="tarjeta-explorador" href="{{ url('/admin') }}">
-                    <img class="pt-tarjeta__img" src="{{ asset('img/test.png') }}" alt="" width="120"
-                        height="120">
-                    <span class="pt-tarjeta__titulo">Administrador</span>
-                    <span class="pt-tarjeta__texto">Administración de contenidos</span>
-                    <span class="pt-tarjeta__accion" aria-hidden="true">Entrar →</span>
+                <a class="pt-bola pt-bola--explorador" id="tarjeta-explorador" href="{{ url('/admin') }}">
+                    <span class="pt-bola__disco">
+                        <img class="pt-bola__img" src="{{ asset('img/test.png') }}" alt="" width="220"
+                            height="220">
+                    </span>
+                    <span class="pt-bola__nombre">Administrador</span>
+                    <span class="pt-bola__texto">Administración de contenidos</span>
                 </a>
             </li>
         </ul>

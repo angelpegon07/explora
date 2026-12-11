@@ -39,6 +39,12 @@
             <button type="button" class="pv-round" data-ev-theme-toggle aria-pressed="false" aria-label="Cambiar a tema oscuro">
                 <svg class="pv-ico" aria-hidden="true"><use href="#i-moon"/></svg>
             </button>
+            {{-- Botón distintivo de acceso: abre el mismo modal de sesión del menú de accesibilidad (iniciarSesion.js). Con sesión
+                 abierta pasa a «Salir» (icono de salida; cerrarSesion() pide confirmación; verificarSesion() actualiza icono y etiqueta). --}}
+            <button type="button" class="pv-round pv-login-btn" id="pv-btn-login-barra" aria-label="Iniciar sesión" title="Iniciar sesión"
+                onclick="localStorage.getItem('usuario') ? cerrarSesion() : mostrarModalIniciarSesion(1)">
+                <svg class="pv-ico" aria-hidden="true"><use href="#i-user"/></svg>
+            </button>
         </div>
     </div>
 </header>

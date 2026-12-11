@@ -45,14 +45,15 @@
 
         <div class="navbar-custom-menu r-side">
             <ul class="nav navbar-nav">
-                <li class="btn-group d-md-inline-flex d-none">
-                    <label class="switch">
-                        <span class="waves-effect skin-toggle waves-light">
-                            <input type="checkbox" data-mainsidebarskin="toggle" id="toggle_left_sidebar_skin">
-                            <span class="switch-on"><i data-feather="moon"></i></span>
-                            <span class="switch-off"><i data-feather="sun"></i></span>
-                        </span>
-                    </label>
+                {{-- Tema claro/oscuro de Explora vivo. Sustituye al interruptor heredado (#toggle_left_sidebar_skin,
+                     que solo alternaba la clase light-skin/dark-skin del <body>): ahora lo gestiona js/ev/ui.js, que
+                     guarda 'ev-theme' en localStorage y fija data-theme en <html>. ui.js ajusta aria-pressed,
+                     aria-label y el icono (#i-moon / #i-sun del sprite). --}}
+                <li class="btn-group">
+                    <button type="button" class="ev-admin-round" data-ev-theme-toggle aria-pressed="false"
+                        aria-label="Cambiar a tema oscuro">
+                        <svg class="pv-ico" aria-hidden="true" focusable="false"><use href="#i-moon"/></svg>
+                    </button>
                 </li>
 
                 <li class="btn-group nav-item d-xl-inline-flex d-none">

@@ -19,3 +19,8 @@
   <!-- InvestX App -->
   <script src="{{ asset('app-assets/js/demo.js') }}"></script>
   <script src="{{ asset('app-assets/js/template.js') }}"></script>
+
+  {{-- Explora vivo: ui.js solo aporta aquí el botón de tema ([data-ev-theme-toggle]). No choca con el JS del panel:
+       no usa jQuery, escucha clics delegados en `document` solo sobre atributos data-ev-* / .ev-chip / .ev-tabs (que
+       el panel no emplea) y no toca las clases del <body> que gobiernan template.js/demo.js. --}}
+  <script src="{{ asset_v('js/ev/ui.js') }}"></script>
