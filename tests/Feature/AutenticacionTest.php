@@ -152,6 +152,26 @@ class AutenticacionTest extends TestCase
     }
 
     /**
+     * El mapa es solo para estudiantes: un docente o administrador con credenciales correctas recibe 403 y no se le abre sesión.
+     */
+    public function test_los_roles_de_panel_no_entran_por_el_mapa(): void
+    {
+        $this->conEscrituraEnPedigital(function ($db) {
+            try {
+                foreach (['Profesor', 'Administrador', 'root'] as $rol) {
+                    $db->table('users')->where('id', 2)->update(['tipo_usuario' => $rol]);
+                    $this->entrar('usuario2')->assertStatus(403)->assertJsonPath('success', false);
+                    $this->conSesion()->getJson('/api/sesion')->assertStatus(401);
+                }
+                $db->table('users')->where('id', 2)->update(['tipo_usuario' => 'Estudiante']);
+                $this->entrar('usuario2')->assertOk();
+            } finally {
+                $db->table('users')->where('id', 2)->update(['tipo_usuario' => 'Estudiante']);
+            }
+        });
+    }
+
+    /**
      * SEC-04: tras 5 intentos/min de la misma pareja usuario+IP responde 429 con Retry-After, sin bloquear a otros
      * usuarios.
      */
