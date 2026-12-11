@@ -19,8 +19,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 abstract class SeccionDepartamento extends Model
 {
-    use UsaConexionExplora;
     use SoloLectura;
+    use UsaConexionExplora;
 
     protected $hidden = ['remember_token'];
 

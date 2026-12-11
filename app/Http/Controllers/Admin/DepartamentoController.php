@@ -27,13 +27,16 @@ class DepartamentoController extends Controller
     /** Pantalla «Gestionar departamentos» (la lista se carga por AJAX). */
     public function Departamentos()
     {
-        $bandera = "";
+        $bandera = '';
+
         return view('admin.departamentos.gestionar', compact('bandera'));
     }
+
     /** Pantalla «Gestionar regiones» (la lista se carga por AJAX). */
     public function Regiones()
     {
-        $bandera = "";
+        $bandera = '';
+
         return view('admin.regiones.gestionar', compact('bandera'));
     }
 
@@ -120,7 +123,7 @@ class DepartamentoController extends Controller
                 'cultura' => $cultura,
                 'gastronomia' => $gastronomia,
                 'festividades' => $festividades,
-                'sitiosInteres' => $sitiosInteres
+                'sitiosInteres' => $sitiosInteres,
             ]
         );
     }
@@ -128,30 +131,30 @@ class DepartamentoController extends Controller
     public function list()
     {
         $departamentos = Departamento::listDepartamentos();
+
         return response()->json($departamentos);
     }
 
     public function listaDepartamento(Request $request)
     {
 
-
         $perPage = 10; // Número de posts por página
         $page = request()->get('page', 1);
         $search = request()->get('search');
-        if (!is_numeric($page)) {
+        if (! is_numeric($page)) {
             $page = 1; // Establecer un valor predeterminado si no es numérico
         }
 
         $departamento = DB::connection('explora')
             ->table('departamento_descripcion')
-            ->leftJoin("list_departamentos", "list_departamentos.id", "departamento_descripcion.departamento")
+            ->leftJoin('list_departamentos', 'list_departamentos.id', 'departamento_descripcion.departamento')
             ->where('departamento_descripcion.estado', 'ACTIVO')
-            ->select("list_departamentos.nombre", "list_departamentos.capital", "departamento_descripcion.estado_registro", "departamento_descripcion.id");
+            ->select('list_departamentos.nombre', 'list_departamentos.capital', 'departamento_descripcion.estado_registro', 'departamento_descripcion.id');
 
         if ($search) {
             $departamento->where(function ($query) use ($search) {
-                $query->where('nombre', 'LIKE', '%' . $search . '%')
-                    ->orWhere('capital', 'LIKE', '%' . $search . '%');
+                $query->where('nombre', 'LIKE', '%'.$search.'%')
+                    ->orWhere('capital', 'LIKE', '%'.$search.'%');
             });
         }
 
@@ -161,22 +164,22 @@ class DepartamentoController extends Controller
         $x = ($page - 1) * $perPage + 1;
 
         foreach ($ListDepartamento as $i => $item) {
-            if (!is_null($item)) {
+            if (! is_null($item)) {
                 $estado = '<span class="badge badge-sm badge-success-light">COMPLETO</span>';
-                if ($item->estado_registro == "INCOMPLETO") {
+                if ($item->estado_registro == 'INCOMPLETO') {
                     $estado = '<span class="badge badge-sm badge-danger-light">INCOMPLETO</span>';
                 }
 
                 $tdTable .= '<tr>
-                                <td>' . e($item->nombre) . '</td>
-                                <td>' . e($item->capital) . '</td>
-                                <td>' . $estado . '</td>
+                                <td>'.e($item->nombre).'</td>
+                                <td>'.e($item->capital).'</td>
+                                <td>'.$estado.'</td>
                                 <td class="table-action min-w-100">
-                                    <a onclick="pregDepartamento(' . $item->id . ');" style="cursor: pointer;" title="Preguntas" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="pregDepartamento('.$item->id.');" style="cursor: pointer;" title="Preguntas" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="check-circle"></i></a>
-                                    <a onclick="editarDepartamento(' . $item->id . ');" style="cursor: pointer;" title="Editar" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="editarDepartamento('.$item->id.');" style="cursor: pointer;" title="Editar" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="edit-2"></i></a>
-                                    <a onclick="eliminarDepartamento(' . $item->id . ');" style="cursor: pointer;" title="Eliminar" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="eliminarDepartamento('.$item->id.');" style="cursor: pointer;" title="Eliminar" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="trash"></i></a>
                                 </td>
                             </tr>';
@@ -184,43 +187,42 @@ class DepartamentoController extends Controller
             }
         }
 
-        $pagination = $ListDepartamento->links('admin.departamentos.paginacion-departamento')->render();
+        $pagination = $ListDepartamento->links('admin.departamentos.paginacion-departamento')->toHtml();
 
         return response()->json([
             'departamentos' => $tdTable,
             'links' => $pagination,
         ]);
     }
+
     public function listaRegiones(Request $request)
     {
-
 
         $perPage = 10; // Número de posts por página
         $page = request()->get('page', 1);
         $search = request()->get('search');
-        if (!is_numeric($page)) {
+        if (! is_numeric($page)) {
             $page = 1; // Establecer un valor predeterminado si no es numérico
         }
 
         $regiones = DB::connection('explora')
             ->table('regiones')
             ->leftJoin('list_departamentos', function ($join) {
-                $join->on(DB::raw("FIND_IN_SET(list_departamentos.id, regiones.departamentos)"), ">", DB::raw("0"));
+                $join->on(DB::raw('FIND_IN_SET(list_departamentos.id, regiones.departamentos)'), '>', DB::raw('0'));
             })
             ->leftJoin('departamento_descripcion', 'list_departamentos.id', '=', 'departamento_descripcion.departamento')
             ->where('departamento_descripcion.estado', 'ACTIVO')
             ->select(
-                "regiones.id",
-                "regiones.nombre",
+                'regiones.id',
+                'regiones.nombre',
                 DB::raw("GROUP_CONCAT(DISTINCT list_departamentos.nombre ORDER BY list_departamentos.nombre SEPARATOR ', ') AS ndepartamento")
             )
-            ->groupBy("regiones.id", "regiones.nombre");
-
+            ->groupBy('regiones.id', 'regiones.nombre');
 
         if ($search) {
             $regiones->where(function ($query) use ($search) {
-                $query->where('regiones.nombre', 'LIKE', '%' . $search . '%')
-                    ->orWhere('list_departamentos.nombre', 'LIKE', '%' . $search . '%');
+                $query->where('regiones.nombre', 'LIKE', '%'.$search.'%')
+                    ->orWhere('list_departamentos.nombre', 'LIKE', '%'.$search.'%');
             });
         }
 
@@ -230,17 +232,17 @@ class DepartamentoController extends Controller
         $x = ($page - 1) * $perPage + 1;
 
         foreach ($ListRegiones as $i => $item) {
-            if (!is_null($item)) {
+            if (! is_null($item)) {
 
                 $tdTable .= '<tr>
-                                <td>' . e($item->nombre) . '</td>
-                                <td>' . e($item->ndepartamento) . '</td>
+                                <td>'.e($item->nombre).'</td>
+                                <td>'.e($item->ndepartamento).'</td>
                                 <td class="table-action min-w-100">
-                                    <a onclick="pregRegiones(' . $item->id . ');" style="cursor: pointer;" title="Preguntas" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="pregRegiones('.$item->id.');" style="cursor: pointer;" title="Preguntas" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="check-circle"></i></a>
-                                    <a onclick="editarRegiones(' . $item->id . ');" style="cursor: pointer;" title="Editar" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="editarRegiones('.$item->id.');" style="cursor: pointer;" title="Editar" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="edit-2"></i></a>
-                                    <a onclick="eliminarRegiones(' . $item->id . ');" style="cursor: pointer;" title="Eliminar" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="eliminarRegiones('.$item->id.');" style="cursor: pointer;" title="Eliminar" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="trash"></i></a>
                                 </td>
                             </tr>';
@@ -248,7 +250,7 @@ class DepartamentoController extends Controller
             }
         }
 
-        $pagination = $ListRegiones->links('admin.regiones.paginacion-regiones')->render();
+        $pagination = $ListRegiones->links('admin.regiones.paginacion-regiones')->toHtml();
 
         return response()->json([
             'regiones' => $tdTable,
@@ -261,21 +263,20 @@ class DepartamentoController extends Controller
         $perPage = 10; // Número de posts por página
         $page = request()->get('page', 1);
         $search = request()->get('search');
-        if (!is_numeric($page)) {
+        if (! is_numeric($page)) {
             $page = 1; // Establecer un valor predeterminado si no es numérico
         }
 
-
         $departamento = DB::connection('explora')
             ->table('departamento_descripcion')
-            ->leftJoin("list_departamentos", "list_departamentos.id", "departamento_descripcion.departamento")
+            ->leftJoin('list_departamentos', 'list_departamentos.id', 'departamento_descripcion.departamento')
             ->where('departamento_descripcion.estado', 'ACTIVO')
-            ->select("list_departamentos.nombre", "list_departamentos.capital", "departamento_descripcion.contenido", "departamento_descripcion.id", "departamento_descripcion.bandera");
+            ->select('list_departamentos.nombre', 'list_departamentos.capital', 'departamento_descripcion.contenido', 'departamento_descripcion.id', 'departamento_descripcion.bandera');
 
         if ($search) {
             $departamento->where(function ($query) use ($search) {
-                $query->where('nombre', 'LIKE', '%' . $search . '%')
-                    ->orWhere('capital', 'LIKE', '%' . $search . '%');
+                $query->where('nombre', 'LIKE', '%'.$search.'%')
+                    ->orWhere('capital', 'LIKE', '%'.$search.'%');
             });
         }
 
@@ -285,11 +286,11 @@ class DepartamentoController extends Controller
         $x = ($page - 1) * $perPage + 1;
 
         foreach ($ListDepartamento as $i => $item) {
-            if (!is_null($item)) {
+            if (! is_null($item)) {
                 $regexImg = '/<img.*?src=["\'](.*?)["\'].*?>/i';
                 preg_match($regexImg, $item->contenido, $coincidencias);
 
-                if (!isset($coincidencias[0])) {
+                if (! isset($coincidencias[0])) {
                     preg_match($regexImg, $item->bandera, $coincidencias);
                 }
 
@@ -302,24 +303,22 @@ class DepartamentoController extends Controller
                     $contenido = $item->contenido;
                 }
 
-
                 // Extraer todos los párrafos
                 $regexP = '/<p\b[^>]*>(.*?)<\/p>/i';
                 preg_match_all($regexP, $contenido, $parrafos);
 
-
                 $parrafosHTML = ''; // Variable para acumular los párrafos procesados
                 $contador = 0; // Contador para limitar a 2 párrafos
 
-                if (!empty($parrafos[1]) && is_array($parrafos[1])) { // Verificamos que haya contenido
+                if (! empty($parrafos[1]) && is_array($parrafos[1])) { // Verificamos que haya contenido
                     foreach ($parrafos[1] as $p) {
                         // Limpiar el contenido y verificar que no esté vacío
                         $textoSinEtiquetas = strip_tags($p);
                         $textoLimpio = trim(preg_replace('/\s+/', ' ', $textoSinEtiquetas)); // Quitar espacios extras
 
-                        if (!empty($textoLimpio)) { // Verificar que el párrafo no esté vacío
+                        if (! empty($textoLimpio)) { // Verificar que el párrafo no esté vacío
                             $textoRecortado = substr($textoLimpio, 0, 200); // Recortar a 200 caracteres
-                            $parrafosHTML .= '<p>' . $textoRecortado . '...</p>'; // Añadir al resultado con puntos suspensivos
+                            $parrafosHTML .= '<p>'.$textoRecortado.'...</p>'; // Añadir al resultado con puntos suspensivos
                             $contador++;
                         }
 
@@ -335,19 +334,16 @@ class DepartamentoController extends Controller
                     $parrafosHTML = '<p>No hay descripción disponible.</p>';
                 }
 
-
-
-
-                $tdTable .= '<div class="col-lg-6" onclick="mostrarInformacionDepartamento(' . $item->id . ')" style="cursor: pointer;">
+                $tdTable .= '<div class="col-lg-6" onclick="mostrarInformacionDepartamento('.$item->id.')" style="cursor: pointer;">
                     <div class="card animated bounce">
                         <div class="row g-0 align-items-center">
                             <div class="col-md-4" style="padding-left: 10px;">
-                                <img src="' . $urlPrimeraImagen . '" class="card-img" alt="...">
+                                <img src="'.$urlPrimeraImagen.'" class="card-img" alt="...">
                             </div>
                             <div class="col-md-8">
                                 <div class="card-body">
-                                    <h5 class="card-title fw-600">' . $item->nombre . ' - ' . $item->capital . '</h5>
-                                    <div style="text-align: justify;">' . $parrafosHTML . '</div>
+                                    <h5 class="card-title fw-600">'.$item->nombre.' - '.$item->capital.'</h5>
+                                    <div style="text-align: justify;">'.$parrafosHTML.'</div>
                                 </div>
                             </div>
                         </div>
@@ -357,40 +353,38 @@ class DepartamentoController extends Controller
             }
         }
 
-
-        $pagination = $ListDepartamento->links('admin.departamentos.paginacion-departamento')->render();
+        $pagination = $ListDepartamento->links('admin.departamentos.paginacion-departamento')->toHtml();
 
         $tdTableRegiones = '';
         $regiones = DB::connection('explora')
             ->table('regiones')
             ->leftJoin('list_departamentos', function ($join) {
-                $join->on(DB::raw("FIND_IN_SET(list_departamentos.id, regiones.departamentos)"), ">", DB::raw("0"));
+                $join->on(DB::raw('FIND_IN_SET(list_departamentos.id, regiones.departamentos)'), '>', DB::raw('0'));
             })
             ->leftJoin('departamento_descripcion', 'list_departamentos.id', '=', 'departamento_descripcion.departamento')
             ->where('departamento_descripcion.estado', 'ACTIVO')
             ->select(
-                "regiones.id",
-                "regiones.nombre",
+                'regiones.id',
+                'regiones.nombre',
                 DB::raw("GROUP_CONCAT(DISTINCT list_departamentos.nombre ORDER BY list_departamentos.nombre SEPARATOR ', ') AS ndepartamento")
             )
-            ->groupBy("regiones.id", "regiones.nombre")
+            ->groupBy('regiones.id', 'regiones.nombre')
             ->get();
 
         foreach ($regiones as $i => $item) {
-            $tdTableRegiones .= '<div style="cursor: pointer;" onclick="mostrarInformacionRegiones(' . $item->id . ')" class="d-flex pb-15 mb-15 bb-1 bb-dashed border-primary">
+            $tdTableRegiones .= '<div style="cursor: pointer;" onclick="mostrarInformacionRegiones('.$item->id.')" class="d-flex pb-15 mb-15 bb-1 bb-dashed border-primary">
                         <div class="" style="width: 50px;    margin-right:2px;">
                             <i class="cc QTUM"></i>
                         </div>
                         <div class="text-overflow" style="margin-left: 3px;">
                             <a href="#">
-                                <p style="font-size: 18px; text-transform: capitalize;" class="mb-0 fw-600 text-overflow">' . $item->nombre . '</p>
-                                <p style="font-size: 14px;" class="mb-0 fw-500 text-light">' . $item->ndepartamento . '</p>
+                                <p style="font-size: 18px; text-transform: capitalize;" class="mb-0 fw-600 text-overflow">'.$item->nombre.'</p>
+                                <p style="font-size: 14px;" class="mb-0 fw-500 text-light">'.$item->ndepartamento.'</p>
                             </a>
                         </div>
                     </div>';
             $x++;
         }
-
 
         return response()->json([
             'departamentos' => $tdTable,
@@ -405,7 +399,7 @@ class DepartamentoController extends Controller
         $page = request()->get('page', 1);
         $dep = request()->get('id');
         $origen = request()->get('origen');
-        if (!is_numeric($page)) {
+        if (! is_numeric($page)) {
             $page = 1; // Establecer un valor predeterminado si no es numérico
         }
 
@@ -420,13 +414,13 @@ class DepartamentoController extends Controller
         $x = ($page - 1) * $perPage + 1;
 
         foreach ($ListDepartamento as $i => $item) {
-            if (!is_null($item)) {
-                if ($item->tipo_pregunta == "multiple") {
-                    $tdTable .= ' <div id="preg' . $item->id . '" class="col-xl-6 col-12">
+            if (! is_null($item)) {
+                if ($item->tipo_pregunta == 'multiple') {
+                    $tdTable .= ' <div id="preg'.$item->id.'" class="col-xl-6 col-12">
                         <div class="box">
                             <div class="box-body">
                                 <h5 class="box-title  mt-20 d-block mb-10">Pregunta.</h5>
-                                <p class="text-gray-600">' . $item->pregunta . '</p>
+                                <p class="text-gray-600">'.$item->pregunta.'</p>
                             </div>
                             <div id="opcionesResp" style="margin: 15px;">';
                     $opciones = DB::connection('explora')
@@ -438,16 +432,16 @@ class DepartamentoController extends Controller
                         $checcked = $opcion->correcta == 1 ? 'checked' : '';
                         $tdTable .= '<div class="input-group mb-1">
                             <span class="input-group-addon" style="width: 100%;text-align: left;">
-                                <input type="checkbox" ' . $checcked . ' disabled id="addon_CheckboxOpcionesVis_' . ($x - 1) . '" >
-                                <label for="addon_CheckboxVerFal_' . ($x - 1) . '">' . $opcion->opcion . '</label>
+                                <input type="checkbox" '.$checcked.' disabled id="addon_CheckboxOpcionesVis_'.($x - 1).'" >
+                                <label for="addon_CheckboxVerFal_'.($x - 1).'">'.$opcion->opcion.'</label>
                             </span>
                         </div>';
                     }
                     $tdTable .= '</div>
                             <div class="box-footer flexbox">
                                 <div class="text-end flex-grow">
-                                    <button onclick="deletePreg(' . $item->id . ')" class="btn btn-sm btn-warning"><i class="fa fa-trash-o"></i> Eliminar</button>
-                                    <button onclick="editPreg(' . $item->id . ')" class="btn btn-sm btn-info"><i class="fa fa-pencil"></i> Editar</button>
+                                    <button onclick="deletePreg('.$item->id.')" class="btn btn-sm btn-warning"><i class="fa fa-trash-o"></i> Eliminar</button>
+                                    <button onclick="editPreg('.$item->id.')" class="btn btn-sm btn-info"><i class="fa fa-pencil"></i> Editar</button>
                                 </div>
                             </div>
                         </div>
@@ -458,35 +452,35 @@ class DepartamentoController extends Controller
                         ->where('pregunta', $item->id)
                         ->first();
 
-                    $checkVed = "";
-                    $checkFal = "";
+                    $checkVed = '';
+                    $checkFal = '';
 
                     if ($opciones->respuesta == 1) {
-                        $checkVed = "checked";
-                        $checkFal = "";
+                        $checkVed = 'checked';
+                        $checkFal = '';
                     } else {
-                        $checkVed = "";
-                        $checkFal = "checked";
+                        $checkVed = '';
+                        $checkFal = 'checked';
                     }
 
-                    $tdTable .= ' <div id="preg' . $item->id . '" class="col-xl-6 col-12">
+                    $tdTable .= ' <div id="preg'.$item->id.'" class="col-xl-6 col-12">
                         <div class="box">
                             
                             <div class="box-body">
                                 <h5 class="box-title  mt-20 d-block mb-10">Pregunta</h5>
-                                <p class="text-gray-600">' . $item->pregunta . '</p>
+                                <p class="text-gray-600">'.$item->pregunta.'</p>
                             </div>
                             <div id="opcionesRespVerFal" style="margin: 15px;">
                             <div class="input-group mb-1">
                                 <span class="input-group-addon" style="width: 100%;text-align: left;">
-                                    <input type="checkbox" ' . $checkVed . ' disabled id="addon_CheckboxOpcionesVis_0" >
+                                    <input type="checkbox" '.$checkVed.' disabled id="addon_CheckboxOpcionesVis_0" >
                                     <label for="addon_CheckboxVerFal_0">Verdadero</label>
                                 </span>
                             </div>
 
                             <div class="input-group mb-1">
                                 <span class="input-group-addon" style="width: 100%;text-align: left;">
-                                    <input type="checkbox" ' . $checkFal . ' disabled
+                                    <input type="checkbox" '.$checkFal.' disabled
                                         id="addon_CheckboxOpcionesVis_1" >
                                     <label for="addon_CheckboxOpcionesVis_1">Falso</label>
                                 </span>
@@ -495,8 +489,8 @@ class DepartamentoController extends Controller
                            
                             <div class="box-footer flexbox">
                                  <div class="text-end flex-grow">
-                                    <button onclick="deletePreg(' . $item->id . ')" class="btn btn-sm btn-warning"><i class="fa fa-trash-o"></i> Eliminar</button>
-                                    <button onclick="editPreg(' . $item->id . ')" class="btn btn-sm btn-info"><i class="fa fa-pencil"></i> Editar</button>
+                                    <button onclick="deletePreg('.$item->id.')" class="btn btn-sm btn-warning"><i class="fa fa-trash-o"></i> Eliminar</button>
+                                    <button onclick="editPreg('.$item->id.')" class="btn btn-sm btn-info"><i class="fa fa-pencil"></i> Editar</button>
                                 </div>
                             </div>
                         </div>
@@ -507,9 +501,9 @@ class DepartamentoController extends Controller
             }
         }
         if ($origen == 'departamento') {
-            $pagination = $ListDepartamento->links('admin.departamentos.paginacion-preguntas')->render();
+            $pagination = $ListDepartamento->links('admin.departamentos.paginacion-preguntas')->toHtml();
         } else {
-            $pagination = $ListDepartamento->links('admin.regiones.paginacion-preguntas')->render();
+            $pagination = $ListDepartamento->links('admin.regiones.paginacion-preguntas')->toHtml();
         }
 
         return response()->json([
@@ -530,6 +524,7 @@ class DepartamentoController extends Controller
     {
         $idEtnia = $request->input('idEtnia');
         $etnias = Departamento::busquedaEtnias($idEtnia);
+
         return response()->json($etnias);
     }
 
@@ -545,6 +540,7 @@ class DepartamentoController extends Controller
             $verlFal = Departamento::busquedaOpcionVerFal($idPreg);
             $pregunta->verFal = $verlFal->respuesta;
         }
+
         return response()->json($pregunta);
     }
 
@@ -552,6 +548,7 @@ class DepartamentoController extends Controller
     {
         $idFesti = $request->input('idFesti');
         $Festi = Departamento::busquedaFestividad($idFesti);
+
         return response()->json($Festi);
     }
 
@@ -559,6 +556,7 @@ class DepartamentoController extends Controller
     {
         $idSitio = $request->input('idSitio');
         $sitio = Departamento::busquedaSitio($idSitio);
+
         return response()->json($sitio);
     }
 
@@ -566,6 +564,7 @@ class DepartamentoController extends Controller
     {
         $idFauna = $request->input('idFauna');
         $fauna = Departamento::busquedaFauna($idFauna);
+
         return response()->json($fauna);
     }
 
@@ -573,6 +572,7 @@ class DepartamentoController extends Controller
     {
         $idFlora = $request->input('idFlora');
         $flora = Departamento::busquedaFlora($idFlora);
+
         return response()->json($flora);
     }
 
@@ -580,6 +580,7 @@ class DepartamentoController extends Controller
     {
         $idPersonaje = $request->input('idPersonaje');
         $personaje = Departamento::busquedaPersonaje($idPersonaje);
+
         return response()->json($personaje);
     }
 
@@ -596,7 +597,7 @@ class DepartamentoController extends Controller
                 return response()->json(
                     [
                         'success' => true,
-                        'idDepartamento' => $departamento
+                        'idDepartamento' => $departamento,
                     ]
                 );
             case 'historia':
@@ -604,7 +605,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'geografia':
@@ -612,7 +613,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'hidrografia':
@@ -620,7 +621,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'clima':
@@ -628,7 +629,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'demografia':
@@ -636,7 +637,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'etnografia':
@@ -644,7 +645,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'faunaflora':
@@ -652,7 +653,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'economia':
@@ -660,7 +661,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'cultura':
@@ -668,7 +669,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'gastronomia':
@@ -676,7 +677,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'capital':
@@ -684,7 +685,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'referencia':
@@ -693,7 +694,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
 
@@ -701,6 +702,7 @@ class DepartamentoController extends Controller
                 return response()->json(['error' => 'Formulario no reconocido'], 400);
         }
     }
+
     public function guardarRegiones(Request $request)
     {
         $data = $request->all();
@@ -714,7 +716,7 @@ class DepartamentoController extends Controller
                 return response()->json(
                     [
                         'success' => true,
-                        'idRegion' => $region
+                        'idRegion' => $region,
                     ]
                 );
             case 'historia':
@@ -722,7 +724,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'geografia':
@@ -730,7 +732,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'hidrografia':
@@ -738,7 +740,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'clima':
@@ -746,7 +748,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'demografia':
@@ -754,7 +756,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'etnografia':
@@ -762,7 +764,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'faunaflora':
@@ -770,7 +772,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'economia':
@@ -778,7 +780,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'cultura':
@@ -786,7 +788,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'gastronomia':
@@ -794,7 +796,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'festividades':
@@ -802,7 +804,7 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'sitiosInteres':
@@ -810,14 +812,15 @@ class DepartamentoController extends Controller
 
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
             case 'referencia':
                 $region = Regiones::GuardarReferencia($data);
+
                 return response()->json(
                     [
-                        'success' => true
+                        'success' => true,
                     ]
                 );
 
@@ -834,11 +837,12 @@ class DepartamentoController extends Controller
         if ($pregunta) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
     }
+
     public function guardarEtnias(Request $request)
     {
         $data = $request->all();
@@ -846,11 +850,12 @@ class DepartamentoController extends Controller
         if ($etnia) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
     }
+
     public function guardarFestividad(Request $request)
     {
         $data = $request->all();
@@ -858,11 +863,12 @@ class DepartamentoController extends Controller
         if ($festividad) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
     }
+
     public function guardarSitios(Request $request)
     {
         $data = $request->all();
@@ -870,11 +876,12 @@ class DepartamentoController extends Controller
         if ($sitio) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
     }
+
     public function guardarFauna(Request $request)
     {
         $data = $request->all();
@@ -882,11 +889,12 @@ class DepartamentoController extends Controller
         if ($sitio) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
     }
+
     public function guardarFlora(Request $request)
     {
         $data = $request->all();
@@ -894,11 +902,12 @@ class DepartamentoController extends Controller
         if ($sitio) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
     }
+
     public function guardarPersonaje(Request $request)
     {
         $data = $request->all();
@@ -906,7 +915,7 @@ class DepartamentoController extends Controller
         if ($personaje) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
@@ -919,22 +928,23 @@ class DepartamentoController extends Controller
         if ($festividad) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
     }
+
     public function eliminarPreguntas()
     {
         try {
             $idPreg = request()->input('idPreg');
 
             // Verificar que $idPreg no sea nulo o vacío
-            if (!$idPreg) {
+            if (! $idPreg) {
                 return response()->json(
                     [
                         'success' => false,
-                        'message' => 'ID de pregunta no proporcionado'
+                        'message' => 'ID de pregunta no proporcionado',
                     ],
                     400
                 );
@@ -950,14 +960,14 @@ class DepartamentoController extends Controller
                 return response()->json(
                     [
                         'success' => true,
-                        'message' => 'Pregunta eliminada correctamente'
+                        'message' => 'Pregunta eliminada correctamente',
                     ]
                 );
             } else {
                 return response()->json(
                     [
                         'success' => false,
-                        'message' => 'No se encontró la pregunta o no se pudo eliminar'
+                        'message' => 'No se encontró la pregunta o no se pudo eliminar',
                     ],
                     404
                 );
@@ -968,23 +978,23 @@ class DepartamentoController extends Controller
                 [
                     'success' => false,
                     'message' => 'Ocurrió un error al intentar eliminar la pregunta',
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ],
                 500
             );
         }
     }
+
     public function eliminarDepartamento()
     {
         try {
             $idDepar = request()->input('idDepar');
 
-
-            if (!$idDepar) {
+            if (! $idDepar) {
                 return response()->json(
                     [
                         'success' => false,
-                        'message' => 'ID de departamento no proporcionado'
+                        'message' => 'ID de departamento no proporcionado',
                     ],
                     400
                 );
@@ -999,14 +1009,14 @@ class DepartamentoController extends Controller
                 return response()->json(
                     [
                         'success' => true,
-                        'message' => 'Departamento eliminado correctamente'
+                        'message' => 'Departamento eliminado correctamente',
                     ]
                 );
             } else {
                 return response()->json(
                     [
                         'success' => false,
-                        'message' => 'No se encontró el departamento o no se pudo eliminar'
+                        'message' => 'No se encontró el departamento o no se pudo eliminar',
                     ],
                     404
                 );
@@ -1017,23 +1027,23 @@ class DepartamentoController extends Controller
                 [
                     'success' => false,
                     'message' => 'Ocurrió un error al intentar eliminar el departamento',
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ],
                 500
             );
         }
     }
+
     public function eliminarRegiones()
     {
         try {
             $idReg = request()->input('idReg');
 
-
-            if (!$idReg) {
+            if (! $idReg) {
                 return response()->json(
                     [
                         'success' => false,
-                        'message' => 'ID de la región no proporcionado'
+                        'message' => 'ID de la región no proporcionado',
                     ],
                     400
                 );
@@ -1048,14 +1058,14 @@ class DepartamentoController extends Controller
                 return response()->json(
                     [
                         'success' => true,
-                        'message' => 'Región eliminada correctamente'
+                        'message' => 'Región eliminada correctamente',
                     ]
                 );
             } else {
                 return response()->json(
                     [
                         'success' => false,
-                        'message' => 'No se encontró la región o no se pudo eliminar'
+                        'message' => 'No se encontró la región o no se pudo eliminar',
                     ],
                     404
                 );
@@ -1066,13 +1076,12 @@ class DepartamentoController extends Controller
                 [
                     'success' => false,
                     'message' => 'Ocurrió un error al intentar eliminar la región',
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ],
                 500
             );
         }
     }
-
 
     public function eliminarFestividad()
     {
@@ -1086,25 +1095,24 @@ class DepartamentoController extends Controller
             if ($festividad) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Festividad eliminada correctamente.'
+                    'message' => 'Festividad eliminada correctamente.',
                 ]);
             }
 
             // Si no se eliminó correctamente
             return response()->json([
                 'success' => false,
-                'message' => 'No se pudo eliminar la festividad. Verifique el ID.'
+                'message' => 'No se pudo eliminar la festividad. Verifique el ID.',
             ], 400);
         } catch (\Exception $e) {
             // Maneja cualquier error inesperado
             return response()->json([
                 'success' => false,
                 'message' => 'Ocurrió un error al eliminar la festividad.',
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ], 500);
         }
     }
-
 
     public function eliminarSitio()
     {
@@ -1113,7 +1121,7 @@ class DepartamentoController extends Controller
         if ($festividad) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
@@ -1126,11 +1134,12 @@ class DepartamentoController extends Controller
         if ($festividad) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
     }
+
     public function eliminarFlora()
     {
         $idFlora = request()->input('idFlora');
@@ -1138,7 +1147,7 @@ class DepartamentoController extends Controller
         if ($festividad) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
@@ -1151,7 +1160,7 @@ class DepartamentoController extends Controller
         if ($personaje) {
             return response()->json(
                 [
-                    'success' => true
+                    'success' => true,
                 ]
             );
         }
@@ -1179,7 +1188,6 @@ class DepartamentoController extends Controller
         $capital = Departamento::busquedaCapital($idDepartamento);
         $referencia = Departamento::busquedaReferencia($idDepartamento);
 
-
         return response()->json(
             [
                 'descripcion' => $descripcion,
@@ -1195,10 +1203,11 @@ class DepartamentoController extends Controller
                 'cultura' => $cultura,
                 'gastronomia' => $gastronomia,
                 'capital' => $capital,
-                'referencia' => $referencia
+                'referencia' => $referencia,
             ]
         );
     }
+
     public function buscaRegiones()
     {
 
@@ -1219,7 +1228,6 @@ class DepartamentoController extends Controller
         $sitios = Regiones::busquedaSitios($idRegion);
         $referencia = Regiones::busquedaReferencia($idRegion);
 
-
         return response()->json(
             [
                 'descripcion' => $descripcion,
@@ -1235,7 +1243,7 @@ class DepartamentoController extends Controller
                 'gastronomia' => $gastronomia,
                 'festividad' => $festividad,
                 'sitios' => $sitios,
-                'referencia' => $referencia
+                'referencia' => $referencia,
             ]
         );
     }

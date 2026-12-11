@@ -2,8 +2,8 @@
 
 namespace App\Models\Admin;
 
-use Illuminate\Support\Facades\DB;
 use Exception;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Consultas y escrituras del panel de administración sobre regiones naturales y sus secciones (portado del proyecto «explorador»).
@@ -23,11 +23,11 @@ class Regiones
                     'nombre' => $request['nombreRegion'],
                     'departamentos' => implode(',', $request['departamentos']),
                     'descripcion' => $request['contenido'],
-                    'estado' => 'ACTIVO'
+                    'estado' => 'ACTIVO',
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones')
-                    ->where("id", $request['idRegion'])
+                    ->where('id', $request['idRegion'])
                     ->update([
                         'nombre' => $request['nombreRegion'],
                         'departamentos' => implode(',', $request['departamentos']),
@@ -39,10 +39,11 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
+
+        return $respuesta;
     }
 
     public static function GuardarHistoria($request)
@@ -51,13 +52,13 @@ class Regiones
             if ($request['idHistoria'] === null) {
                 $respuesta = DB::connection('explora')->table('regiones_historia')->insertGetId([
                     'region' => $request['idRegion'],
-                    'historia' => $request['contenidoHistoria']
+                    'historia' => $request['contenidoHistoria'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_historia')
-                    ->where("id", $request['idHistoria'])
+                    ->where('id', $request['idHistoria'])
                     ->update([
-                        'historia' => $request['contenidoHistoria']
+                        'historia' => $request['contenidoHistoria'],
                     ]);
 
                 $respuesta = $request['idRegion'];
@@ -65,10 +66,11 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
+
+        return $respuesta;
     }
 
     public static function GuardarGeografia($request)
@@ -81,7 +83,7 @@ class Regiones
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_geografia')
-                    ->where("id", $request['idGeografia'])
+                    ->where('id', $request['idGeografia'])
                     ->update([
                         'geografia' => $request['contenidoGeografia'],
                     ]);
@@ -91,10 +93,11 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
+
+        return $respuesta;
     }
 
     public static function GuardarHidrografia($request)
@@ -103,13 +106,13 @@ class Regiones
             if ($request['idHidrografia'] === null) {
                 $respuesta = DB::connection('explora')->table('regiones_hidrografia')->insertGetId([
                     'region' => $request['idRegion'],
-                    'hidrografia' => $request['contenidoHidrografia']
+                    'hidrografia' => $request['contenidoHidrografia'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_hidrografia')
-                    ->where("id", $request['idHidrografia'])
+                    ->where('id', $request['idHidrografia'])
                     ->update([
-                        'hidrografia' => $request['contenidoHidrografia']
+                        'hidrografia' => $request['contenidoHidrografia'],
                     ]);
 
                 $respuesta = $request['idDepartamento'];
@@ -117,12 +120,12 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
-    }
 
+        return $respuesta;
+    }
 
     public static function GuardarClima($request)
     {
@@ -130,13 +133,13 @@ class Regiones
             if ($request['idClima'] === null) {
                 $respuesta = DB::connection('explora')->table('regiones_clima')->insertGetId([
                     'region' => $request['idRegion'],
-                    'clima' => $request['contenidoClima']
+                    'clima' => $request['contenidoClima'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_clima')
-                    ->where("id", $request['idClima'])
+                    ->where('id', $request['idClima'])
                     ->update([
-                        'clima' => $request['contenidoClima']
+                        'clima' => $request['contenidoClima'],
                     ]);
 
                 $respuesta = $request['idClima'];
@@ -144,10 +147,11 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
+
+        return $respuesta;
     }
 
     public static function GuardarDemografia($request)
@@ -156,13 +160,13 @@ class Regiones
             if ($request['idDemografia'] === null) {
                 $respuesta = DB::connection('explora')->table('regiones_demografia')->insertGetId([
                     'region' => $request['idRegion'],
-                    'demografia' => $request['contenidoDemografia']
+                    'demografia' => $request['contenidoDemografia'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_demografia')
-                    ->where("id", $request['idDemografia'])
+                    ->where('id', $request['idDemografia'])
                     ->update([
-                        'demografia' => $request['contenidoDemografia']
+                        'demografia' => $request['contenidoDemografia'],
                     ]);
 
                 $respuesta = $request['idDemografia'];
@@ -170,12 +174,12 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
-    }
 
+        return $respuesta;
+    }
 
     public static function GuardarEtnografia($request)
     {
@@ -183,13 +187,13 @@ class Regiones
             if ($request['idEtnografia'] === null) {
                 $respuesta = DB::connection('explora')->table('regiones_etnografia')->insertGetId([
                     'region' => $request['idRegion'],
-                    'etnografia' => $request['contenidoEtnoHistoria']
+                    'etnografia' => $request['contenidoEtnoHistoria'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_etnografia')
-                    ->where("id", $request['idEtnografia'])
+                    ->where('id', $request['idEtnografia'])
                     ->update([
-                        'etnografia' => $request['contenidoEtnoHistoria']
+                        'etnografia' => $request['contenidoEtnoHistoria'],
                     ]);
 
                 $respuesta = $request['idEtnografia'];
@@ -197,10 +201,11 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
+
+        return $respuesta;
     }
 
     public static function GuardarFaunaflora($request)
@@ -210,14 +215,14 @@ class Regiones
                 $respuesta = DB::connection('explora')->table('regiones_fauna_flora')->insertGetId([
                     'region' => $request['idRegion'],
                     'fauna' => $request['contenidoFauna'],
-                    'flora' => $request['contenidoFlora']
+                    'flora' => $request['contenidoFlora'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_fauna_flora')
-                    ->where("id", $request['idFauFlora'])
+                    ->where('id', $request['idFauFlora'])
                     ->update([
                         'fauna' => $request['contenidoFauna'],
-                        'flora' => $request['contenidoFlora']
+                        'flora' => $request['contenidoFlora'],
                     ]);
 
                 $respuesta = $request['idFauFlora'];
@@ -225,10 +230,11 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
+
+        return $respuesta;
     }
 
     public static function GuardarEconomia($request)
@@ -237,13 +243,13 @@ class Regiones
             if ($request['idEconomia'] === null) {
                 $respuesta = DB::connection('explora')->table('regiones_economia')->insertGetId([
                     'region' => $request['idRegion'],
-                    'economia' => $request['contenidoEconomia']
+                    'economia' => $request['contenidoEconomia'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_economia')
-                    ->where("id", $request['idEconomia'])
+                    ->where('id', $request['idEconomia'])
                     ->update([
-                        'economia' => $request['contenidoEconomia']
+                        'economia' => $request['contenidoEconomia'],
                     ]);
 
                 $respuesta = $request['idEconomia'];
@@ -251,12 +257,12 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
-    }
 
+        return $respuesta;
+    }
 
     public static function GuardarCultura($request)
     {
@@ -264,13 +270,13 @@ class Regiones
             if ($request['idCultura'] === null) {
                 $respuesta = DB::connection('explora')->table('regiones_cultura')->insertGetId([
                     'region' => $request['idRegion'],
-                    'cultura' => $request['contenidoCultura']
+                    'cultura' => $request['contenidoCultura'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_cultura')
-                    ->where("id", $request['idCultura'])
+                    ->where('id', $request['idCultura'])
                     ->update([
-                        'cultura' => $request['contenidoCultura']
+                        'cultura' => $request['contenidoCultura'],
                     ]);
 
                 $respuesta = $request['idCultura'];
@@ -278,12 +284,12 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
-    }
 
+        return $respuesta;
+    }
 
     public static function GuardarGastronomia($request)
     {
@@ -291,13 +297,13 @@ class Regiones
             if ($request['idGastronomia'] === null) {
                 $respuesta = DB::connection('explora')->table('regiones_gastronomia')->insertGetId([
                     'region' => $request['idRegion'],
-                    'gastronomia' => $request['contenidoGastronomia']
+                    'gastronomia' => $request['contenidoGastronomia'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_gastronomia')
-                    ->where("id", $request['idGastronomia'])
+                    ->where('id', $request['idGastronomia'])
                     ->update([
-                        'gastronomia' => $request['contenidoGastronomia']
+                        'gastronomia' => $request['contenidoGastronomia'],
                     ]);
 
                 $respuesta = $request['idGastronomia'];
@@ -305,10 +311,11 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
+
+        return $respuesta;
     }
 
     public static function GuardarFestividades($request)
@@ -317,13 +324,13 @@ class Regiones
             if ($request['idFestividad'] === null) {
                 $respuesta = DB::connection('explora')->table('regiones_festividades')->insertGetId([
                     'region' => $request['idRegion'],
-                    'festividades' => $request['contenidoFestividades']
+                    'festividades' => $request['contenidoFestividades'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_festividades')
-                    ->where("id", $request['idFestividad'])
+                    ->where('id', $request['idFestividad'])
                     ->update([
-                        'festividades' => $request['contenidoFestividades']
+                        'festividades' => $request['contenidoFestividades'],
                     ]);
 
                 $respuesta = $request['idFestividad'];
@@ -331,10 +338,11 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
+
+        return $respuesta;
     }
 
     public static function GuardarSitios($request)
@@ -343,13 +351,13 @@ class Regiones
             if ($request['idSitios'] === null) {
                 $respuesta = DB::connection('explora')->table('regiones_sitios')->insertGetId([
                     'region' => $request['idRegion'],
-                    'sitios' => $request['contenidoSitios']
+                    'sitios' => $request['contenidoSitios'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_sitios')
-                    ->where("id", $request['idSitios'])
+                    ->where('id', $request['idSitios'])
                     ->update([
-                        'sitios' => $request['contenidoSitios']
+                        'sitios' => $request['contenidoSitios'],
                     ]);
 
                 $respuesta = $request['idSitios'];
@@ -357,24 +365,26 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
+
+        return $respuesta;
     }
+
     public static function GuardarReferencia($request)
     {
         try {
             if ($request['idReferencia'] === null) {
                 $respuesta = DB::connection('explora')->table('regiones_referencias')->insertGetId([
                     'region' => $request['idRegion'],
-                    'referencias' => $request['contenidoReferencia']
+                    'referencias' => $request['contenidoReferencia'],
                 ]);
             } else {
                 $respuesta = DB::connection('explora')->table('regiones_referencias')
-                    ->where("id", $request['idReferencia'])
+                    ->where('id', $request['idReferencia'])
                     ->update([
-                        'referencias' => $request['contenidoReferencia']
+                        'referencias' => $request['contenidoReferencia'],
                     ]);
 
                 $respuesta = $request['idReferencia'];
@@ -382,101 +392,108 @@ class Regiones
         } catch (Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ocurrió un error al procesar el formulario: ' . $e->getMessage(),
+                'message' => 'Ocurrió un error al procesar el formulario: '.$e->getMessage(),
             ], 500);
         }
-        return  $respuesta;
+
+        return $respuesta;
     }
 
     public static function busquedaDescripcion($idRegion)
     {
         return DB::connection('explora')->table('regiones')
-            ->where("id", $idRegion)
+            ->where('id', $idRegion)
             ->first();
     }
 
     public static function busquedaHistoria($idRegion)
     {
         return DB::connection('explora')->table('regiones_historia')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
+
     public static function busquedaGeografia($idRegion)
     {
         return DB::connection('explora')->table('regiones_geografia')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
 
     public static function busquedaHidrografia($idRegion)
     {
         return DB::connection('explora')->table('regiones_hidrografia')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
 
     public static function busquedaClima($idRegion)
     {
         return DB::connection('explora')->table('regiones_clima')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
+
     public static function busquedaDemografia($idRegion)
     {
         return DB::connection('explora')->table('regiones_demografia')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
+
     public static function busquedaEtnografia($idRegion)
     {
         return DB::connection('explora')->table('regiones_etnografia')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
+
     public static function busquedaFaunaFlora($idRegion)
     {
         return DB::connection('explora')->table('regiones_fauna_flora')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
+
     public static function busquedaEconomia($idRegion)
     {
         return DB::connection('explora')->table('regiones_economia')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
+
     public static function busquedaCultura($idRegion)
     {
         return DB::connection('explora')->table('regiones_cultura')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
 
     public static function busquedaGastronomia($idRegion)
     {
         return DB::connection('explora')->table('regiones_gastronomia')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
-    
+
     public static function busquedaFestividad($idRegion)
     {
         return DB::connection('explora')->table('regiones_festividades')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
+
     public static function busquedaSitios($idRegion)
     {
         return DB::connection('explora')->table('regiones_sitios')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
 
     public static function busquedaReferencia($idRegion)
     {
         return DB::connection('explora')->table('regiones_referencias')
-            ->where("region", $idRegion)
+            ->where('region', $idRegion)
             ->first();
     }
-
 }

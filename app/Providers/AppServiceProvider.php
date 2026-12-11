@@ -5,7 +5,6 @@ namespace App\Providers;
 use App\Contracts\ProveedorIdentidad;
 use App\Support\Identidad\PedigitalProveedorIdentidad;
 use Illuminate\Support\ServiceProvider;
-use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,10 +22,8 @@ class AppServiceProvider extends ServiceProvider
         // Origen de las identidades: hoy pedigital (solo lectura). Para cambiarlo, enlazar aquí otro adaptador.
         $this->app->singleton(ProveedorIdentidad::class, PedigitalProveedorIdentidad::class);
 
-        // Sanctum (no se usan tokens de API) carga por su cuenta la migración `personal_access_tokens`: un `migrate`
-        // la crearía en la conexión por defecto, es decir, en pedigital (solo lectura). Se desactiva esa carga automática;
-        // si algún día se usan tokens, publicar la migración y fijarle `$connection = 'explora'`.
-        Sanctum::ignoreMigrations();
+        // Sanctum 4 ya no carga por su cuenta la migración `personal_access_tokens` (hay que publicarla), así que un
+        // `migrate` no la crea en pedigital (solo lectura). Si algún día se usan tokens, publicarla y fijarle `$connection = 'explora'`.
     }
 
     /**

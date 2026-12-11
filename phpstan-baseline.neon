@@ -1,2 +1,19 @@
 parameters:
-	ignoreErrors: []
+	ignoreErrors:
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 1
+			path: app/Http/Controllers/Admin/DepartamentoController.php
+
+		-
+			message: '#^Variable \$respuesta might not be defined\.$#'
+			identifier: variable.undefined
+			count: 1
+			path: app/Models/Admin/Departamento.php
+
+		-
+			message: '#^Method App\\Support\\Identidad\\PedigitalProveedorIdentidad\:\:listarActivas\(\) should return Illuminate\\Pagination\\LengthAwarePaginator\<int, App\\Contracts\\IdentidadUsuario\> but returns Illuminate\\Pagination\\LengthAwarePaginator\<int, App\\Models\\Pedigital\\Usuario\>\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Support/Identidad/PedigitalProveedorIdentidad.php

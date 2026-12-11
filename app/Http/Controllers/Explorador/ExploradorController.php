@@ -28,10 +28,10 @@ class ExploradorController extends Controller
 
     /** Categorías del contenido: tabla y etiqueta visible. */
     private const CATEGORIAS = [
-        'fauna'        => ['tabla' => 'departamento_fauna_list',       'etiqueta' => 'Fauna'],
-        'flora'        => ['tabla' => 'departamento_flora_list',       'etiqueta' => 'Flora'],
-        'sitios'       => ['tabla' => 'departamento_sitios_list',      'etiqueta' => 'Sitios'],
-        'personajes'   => ['tabla' => 'departamento_personaje_list',   'etiqueta' => 'Personajes'],
+        'fauna' => ['tabla' => 'departamento_fauna_list',       'etiqueta' => 'Fauna'],
+        'flora' => ['tabla' => 'departamento_flora_list',       'etiqueta' => 'Flora'],
+        'sitios' => ['tabla' => 'departamento_sitios_list',      'etiqueta' => 'Sitios'],
+        'personajes' => ['tabla' => 'departamento_personaje_list',   'etiqueta' => 'Personajes'],
         'festividades' => ['tabla' => 'departamento_festividad_list',  'etiqueta' => 'Festividades'],
     ];
 
@@ -48,9 +48,9 @@ class ExploradorController extends Controller
 
     /** Color de cada región en el mapa. */
     private const COLORES = [
-        'REGIÓN CARIBE'    => '#F2B705',
-        'REGIÓN ANDINA'    => '#5BBF4A',
-        'REGIÓN PACÍFICA'  => '#1C92D2',
+        'REGIÓN CARIBE' => '#F2B705',
+        'REGIÓN ANDINA' => '#5BBF4A',
+        'REGIÓN PACÍFICA' => '#1C92D2',
         'REGIÓN ORINOQUIA' => '#E8743B',
         'REGIÓN AMAZÓNICA' => '#7B61C9',
     ];
@@ -81,34 +81,34 @@ class ExploradorController extends Controller
         foreach ($regiones as $region) {
             foreach ($this->idsDeRegion($region->departamentos) as $idDep) {
                 $todasLasRegionesDe[$idDep][] = $region->nombre;
-                if (!isset($regionDe[$idDep])) {
+                if (! isset($regionDe[$idDep])) {
                     $regionDe[$idDep] = $region->nombre;
                 }
             }
         }
 
         foreach (self::REGION_POR_DEFECTO as $idDep => $nombreRegion) {
-            if (!isset($regionDe[$idDep])) {
+            if (! isset($regionDe[$idDep])) {
                 $regionDe[$idDep] = $nombreRegion;
                 $todasLasRegionesDe[$idDep][] = $nombreRegion;
             }
         }
 
-        $conteos   = $this->conteosPorDepartamento();
+        $conteos = $this->conteosPorDepartamento();
         $preguntas = $this->conteoPreguntas();
 
         $datos = [];
         foreach ($departamentos as $id => $dep) {
             $region = $regionDe[$id] ?? null;
             $datos[$id] = [
-                'id'       => $id,
-                'nombre'   => $dep->nombre,
-                'capital'  => $dep->capital,
-                'region'   => $region,
+                'id' => $id,
+                'nombre' => $dep->nombre,
+                'capital' => $dep->capital,
+                'region' => $region,
                 'regiones' => array_values(array_unique($todasLasRegionesDe[$id] ?? [])),
-                'color'    => $region ? (self::COLORES[$region] ?? '#64708c') : '#64708c',
-                'conteos'  => $conteos[$id] ?? [],
-                'total'    => array_sum($conteos[$id] ?? []),
+                'color' => $region ? (self::COLORES[$region] ?? '#64708c') : '#64708c',
+                'conteos' => $conteos[$id] ?? [],
+                'total' => array_sum($conteos[$id] ?? []),
                 'preguntas' => $preguntas[$id] ?? 0,
             ];
         }
@@ -118,24 +118,24 @@ class ExploradorController extends Controller
         // así que la leyenda debe decir lo mismo que resalta.
         $resumenRegiones = [];
         foreach (self::COLORES as $nombre => $color) {
-            $deEstaRegion = array_filter($datos, fn($d) => in_array($nombre, $d['regiones'], true));
+            $deEstaRegion = array_filter($datos, fn ($d) => in_array($nombre, $d['regiones'], true));
             $resumenRegiones[] = [
                 'nombre' => $nombre,
-                'corto'  => trim(str_ireplace('REGIÓN', '', $nombre)),
-                'color'  => $color,
-                'deps'   => count($deEstaRegion),
+                'corto' => trim(str_ireplace('REGIÓN', '', $nombre)),
+                'color' => $color,
+                'deps' => count($deEstaRegion),
                 'fichas' => array_sum(array_column($deEstaRegion, 'total')),
             ];
         }
 
         return view('explorador.mapa', [
-            'departamentos'   => $datos,
+            'departamentos' => $datos,
             'resumenRegiones' => $resumenRegiones,
-            'categorias'      => self::CATEGORIAS,
-            'totalFichas'     => array_sum(array_column($datos, 'total')),
-            'totalPreguntas'  => array_sum(array_column($datos, 'preguntas')),
-            'porReto'         => self::PREGUNTAS_POR_RETO,
-            'paraAprobar'     => self::ACIERTOS_PARA_APROBAR,
+            'categorias' => self::CATEGORIAS,
+            'totalFichas' => array_sum(array_column($datos, 'total')),
+            'totalPreguntas' => array_sum(array_column($datos, 'preguntas')),
+            'porReto' => self::PREGUNTAS_POR_RETO,
+            'paraAprobar' => self::ACIERTOS_PARA_APROBAR,
         ]);
     }
 
@@ -147,7 +147,7 @@ class ExploradorController extends Controller
     {
         $idDep = (int) $departamento;
 
-        if (!isset(self::CATEGORIAS[$categoria]) || $idDep <= 0) {
+        if (! isset(self::CATEGORIAS[$categoria]) || $idDep <= 0) {
             return response()->json(['error' => 'Categoría o departamento no válido'], 404);
         }
 
@@ -161,8 +161,8 @@ class ExploradorController extends Controller
         if ($idsDescripcion->isEmpty()) {
             return response()->json([
                 'categoria' => $categoria,
-                'etiqueta'  => self::CATEGORIAS[$categoria]['etiqueta'],
-                'items'     => [],
+                'etiqueta' => self::CATEGORIAS[$categoria]['etiqueta'],
+                'items' => [],
             ]);
         }
 
@@ -175,8 +175,8 @@ class ExploradorController extends Controller
 
         return response()->json([
             'categoria' => $categoria,
-            'etiqueta'  => self::CATEGORIAS[$categoria]['etiqueta'],
-            'items'     => $filas,
+            'etiqueta' => self::CATEGORIAS[$categoria]['etiqueta'],
+            'items' => $filas,
         ]);
     }
 
@@ -185,7 +185,7 @@ class ExploradorController extends Controller
     {
         $idFicha = (int) $id;
 
-        if (!isset(self::CATEGORIAS[$categoria]) || $idFicha <= 0) {
+        if (! isset(self::CATEGORIAS[$categoria]) || $idFicha <= 0) {
             return response()->json(['error' => 'Ficha no encontrada'], 404);
         }
 
@@ -195,13 +195,13 @@ class ExploradorController extends Controller
             ->where('id', $idFicha)
             ->first();
 
-        if (!$fila) {
+        if (! $fila) {
             return response()->json(['error' => 'Ficha no encontrada'], 404);
         }
 
         return response()->json([
-            'id'        => $fila->id,
-            'nombre'    => $fila->nombre,
+            'id' => $fila->id,
+            'nombre' => $fila->nombre,
             'contenido' => $fila->contenido,
         ]);
     }
@@ -212,14 +212,14 @@ class ExploradorController extends Controller
      * esa tabla intermedia. La correspondencia no es aritmética (la ficha
      * 8 es Antioquia, no la 4), así que se traduce con una consulta.
      *
-     * @return array<int,int>  id de descripción => id del departamento
+     * @return array<int,int> id de descripción => id del departamento
      */
     private function mapaDescripcionADepartamento(): array
     {
         return DB::connection('explora')
             ->table('departamento_descripcion')
             ->pluck('departamento', 'id')
-            ->map(fn($v) => (int) $v)
+            ->map(fn ($v) => (int) $v)
             ->all();
     }
 
@@ -238,7 +238,9 @@ class ExploradorController extends Controller
 
             foreach ($filas as $fila) {
                 $idDep = $traduccion[(int) $fila->departamento] ?? null;
-                if ($idDep === null) continue;
+                if ($idDep === null) {
+                    continue;
+                }
                 $conteos[$idDep][$clave] = ($conteos[$idDep][$clave] ?? 0) + (int) $fila->n;
             }
         }
@@ -250,7 +252,7 @@ class ExploradorController extends Controller
     private function idsDeRegion(?string $lista): array
     {
         return array_values(array_filter(array_map(
-            fn($x) => (int) trim($x),
+            fn ($x) => (int) trim($x),
             explode(',', (string) $lista)
         )));
     }
@@ -287,7 +289,7 @@ class ExploradorController extends Controller
             ->get();
 
         $deMultiple = $preguntas->where('tipo_pregunta', 'multiple')->pluck('id');
-        $deVerfal   = $preguntas->where('tipo_pregunta', 'verfal')->pluck('id');
+        $deVerfal = $preguntas->where('tipo_pregunta', 'verfal')->pluck('id');
 
         // Dos consultas para todas las opciones, en vez de una por pregunta.
         $opciones = $deMultiple->isEmpty()
@@ -320,12 +322,12 @@ class ExploradorController extends Controller
                 }
                 // En los datos actuales la correcta cae en 2.ª o 3.ª posición
                 // el 78 % de las veces; sin barajar, el patrón se aprende.
-                $items = $suyas->shuffle()->map(fn($o) => [
-                    'id'    => (int) $o->id,
+                $items = $suyas->shuffle()->map(fn ($o) => [
+                    'id' => (int) $o->id,
                     'texto' => $o->opcion,
                 ])->values();
             } else {
-                if (!isset($verfal[$p->id])) {
+                if (! isset($verfal[$p->id])) {
                     continue;
                 }
                 $items = collect([
@@ -335,10 +337,10 @@ class ExploradorController extends Controller
             }
 
             $listas[] = [
-                'id'        => (int) $p->id,
+                'id' => (int) $p->id,
                 'enunciado' => $p->pregunta,
-                'tipo'      => $p->tipo_pregunta,
-                'opciones'  => $items,
+                'tipo' => $p->tipo_pregunta,
+                'opciones' => $items,
             ];
         }
 
@@ -357,7 +359,7 @@ class ExploradorController extends Controller
     {
         $respuestas = $peticion->input('respuestas');
 
-        if (!is_array($respuestas) || !$respuestas) {
+        if (! is_array($respuestas) || ! $respuestas) {
             return response()->json(['error' => 'Sin respuestas'], 422);
         }
 
@@ -365,7 +367,7 @@ class ExploradorController extends Controller
         $respuestas = array_slice($respuestas, 0, self::PREGUNTAS_POR_RETO, true);
 
         $ids = array_values(array_filter(array_map('intval', array_keys($respuestas))));
-        if (!$ids) {
+        if (! $ids) {
             return response()->json(['error' => 'Sin respuestas'], 422);
         }
 
@@ -391,31 +393,37 @@ class ExploradorController extends Controller
             ->get()
             ->keyBy('pregunta');
 
-        $detalle  = [];
+        $detalle = [];
         $aciertos = 0;
 
         foreach ($respuestas as $idPregunta => $elegida) {
             $idPregunta = (int) $idPregunta;
-            if (!isset($tipos[$idPregunta])) {
+            if (! isset($tipos[$idPregunta])) {
                 continue;
             }
 
             if ($tipos[$idPregunta]->tipo_pregunta === 'multiple') {
-                if (!isset($correctasMultiple[$idPregunta])) continue;
+                if (! isset($correctasMultiple[$idPregunta])) {
+                    continue;
+                }
                 $correcta = $correctasMultiple[$idPregunta];
                 $acerto = (int) $elegida === (int) $correcta->id;
-                $texto  = $correcta->opcion;
+                $texto = $correcta->opcion;
             } else {
-                if (!isset($correctasVerfal[$idPregunta])) continue;
-                $valor  = (int) $correctasVerfal[$idPregunta]->respuesta;
+                if (! isset($correctasVerfal[$idPregunta])) {
+                    continue;
+                }
+                $valor = (int) $correctasVerfal[$idPregunta]->respuesta;
                 $acerto = (int) $elegida === $valor;
-                $texto  = $valor === 1 ? 'Verdadero' : 'Falso';
+                $texto = $valor === 1 ? 'Verdadero' : 'Falso';
             }
 
-            if ($acerto) $aciertos++;
+            if ($acerto) {
+                $aciertos++;
+            }
 
             $detalle[$idPregunta] = [
-                'acerto'   => $acerto,
+                'acerto' => $acerto,
                 'correcta' => $texto,
             ];
         }
@@ -424,9 +432,9 @@ class ExploradorController extends Controller
 
         return response()->json([
             'aciertos' => $aciertos,
-            'total'    => $total,
+            'total' => $total,
             'aprobado' => $total > 0 && $aciertos / $total >= self::ACIERTOS_PARA_APROBAR,
-            'detalle'  => $detalle,
+            'detalle' => $detalle,
         ]);
     }
 
@@ -445,7 +453,9 @@ class ExploradorController extends Controller
         $conteos = [];
         foreach ($filas as $fila) {
             $idDep = $traduccion[(int) $fila->departamento] ?? null;
-            if ($idDep === null) continue;
+            if ($idDep === null) {
+                continue;
+            }
             $conteos[$idDep] = ($conteos[$idDep] ?? 0) + (int) $fila->n;
         }
 

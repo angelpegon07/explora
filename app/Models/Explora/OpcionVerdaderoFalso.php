@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class OpcionVerdaderoFalso extends Model
 {
-    use UsaConexionExplora;
     use SoloLectura;
+    use UsaConexionExplora;
 
     protected $table = 'opciones_verfal';
 

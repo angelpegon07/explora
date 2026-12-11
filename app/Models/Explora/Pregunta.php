@@ -14,8 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  */
 class Pregunta extends Model
 {
-    use UsaConexionExplora;
     use SoloLectura;
+    use UsaConexionExplora;
 
     protected $table = 'preguntas';
 

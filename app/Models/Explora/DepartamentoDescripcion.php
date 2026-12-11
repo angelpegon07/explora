@@ -20,8 +20,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
  */
 class DepartamentoDescripcion extends Model
 {
-    use UsaConexionExplora;
     use SoloLectura;
+    use UsaConexionExplora;
 
     protected $table = 'departamento_descripcion';
 

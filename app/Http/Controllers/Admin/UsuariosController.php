@@ -70,7 +70,7 @@ class UsuariosController extends Controller
 
         return response()->json([
             'usuarios' => $filas,
-            'links' => $cuentas->links('admin.usuarios.paginacion')->render(),
+            'links' => $cuentas->links('admin.usuarios.paginacion')->toHtml(),
         ]);
     }
 }
