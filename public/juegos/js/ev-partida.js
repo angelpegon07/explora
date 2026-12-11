@@ -172,7 +172,8 @@
         } catch (e) { /* sin audio */ }
     }
 
-    function terminar(puntaje, mensaje) {
+    /** `logro`: parte del objetivo conseguida (0 a 1), para las estrellas del diálogo final. */
+    function terminar(puntaje, mensaje, logro) {
         if (!estado.jugando) { return; } // una sola vez por partida (doble llamada o reinicio en vuelo)
         var seg = segundos();
         pararReloj();
@@ -188,7 +189,7 @@
         setTimeout(function () {
             // Si la persona ya pulsó «Jugar de nuevo», no se abre el diálogo de guardado sobre la partida nueva.
             if (estado.guardado !== token || typeof global.guardar_resultado !== 'function') { return; }
-            global.guardar_resultado(cfg.juegoApi, puntaje, seg, niv, cat);
+            global.guardar_resultado(cfg.juegoApi, puntaje, seg, niv, cat, logro);
         }, 700);
     }
 

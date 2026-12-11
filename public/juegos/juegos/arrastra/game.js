@@ -384,5 +384,5 @@ function detener_contador_juego() {
 function terminar_juego() {
     clearInterval(intervalo_contador_juego);
     clearInterval(intervalo);
-    guardar_resultado("Arrastra y suelta", 8, contador_juego, nivel_seleccionado, categoria_query);
+    guardar_resultado("Arrastra y suelta", 8, contador_juego, nivel_seleccionado, categoria_query, 1);
 }

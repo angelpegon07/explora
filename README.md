@@ -368,6 +368,8 @@ viven en **una sola copia** bajo `public/vendor/` (antes cada juego traía la su
 |---|---|---|
 | jQuery | `public/vendor/jquery/jquery-3.7.1.min.js` | 3.7.1 |
 | SweetAlert2 (JS con el CSS incluido) | `public/vendor/sweetalert2/sweetalert2.all.min.js` (+ `sweetalert2.min.css` en layout `sitio`, perfil) | 11.17.2 |
+| Phaser (solo el laberinto) | `public/vendor/phaser/phaser.min.js` | 4.3.0 |
+| Howler (solo el laberinto) | `public/vendor/howler/howler.min.js` | 2.2.4 |
 | Font Awesome (CSS y `webfonts/`) | `public/vendor/fontawesome/` | 6.7.2 |
 | Popper | `public/vendor/popper/popper.min.js` | 1.x (el de Bootstrap 4/puzzle) |
 

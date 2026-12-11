@@ -1,249 +1,241 @@
 /* ==========================================================================
-   EXPLORA VIVO · public/css/ev/piel-juego-banderas.css  (juego «banderas-color», fase 2)
+   EXPLORA VIVO · public/css/ev/piel-juego-banderas.css  (juego «banderas-color»: Pinta / Adivina la bandera)
    ---------------------------------------------------------------------------
    PROPÓSITO
-     Piel «Explora vivo» del INTERIOR de la página con los dos juegos de banderas: modal de elección con tarjetas
-     `jv-choice`, paneles de vidrio, paleta de colores accesible, franjas de la bandera, tarjetas de banderas de «Adivina»,
-     estados correcto/incorrecto, y en el HUD el contador, el reloj y los marcadores (`jv-timer`). El marco (HUD, fondo
-     «mundo», diálogos) es de piel-juego.css. El marcado lo escriben resources/views/juegos/juego/banderas-color.blade.php,
-     script.js (paleta, franjas, banderas) y banderas-piel.js (HUD, teclado).
+     El «taller de banderas»: letrero, mástil, repisa y ventana de elección hechos con el material del mundo elegido, sobre el
+     paisaje vivo (css/ev/paisajes.css). El marcado es de resources/views/juegos/juego/banderas-color.blade.php y de script.js;
+     las banderas son <canvas> (js/bnd-tela.js) y los recipientes y pinceles, SVG (js/bnd-taller.js).
+
+   MATERIALES
+     --lab-muro, --lab-suelo y --lab-tarjeta (imágenes del mundo) las pone LabArte.vestir() en <body>; mientras llegan se ve
+     --bnd-reserva. Los textos van siempre sobre placas oscuras (#10141f) para que se lean en los seis mundos y en los dos temas.
 
    ÁMBITO Y CASCADA
-     Se carga DESPUÉS de style.css y estilo-pagina.css del juego y del Bootstrap 4.6.2 PROPIO de esta página (no hay 5.3).
-     Reglas de <main> bajo `body.jv-game main.jv-stage[data-juego="banderas-color"]` (`.jv-stage` sube un punto de
-     especificidad para ganar a piel-juego.css §3); las del HUD, que vive FUERA de <main>, bajo
-     `body.jv-game[data-slug="banderas-color"] #hud-stats`. `!important` solo donde se comenta (vencer estilos en línea o
-     los `!important` de estilo-pagina.css).
-
-   OVERLAYS Y HUD
-     El modal de Bootstrap y su fondo, y los avisos de SweetAlert, nacen a pantalla completa (z-index 1040-1060, por encima
-     del HUD). Aquí se les baja el borde superior a `--jv-hud-h` (la altura real del HUD, la publica marco-juego.js) para
-     que el HUD quede siempre visible y usable.
-
-   QUÉ NO HACER
-     · No usar `vh`/`dvh` en alturas fijas de contenido: el escenario mide `100dvh − HUD` como MÍNIMO y crece.
-     · Movimiento solo con transform/opacity; todo se detiene con prefers-reduced-motion (§9).
-     · Un solo corte móvil/escritorio: 719 px abajo y 720 px arriba (las tarjetas usan 560 px).
+     Se carga después de estilo-pagina.css y del Bootstrap 4.6.2 propio de la página. `!important` solo donde se comenta.
+     El modal de Bootstrap y los avisos de SweetAlert empiezan en `--jv-hud-h` para que el HUD quede visible y usable.
 
    Índice
-    0. Escenario
-    1. Modal de elección (tarjetas jv-choice)
-    2. Panel de juego, título y herramientas
-    3. «Pinta la bandera»: bandera, botones y paleta
-    4. «Adivina la bandera»: tarjetas de banderas y estados
-    5. HUD del marco: contador, reloj y marcadores
-    6. Avisos de SweetAlert dentro del marco
-    7. Foco visible
-    8. Capas de acierto/fallo
-    9. Movimiento reducido
+    0. Escenario y variables por mundo   1. Ventana de elección        2. Letrero y guirnalda
+    3. Bandera, mástil y botones         4. Repisa de pinturas y pincel 5. «Adivina»
+    6. HUD del marco                     7. Avisos de SweetAlert        8. Foco, tamaños y movimiento reducido
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   0. Escenario
-   piel-juego.css §3 fija `height: 100dvh − HUD` con `overflow: hidden` y `space-between`: el contenido de «Adivina» (cuatro
-   banderas) y de «Pinta» (bandera + paleta) no cabe en pantallas bajas y se recortaría. Aquí la altura es un MÍNIMO.
+   0. Escenario y variables por mundo
    -------------------------------------------------------------------------- */
+body.jv-game[data-slug="banderas-color"] { --bnd-reserva: #3a86e8; --bnd-redondo: 10px; --bnd-asta: #a8703c; --bnd-asta-luz: #e3ad72; }
+body.jv-game[data-slug="banderas-color"][data-world="espacio"] { --bnd-reserva: #7d818c; --bnd-redondo: 18px; --bnd-asta: #7d89ab; --bnd-asta-luz: #e6ecfb; }
+body.jv-game[data-slug="banderas-color"][data-world="montana"] { --bnd-reserva: #2f6e2a; --bnd-redondo: 26px; --bnd-asta: #6b4426; --bnd-asta-luz: #a87848; }
+body.jv-game[data-slug="banderas-color"][data-world="desierto"] { --bnd-reserva: #b98450; --bnd-redondo: 6px; --bnd-asta: #a85f2c; --bnd-asta-luz: #f0b878; }
+body.jv-game[data-slug="banderas-color"][data-world="playa"] { --bnd-reserva: #cdb07c; --bnd-redondo: 24px; --bnd-asta: #d9c08c; --bnd-asta-luz: #fff2cf; }
+body.jv-game[data-slug="banderas-color"][data-world="pradera"] { --bnd-reserva: #b98a30; --bnd-redondo: 14px; --bnd-asta: #8a5a2a; --bnd-asta-luz: #d09a58; }
+body.jv-game[data-slug="banderas-color"] .lab-fondo { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; overflow: visible; }
+body.jv-game[data-slug="banderas-color"] .pj { z-index: 1; }
 body.jv-game main.jv-stage[data-juego="banderas-color"] {
+  /* piel-juego.css fija el alto: aquí es un mínimo, para que en pantallas bajas nada se recorte */
   height: auto;
-  min-height: calc(100vh - var(--jv-hud-h, 64px));
   min-height: calc(100dvh - var(--jv-hud-h, 64px));
   justify-content: center;
   overflow: visible;
   font-family: var(--ev-font-body);
-  color: var(--ev-text);
-  -webkit-text-stroke: 0;
-  text-shadow: none;
+  color: #fff;
 }
-/* Los juegos pintaban fondos en <body> por script (inline): el fondo «mundo» del marco los sustituye */
-body.jv-game[data-slug="banderas-color"] { background-image: none !important; /* !important: vence al `style` en línea que pone iniciarJuego() */ }
-body.jv-game main[data-juego="banderas-color"] .bnd-escena { width: 100%; max-width: 980px; margin-inline: auto; padding: var(--ev-space-5) var(--ev-gutter, 16px); }
-body.jv-game main[data-juego="banderas-color"] :is(h2, p) { margin: 0; color: inherit; font-family: inherit; -webkit-text-stroke: 0; text-shadow: none; }
-body.jv-game main[data-juego="banderas-color"] .ev-btn { min-height: var(--ev-tap); text-decoration: none; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] :is([hidden]) { display: none !important; /* vence al display de .ev-btn y de los contenedores */ }
+body.jv-game main.jv-stage[data-juego="banderas-color"] :is(h2, p) { margin: 0; color: inherit; font-family: inherit; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-escena { width: 100%; max-width: 1080px; margin-inline: auto; padding: var(--ev-space-3) var(--ev-gutter, 16px) var(--ev-space-4); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-juego { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-3); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .ev-btn { min-height: var(--ev-tap); text-decoration: none; }
+body.jv-game[data-slug="banderas-color"] .bnd-tela { display: block; }
 
 /* --------------------------------------------------------------------------
-   1. Modal de elección
+   1. Ventana de elección
    -------------------------------------------------------------------------- */
-/* Debajo del HUD (no lo tapa): el modal y su fondo empiezan donde acaba el HUD */
-body.jv-game #myModal {
-  top: var(--jv-hud-h, 64px);
-  height: calc(100vh - var(--jv-hud-h, 64px));
-  height: calc(100dvh - var(--jv-hud-h, 64px));
-}
-body.jv-game .modal-backdrop {
-  top: var(--jv-hud-h, 64px);
-  height: calc(100vh - var(--jv-hud-h, 64px));
-  height: calc(100dvh - var(--jv-hud-h, 64px));
-}
+body.jv-game #myModal, body.jv-game .modal-backdrop { top: var(--jv-hud-h, 64px); height: calc(100dvh - var(--jv-hud-h, 64px)); }
 body.jv-game .modal-backdrop.show { opacity: 1; /* el velo ya es translúcido (--ev-scrim); Bootstrap 4 le sumaba .5 */ }
-body.jv-game #myModal .modal-dialog { max-width: 680px; }
-body.jv-game #myModal .modal-content { padding: clamp(14px, 3vw, 28px); font-family: var(--ev-font-body); }
-body.jv-game #myModal .modal-header { flex-direction: column; align-items: flex-start; gap: var(--ev-space-1); padding: 0 0 var(--ev-space-4); border: 0; }
-body.jv-game #myModal .modal-title { margin: 0; font: 600 clamp(1.5rem, 1.1rem + 1.6vw, 2rem)/1.2 var(--ev-font-display); }
-body.jv-game #myModal .modal-body { padding: 0; }
-body.jv-game #myModal .bnd-modos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-3); }
-@media (max-width: 559px) { body.jv-game #myModal .bnd-modos { grid-template-columns: minmax(0, 1fr); } }
-
-/* Tarjeta jv-choice (la maqueta usa <label>; aquí es un div role=button del juego) */
-body.jv-game #myModal .cajon_juego.jv-choice {
-  position: relative;
-  display: block;
-  width: auto;
-  height: auto;
-  margin: 0;
-  overflow: visible;
-  border-radius: var(--ev-radius-lg);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+body.jv-game #myModal .modal-dialog { max-width: 720px; }
+body.jv-game #myModal .modal-content {
+  padding: clamp(12px, 2vw, 22px);
+  border: 0;
+  border-radius: calc(var(--bnd-redondo) + 10px);
+  background: var(--bnd-reserva) var(--lab-muro, none) center / cover;
+  box-shadow: inset 2px 3px 2px rgba(255, 255, 255, 0.45), inset -3px -4px 5px rgba(0, 0, 0, 0.45), 0 18px 40px rgba(0, 0, 0, 0.5);
 }
-body.jv-game #myModal .jv-choice__box {
+body.jv-game #myModal .modal-body {
+  padding: clamp(14px, 2.4vw, 26px);
+  border-radius: var(--bnd-redondo);
+  background-color: #10141f;
+  background-image: linear-gradient(rgba(9, 12, 22, 0.66), rgba(9, 12, 22, 0.66)), var(--lab-suelo, none);
+  background-size: cover;
+  box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.75), inset 0 0 0 2px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-family: var(--ev-font-body);
+}
+body.jv-game #myModal .ev-eyebrow { margin: 0; color: #ffe3a3; }
+body.jv-game #myModal .modal-title { margin: var(--ev-space-1) 0 var(--ev-space-4); font: 600 var(--ev-fs-h3)/1.2 var(--ev-font-display); color: #fff; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7); }
+body.jv-game #myModal .bnd-modos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-4); }
+body.jv-game #myModal .cajon_juego {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  height: 100%;
-  padding: var(--ev-space-3);
-  border: 2px solid var(--ev-border-strong);
-  border-radius: var(--ev-radius-lg);
-  background: var(--ev-surface);
-  box-shadow: 0 3px 0 var(--ev-border);
-  transition: transform var(--ev-dur-base) var(--ev-spring);
-}
-@media (hover: hover) { body.jv-game #myModal .cajon_juego[role="button"]:hover .jv-choice__box { transform: translateY(-3px); } }
-body.jv-game #myModal .cajon_juego[role="button"]:active .jv-choice__box { transform: translateY(1px) scale(0.98); }
-/* El transform lo lleva la caja interior: se anula el del marco (§5 de piel-juego.css) en la tarjeta */
-body.jv-game #myModal .cajon_juego[role="button"]:is(:hover, :active) { transform: none; }
-/* Las ilustraciones traen un marco blanco: se recortan con esquinas redondeadas */
-body.jv-game #myModal .bnd-modo__img { display: block; width: min(100%, 220px); margin: 0 auto var(--ev-space-1); aspect-ratio: 1; overflow: hidden; border-radius: var(--ev-radius-lg); }
-body.jv-game #myModal .bnd-modo__img img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.1); }
-body.jv-game #myModal .jv-choice__name { font: 600 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); }
-body.jv-game #myModal .jv-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
-
-/* --------------------------------------------------------------------------
-   2. Panel de juego, título y herramientas
-   -------------------------------------------------------------------------- */
-body.jv-game main[data-juego="banderas-color"] .bnd-panel { display: flex; flex-direction: column; gap: var(--ev-space-4); padding: clamp(16px, 3vw, 28px); border-top: 6px solid var(--jv-accent); animation: ev-pop-in var(--ev-dur-slow) var(--ev-spring) both; }
-body.jv-game main[data-juego="banderas-color"] .bnd-panel__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ev-space-2) var(--ev-space-4); }
-body.jv-game main[data-juego="banderas-color"] .bnd-titulo { font: 600 clamp(1.25rem, 1rem + 1.4vw, 1.75rem)/1.25 var(--ev-font-display); color: var(--ev-text); text-transform: none; letter-spacing: 0; }
-body.jv-game main[data-juego="banderas-color"] .bnd-resalte { color: var(--jv-accent-text); font-size: inherit; -webkit-text-stroke: 0; }
-body.jv-game main[data-juego="banderas-color"] .bnd-herramientas { display: flex; gap: var(--ev-space-2); }
-body.jv-game main[data-juego="banderas-color"] .bnd-ayuda { color: var(--ev-text-muted); font-size: var(--ev-fs-caption); text-align: center; }
-
-/* --------------------------------------------------------------------------
-   3. «Pinta la bandera»
-   -------------------------------------------------------------------------- */
-/* Lienzo de la bandera: 280×180 px es la medida con la que script.js calcula cada franja (calc(280px / 100 * N)) */
-body.jv-game main[data-juego="banderas-color"] #contenedor_bandera {
-  position: relative;
-  width: 280px;
-  height: 180px;
-  max-width: 100%;
-  margin: var(--ev-space-2) auto;
-  border-radius: 15px;
-  box-shadow: var(--ev-shadow-md, 0 6px 18px rgb(0 0 0 / 0.25));
-}
-/* En escritorio se amplía todo el lienzo (las franjas y las líneas están en px, `zoom` las escala juntas). */
-@media (min-width: 720px) and (min-height: 700px) {
-  body.jv-game main[data-juego="banderas-color"] #contenedor_bandera { zoom: 1.3; }
-}
-body.jv-game main[data-juego="banderas-color"] .seccion_bandera { cursor: pointer; }
-body.jv-game main[data-juego="banderas-color"] .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ev-space-3); margin: 0; }
-/* Los ids antiguos pintaban fondos y bordes de colores: ya son .ev-btn */
-body.jv-game main[data-juego="banderas-color"] :is(#boton_validar, #boton_limpiar) { margin: 0; border-radius: var(--ev-radius-pill, 999px); transform: none; }
-
-/* Paleta: botones de color de ≥ 44 px (área táctil) con anillo y marca al elegirse */
-body.jv-game main[data-juego="banderas-color"] .paleta-colores {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--ev-space-3);
-  width: 100%;
-  height: auto;
-  padding: var(--ev-space-3);
-  overflow: visible;
-  border: 1px solid var(--ev-border);
-  border-radius: var(--ev-radius-lg);
-  background: var(--ev-surface-2);
-  box-shadow: none;
-}
-body.jv-game main[data-juego="banderas-color"] .color {
-  position: relative;
-  flex: none;
-  width: 46px;
-  height: 46px;
+  gap: var(--ev-space-2);
   margin: 0;
-  border: 3px solid var(--ev-border-strong);
-  border-radius: 50%;
-  cursor: pointer;
-  box-shadow: 0 2px 0 var(--ev-border);
-  transition: transform var(--ev-dur-base) var(--ev-spring);
-}
-@media (hover: hover) { body.jv-game main[data-juego="banderas-color"] .color:hover { transform: scale(1.12); } }
-body.jv-game main[data-juego="banderas-color"] .color.activo {
-  transform: scale(1.12);
-  border-color: var(--ev-surface);
-  box-shadow: 0 0 0 3px var(--ev-primary-text), 0 3px 0 3px var(--ev-border);
-}
-/* Marca ✓ en la esquina: el estado no depende solo del color del anillo */
-body.jv-game main[data-juego="banderas-color"] .color.activo::after {
-  content: "\2713";
-  position: absolute;
-  right: -8px;
-  top: -8px;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
-  font: 700 0.8125rem/1 var(--ev-font-body);
-}
-
-/* --------------------------------------------------------------------------
-   4. «Adivina la bandera»
-   -------------------------------------------------------------------------- */
-body.jv-game main[data-juego="banderas-color"] .contenedor_banderas { width: 100%; max-width: 680px; margin-inline: auto; }
-/* Bootstrap 4: .row y .col-md-6 se neutralizan (margen negativo, 50 % de ancho): la fila es una cuadrícula de 2 */
-body.jv-game main[data-juego="banderas-color"] #contenedor_banderas_row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-3); margin: 0; }
-body.jv-game main[data-juego="banderas-color"] #contenedor_banderas_row > [class*="col-"] { position: relative; flex: none; width: auto; max-width: none; min-width: 0; padding: 0; }
-body.jv-game main[data-juego="banderas-color"] .bandera-adivinar {
-  display: block;
-  width: 100%;
-  height: auto;
-  margin: 0;
-  aspect-ratio: 3 / 2;
-  object-fit: contain;
-  padding: var(--ev-space-2);
-  border: 2px solid var(--ev-border-strong);
-  border-radius: var(--ev-radius-lg);
-  background: var(--ev-surface);
-  box-shadow: 0 4px 0 var(--ev-border);
+  padding: var(--ev-space-3);
+  border: 0;
+  border-radius: var(--bnd-redondo);
+  background: var(--bnd-reserva) var(--lab-tarjeta, none) 0 0 / 720px 480px;
+  box-shadow: inset 2px 3px 2px rgba(255, 255, 255, 0.45), inset -3px -4px 5px rgba(0, 0, 0, 0.45), 0 7px 0 rgba(0, 0, 0, 0.5), 0 12px 16px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  text-align: center;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--ev-dur-base) var(--ev-spring);
+  transition: transform var(--ev-dur-base) var(--ev-spring), filter var(--ev-dur-base);
 }
-@media (hover: hover) { body.jv-game main[data-juego="banderas-color"] .bandera-adivinar:hover { transform: translateY(-3px); box-shadow: 0 4px 0 var(--ev-border); } }
-body.jv-game main[data-juego="banderas-color"] .bandera-adivinar:active { transform: translateY(2px) scale(0.985); }
-/* Capas de resultado sobre la tarjeta (las añade seleccionarBandaAdivinar dentro de la columna) */
-body.jv-game main[data-juego="banderas-color"] :is(.bandera-correcta-adivina, .bandera-incorrecta-adivina) {
-  position: absolute;
-  inset: 0;
-  top: 0;
-  width: auto;
-  height: auto;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--ev-radius-lg);
-  border: 3px solid;
-  pointer-events: none;
-}
-body.jv-game main[data-juego="banderas-color"] .bandera-correcta-adivina { background: color-mix(in srgb, var(--ev-success-soft) 82%, transparent); border-color: var(--ev-success); }
-body.jv-game main[data-juego="banderas-color"] .bandera-incorrecta-adivina { background: color-mix(in srgb, var(--ev-danger-soft) 82%, transparent); border-color: var(--ev-danger); }
-body.jv-game main[data-juego="banderas-color"] :is(.bandera-correcta-adivina, .bandera-incorrecta-adivina) img { width: 56px; height: 56px; }
+body.jv-game #myModal .cajon_juego + .cajon_juego { background-position: -300px -150px; }
+body.jv-game #myModal .cajon_juego:active { transform: translateY(5px); }
+@media (hover: hover) { body.jv-game #myModal .cajon_juego:hover { transform: translateY(-5px); filter: brightness(1.1); } }
+/* Muestra: bandera de tela en su mástil */
+body.jv-game[data-slug="banderas-color"] .bnd-muestra { position: relative; display: block; width: min(86%, 250px); margin: 0 auto; padding-left: 10px; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.4)); }
+body.jv-game[data-slug="banderas-color"] .bnd-muestra::before { content: ""; position: absolute; left: 2px; top: 4%; bottom: -6%; width: 9px; border-radius: 6px 6px 0 0; background: linear-gradient(90deg, var(--bnd-asta), var(--bnd-asta-luz) 45%, var(--bnd-asta)); }
+body.jv-game[data-slug="banderas-color"] .bnd-muestra canvas { width: 100%; aspect-ratio: 1.23; }
+body.jv-game[data-slug="banderas-color"] .bnd-muestra .bnd-pincel { position: absolute; right: -4%; bottom: 0; width: 42%; animation: bnd-pinta 2.6s ease-in-out infinite alternate; }
+@keyframes bnd-pinta { from { transform: translate(-70%, -4%); } to { transform: translate(0, 4%) rotate(8deg); } }
+body.jv-game[data-slug="banderas-color"] .bnd-rotulo { display: grid; gap: 2px; padding: 8px var(--ev-space-2); border-radius: calc(var(--bnd-redondo) * 0.6); background: #10141f; box-shadow: inset 0 2px 5px #000; }
+body.jv-game[data-slug="banderas-color"] .bnd-rotulo__nombre { font: 600 1.25rem/1.2 var(--ev-font-display); color: #fff; }
+body.jv-game[data-slug="banderas-color"] .bnd-rotulo__texto { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: #d5ddf7; }
 
 /* --------------------------------------------------------------------------
-   5. HUD del marco (#hud-stats, FUERA de <main>)
+   2. Letrero y guirnalda
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="banderas-color"] :is(.bnd-letrero, .bnd-repisa) {
+  border-radius: var(--bnd-redondo);
+  background: var(--bnd-reserva) var(--lab-muro, none) center / 720px 480px;
+  box-shadow: inset 2px 3px 2px rgba(255, 255, 255, 0.45), inset -3px -4px 5px rgba(0, 0, 0, 0.45), 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-letrero { display: flex; align-items: center; gap: var(--ev-space-3); width: 100%; padding: 8px; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-titulo {
+  flex: 1;
+  min-width: 0;
+  padding: 7px var(--ev-space-4);
+  border-radius: calc(var(--bnd-redondo) * 0.6);
+  background: #10141f;
+  box-shadow: inset 0 2px 5px #000;
+  color: #fff;
+  font: 600 clamp(1.125rem, 0.9rem + 1.1vw, 1.625rem)/1.2 var(--ev-font-display);
+}
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-resalte { color: #ffd667; font-size: inherit; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-herramientas { display: flex; gap: var(--ev-space-2); }
+/* Vitrina: panel blanco translúcido que separa las banderas del paisaje (sin backdrop-filter: sobre un fondo animado obligaría a
+   desenfocar en cada fotograma) */
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-vitrina { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-2); width: 100%; padding: 10px 14px; border: 2px solid rgba(255, 255, 255, 0.9); border-radius: calc(var(--bnd-redondo) + 4px); background: rgba(255, 255, 255, 0.8); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28); }
+/* Diez banderines colgados de una cuerda: el actual se mece y los resueltos muestran su bandera */
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance { position: relative; display: flex; justify-content: space-between; width: min(640px, 100%); height: 46px; margin: 0; padding: 0 var(--ev-space-2); list-style: none; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance::before { content: ""; position: absolute; inset: 0 0 auto; height: 22px; border-bottom: 3px solid #7a5230; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance li {
+  --baja: 12px;
+  position: relative;
+  width: 44px;
+  height: 30px;
+  margin-top: var(--baja);
+  border: 2px solid #fff;
+  border-radius: 3px;
+  background: rgba(16, 20, 31, 0.62);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+  transform-origin: 50% 0;
+}
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance li:is(:nth-child(1), :nth-child(10)) { --baja: 4px; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance li:is(:nth-child(2), :nth-child(9)) { --baja: 10px; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance li:is(:nth-child(3), :nth-child(8)) { --baja: 14px; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance li:is(:nth-child(4), :nth-child(5), :nth-child(6), :nth-child(7)) { --baja: 17px; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance li.is-actual { border-color: #ffd23d; background: #ffd23d; animation: bnd-mece 0.9s ease-in-out infinite alternate; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance li:is(.is-bien, .is-mal) { animation: bnd-cuelga 0.5s var(--ev-spring); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance img { display: block; width: 100%; height: 100%; object-fit: cover; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance .is-mal img { filter: grayscale(0.8) brightness(0.75); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance .ev-icon { position: absolute; right: -8px; bottom: -8px; width: 20px; height: 20px; padding: 3px; border: 2px solid #fff; border-radius: 50%; background: #1a7f4b; color: #fff; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance .is-mal .ev-icon { background: #c81e3a; }
+@keyframes bnd-mece { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+@keyframes bnd-cuelga { from { transform: translateY(-14px) scale(0.4); opacity: 0; } }
+
+/* --------------------------------------------------------------------------
+   3. Bandera, mástil y botones
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-patio { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--ev-space-5); width: 100%; margin-top: 20px; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-bandera {
+  --ancho: min(660px, 58vw, (100dvh - var(--jv-hud-h, 64px) - 410px) * 1.5);
+  position: relative;
+  grid-column: 2;
+  width: max(270px, var(--ancho));
+  padding-left: 18px;
+}
+/* Mástil con remate, del color del mundo */
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-asta { position: absolute; left: 0; top: -22px; bottom: -34px; width: 18px; border-radius: 9px 9px 2px 2px; background: linear-gradient(90deg, var(--bnd-asta), var(--bnd-asta-luz) 42%, var(--bnd-asta)); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-asta::before { content: ""; position: absolute; left: 50%; top: -18px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fffbe0, #ffd23d 45%, #b87a08); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] #contenedor_bandera { position: relative; width: 100%; aspect-ratio: 3 / 2; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.38)); }
+/* El lienzo sobresale arriba y abajo (BndTela.MARGEN = 9 %) para que quepa la onda */
+body.jv-game main.jv-stage[data-juego="banderas-color"] #contenedor_bandera .bnd-tela { position: absolute; left: 0; top: -10.976%; width: 100%; height: 121.951%; pointer-events: none; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-zonas { position: absolute; inset: 0; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .seccion_bandera { position: absolute; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .seccion_bandera:focus { outline: none; /* el foco lo dibuja la tela: resaltar() */ }
+body.jv-game main.jv-stage[data-juego="banderas-color"] #contenedor_bandera.is-izada { animation: bnd-iza 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.08) both; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] #contenedor_bandera.is-arriba { animation: bnd-sube 0.6s cubic-bezier(0.6, 0, 0.9, 0.4) both; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] #contenedor_bandera.is-temblor { animation: bnd-tiembla 0.4s linear; }
+@keyframes bnd-iza { from { transform: translateY(55%); opacity: 0; } }
+@keyframes bnd-sube { to { transform: translateY(-110%); opacity: 0; } }
+@keyframes bnd-tiembla { 20%, 60% { transform: translateX(-9px); } 40%, 80% { transform: translateX(9px); } }
+/* Sello de acierto o fallo */
+body.jv-game[data-slug="banderas-color"] .bnd-sello { position: absolute; z-index: 3; right: -16px; top: -20px; display: grid; place-items: center; width: 68px; height: 68px; border: 5px solid #fff; border-radius: 50%; background: #1a7f4b; color: #fff; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45); pointer-events: none; animation: bnd-sella 0.45s var(--ev-spring) both; }
+body.jv-game[data-slug="banderas-color"] .bnd-sello .ev-icon { width: 36px; height: 36px; stroke-width: 3.4; }
+body.jv-game[data-slug="banderas-color"] :is(.bandera-incorrecta, .bandera-incorrecta-adivina) { background: #c81e3a; }
+@keyframes bnd-sella { from { transform: scale(2.4) rotate(-30deg); opacity: 0; } }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .botones { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ev-space-3); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .botones .ev-btn[aria-disabled="true"] { filter: grayscale(0.7) brightness(0.8); cursor: default; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .botones .ev-btn { min-width: 150px; min-height: 54px; font-size: 1.125rem; }
+/* Mensaje del juego: siempre ocupa su sitio, para que nada salte al aparecer */
+body.jv-game[data-slug="banderas-color"] .bnd-mensaje { min-height: 42px; margin: var(--ev-space-2) 0 0; padding: 7px 22px; border: 2px solid transparent; border-radius: 999px; font: 600 1.125rem/1.3 var(--ev-font-display); text-align: center; color: #fff; }
+body.jv-game[data-slug="banderas-color"] .bnd-mensaje:empty { visibility: hidden; }
+body.jv-game[data-slug="banderas-color"] .bnd-mensaje:not(:empty) { background: #10141f; border-color: #ffd23d; animation: ev-pop-in var(--ev-dur-slow) var(--ev-spring); }
+body.jv-game[data-slug="banderas-color"] .bnd-mensaje.is-bien { background: #14653c; border-color: #8ff0b8; }
+body.jv-game[data-slug="banderas-color"] .bnd-mensaje.is-mal { background: #9c1830; border-color: #ffb3c0; }
+
+/* --------------------------------------------------------------------------
+   4. Repisa de pinturas y pincel
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-repisa { width: 100%; padding: 10px 10px 8px; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .paleta-colores { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; width: 100%; height: auto; margin: 0; padding: 12px 8px 8px; border: 0; border-radius: calc(var(--bnd-redondo) * 0.7); background: rgba(9, 12, 22, 0.62); box-shadow: inset 0 6px 12px rgba(0, 0, 0, 0.65); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .color { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 44px; margin: 0; padding: 2px 0; border: 0; border-radius: 12px; background: none; color: #fff; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-utensilio { display: block; width: min(64px, 100%); filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.55)); transition: transform var(--ev-dur-base) var(--ev-spring); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-recipiente { display: block; width: 100%; height: auto; pointer-events: none; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-color__nombre { font: 600 0.8125rem/1.15 var(--ev-font-body); text-align: center; color: #fff; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-color__nombre::first-letter { text-transform: uppercase; }
+@media (hover: hover) { body.jv-game main.jv-stage[data-juego="banderas-color"] .color:hover .bnd-utensilio { transform: translateY(-5px) rotate(-4deg); } }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .color.activo { background: rgba(255, 255, 255, 0.2); box-shadow: 0 0 0 3px #ffd23d; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .color.activo .bnd-utensilio { transform: translateY(-7px) scale(1.12); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .color.activo::after { content: "\2713"; position: absolute; right: 2px; top: -6px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #ffd23d; color: #10141f; font: 700 0.875rem/1 var(--ev-font-body); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-ayuda { margin-top: 7px; padding: 3px 12px; border-radius: 8px; background: #10141f; color: #e6ecff; font-size: var(--ev-fs-caption); text-align: center; }
+/* Pincel: la punta del dibujo está en (8 %, 92 %) */
+body.jv-game main.jv-stage[data-juego="banderas-color"] #bnd-pincel { position: fixed; z-index: 1030; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; --c: #efe6d2; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] #bnd-pincel.is-visible { opacity: 1; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] #bnd-pincel .bnd-pincel { position: absolute; left: -6px; bottom: -6px; width: 78px; height: 78px; transform-origin: 8% 92%; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.45)); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] #bnd-pincel.is-pintando .bnd-pincel { animation: bnd-brochazo 0.45s ease-in-out; }
+@keyframes bnd-brochazo { 25% { transform: translateX(-16px) rotate(-16deg); } 70% { transform: translateX(18px) rotate(14deg); } }
+@media (hover: hover) { body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-zonas .seccion_bandera { cursor: none; /* lo sustituye el pincel */ } }
+body.bnd-arrastrando, body.bnd-arrastrando * { cursor: grabbing !important; }
+.bnd-gota { position: fixed; z-index: 1029; border-radius: 50%; box-shadow: inset -2px -2px 3px rgba(0, 0, 0, 0.25), inset 2px 2px 2px rgba(255, 255, 255, 0.5); pointer-events: none; }
+
+/* --------------------------------------------------------------------------
+   5. «Adivina»: cuatro banderas en sus mástiles
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="banderas-color"] #contenedor_banderas_row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); /* entre filas cabe la bola del asta de abajo (sobresale 12 px) y queda aire */ gap: 34px clamp(28px, 6vw, 84px); width: max(290px, min(820px, 92%, (100dvh - var(--jv-hud-h, 64px) - 296px) * 1.32)); margin-top: var(--ev-space-2); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-opcion { position: relative; padding-left: 14px; transition: transform var(--ev-dur-base) var(--ev-spring), opacity var(--ev-dur-base); animation: bnd-iza 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.08) calc(var(--i) * 90ms) both; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-opcion::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; border-radius: 7px 7px 2px 2px; background: linear-gradient(90deg, var(--bnd-asta), var(--bnd-asta-luz) 42%, var(--bnd-asta)); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-opcion::after { content: ""; position: absolute; left: -4px; top: -12px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fffbe0, #ffd23d 45%, #b87a08); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bandera-adivinar { display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 10px; background: none; cursor: pointer; filter: drop-shadow(0 9px 10px rgba(0, 0, 0, 0.4)); transition: transform var(--ev-dur-base) var(--ev-spring); -webkit-tap-highlight-color: transparent; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bandera-adivinar .bnd-tela { width: 100%; aspect-ratio: 1.23; /* 3:2 más el margen de la onda */ }
+@media (hover: hover) { body.jv-game main.jv-stage[data-juego="banderas-color"] .bandera-adivinar:hover { transform: scale(1.04); } }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-opcion.is-otra { opacity: 0.45; }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-opcion.is-correcta { z-index: 2; transform: scale(1.06); }
+body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-opcion .bnd-sello { top: 0; }
+
+/* --------------------------------------------------------------------------
+   6. HUD del marco (#hud-stats, FUERA de <main>)
    -------------------------------------------------------------------------- */
 body.jv-game[data-slug="banderas-color"] #hud-stats[hidden] { display: none; /* el flex de piel-juego.css ganaría al atributo `hidden` */ }
 body.jv-game[data-slug="banderas-color"] #hud-stats { gap: var(--ev-space-3) var(--ev-space-4); }
@@ -267,7 +259,7 @@ body.jv-game[data-slug="banderas-color"] #hud-stats .bnd-marcador--mal { backgro
 }
 
 /* --------------------------------------------------------------------------
-   6. Avisos de SweetAlert (fin de partida, "no has elegido color"): dentro del marco y con los tokens
+   7. Avisos de SweetAlert (fin de partida, «Elige un color»): dentro del marco y con los tokens
    Los `!important` vencen a los de estilo-pagina.css (amarillo, borde marrón, fuente cursiva).
    -------------------------------------------------------------------------- */
 /* `top` baja el telón bajo el HUD; Swal fija `height: 100%`, así que con ese `top` se saldría por abajo (~63 px). `height: auto` + `bottom: 0` lo acota al visor. */
@@ -297,31 +289,54 @@ body.jv-game .swal2-styled.swal2-confirm, body.jv-game .swal2-styled.swal2-cance
 body.jv-game .swal2-styled.swal2-confirm { background-color: var(--ev-primary) !important; color: var(--ev-on-primary) !important; }
 body.jv-game .swal2-styled.swal2-cancel { background-color: var(--ev-surface-2) !important; color: var(--ev-text) !important; border-color: var(--ev-border-strong) !important; }
 
+/* El aviso final también lleva el material del mundo */
+body.jv-game .swal2-popup { border: 12px solid transparent !important; background: linear-gradient(var(--ev-surface), var(--ev-surface)) padding-box, var(--lab-muro, none) center / cover border-box var(--bnd-reserva) !important; border-radius: calc(var(--bnd-redondo) + 10px) !important; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5); }
+/* SweetAlert tapa partes de su visto con el color de fondo del aviso, que aquí es el del borde: salía un disco de ese color */
+body.jv-game .swal2-icon.swal2-success :is([class^="swal2-success-circular-line"], .swal2-success-fix) { background: none !important; }
+
+/* Repaso final: diez banderas en dos filas */
+body.jv-game .swal2-popup.bnd-final { width: min(760px, calc(100vw - 2 * var(--ev-space-4))) !important; }
+.bnd-repaso__texto { margin: 0 0 var(--ev-space-4); }
+.bnd-repaso { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ev-space-4) var(--ev-space-3); margin: 0; padding: 4px 8px; list-style: none; }
+.bnd-repaso li { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.bnd-repaso__tela { position: relative; display: block; width: 100%; max-width: 112px; aspect-ratio: 3 / 2; border: 3px solid #2a8a4a; border-radius: 8px; }
+.bnd-repaso .is-mal .bnd-repaso__tela { border: 3px dashed #c81e3a; }
+body.jv-game .bnd-repaso__tela img { display: block; width: 100%; height: 100% !important; object-fit: cover; border-radius: 4px; }
+.bnd-repaso__tela .ev-icon { position: absolute; right: -10px; bottom: -10px; width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: #1f7a3d; color: #fff; stroke-width: 3; }
+.bnd-repaso .is-mal .ev-icon { background: #c81e3a; }
+.bnd-repaso__nombre { font: 600 0.875rem/1.2 var(--ev-font-body); color: var(--ev-text); }
+@media (max-width: 560px) { .bnd-repaso { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
 /* --------------------------------------------------------------------------
-   7. Foco visible (anillo de tres capas del marco; el outline transparente lo mantiene en alto contraste)
+   8. Foco, tamaños y movimiento reducido
    -------------------------------------------------------------------------- */
-body.jv-game main[data-juego="banderas-color"] :is(.color, .seccion_bandera, .bandera-adivinar, .ev-btn):focus-visible,
-body.jv-game #myModal .cajon_juego:focus-visible .jv-choice__box {
+body.jv-game main.jv-stage[data-juego="banderas-color"] :is(.color, .bandera-adivinar, .ev-btn):focus-visible, body.jv-game #myModal .cajon_juego:focus-visible {
   outline: 3px solid transparent;
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+  box-shadow: 0 0 0 3px #10141f, 0 0 0 6px #fff, 0 0 0 9px #1b6fe0;
 }
-body.jv-game #myModal .cajon_juego:focus { outline: none; }
-
-/* --------------------------------------------------------------------------
-   8. Capas de acierto / fallo de «Pinta» (las añade verificarBanderas dentro de la bandera)
-   -------------------------------------------------------------------------- */
-body.jv-game main[data-juego="banderas-color"] .bandera-correcta { background: color-mix(in srgb, var(--ev-success-soft) 70%, transparent); }
-body.jv-game main[data-juego="banderas-color"] .bandera-incorrecta { background: color-mix(in srgb, var(--ev-danger-soft) 70%, transparent); }
-
-/* --------------------------------------------------------------------------
-   9. Movimiento reducido
-   -------------------------------------------------------------------------- */
+@media (max-width: 899px) {
+  body.jv-game main.jv-stage[data-juego="banderas-color"] .paleta-colores { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 719px) {
+  body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-patio { display: flex; flex-direction: column; gap: var(--ev-space-4); }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-bandera { --ancho: 78vw; }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-asta { bottom: -8px; }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] .botones { flex-direction: row; }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] .botones .ev-btn { min-width: 124px; min-height: 48px; }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-letrero { flex-wrap: wrap; }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-titulo { flex: 1 1 100%; }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-herramientas { width: 100%; justify-content: center; }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance li { width: 8.4%; height: 22px; }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] .bnd-avance .ev-icon { width: 15px; height: 15px; padding: 1px; }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] #contenedor_banderas_row { width: 100%; gap: 30px 22px; }
+  body.jv-game #myModal .bnd-modos { gap: var(--ev-space-3); }
+}
+@media (max-width: 479px) {
+  body.jv-game #myModal .bnd-modos { grid-template-columns: minmax(0, 1fr); }
+  body.jv-game[data-slug="banderas-color"] .bnd-muestra { width: 150px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  body.jv-game main[data-juego="banderas-color"] .bnd-panel { animation: none; }
-  body.jv-game main[data-juego="banderas-color"] :is(.color, .bandera-adivinar), body.jv-game #myModal .jv-choice__box { transition: none; }
-  body.jv-game main[data-juego="banderas-color"] :is(.color:hover, .color.activo, .bandera-adivinar:hover, .bandera-adivinar:active),
-  body.jv-game #myModal .cajon_juego[role="button"]:is(:hover, :active) .jv-choice__box { transform: none; }
-  body.jv-game main[data-juego="banderas-color"] .bandera-correcta img, body.jv-game main[data-juego="banderas-color"] .bandera-incorrecta img,
-  body.jv-game main[data-juego="banderas-color"] .bandera-correcta-adivina img, body.jv-game main[data-juego="banderas-color"] .bandera-incorrecta-adivina img { animation: none; }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] :is(#contenedor_bandera, .bnd-opcion, .bnd-avance li, .bnd-pincel), body.jv-game[data-slug="banderas-color"] :is(.bnd-sello, .bnd-mensaje, .bnd-muestra .bnd-pincel) { animation: none !important; }
+  body.jv-game main.jv-stage[data-juego="banderas-color"] :is(.bnd-utensilio, .bandera-adivinar, .bnd-opcion), body.jv-game #myModal .cajon_juego { transition: none; }
 }

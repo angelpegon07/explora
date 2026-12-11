@@ -24,7 +24,7 @@ namespace App\Support;
  *                    etiqueta; banderas tiene dos) y `categorias` (valores exactos de `categoria`).
  *
  * Niveles verificados en el código de cada juego (public/juegos/juegos/<slug>/…):
- *  - laberinto (js/js2.js `seleccionar_nivel`): Principiante, Experto.
+ *  - laberinto (js/lab-partida.js `NIVELES`): Principiante, Experto.
  *  - puzzle (script.js `seleccionar_nivel`): Principiante, Intermedio, Experto.
  *  - sopa_letras (juego.js `selectNivel`): Principiante, Experto.
  *  - arrastra (game.js `selectNivel`): Principiante, Experto.

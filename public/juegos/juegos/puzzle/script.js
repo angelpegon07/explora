@@ -273,5 +273,5 @@ function reproducir_audio(ruta) {
 
 function terminar_juego() {
     clearInterval(intervalo);
-    guardar_resultado("Rompecabezas", piezasCorrectas, tiempo, seleccion_nivel, categoria_seleccionada_nombre);
+    guardar_resultado("Rompecabezas", piezasCorrectas, tiempo, seleccion_nivel, categoria_seleccionada_nombre, 1);
 }

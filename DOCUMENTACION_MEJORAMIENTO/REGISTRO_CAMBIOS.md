@@ -550,3 +550,29 @@ El portal pasa de 7 a **10 juegos**. Diseño: `docs/superpowers/specs/2026-12-04
 **Pruebas.** PHPUnit 553 aprobadas (44 omitidas); Playwright: `juego-parejas` 9, `juego-ordena` 9, `juego-clasifica` 11, y `portal-juegos`, `marco-juego`, `juegos-paginas` y `recursos` actualizados a 10 juegos.
 
 **Ordena la historia · mejora de interacción (2026-12-04).** Se arrastra la tarjeta ENTERA con ratón/lápiz (con el dedo, solo el asa ⋮⋮ para no bloquear el desplazamiento); la tarjeta sigue al puntero, las demás se apartan con animación (FLIP, Web Animations API; se omite con `prefers-reduced-motion`) y al soltar se asienta; autodesplazamiento cerca del borde de la ventana; los números se actualizan en vivo; flechas ↑/↓ sobre los botones Subir/Bajar; y etiquetas de extremos por categoría (`arriba`/`abajo` en `datos.json`: «Más antiguo» arriba, «Más reciente» abajo). Los eventos de movimiento y soltado van en `document` porque al recolocar la tarjeta en el DOM el navegador libera la captura del puntero. Pruebas: 5 nuevas en `juego-ordena.spec.js` (14 en total).
+
+
+## Laberinto Espacial rehecho con Phaser 4 (2026-12-10)
+
+Diseño y reparto de archivos: `docs/superpowers/specs/2026-12-10-laberinto-desde-cero-design.md`.
+
+- **Qué cambia:** tablero en 3D simulado con un material por mundo, 10 tipos de laberinto al azar que no se repiten, movimiento fluido, láser con munición, ovnis que explotan y reaparecen lejos, sonido con botón de silencio, diálogos y tarjetas hechos del material del mundo, y fondo SVG que reacciona a la partida. Preguntas, vidas, tiempo, puntaje y envío del resultado siguen igual.
+- **Se retira:** `laberinto/js/js2.js` y las imágenes que solo usaba él (`mario.gif`, `fantasma.gif`, `ladrillo.png`, `pregunta.png`, `finall.webp`).
+- **Equipos sin tarjeta gráfica:** si el juego baja de 30 fps pasa solo a un modo ligero (menos luces y resolución).
+
+## «Conoce las banderas» rehecho como taller temático (2026-12-11)
+
+- **Fondos vivos:** `public/js/ev/paisajes.js` + `public/css/ev/paisajes.css` dibujan los seis mundos como paisajes SVG animados (nubes, olas, molino, cascada, estrellas fugaces…) en lugar de una imagen fija. Solo se animan `transform` y `opacity`. De momento los usa este juego; el laberinto y los demás siguen con las imágenes del marco.
+- **Juego:** banderas de tela que ondean (`banderas-color/js/bnd-tela.js`), recipientes, pinceles y sonidos por mundo (`js/bnd-taller.js`) y reglas de las dos partidas (`script.js`, que absorbe `banderas-piel.js`). Se pinta tocando o arrastrando el color. Se reutilizan `lab-arte.js` (materiales; `LabArte.vestir` es nuevo y lo usan los dos juegos) y `lab-fondo.js` (suceso nuevo `toque`).
+- **Errores corregidos:** «Validar» dos veces contaba doble; al fallar no se veía la bandera correcta; en «Adivina» los distractores salían siempre de las tres primeras y se podía responder varias veces; tocar una tarjeta mientras la ventana se abría la dejaba encima del juego.
+- **Datos corregidos** en `json_banderas.json`: Antioquia, Arauca, Casanare y Magdalena tenían colores distintos a los de su imagen. Amarillo, rojo y morado pasan a tonos cercanos a los de las imágenes, y los nombres confusos de `colores.json` se simplifican (p. ej. «verde lima» → «verde»).
+- **Se retira:** `banderas-piel.js` y `style.css`.
+- **Pruebas:** `juego-completa-banderas.spec.js` (una compara los colores de las 33 banderas con sus imágenes).
+
+## Ventana «¡Partida terminada!» en pasos (2026-12-11)
+
+- **Qué cambia (los 10 juegos):** `terminar_juego.js` y `terminar_juego.css` muestran dos pasos: estrellas y estadísticas, que a los 5 s pasan solas (o antes, con un toque, Enter o Espacio) a quién jugó junto al Top 5. Con sesión el resultado se envía al abrirse la ventana, sin preguntar nada; al invitado se le piden nombre, grado y avatar. Ningún paso necesita desplazarse en PC ni en tableta grande. El borde es el material del mundo (`lab-mapas.js` y `lab-arte.js` se cargan ahora en `layouts/juego.blade.php`).
+- **Banderas:** al cerrar esa ventana sale un repaso con las diez banderas y cuáles se acertaron (antes, un «¡Felicidades!» con el visto tapado por un disco verde). En «Adivina», las astas de las dos filas ya no se tocan.
+- **Estrellas:** `guardar_resultado` recibe un 6.º argumento opcional, `logro` (0 a 1): 3 estrellas desde 0,9; 2 desde 0,6; 1 si es mayor que 0. Arrastra, Sopa de letras y Puzzle solo terminan al completarse, así que dan siempre 3. Las estrellas no se envían a la API.
+- **Invitado recordado:** tras guardar, nombre, grado y avatar quedan en ese navegador (`ev-juego-invitado` en localStorage); «No soy yo» los borra.
+- **Pruebas:** `marco-juego.spec.js` (estrellas, invitado recordado, sesión, sin desplazamiento).

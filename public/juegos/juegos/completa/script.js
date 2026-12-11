@@ -289,7 +289,7 @@ function siguientePregunta() {
         detener_contador_juego();
         finalizarJuego();
         setTimeout(() => {
-            guardar_resultado("Completa la oración", puntuacion, contador_juego, nivel_query, categoria_query);
+            guardar_resultado("Completa la oración", puntuacion, contador_juego, nivel_query, categoria_query, puntuacion / (preguntasActuales.length * 10));
         }, 1000);
     }
 }

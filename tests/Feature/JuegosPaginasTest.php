@@ -42,7 +42,7 @@ class JuegosPaginasTest extends TestCase
     public static function datosJuegos(): array
     {
         return [
-            'laberinto' => ['laberinto', 'Laberinto Espacial', ['mapa', 'player', 'timer_text', 'pregunta_text', 'opciones_container', 'categorias_container', 'miModal', 'miModal2'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'laberinto' => ['laberinto', 'Laberinto Espacial', ['lab-juego', 'btn-disparar', 'timer_text', 'pregunta_text', 'opciones_container', 'categorias_container', 'miModal', 'miModal2'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'banderas-color' => ['banderas-color', 'La Bandera de Colombia', ['contenedor_juego1', 'contenedor_juego2', 'contenedor_bandera', 'boton_validar', 'pregunta_adivina'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'puzzle' => ['puzzle', 'Rompecabezas Interactivo', ['puzzle-board', 'pieces-container', 'btn_ayuda', 'btn_reiniciar', 'myModal', 'myModal2', 'categorias'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'sopa_letras' => ['sopa_letras', 'Sopa de letras', ['principal', 'pal', 'contador', 'nivelModal', 'final'], 'vendor/jquery/jquery-3.7.1.min.js', true],
@@ -229,7 +229,7 @@ class JuegosPaginasTest extends TestCase
     {
         $publico = dirname(__DIR__, 2).'/public/juegos/juegos';
         $esperados = [
-            'laberinto/js/js2.js' => ['laberinto'],
+            'laberinto/js/lab-juego.js' => ['laberinto'],
             'banderas-color/script.js' => ['Pinta la bandera', 'Adivina la bandera'],
             'puzzle/script.js' => ['Rompecabezas'],
             'sopa_letras/juego.js' => ['Sopa de letras'],

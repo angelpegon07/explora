@@ -29,8 +29,10 @@ test('invitado guarda un resultado (201) y aparece en el ranking', async ({ page
         guardar_resultado('Completa la oración', 30, 95, 'Principiante', 'E2E-Cat-Completa');
     });
     await expect(page.locator('#modal_guardar_resultado')).toBeVisible();
+    await page.locator('.jv-paso--celebra').click();
     await page.locator('#nombre_jugador').fill('E2E-Jugador Uno');
     await page.locator('#grado_jugador').selectOption('5');
+    await page.locator('#btn_ver_avatares').click();
     await page.locator('#avatar_1').click();
 
     const post = page.waitForResponse((r) => r.url().endsWith('/api/v1/resultados') && r.request().method() === 'POST');
@@ -50,8 +52,10 @@ test('si /api/resultados falla (500) el botón se vuelve a habilitar', async ({ 
         guardar_resultado('Completa la oración', 30, 95, 'Principiante', 'E2E-Cat-Completa');
     });
     await expect(page.locator('#modal_guardar_resultado')).toBeVisible();
+    await page.locator('.jv-paso--celebra').click();
     await page.locator('#nombre_jugador').fill('E2E-Jugador Dos');
     await page.locator('#grado_jugador').selectOption('5');
+    await page.locator('#btn_ver_avatares').click();
     await page.locator('#avatar_1').click();
 
     const post = page.waitForResponse((r) => r.url().endsWith('/api/v1/resultados'));

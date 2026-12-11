@@ -135,7 +135,7 @@
         var msg = todas
             ? '¡Clasificaste las ' + p.cartas.length + ' tarjetas! Conseguiste ' + pts + ' puntos.'
             : 'Te quedaste sin vidas. Conseguiste ' + pts + ' puntos. ¡Inténtalo de nuevo!';
-        EvPartida.terminar(pts, msg);
+        EvPartida.terminar(pts, msg, pts / (p.cartas.length * PUNTOS));
     }
 
     /** Resuelve la tarjeta actual: `region` elegida (o null si llegó al fondo). Una sola vez por tarjeta. */

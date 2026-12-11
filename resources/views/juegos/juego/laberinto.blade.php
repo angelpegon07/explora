@@ -14,7 +14,7 @@
     Piel «Explora vivo» por dentro (fase 2): css/ev/piel-juego-laberinto.css (cargada la ÚLTIMA entre las hojas del juego) y
     juegos/juegos/laberinto/js/ev-laberinto.js (carga al final). Cambios de marcado respecto a la fase 1 (ids de la lógica intactos):
       · El bloque `.lab-hud` (temporizador #timer_text + aciertos #marcador1 + fallos #marcador2 + #play_pause + .replay) lo MUEVE
-        ev-laberinto.js al hueco #hud-stats del HUD; la lógica de js2.js sigue escribiendo en los mismos nodos.
+        ev-laberinto.js al hueco #hud-stats del HUD; lab-juego.js sigue escribiendo en los mismos nodos.
       · Un solo <h1> en la página (el del HUD): #timer_text pasó de <h1> a <span> y #pregunta_text de <h1> a <h2>.
       · Pausa/jugar, reiniciar y las flechas pasan de <div role="button"> con imagen de fondo a <button> con estilo .ev-btn
         (teclado nativo: antes un <div> no respondía a Enter/Espacio). Se quitó el estorbo `#timer` (cartel con imagen) y la bandera decorativa.
@@ -45,33 +45,43 @@
 @section('juego')
 <div id="contenedor_general" class="contenedor_general">
     <div class="game-container" id="game-container">
-        <table id="mapa"></table>
-        <img id="player" class="player" alt="Personaje del jugador" style="transform: rotate(45deg);" src="{{ asset('juegos/juegos/laberinto/css/mario.gif') }}">
+        {{-- Tablero: lo dibuja Phaser (lab-escena.js). Lo que hay que saber para jugar está también en texto: #lab-destino, vidas, disparos. --}}
+        <div id="lab-juego" class="lab-juego" tabindex="-1" role="img" aria-label="Laberinto con tu nave, los ovnis y el portal de destino"></div>
     </div>
 
     <div class="lab-panel">
-        {{-- Cruceta táctil: llama a mover_nave() de js2.js (las flechas del teclado siguen funcionando igual). --}}
+        {{-- Cruceta: lab-juego.js lee data-dir (mantener pulsado = seguir avanzando). --}}
         <div class="lab-dpad" role="group" aria-label="Mover la nave">
-            <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon lab-dir lab-dir--up" aria-label="Mover hacia arriba" onclick="mover_nave('ArrowUp')">
+            <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon lab-dir lab-dir--up" aria-label="Mover hacia arriba" data-dir="arriba">
                 <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
             </button>
-            <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon lab-dir lab-dir--left" aria-label="Mover a la izquierda" onclick="mover_nave('ArrowLeft')">
+            <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon lab-dir lab-dir--left" aria-label="Mover a la izquierda" data-dir="izquierda">
                 <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
             </button>
-            <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon lab-dir lab-dir--right" aria-label="Mover a la derecha" onclick="mover_nave('ArrowRight')">
+            <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon lab-dir lab-dir--right" aria-label="Mover a la derecha" data-dir="derecha">
                 <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
             </button>
-            <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon lab-dir lab-dir--down" aria-label="Mover hacia abajo" onclick="mover_nave('ArrowDown')">
+            <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon lab-dir lab-dir--down" aria-label="Mover hacia abajo" data-dir="abajo">
                 <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>
             </button>
         </div>
-        <p class="lab-hint ev-caption ev-soft">Flechas, cruceta o desliza el dedo.<span class="lab-hint__start"> Pulsa «Jugar» para empezar.</span> <span id="lab-destino" aria-live="polite"></span></p>
+        <div class="lab-armas">
+            <button type="button" class="lab-fuego" id="btn-disparar" aria-label="Disparar láser. Disparos: 3">
+                <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M13 2 5 14h6l-1 8 8-12h-6z"/></svg>
+                <span aria-hidden="true">Láser <b id="lab-municion">3</b></span>
+                <span class="lab-carga" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </button>
+            <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon lab-sonido" id="btn-sonido" aria-label="Silenciar el sonido" aria-pressed="false">
+                <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="lab-sonido__on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="lab-sonido__off" d="m17 9 5 6m0-6-5 6"/></svg>
+            </button>
+        </div>
+        <p class="lab-hint ev-caption ev-soft"><span class="lab-hint__start">Muévete con las flechas, la cruceta o el dedo; dispara con Espacio. Pulsa «Jugar» para empezar. </span><span id="lab-destino" aria-live="polite"></span> <span id="lab-aviso" role="status"></span></p>
     </div>
 </div>
 
 {{--
     HUD propio: ev-laberinto.js lo traslada a #hud-stats (header#hud). Mientras no se mueva (sin JS) queda aquí, visible, y sigue siendo usable.
-    Los ids (#timer_text, #marcador1, #marcador2, #play_pause) y la clase .replay son los que usa js2.js: no renombrar.
+    Los ids (#timer_text, #marcador1, #marcador2, #play_pause) y la clase .replay son los que usa lab-juego.js: no renombrar.
 --}}
 <div class="lab-hud" id="lab-hud">
     <div class="jv-timer lab-timer" role="group" aria-label="Tiempo restante">
@@ -92,7 +102,7 @@
         <div id="marcador_vidas">3</div>
     </div>
     <div class="lab-ctrl">
-        {{-- Las clases .play / .pausa las alterna playPause() de js2.js: el icono y el texto cambian por CSS según la clase. --}}
+        {{-- Las clases .play / .pausa las alterna lab-juego.js según el estado de la partida: el icono y el texto cambian por CSS según la clase. --}}
         <button type="button" class="ev-btn ev-btn--sm lab-play play" id="play_pause" onclick="playPause()" aria-label="Jugar">
             <svg class="ev-icon lab-play__ic lab-play__ic--play" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-play"/></svg>
             <svg class="ev-icon lab-play__ic lab-play__ic--pause" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3"/></svg>
@@ -106,13 +116,13 @@
 </div>
 
 
-{{-- Pregunta de la nave: js2.js la desliza (left) sobre el mapa. Mismos ids que antes; #pregunta_text ahora es <h2>. --}}
-<div class="pregunta" id="pregunta">
+{{-- Pregunta de la nave: entra por la izquierda (`is-abierta`) y sale por la derecha (`is-saliendo`); lo maneja lab-juego.js. También muestra el final de la partida. --}}
+<div class="pregunta" id="pregunta" aria-hidden="true">
     <div class="contenedor_pregunta">
-        <img class="lab-nave" src="{{ asset('juegos/juegos/laberinto/css/nave2.webp') }}" alt="">
+        <span class="lab-nave" aria-hidden="true"><canvas width="256" height="256"></canvas></span>
         <div class="contenedor_respuesta lab-q ev-glass ev-glass--strong">
             <img src="{{ asset('juegos/juegos/laberinto/css/perdio.png') }}" id="perdio_gano" alt="">
-            <h2 id="pregunta_text">Pregunta</h2>
+            <h2 id="pregunta_text" tabindex="-1">Pregunta</h2>
             <div id="opciones_container" class="lab-opts"></div>
         </div>
     </div>
@@ -124,17 +134,23 @@
         <div class="modal-content">
             <div class="modal-body">
                 <p class="ev-eyebrow">Paso 2 de 2</p>
-                <h2 class="modal-title" id="miModalLabel">Selecciona un nivel</h2>
+                <h2 class="modal-title" id="miModalLabel">Elige tu nave</h2>
                 <div class="lab-choices lab-choices--2">
-                    <button type="button" class="card_nivel lab-choice" onclick="seleccionar_nivel(1)">
-                        <span class="lab-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
-                        <span class="lab-choice__name">Principiante</span>
-                        <span class="lab-choice__desc">4 naves lentas · 3 vidas</span>
+                    <button type="button" class="card_nivel lab-choice lab-choice--1" data-nivel="1">
+                        <canvas class="lab-hangar" data-nivel="1" width="256" height="256" aria-hidden="true"></canvas>
+                        <span class="lab-rotulo">
+                            <span class="lab-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
+                            <span class="lab-choice__name">Principiante</span>
+                            <span class="lab-choice__desc">4 ovnis lentos · 3 vidas</span>
+                        </span>
                     </button>
-                    <button type="button" class="card_nivel lab-choice" onclick="seleccionar_nivel(2)">
-                        <span class="lab-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
-                        <span class="lab-choice__name">Experto</span>
-                        <span class="lab-choice__desc">5 naves rápidas · 3 vidas</span>
+                    <button type="button" class="card_nivel lab-choice lab-choice--2" data-nivel="2">
+                        <canvas class="lab-hangar" data-nivel="2" width="256" height="256" aria-hidden="true"></canvas>
+                        <span class="lab-rotulo">
+                            <span class="lab-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
+                            <span class="lab-choice__name">Experto</span>
+                            <span class="lab-choice__desc">5 ovnis rápidos · 3 vidas</span>
+                        </span>
                     </button>
                 </div>
             </div>
@@ -143,13 +159,13 @@
 </div>
 
 
-<!-- Modal: categoría (las tarjetas las genera cargarCategorias() de js2.js dentro de #categorias_container) -->
+<!-- Modal: tema (las tarjetas las genera lab-juego.js dentro de #categorias_container) -->
 <div class="modal fade lab-modal" id="miModal2" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="miModal2Label" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-xl">
         <div class="modal-content">
             <div class="modal-body">
                 <p class="ev-eyebrow">Paso 1 de 2</p>
-                <h2 class="modal-title" id="miModal2Label">Selecciona una categoría</h2>
+                <h2 class="modal-title" id="miModal2Label">Elige un tema</h2>
                 <div class="lab-choices lab-choices--cat" id="categorias_container"></div>
             </div>
         </div>
@@ -162,7 +178,15 @@
         <script src="{{ asset_v('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
         @include('juegos.partials.pantalla-js')
         <script src="{{ asset_v('juegos/js/ev-azar.js') }}"></script>
-        <script src="{{ asset_v('juegos/juegos/laberinto/js/js2.js') }}"></script>
-        {{-- Después de js2.js: traslada el HUD propio y ajusta el tamaño de celda (necesita las funciones y variables de js2.js). --}}
+        <script src="{{ asset_v('vendor/phaser/phaser.min.js') }}"></script>
+        <script src="{{ asset_v('vendor/howler/howler.min.js') }}"></script>
+        {{-- Motor: mapas y reglas (sin DOM), arte y escena (Phaser), sonido (Howler) y, al final, lo que los une con la página. --}}
+        <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-partida.js') }}"></script>
+        <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-escena.js') }}"></script>
+        <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-naves.js') }}"></script>
+        <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-fondo.js') }}"></script>
+        <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-sonido.js') }}"></script>
+        <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-juego.js') }}"></script>
+        {{-- Traslada el HUD propio a #hud-stats y mantiene al día su barra de tiempo y el botón jugar/pausa. --}}
         <script src="{{ asset_v('juegos/juegos/laberinto/js/ev-laberinto.js') }}"></script>
 @endpush

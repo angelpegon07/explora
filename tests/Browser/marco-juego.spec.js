@@ -174,7 +174,11 @@ test('laberinto: el cronómetro usa el formato mm:ss con ceros (05:00), como los
     const reloj = page.locator('#hud-stats #timer_text');
     await expect(reloj).toHaveText(/^\d{2}:\d{2}$/);
     await expect(reloj).toHaveText('05:00');
-    // Al arrancar baja y conserva el formato (js2.js ya rellena con ceros; el normalizador no debe pelear con él).
+    // Al arrancar baja y conserva el formato.
+    await page.locator('.btn-categoria').first().click();
+    await page.locator('.card_nivel').first().click();
+    await expect(page.locator('#lab-juego canvas')).toBeVisible();
+    await expect(page.locator('#miModal')).toBeHidden();
     await page.locator('#play_pause').click();
     await expect.poll(async () => (await reloj.textContent()) ?? '', { timeout: 6000 }).toMatch(/^04:5\d$/);
 });
@@ -307,6 +311,7 @@ test.describe('diálogo final «¡Partida terminada!» (API interceptada)', () =
         await expect(page.locator('#ranking_container .ranking_item')).toHaveCount(5);
         await expect(page.locator('#ranking_container [aria-current]')).toHaveCount(0);
 
+        await page.locator('.jv-paso--celebra').click();
         // Validación: sin nombre no se envía, el aviso se ve dentro del diálogo y el foco va al campo.
         await page.locator('#btnGuardar').click();
         await expect(page.locator('#aviso_guardar')).toBeVisible();
@@ -318,6 +323,7 @@ test.describe('diálogo final «¡Partida terminada!» (API interceptada)', () =
         await page.locator('#nombre_jugador').fill('Ana Prueba');
         await expect(page.locator('#nombre_jugador')).not.toHaveAttribute('aria-invalid', 'true');
         await page.locator('#grado_jugador').selectOption('5');
+        await page.locator('#btn_ver_avatares').click();
         await page.locator('#avatar_1').click();
         await expect(page.locator('#avatar_1')).toHaveAttribute('aria-checked', 'true');
 
@@ -329,7 +335,7 @@ test.describe('diálogo final «¡Partida terminada!» (API interceptada)', () =
         // Misma carga útil de siempre: juego, nivel, categoría, puntaje, tiempo + nombre, grado y avatar de invitado.
         expect(api.cuerpos[0]).toEqual({ juego: 'Completa la oración', nivel: 'Principiante', categoria: 'Mapa Político de Colombia', puntaje: 30, tiempo: 95, nombre: 'Ana Prueba', grado: '5', avatar: '1.png' });
 
-        // Tras el POST se vuelve a pedir el Top 5 (1 s después) y la fila propia se resalta.
+        // Tras el POST se pasa solo al Top 5, que se vuelve a pedir, y la fila propia se resalta.
         const fila = page.locator('#ranking_container tr[aria-current="true"]');
         await expect(fila).toHaveCount(1, { timeout: 5000 });
         await expect(fila).toContainText('Ana Prueba');
@@ -342,6 +348,7 @@ test.describe('diálogo final «¡Partida terminada!» (API interceptada)', () =
     test('error 500: estado con «Reintentar», botón Guardar habilitado y el reintento (201) funciona', async ({ page }) => {
         const api = await interceptarApi(page, { post: 500 });
         await abrirFinal(page);
+        await page.locator('.jv-paso--celebra').click();
         await page.locator('#nombre_jugador').fill('Ana Prueba');
         await page.locator('#grado_jugador').selectOption('5');
         await page.locator('#btnGuardar').click();
@@ -361,6 +368,7 @@ test.describe('diálogo final «¡Partida terminada!» (API interceptada)', () =
     test('errores 422 y 429 se muestran con el mensaje del servidor y el campo inválido queda marcado', async ({ page }) => {
         const api = await interceptarApi(page, { post: 422 });
         await abrirFinal(page);
+        await page.locator('.jv-paso--celebra').click();
         await page.locator('#nombre_jugador').fill('Ana Prueba');
         await page.locator('#grado_jugador').selectOption('5');
         await page.locator('#btnGuardar').click();
@@ -382,6 +390,8 @@ test.describe('diálogo final «¡Partida terminada!» (API interceptada)', () =
         await expect(grupo.locator('[role="radio"]')).toHaveCount(35);
         await expect(grupo.locator('[tabindex="0"]')).toHaveCount(1);
 
+        await page.locator('.jv-paso--celebra').click();
+        await page.locator('#btn_ver_avatares').click();
         await page.locator('#avatar_1').focus();
         await page.keyboard.press('ArrowRight');
         await expect(page.locator('#avatar_2')).toBeFocused();
@@ -392,6 +402,78 @@ test.describe('diálogo final «¡Partida terminada!» (API interceptada)', () =
         await page.keyboard.press('ArrowRight'); // da la vuelta
         await expect(page.locator('#avatar_1')).toHaveAttribute('aria-checked', 'true');
     });
+
+    test('las estrellas salen del logro, y sin logro no se muestran', async ({ page }) => {
+        await interceptarApi(page);
+        for (const [logro, estrellas, elogio] of [[1, 3, '¡Increíble!'], [0.7, 2, '¡Muy bien!'], [0.2, 1, '¡Buen intento!'], [0, 0, '¡No te rindas!']]) {
+            await abrirFinal(page, [...PARTIDA, logro]);
+            await expect(page.locator('#final_estrellas')).toHaveAttribute('aria-label', `${estrellas} de 3 estrellas`);
+            await expect(page.locator('.jv-estrella.is-ganada')).toHaveCount(Number(estrellas));
+            await expect(page.locator('#final_elogio')).toHaveText(String(elogio));
+        }
+        await abrirFinal(page);
+        await expect(page.locator('#final_estrellas')).toBeHidden();
+    });
+
+    test('recuerda al invitado para la próxima partida y «No soy yo» lo borra', async ({ page }) => {
+        const api = await interceptarApi(page);
+        await abrirFinal(page);
+        await page.locator('.jv-paso--celebra').click();
+        await page.locator('#nombre_jugador').fill('Ana Prueba');
+        await page.locator('#grado_jugador').selectOption('5');
+        await page.locator('#btn_avatar_siguiente').click();
+        await page.locator('#btnGuardar').click();
+        await expect(page.locator('#ficha_jugador')).toBeVisible();
+        expect(api.cuerpos[0].avatar).toBe('2.png');
+
+        await abrirFinal(page);
+        await page.locator('.jv-paso--celebra').click();
+        await expect(page.locator('#nombre_jugador')).toHaveValue('Ana Prueba');
+        await expect(page.locator('#grado_jugador')).toHaveValue('5');
+        await expect(page.locator('#avatar_grande')).toHaveAttribute('src', /\/2\.png$/);
+        await page.locator('#btn_no_soy_yo').click();
+        await expect(page.locator('#nombre_jugador')).toHaveValue('');
+        expect(await page.evaluate(() => localStorage.getItem('ev-juego-invitado'))).toBeNull();
+    });
+
+    test('con sesión se guarda solo, sin pulsar nada ni pedir datos, y el paso 2 llega solo con el Top 5', async ({ page }) => {
+        const api = await interceptarApi(page);
+        await page.route('**/api/v1/sesion*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ usuario_objeto: { id: 1, login_usuario: 'ana', nombre_usuario: 'Ana Prueba', grado_usuario: '5', avatar_explora: '4.png' } }) }));
+        await page.goto(COMPLETA);
+        await page.waitForFunction(() => !!localStorage.getItem('usuario'));
+        // @ts-ignore función global de terminar_juego.js
+        await page.evaluate((a) => guardar_resultado(...a), PARTIDA);
+        await expect.poll(() => api.cuerpos.length).toBe(1);
+        await expect(page.locator('#final_elogio')).toBeVisible(); // ya se envió y aún se celebra
+        await expect(page.locator('#ranking_titulo')).toBeVisible({ timeout: 8000 });
+        await expect(page.locator('#save-state')).toContainText('¡Resultado guardado!');
+        await expect(page.locator('#form_guardar_resultado')).toBeHidden();
+        await expect(page.locator('#ficha_nombre')).toHaveText('Ana Prueba');
+        expect(api.cuerpos).toHaveLength(1);
+        // La identidad la pone el servidor: no se envían nombre, grado ni avatar, ni se recuerda como invitado.
+        expect(Object.keys(api.cuerpos[0]).sort()).toEqual(['categoria', 'juego', 'nivel', 'puntaje', 'tiempo']);
+        expect(await page.evaluate(() => localStorage.getItem('ev-juego-invitado'))).toBeNull();
+    });
+
+    for (const visor of [{ width: 1280, height: 720 }, { width: 1024, height: 1366 }]) {
+        test(`ningún paso necesita desplazarse a ${visor.width}×${visor.height}`, async ({ page }) => {
+            await page.setViewportSize(visor);
+            await interceptarApi(page);
+            await abrirFinal(page, [...PARTIDA, 1]);
+            const sobra = () => page.locator('#cuerpo_guardar_resultado').evaluate((c) => c.scrollHeight - c.clientHeight);
+            expect(await sobra()).toBeLessThanOrEqual(0);
+            await page.locator('.jv-paso--celebra').click();
+            expect(await sobra()).toBeLessThanOrEqual(0);
+            await page.locator('#btn_ver_avatares').click();
+            expect(await sobra()).toBeLessThanOrEqual(0);
+            await page.locator('#avatar_3').click();
+            await page.locator('#nombre_jugador').fill('Ana Prueba');
+            await page.locator('#grado_jugador').selectOption('5');
+            await page.locator('#btnGuardar').click();
+            await expect(page.locator('#final_puesto')).toBeVisible();
+            expect(await sobra()).toBeLessThanOrEqual(0);
+        });
+    }
 
     test('cerrar (botón y Esc): el diálogo sale del DOM sin dejar restos y el foco vuelve a un elemento visible', async ({ page }) => {
         await interceptarApi(page);
@@ -415,6 +497,7 @@ test.describe('diálogo final «¡Partida terminada!» (API interceptada)', () =
     test('«Volver al portal» enlaza a /juegos y «Jugar de nuevo» recarga la página', async ({ page }) => {
         await interceptarApi(page);
         await abrirFinal(page);
+        await page.locator('.jv-paso--celebra').click();
         await expect(page.getByRole('link', { name: 'Volver al portal', exact: true })).toHaveAttribute('href', '/juegos');
         const recarga = page.waitForEvent('load');
         await page.getByRole('button', { name: 'Jugar de nuevo' }).click();

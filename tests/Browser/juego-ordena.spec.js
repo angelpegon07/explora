@@ -58,6 +58,7 @@ test('recorrido completo: ordenar bien guarda el resultado con juego «Ordena la
     await page.locator('#np-comprobar').click();
     await expect(page.locator('#seccion-resultados')).toBeVisible();
     await expect(page.locator('#modal_guardar_resultado')).toBeVisible({ timeout: 5000 });
+    await page.locator('.jv-paso--celebra').click();
     await page.locator('#nombre_jugador').fill('Prueba');
     await page.locator('#grado_jugador').selectOption({ index: 1 });
     await page.locator('#btnGuardar').click();
