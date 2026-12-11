@@ -242,5 +242,5 @@ function detener_contador_juego() {
 function terminar_juego() {
   clearInterval(intervalo_contador_juego);
   clearInterval(intervalo);
-  guardar_resultado("Sopa de letras", 10, contador_juego, nivel_seleccionado, categoria_query);
+  guardar_resultado("Sopa de letras", 10, contador_juego, nivel_seleccionado, categoria_query, 1);
 }

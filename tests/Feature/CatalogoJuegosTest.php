@@ -96,7 +96,7 @@ class CatalogoJuegosTest extends TestCase
     {
         $base = public_path('juegos/juegos');
         $codigo = [
-            'laberinto' => "$base/laberinto/js/js2.js",
+            'laberinto' => "$base/laberinto/js/lab-partida.js",
             'puzzle' => "$base/puzzle/script.js",
             'sopa_letras' => "$base/sopa_letras/juego.js",
             'juego_ahorcado' => "$base/juego_ahorcado/ahorcado.js",

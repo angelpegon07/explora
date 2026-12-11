@@ -75,5 +75,8 @@
         {{-- ui.js (window.EV) y marco-juego.js SIN jQuery: van antes de los scripts de cada juego, que llaman a pantalla_completa() al cargar. --}}
         <script src="{{ asset_v('js/ev/ui.js') }}"></script>
         <script src="{{ asset_v('js/ev/marco-juego.js') }}"></script>
+        {{-- Materiales de cada mundo (LabArte; necesita LabMapas): el borde del diálogo final en todos los juegos, y todo el laberinto y banderas-color. --}}
+        <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-mapas.js') }}"></script>
+        <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-arte.js') }}"></script>
         @stack('pie')
 @endsection

@@ -112,7 +112,7 @@
         var msg = pts >= p.total * PUNTOS_ACIERTO * 0.6
             ? '¡Felicidades! Encontraste las ' + p.total + ' parejas con ' + pts + ' puntos.'
             : '¡Lo lograste! Encontraste las ' + p.total + ' parejas con ' + pts + ' puntos. ¡Sigue practicando!';
-        EvPartida.terminar(pts, msg);
+        EvPartida.terminar(pts, msg, pts / (p.total * PUNTOS_ACIERTO));
     }
 
     function empezar(categoria, nivel) {

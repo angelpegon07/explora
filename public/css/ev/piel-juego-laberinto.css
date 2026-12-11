@@ -3,9 +3,9 @@
    ---------------------------------------------------------------------------
    PROPÓSITO
      Aplica el lenguaje de la maqueta docs/mockups/explora-vivo/juego.html (vidrio, tarjetas jv-choice, preguntas jv-q /
-     jv-opt, botones .ev-btn, tokens --ev-*, Fredoka/Nunito, claro/oscuro) al interior del laberinto SIN tocar su lógica:
-     mismos ids y clases que usan js2.js y las pruebas (#mapa, #player, #timer_text, #marcador1/2, #play_pause, .replay,
-     #pregunta, #pregunta_text, #opciones_container, #perdio_gano, #categorias_container, #miModal, #miModal2…).
+     jv-opt, botones .ev-btn, tokens --ev-*, Fredoka/Nunito, claro/oscuro) al interior del laberinto y viste las
+     tarjetas de temas y naves con el material del mundo. Ids y clases que usan lab-juego.js y las pruebas: #lab-juego, #timer_text, #marcador1/2,
+     #play_pause, .replay, #pregunta (.is-abierta), #pregunta_text, #opciones_container, #perdio_gano, #categorias_container, #miModal, #miModal2…).
 
    ÁMBITO Y CASCADA
      · Lo del escenario cuelga de `body.jv-game main.jv-stage[data-juego="laberinto"]` (0,4,2): gana a piel-juego.css §3
@@ -15,35 +15,37 @@
        directo en <body>, fuera de <main>).
      · Se carga ANTES de piel-juego.css (el layout la añade la última): por eso cada regla suya que compite con aquella
        sube de especificidad en vez de depender del orden.
-     · Los `!important` están comentados y solo vencen estilos en línea (JS de js2.js) o `!important` de estilo-pagina.css.
+     · Los `!important` están comentados y solo vencen `!important` de otras hojas.
 
    QUÉ NO HACER
-     · No usar `transform: scale()` sobre #mapa o .game-container: js2.js coloca la nave y las naves enemigas en píxeles con
-       getBoundingClientRect(). El tamaño de celda es la variable --lab-cell (la publica ev-laberinto.js; 24px de reserva).
+     · El tablero lo pinta Phaser a 1563 × 1091 y se escala solo al tamaño de #lab-juego: aquí se decide ese tamaño, con la
+       proporción fija de LabMapas (ANCHO / ALTO).
      · No quitar la reserva `margin:auto` de .contenedor_general: con `align-items:center` el contenido alto se corta por arriba.
      · No usar `:-webkit-…` de una sola `:` fuera de `:is()` (lo vigila CssNavegadoresTest). Movimiento solo con transform/opacity.
 
    Índice
-    1. Escenario y mapa (--lab-cell, marco, nave y enemigos)
-    2. Cruceta y pista
+    1. Escenario y tablero
+    2. Cruceta, láser, sonido y pista
     3. HUD propio dentro del HUD del marco (temporizador, aciertos, fallos, jugar/pausa)
     4. Pregunta de la nave y opciones (jv-q / jv-opt)
-    5. Pantalla de derrota (.texto_final)
-    6. Modales de categoría y nivel (jv-choice) y su posición bajo el HUD
+    5. Motivo de la derrota (.texto_final)
+    6. Modales de tema y nave (nivel), y su posición bajo el HUD
     7. Confirmación de salida (SweetAlert2)
     8. Foco visible
     9. Pantallas bajas / estrechas y movimiento reducido
    ========================================================================== */
 
+/* Fondo vivo (lab-fondo.js): figuras SVG sobre el paisaje, bajo el tinte del marco */
+body.jv-game[data-slug="laberinto"] .lab-fondo { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
 /* --------------------------------------------------------------------------
-   1. Escenario y mapa
+   1. Escenario y tablero
    El escenario ocupa exactamente lo que queda bajo el HUD. Si el contenido no cupiera (pantallas diminutas) se desplaza por
-   dentro en vertical; en horizontal se recorta porque la pregunta espera fuera de pantalla (left:100vw) y la nave final
-   «vuela» fuera del mapa.
+   dentro en vertical; en horizontal se recorta porque la pregunta espera fuera de pantalla.
    -------------------------------------------------------------------------- */
 body.jv-game main.jv-stage[data-juego="laberinto"] {
   --lab-key: 48px; /* lado de las teclas de la cruceta (48 en vertical, para que todo quepa; 56 en apaisado) */
-  --lab-cell: 24px; /* reserva: ev-laberinto.js la sustituye por un entero entre 10 y 30 según el espacio */
+  --lab-panel-alto: 252px; /* lo que ocupan en vertical los controles y las separaciones (retrato) */
   display: flex;
   height: calc(100vh - var(--jv-hud-h, 64px));
   height: calc(100dvh - var(--jv-hud-h, 64px));
@@ -65,38 +67,55 @@ body.jv-game main.jv-stage[data-juego="laberinto"] .contenedor_general {
   margin: auto;
   padding: var(--ev-space-4);
 }
-/* Apaisado: mapa a la izquierda y cruceta a la derecha (ev-laberinto.js usa la misma condición) */
+/* Apaisado: tablero a la izquierda y controles a la derecha */
 @media (min-aspect-ratio: 1/1) {
   body.jv-game main.jv-stage[data-juego="laberinto"] { --lab-key: 56px; }
-  body.jv-game main.jv-stage[data-juego="laberinto"] .contenedor_general { flex-direction: row; gap: var(--ev-space-6); }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .contenedor_general { flex-direction: row; gap: var(--ev-space-5); }
 }
 
-/* Marco del mapa: anillo de vidrio y filete del acento del mundo con box-shadow (no ocupa sitio ni mueve las coordenadas
-   de la nave, que se miden contra .game-container). El tablero es SIEMPRE oscuro: es el espacio. */
+/* Tablero: el mayor rectángulo de 1563 × 1091 que cabe bajo el HUD junto a los controles. El anillo de vidrio y el filete del
+   acento del mundo van con box-shadow para no ocupar sitio. */
 body.jv-game main.jv-stage[data-juego="laberinto"] .game-container {
+  --lab-alto: calc(100dvh - var(--jv-hud-h, 64px) - var(--lab-panel-alto));
+  position: relative;
   flex: none;
-  border-radius: 8px;
+  width: min(100vw - 2 * var(--ev-space-4), var(--lab-alto) * 1563 / 1091);
+  min-width: 260px;
+  border-radius: 10px;
   box-shadow: 0 0 0 6px var(--ev-glass-bg-strong), 0 0 0 9px var(--jv-accent), var(--ev-glass-shadow);
+  touch-action: none; /* deslizar el dedo mueve la nave, no la página */
 }
-body.jv-game main.jv-stage[data-juego="laberinto"] #mapa {
-  border-collapse: separate;
-  border-spacing: 0;
-  border-radius: 8px;
-  background-color: color-mix(in srgb, #070d24 86%, transparent);
+@media (min-aspect-ratio: 1/1) {
+  body.jv-game main.jv-stage[data-juego="laberinto"] .game-container {
+    --lab-alto: calc(100dvh - var(--jv-hud-h, 64px) - 2 * var(--ev-space-4) - 12px);
+    width: min(100vw - 270px, var(--lab-alto) * 1563 / 1091);
+  }
 }
-body.jv-game main.jv-stage[data-juego="laberinto"] #mapa td {
-  width: var(--lab-cell);
-  height: var(--lab-cell);
-  padding: 0;
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-juego {
+  aspect-ratio: 1563 / 1091;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #0a0f24;
+  outline: none;
 }
-/* La nave y los enemigos escalan con la celda (antes 33px fijos con celdas de 30px: un 10 % de holgura) */
-body.jv-game main.jv-stage[data-juego="laberinto"] :is(.player, .dragon) {
-  width: calc(var(--lab-cell) * 1.1);
-  height: calc(var(--lab-cell) * 1.1);
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-juego canvas { display: block; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-error { margin: 0; padding: var(--ev-space-5); color: #fff; font: 600 1.125rem/1.4 var(--ev-font-body); }
+/* Antes de empezar y en pausa el tablero se apaga y lo dice (data-aviso lo pone lab-juego.js). */
+body.jv-game main.jv-stage[data-juego="laberinto"] .game-container[data-aviso]::after {
+  content: attr(data-aviso);
+  text-align: center;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: rgba(7, 13, 36, 0.72);
+  color: #fff;
+  font: 600 clamp(1.5rem, 4vw, 3rem)/1 var(--ev-font-display);
 }
 
 /* --------------------------------------------------------------------------
-   2. Cruceta y pista
+   2. Cruceta, láser, sonido y pista
    -------------------------------------------------------------------------- */
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-panel {
   display: flex;
@@ -118,7 +137,7 @@ body.jv-game main.jv-stage[data-juego="laberinto"] .lab-dpad {
   -webkit-backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
   backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
 }
-body.jv-game main.jv-stage[data-juego="laberinto"] .lab-dir { width: var(--lab-key); height: var(--lab-key); min-height: var(--lab-key); padding: 0; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-dir { touch-action: none; width: var(--lab-key); height: var(--lab-key); min-height: var(--lab-key); padding: 0; }
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-dir .ev-icon { width: 26px; height: 26px; stroke-width: 3; }
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-dir--up { grid-area: 1 / 2; }
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-dir--left { grid-area: 2 / 1; }
@@ -129,20 +148,53 @@ body.jv-game main.jv-stage[data-juego="laberinto"] .lab-dir--left .ev-icon { tra
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-dir--right .ev-icon { transform: rotate(90deg); }
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-dir--down .ev-icon { transform: rotate(180deg); }
 
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-armas { display: flex; align-items: stretch; gap: var(--ev-space-2); }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-fuego {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px var(--ev-space-2);
+  min-width: 132px;
+  min-height: 56px;
+  padding: var(--ev-space-2) var(--ev-space-3);
+  border: 2px solid #ff9db8;
+  border-radius: var(--ev-radius-lg);
+  background: #b8164a linear-gradient(180deg, #d11f55, #a3103d);
+  color: #fff;
+  font: 600 1.0625rem/1.1 var(--ev-font-display);
+  text-align: left;
+  box-shadow: 0 4px 0 #66061f;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-fuego:active { transform: translateY(3px); box-shadow: 0 1px 0 #66061f; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-fuego .ev-icon { width: 22px; height: 22px; fill: currentColor; stroke: none; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-fuego.sin-carga { background: #4a5064 linear-gradient(180deg, #565d72, #3c4256); border-color: #9aa3bb; box-shadow: 0 4px 0 #20242f; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-fuego.is-vacio { animation: lab-vacio 0.28s linear; }
+@keyframes lab-vacio { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-carga { grid-column: 1 / -1; display: flex; gap: 3px; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-carga i { flex: 1; height: 6px; border-radius: 3px; background: rgba(0, 0, 0, 0.35); }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-carga i.is-on { background: #ffe27a; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-sonido { width: 56px; height: auto; min-height: 56px; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-sonido[aria-pressed="false"] .lab-sonido__off,
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-sonido[aria-pressed="true"] .lab-sonido__on { display: none; }
+
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-hint {
-  max-width: 204px;
+  max-width: 220px;
   margin: 0;
   padding: 2px var(--ev-space-3);
   border-radius: var(--ev-radius-md);
   background: var(--ev-glass-bg-strong);
   text-align: center;
 }
-/* «Pulsa Jugar» sobra cuando la partida ya corre (el botón vive en el HUD, fuera de <main>: se mira desde <body>) */
-body.jv-game:has(#play_pause.pausa) main.jv-stage[data-juego="laberinto"] .lab-hint__start { display: none; }
+body.jv-game main.jv-stage[data-juego="laberinto"] #lab-destino { font-weight: 700; }
+body.jv-game main.jv-stage[data-juego="laberinto"] #lab-aviso { display: block; font-weight: 700; color: var(--ev-danger-text); }
+body.jv-game main.jv-stage[data-juego="laberinto"] #lab-aviso:empty { display: none; }
 
 /* --------------------------------------------------------------------------
    3. HUD propio dentro del HUD del marco (ev-laberinto.js mueve estos nodos a #hud-stats)
-   Aspecto de jv-timer / jv-score de la maqueta. Los ids de js2.js (#timer_text, #marcador1/2) se conservan.
+   Aspecto de jv-timer / jv-score de la maqueta. Los ids de lab-juego.js (#timer_text, #marcador1/2) se conservan.
    -------------------------------------------------------------------------- */
 body.jv-game .jv-hud .lab-hud-stats { flex-wrap: nowrap; gap: var(--ev-space-3); }
 body.jv-game .jv-hud .lab-timer { display: flex; align-items: center; flex: 1 1 96px; gap: var(--ev-space-2); min-width: 0; color: var(--ev-text-soft); }
@@ -196,7 +248,7 @@ body.jv-game .jv-hud :is(.lab-play, .replay) { background-image: none; transitio
 body.jv-game .jv-hud :is(.lab-play, .replay):hover { transform: none; } /* css2.css: scale(1.1); el .ev-btn ya sube 2px */
 body.jv-game .jv-hud .replay { width: var(--ev-tap); height: auto; }
 body.jv-game .jv-hud .lab-play { width: auto; height: auto; padding: var(--ev-space-2) var(--ev-space-4); }
-/* js2.js alterna `play` (detenido) / `pausa` (corriendo): el icono y el texto siguen a la clase */
+/* lab-juego.js alterna `play` (detenido) / `pausa` (corriendo): el icono y el texto siguen a la clase */
 body.jv-game .jv-hud .lab-play .ev-icon { width: 20px; height: 20px; }
 body.jv-game .jv-hud .lab-play .lab-play__ic--pause,
 body.jv-game .jv-hud .lab-play .lab-play__txt--pause,
@@ -207,34 +259,94 @@ body.jv-game .jv-hud .lab-play.pausa .lab-play__txt--pause { display: inline; }
 /* Corriendo: aspecto secundario (la acción principal ya se hizo) */
 body.jv-game .jv-hud .lab-play.pausa { --_bg: var(--ev-surface); --_fg: var(--ev-primary-text); --_edge: var(--ev-border); --_border: var(--ev-primary-text); --_overlay: var(--ev-primary-soft); }
 
-@media (max-width: 560px) {
+@media (max-width: 959px) {
   body.jv-game .jv-hud .lab-hud-stats { gap: var(--ev-space-2); }
   body.jv-game .jv-hud .lab-timer .jv-timer__bar { display: none; }
-  body.jv-game .jv-hud .lab-timer .jv-timer__txt { font-size: 1.25rem; }
+  /* A 375 px, y con el móvil girado, solo cabe todo sin el icono del reloj y con píldoras compactas: el tiempo tiene que leerse entero */
+  body.jv-game .jv-hud .lab-timer { flex: 1 0 auto; }
+  body.jv-game .jv-hud .lab-timer > .ev-icon { display: none; }
+  body.jv-game .jv-hud .lab-timer .jv-timer__txt { font-size: 1.125rem; }
+  body.jv-game .jv-hud .lab-score { gap: 3px; padding: 4px 7px 4px 5px; }
+  body.jv-game .jv-hud .lab-score .ev-icon { width: 18px; height: 18px; }
   /* Solo el icono (objetivo ≥44 px): la pista «Pulsa Jugar» del panel sigue explicando qué hacer */
   body.jv-game .jv-hud .lab-play { width: var(--ev-tap); padding: 0; }
   body.jv-game .jv-hud .lab-play .lab-play__txt { display: none !important; /* !important: la regla de arriba de «.pausa» fuerza display:inline */ }
 }
 
+/* Móvil girado: el laberinto lleva más contadores que los demás juegos; título corto y «Mundo» solo con icono para que no se pisen */
+@media (max-height: 500px) and (max-width: 959px) {
+  body.jv-game[data-slug="laberinto"] .jv-hud__title { flex: 0 1 150px; }
+  body.jv-game[data-slug="laberinto"] .jv-hud__stats { flex: 1 0 auto; }
+  body.jv-game[data-slug="laberinto"] .jv-hud__mundo { padding: 0; width: var(--ev-tap); }
+  body.jv-game[data-slug="laberinto"] .jv-hud__mundo-txt { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
 /* --------------------------------------------------------------------------
    4. Pregunta de la nave y opciones (jv-q / jv-opt de la maqueta)
-   js2.js desliza #pregunta con `left` (100vw → 0 → -100vw → 100vw) y le anima el fondo. Aquí solo cambia su aspecto.
+   La nave remolca la tarjeta: entra por la izquierda (`is-abierta`), se detiene en el centro y sale por la derecha
+   (`is-saliendo`). El fondo solo se oscurece cuando ya ha llegado. Duraciones iguales a ENTRA_MS y SALE_MS de lab-juego.js.
    -------------------------------------------------------------------------- */
 body.jv-game main.jv-stage[data-juego="laberinto"] .pregunta {
   width: 100%;
   height: 100%;
-  z-index: 2; /* por encima del mapa y de la cruceta; el HUD (--ev-z-sticky) queda por encima de todo */
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  z-index: 2; /* por encima del tablero y de la cruceta; el HUD (--ev-z-sticky) queda por encima de todo */
+  background: transparent;
+  visibility: hidden;
 }
+body.jv-game main.jv-stage[data-juego="laberinto"] .pregunta.is-abierta { visibility: visible; background: rgba(5, 8, 24, 0.55); transition: background-color 0.5s linear 0.9s; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .pregunta.is-saliendo { visibility: visible; transition: background-color 0.4s linear; }
 body.jv-game main.jv-stage[data-juego="laberinto"] .contenedor_pregunta {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--ev-space-5);
   width: min(960px, 94%);
   max-height: 100%;
   padding-block: var(--ev-space-3);
+  transform: translateX(-110vw); /* en reposo espera a la izquierda */
 }
-body.jv-game main.jv-stage[data-juego="laberinto"] .lab-nave { flex: none; width: clamp(72px, 14vw, 170px); height: auto; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+body.jv-game main.jv-stage[data-juego="laberinto"] .is-abierta .contenedor_pregunta { transform: none; transition: transform 1.2s cubic-bezier(0.16, 0.8, 0.3, 1); }
+body.jv-game main.jv-stage[data-juego="laberinto"] .is-saliendo .contenedor_pregunta { transform: translateX(110vw); transition: transform 0.9s cubic-bezier(0.6, 0, 0.85, 0.45); }
+/* Cables de remolque entre la tarjeta y la nave */
+body.jv-game main.jv-stage[data-juego="laberinto"] .contenedor_pregunta::before {
+  content: "";
+  order: 2;
+  flex: none;
+  width: 44px;
+  height: 46px;
+  margin-right: -10px;
+  border-block: 4px double #f4f7ff;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
+}
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-nave {
+  position: relative;
+  order: 3;
+  flex: none;
+  width: clamp(96px, 14vw, 180px);
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.45));
+  animation: lab-flota 2.4s ease-in-out infinite;
+}
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-nave canvas { position: relative; display: block; width: 100%; height: auto; }
+/* Llama de los motores */
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-nave::before {
+  content: "";
+  position: absolute;
+  top: 41%;
+  right: 90%;
+  width: 38%;
+  height: 18%;
+  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+  background: linear-gradient(to left, #fff, #ffe27a 25%, #ff8a2b 60%, rgba(255, 80, 30, 0));
+  transform-origin: right center;
+  animation: lab-fuego 0.18s linear infinite alternate;
+}
+@keyframes lab-flota { 50% { transform: translateY(-7px); } }
+@keyframes lab-fuego { to { transform: scale(0.72, 0.86); } }
 body.jv-game main.jv-stage[data-juego="laberinto"] .contenedor_respuesta.lab-q {
   /* css2.css: 60vh de alto, 75 % de ancho, justify center y 10px de radio */
   flex: 1;
@@ -257,8 +369,7 @@ body.jv-game main.jv-stage[data-juego="laberinto"] #pregunta_text {
   text-align: left;
   text-wrap: balance;
 }
-/* El texto de cierre lo estiliza js2.js en línea (DS-Digital, 20px, centrado): !important: vuelve a la tipografía del sistema */
-body.jv-game main.jv-stage[data-juego="laberinto"] #pregunta_text { font-family: var(--ev-font-display) !important; font-size: clamp(1.125rem, 1rem + 0.9vw, 1.5rem) !important; }
+body.jv-game main.jv-stage[data-juego="laberinto"] #pregunta_text:focus { outline: none; } /* recibe el foco por programa, para que se lea al abrirse */
 body.jv-game main.jv-stage[data-juego="laberinto"] #perdio_gano {
   z-index: auto;
   width: auto;
@@ -266,7 +377,7 @@ body.jv-game main.jv-stage[data-juego="laberinto"] #perdio_gano {
   margin: 0 auto var(--ev-space-2);
 }
 
-/* Opciones: cuadrícula 2x2 (1 columna en estrecho). Los hijos .col-md-6 los genera js2.js. */
+/* Opciones: cuadrícula 2x2 (1 columna en estrecho). Los hijos .col-md-6 los genera lab-juego.js. */
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-opts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -284,7 +395,7 @@ body.jv-game main.jv-stage[data-juego="laberinto"] .btn_opcion {
   gap: var(--ev-space-3);
   width: 100%;
   min-height: 64px;
-  padding: var(--ev-space-2) var(--ev-space-4);
+  padding: var(--ev-space-2) 44px var(--ev-space-2) var(--ev-space-4); /* a la derecha, sitio para la marca ✓ / ✕ */
   border: 2px solid var(--ev-border-strong);
   border-radius: var(--ev-radius-lg);
   background: var(--ev-surface); /* css2.css: imagen opcion.png */
@@ -315,7 +426,7 @@ body.jv-game main.jv-stage[data-juego="laberinto"] .btn_opcion::before {
   body.jv-game main.jv-stage[data-juego="laberinto"] .btn_opcion:hover { transform: translateY(-3px); background: var(--ev-surface-2); }
 }
 body.jv-game main.jv-stage[data-juego="laberinto"] .btn_opcion:active { transform: translateY(2px) scale(0.985); }
-/* Resultado de la respuesta: js2.js añade un <div class="respuesta_correcta|incorrecta"> dentro del botón. Color + símbolo (no solo color). */
+/* Resultado de la respuesta: lab-juego.js añade un <div class="respuesta_correcta|incorrecta"> dentro del botón. Color + símbolo (no solo color). */
 body.jv-game main.jv-stage[data-juego="laberinto"] :is(.respuesta_correcta, .respuesta_incorrecta) {
   display: flex;
   align-items: center;
@@ -323,10 +434,10 @@ body.jv-game main.jv-stage[data-juego="laberinto"] :is(.respuesta_correcta, .res
   padding-right: var(--ev-space-4);
   border-radius: 0;
   border: 2px solid var(--_edge);
-  background: color-mix(in srgb, var(--_soft) 82%, transparent);
+  background: var(--_soft);
   color: var(--_text);
   font: 700 1.5rem/1 var(--ev-font-display);
-  z-index: 1;
+  z-index: -1; /* detrás del texto, que debe seguir leyéndose (sobre todo el de la correcta) */
 }
 body.jv-game main.jv-stage[data-juego="laberinto"] .respuesta_correcta { --_edge: var(--ev-success); --_soft: var(--ev-success-soft); --_text: var(--ev-success-text); }
 body.jv-game main.jv-stage[data-juego="laberinto"] .respuesta_incorrecta { --_edge: var(--ev-danger); --_soft: var(--ev-danger-soft); --_text: var(--ev-danger-text); }
@@ -335,27 +446,19 @@ body.jv-game main.jv-stage[data-juego="laberinto"] .respuesta_incorrecta::after 
 
 /* Botones del cierre («Sí, jugar» / «No, salir») y del aviso de derrota: .ev-btn a todo el ancho de su celda */
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-btn { width: 100%; min-height: var(--ev-tap); font-size: 1.125rem; white-space: normal; }
-body.jv-game main.jv-stage[data-juego="laberinto"] .texto_final .lab-btn { width: auto; }
 
 /* --------------------------------------------------------------------------
-   5. Pantalla de derrota (.texto_final lo crea generarMapaLose() dentro de la tabla)
-   Siempre sobre fondo oscuro y texto claro (es el espacio), con el borde del acento del mundo.
+   5. Motivo de la derrota (.texto_final, encima del resultado)
    -------------------------------------------------------------------------- */
 body.jv-game main.jv-stage[data-juego="laberinto"] .texto_final {
-  gap: var(--ev-space-2);
-  padding: var(--ev-space-3);
-  overflow-y: auto;
-  border: 3px solid var(--jv-accent);
-  border-radius: 8px;
-  background: rgba(7, 13, 36, 0.86);
-  color: #fff;
-  font-family: var(--ev-font-body);
+  margin: 0 0 var(--ev-space-2);
+  font: 600 1.125rem/1.3 var(--ev-font-display);
+  color: var(--ev-danger-text);
+  text-align: center;
 }
-body.jv-game main.jv-stage[data-juego="laberinto"] .texto_final .texto_final_titulo { margin: 0; font: 600 clamp(1.25rem, 1rem + 1.4vw, 2rem)/1.2 var(--ev-font-display); color: #fff; }
-body.jv-game main.jv-stage[data-juego="laberinto"] .texto_final #texto_final_text { margin: 0; font: 500 clamp(0.9375rem, 0.85rem + 0.5vw, 1.1875rem)/1.4 var(--ev-font-body); color: #fff; }
 
 /* --------------------------------------------------------------------------
-   6. Modales de categoría y nivel (jv-choice de la maqueta)
+   6. Modales de tema y nave (nivel)
    Bootstrap los coloca con z-index 1050/1055 y taparían el HUD (y su botón «volver al portal»): se acotan a lo que queda bajo
    el HUD y por debajo de él. `position: fixed` los saca del flujo, por eso se mide desde --jv-hud-h.
    -------------------------------------------------------------------------- */
@@ -369,110 +472,117 @@ body.jv-game[data-slug="laberinto"] .modal-backdrop {
   top: var(--jv-hud-h, 64px);
   height: calc(100vh - var(--jv-hud-h, 64px));
 }
+/* Todo el diálogo está hecho del mundo elegido: marco con el material de los muros (--lab-muro), fondo con el del suelo
+   (--lab-suelo) y tarjetas con el suyo (--lab-tarjeta: meteorito gris, arena, agua… o el de los muros). Las imágenes las pone lab-juego.js (vestir()); mientras llegan se ve el color de reserva. El suelo va
+   oscurecido, igual en tema claro y oscuro, para que el texto blanco se lea siempre. */
+body.jv-game main.jv-stage[data-juego="laberinto"] { --lab-reserva: #7d818c; --lab-reserva-tarjeta: #7d818c; --lab-redondo: 18px; }
+body.jv-game[data-world="montana"] main.jv-stage[data-juego="laberinto"] { --lab-reserva: #2f6e2a; --lab-reserva-tarjeta: #2f6e2a; --lab-redondo: 28px; }
+body.jv-game[data-world="desierto"] main.jv-stage[data-juego="laberinto"] { --lab-reserva: #b98450; --lab-reserva-tarjeta: #dcab68; --lab-redondo: 6px; }
+body.jv-game[data-world="playa"] main.jv-stage[data-juego="laberinto"] { --lab-reserva: #cdb07c; --lab-reserva-tarjeta: #2fa3bf; --lab-redondo: 26px; }
+body.jv-game[data-world="pradera"] main.jv-stage[data-juego="laberinto"] { --lab-reserva: #b98a30; --lab-reserva-tarjeta: #b98a30; --lab-redondo: 14px; }
+body.jv-game[data-world="aula"] main.jv-stage[data-juego="laberinto"] { --lab-reserva: #3a86e8; --lab-reserva-tarjeta: #3a86e8; --lab-redondo: 8px; }
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-modal .modal-content {
-  border-top: 6px solid var(--jv-accent);
-  border-radius: var(--ev-radius-xl);
+  overflow: hidden;
+  padding: clamp(12px, 2vw, 22px);
+  border: 0;
+  border-radius: calc(var(--lab-redondo) + 10px);
+  background: var(--lab-reserva) var(--lab-muro, none) center / cover;
+  box-shadow: inset 2px 3px 2px rgba(255, 255, 255, 0.4), inset -3px -5px 6px rgba(0, 0, 0, 0.5), 0 18px 40px rgba(0, 0, 0, 0.5);
 }
-body.jv-game main.jv-stage[data-juego="laberinto"] .lab-modal .modal-body { padding: clamp(18px, 3vw, 32px); color: var(--ev-text); }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-modal .modal-body {
+  padding: clamp(14px, 2.4vw, 26px);
+  border-radius: var(--lab-redondo);
+  background-color: #10141f;
+  background-image: linear-gradient(rgba(9, 12, 22, 0.66), rgba(9, 12, 22, 0.66)), var(--lab-suelo, none);
+  background-size: cover;
+  box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.75), inset 0 0 0 2px rgba(0, 0, 0, 0.35);
+  color: #fff;
+}
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-modal .modal-title {
-  margin: var(--ev-space-1) 0 var(--ev-space-5);
+  margin: var(--ev-space-1) 0 var(--ev-space-4);
   font: 600 var(--ev-fs-h3)/1.2 var(--ev-font-display);
-  color: var(--ev-text);
+  color: #fff;
   width: auto;
   text-align: left;
-  -webkit-text-stroke: 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
 }
-body.jv-game main.jv-stage[data-juego="laberinto"] .lab-modal .ev-eyebrow { margin: 0; font-family: var(--ev-font-body); }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-modal .ev-eyebrow { margin: 0; font-family: var(--ev-font-body); color: #ffe3a3; }
 
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choices { display: grid; gap: var(--ev-space-3); padding: 0; margin: 0; }
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choices--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choices--cat { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-/* Los envoltorios .col-4 que genera cargarCategorias() ya no son columnas de Bootstrap */
-body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choices--cat > .col-4 { width: auto; max-width: none; padding: 0; margin: 0; flex: none; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choices--cat { display: flex; flex-wrap: wrap; justify-content: center; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choices--cat > .btn-categoria { flex: 0 1 calc((100% - 3 * var(--ev-space-3)) / 4); min-width: 170px; }
 
-/* Tarjeta de nivel (botón .card_nivel.lab-choice): estrellas + nombre + descripción */
-body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choice {
-  /* css2.css: .card_nivel 182x140 con imagen de fondo */
+/* Tarjetas de tema (.btn-categoria) y de nave (.lab-choice): una pieza del muro, con relieve, icono grabado y rótulo oscuro */
+body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-choice, .btn-categoria) {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ev-space-2);
   width: 100%;
   height: auto;
-  min-height: 96px;
-  padding: var(--ev-space-3) var(--ev-space-4);
-  border: 2px solid var(--ev-border-strong);
-  border-radius: var(--ev-radius-lg);
-  background: var(--ev-surface);
-  background-image: none;
-  color: var(--ev-text);
-  text-align: left;
+  margin: 0;
+  padding: var(--ev-space-3) var(--ev-space-2) var(--ev-space-2);
+  border: 0;
+  border-radius: var(--lab-redondo);
+  background: var(--lab-reserva-tarjeta, var(--lab-reserva)) var(--lab-tarjeta, none) 0 0 / 720px 480px;
+  box-shadow: inset 2px 3px 2px rgba(255, 255, 255, 0.5), inset -3px -4px 5px rgba(0, 0, 0, 0.45), 0 7px 0 rgba(0, 0, 0, 0.5), 0 12px 16px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  text-align: center;
   cursor: pointer;
-  box-shadow: 0 3px 0 var(--ev-border);
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--ev-dur-base) var(--ev-spring);
+  transition: transform var(--ev-dur-base) var(--ev-spring), filter var(--ev-dur-base);
 }
-body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choice__stars { display: flex; gap: 2px; color: var(--ev-accent-text); }
+/* Cada tarjeta enseña otro trozo del material */
+body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-choice, .btn-categoria):nth-child(3n + 2) { background-position: -240px -110px; }
+body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-choice, .btn-categoria):nth-child(3n) { background-position: -480px -230px; }
+/* Icono del tema grabado en un medallón oscuro */
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-icono {
+  width: 104px;
+  height: 104px;
+  background: #fff;
+  -webkit-mask: center / 62px 62px no-repeat;
+  mask: center / 62px 62px no-repeat;
+  transition: transform 0.4s var(--ev-spring);
+}
+body.jv-game main.jv-stage[data-juego="laberinto"] .btn-categoria { position: relative; isolation: isolate; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .btn-categoria::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: var(--ev-space-3);
+  left: 50%;
+  width: 104px;
+  height: 104px;
+  margin-left: -52px;
+  border-radius: 50%;
+  background: rgba(9, 12, 22, 0.78);
+  box-shadow: inset 0 5px 9px rgba(0, 0, 0, 0.8), 0 0 0 4px var(--jv-accent), 0 2px 1px 4px rgba(255, 255, 255, 0.5);
+}
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-hangar { width: min(170px, 70%); height: auto; transform: rotate(-90deg); transition: transform 0.6s var(--ev-spring); filter: drop-shadow(-8px 6px 6px rgba(0, 0, 0, 0.55)); }
+body.jv-game main.jv-stage[data-juego="laberinto"] :is(.nombre-categoria, .lab-rotulo) {
+  display: grid;
+  place-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px var(--ev-space-2);
+  border-radius: calc(var(--lab-redondo) * 0.6);
+  background: #10141f;
+  box-shadow: inset 0 2px 5px #000;
+  color: #fff;
+}
+body.jv-game main.jv-stage[data-juego="laberinto"] .btn-categoria .nombre-categoria { font: 600 1.0625rem/1.2 var(--ev-font-display); overflow-wrap: anywhere; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choice__stars { display: flex; justify-content: center; gap: 2px; color: #ffd98a; }
 body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choice__stars .ev-icon { width: 20px; height: 20px; fill: currentColor; }
-body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choice__name { font: 600 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); }
-body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choice__name { font: 600 1.375rem/1.2 var(--ev-font-display); color: #fff; }
+body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: #d5ddf7; }
 @media (hover: hover) {
-  body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-choice, .btn-categoria):hover { transform: translateY(-3px); }
+  body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-choice, .btn-categoria):hover { transform: translateY(-5px); filter: brightness(1.12); }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .btn-categoria:hover .lab-icono { transform: scale(1.14) rotate(-4deg); }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choice:hover .lab-hangar { transform: rotate(-90deg) translateX(8px); }
 }
 body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-choice, .btn-categoria):active { transform: translateY(1px) scale(0.98); }
-
-/* Tarjeta de categoría (botón .btn-categoria con img.img-categoria + p.nombre-categoria): color propio por posición + filete superior */
-body.jv-game main.jv-stage[data-juego="laberinto"] .btn-categoria {
-  /* css2.css: imagen opcion.png, 117px, 100 % de ancho, márgenes de 15px y fuente DS-Digital */
-  --_soft: var(--ev-cat-1-soft); --_strong: var(--ev-cat-1-strong); --_text: var(--ev-cat-1-text);
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--ev-space-3);
-  width: 100%;
-  height: auto;
-  min-height: 84px;
-  margin: 0;
-  padding: var(--ev-space-3);
-  border: 2px solid var(--ev-border-strong);
-  border-top: 6px solid var(--_strong);
-  border-radius: var(--ev-radius-lg);
-  background: var(--_soft);
-  background-image: none;
-  color: var(--_text);
-  font-family: var(--ev-font-display);
-  text-align: left;
-  box-shadow: 0 3px 0 var(--ev-border);
-  -webkit-tap-highlight-color: transparent;
-  transition: transform var(--ev-dur-base) var(--ev-spring);
-}
-body.jv-game main.jv-stage[data-juego="laberinto"] #categorias_container > :nth-child(7n+2) .btn-categoria { --_soft: var(--ev-cat-4-soft); --_strong: var(--ev-cat-4-strong); --_text: var(--ev-cat-4-text); }
-body.jv-game main.jv-stage[data-juego="laberinto"] #categorias_container > :nth-child(7n+3) .btn-categoria { --_soft: var(--ev-cat-5-soft); --_strong: var(--ev-cat-5-strong); --_text: var(--ev-cat-5-text); }
-body.jv-game main.jv-stage[data-juego="laberinto"] #categorias_container > :nth-child(7n+4) .btn-categoria { --_soft: var(--ev-cat-6-soft); --_strong: var(--ev-cat-6-strong); --_text: var(--ev-cat-6-text); }
-body.jv-game main.jv-stage[data-juego="laberinto"] #categorias_container > :nth-child(7n+5) .btn-categoria { --_soft: var(--ev-cat-9-soft); --_strong: var(--ev-cat-9-strong); --_text: var(--ev-cat-9-text); }
-body.jv-game main.jv-stage[data-juego="laberinto"] #categorias_container > :nth-child(7n+6) .btn-categoria { --_soft: var(--ev-cat-3-soft); --_strong: var(--ev-cat-3-strong); --_text: var(--ev-cat-3-text); }
-body.jv-game main.jv-stage[data-juego="laberinto"] #categorias_container > :nth-child(7n+7) .btn-categoria { --_soft: var(--ev-cat-8-soft); --_strong: var(--ev-cat-8-strong); --_text: var(--ev-cat-8-text); }
-body.jv-game main.jv-stage[data-juego="laberinto"] .btn-categoria .img-categoria {
-  /* Icono gris sobre una ficha blanca: legible también en tema oscuro (el icono es decorativo, alt vacío) */
-  flex: none;
-  box-sizing: border-box;
-  width: 46px;
-  height: 46px;
-  padding: 7px;
-  border-radius: 50%;
-  background: #fff;
-  object-fit: contain;
-  filter: none; /* css2.css: halo blanco */
-}
-body.jv-game main.jv-stage[data-juego="laberinto"] .btn-categoria .nombre-categoria {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  font: 600 1.0625rem/1.2 var(--ev-font-display);
-  color: var(--_text);
-  width: auto !important; /* !important: js2.js fija `width: 80%` en línea */
-  overflow-wrap: anywhere;
-}
 
 /* --------------------------------------------------------------------------
    7. Confirmación de salida (SweetAlert2, la lanza replay())
@@ -506,7 +616,7 @@ body.jv-game[data-slug="laberinto"] .swal2-popup .swal2-cancel { background-colo
 /* --------------------------------------------------------------------------
    8. Foco visible (anillo de tres capas del sistema en los controles propios del juego)
    -------------------------------------------------------------------------- */
-body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-dir, .btn_opcion, .lab-choice, .btn-categoria, .lab-btn):focus-visible {
+body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-dir, .lab-fuego, .lab-sonido, .btn_opcion, .lab-choice, .btn-categoria, .lab-btn):focus-visible {
   outline: 3px solid transparent; /* visible en modo de alto contraste */
   outline-offset: 2px;
   box-shadow:
@@ -518,48 +628,58 @@ body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-dir, .btn_opcion, .l
 /* --------------------------------------------------------------------------
    9. Pantallas bajas / estrechas y movimiento reducido
    -------------------------------------------------------------------------- */
-@media (max-width: 719px), (max-height: 560px) {
-  /* Sin la nave decorativa: la pregunta necesita todo el ancho */
-  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-nave { display: none; }
-}
 @media (max-width: 560px) {
   body.jv-game main.jv-stage[data-juego="laberinto"] .lab-opts { grid-template-columns: 1fr; gap: var(--ev-space-2); }
   body.jv-game main.jv-stage[data-juego="laberinto"] .btn_opcion { min-height: 56px; }
-  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choices--2 { grid-template-columns: 1fr; }
-  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choices--cat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.jv-game main.jv-stage[data-juego="laberinto"] .btn-categoria { flex-direction: column; align-items: flex-start; gap: var(--ev-space-1); }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choices--cat > .btn-categoria { flex-basis: calc((100% - var(--ev-space-3)) / 2); min-width: 0; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choice { padding: var(--ev-space-2); }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-hangar { width: 112px; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .btn-categoria .nombre-categoria { font-size: 0.9375rem; }
 }
-@media (max-height: 560px) {
-  /* Móvil girado: preguntas más compactas y cruceta con botones algo menores */
+@media (max-aspect-ratio: 1/1) and (max-width: 719px) {
+  /* Móvil en vertical: la nave va encima, para que la pregunta use todo el ancho */
+  body.jv-game main.jv-stage[data-juego="laberinto"] .contenedor_pregunta { flex-direction: column; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .contenedor_pregunta::before { display: none; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-nave { order: 0; width: 116px; margin-bottom: -4px; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .contenedor_respuesta.lab-q { flex: 0 1 auto; width: 100%; max-height: calc(100dvh - var(--jv-hud-h, 64px) - 84px); }
+}
+@media (max-aspect-ratio: 1/1) and (max-width: 719px) {
+  /* Móvil en vertical: el tablero entero dejaría carriles de 21 px. Ventana casi cuadrada y la cámara sigue a la nave (lab-escena.js). */
+  body.jv-game main.jv-stage[data-juego="laberinto"] .game-container { width: min(100vw - 2 * var(--ev-space-4), var(--lab-alto) / 1.12); }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-juego { aspect-ratio: 1 / 1.12; }
+}
+@media (max-aspect-ratio: 1/1) {
+  /* Vertical: cruceta a un lado y láser al otro (un pulgar para cada uno), con la pista debajo */
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-panel { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: var(--ev-space-2) var(--ev-space-3); }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-armas { flex-direction: column; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-sonido { width: 100%; min-height: 48px; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-hint { grid-column: 1 / -1; max-width: 340px; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-hint__start { display: none; } /* lo dice el propio tablero: aquí empujaría los controles fuera de la pantalla */
+}
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  /* Móvil girado: todo más compacto */
+  body.jv-game main.jv-stage[data-juego="laberinto"] { --lab-key: 44px; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .contenedor_general { padding-block: var(--ev-space-2); }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-hint__start { display: none; }
   body.jv-game main.jv-stage[data-juego="laberinto"] .btn_opcion { min-height: 48px; padding-block: 4px; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-modal .modal-dialog { max-width: min(760px, 94vw); margin-block: 6px; min-height: calc(100% - 12px); }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-modal .modal-title { margin: 0 0 var(--ev-space-2); font-size: 1.25rem; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-modal .ev-eyebrow { display: none; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choices--cat > .btn-categoria { min-width: 0; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-icono { width: 52px; height: 52px; -webkit-mask-size: 34px 34px; mask-size: 34px 34px; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .btn-categoria::before { width: 52px; height: 52px; margin-left: -26px; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .btn-categoria .nombre-categoria { min-height: 40px; font-size: 0.875rem; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-choice { flex-direction: row; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-hangar { width: 96px; }
   body.jv-game main.jv-stage[data-juego="laberinto"] #perdio_gano { height: 56px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-choice, .btn-categoria, .btn_opcion):hover,
-  body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-choice, .btn-categoria, .btn_opcion):active { transform: none; }
-  body.jv-game main.jv-stage[data-juego="laberinto"] :is(.player, .dragon, #mapa, .contenedor_general, .pregunta, #pregunta_text) { transition-duration: 0.01ms !important; /* !important: js2.js añade `pregunta_animacion` con transiciones de 4 s */ }
-  /* La casilla de destino «late» (escala 1.4): sin movimiento se marca con un contorno fijo */
-  body.jv-game main.jv-stage[data-juego="laberinto"] #mapa td.aumentar_disminuir {
-    animation: none;
-    outline: 3px solid var(--ev-focus);
-    outline-offset: -3px;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   Jugabilidad: deslizar con el dedo, nave protegida tras un choque y destino marcado
-   -------------------------------------------------------------------------- */
-body.jv-game main.jv-stage[data-juego="laberinto"] .game-container { touch-action: none; }
-/* Tras un choque la nave parpadea 3 s (no se puede perder otra vida). Sin movimiento: se queda semitransparente. */
-body.jv-game main.jv-stage[data-juego="laberinto"] .player.invulnerable { animation: lab-parpadeo 0.4s steps(2, jump-none) infinite; }
-@keyframes lab-parpadeo { from { opacity: 1; } to { opacity: 0.25; } }
-/* La casilla de destino, además de latir, lleva un contorno fijo (no depende solo del movimiento ni del color). */
-body.jv-game main.jv-stage[data-juego="laberinto"] #mapa td.aumentar_disminuir {
-  outline: 3px solid var(--ev-focus);
-  outline-offset: -3px;
-  box-shadow: 0 0 14px var(--ev-focus);
-}
-body.jv-game main.jv-stage[data-juego="laberinto"] #lab-destino { font-weight: 700; }
-@media (prefers-reduced-motion: reduce) {
-  body.jv-game main.jv-stage[data-juego="laberinto"] .player.invulnerable { animation: none; opacity: 0.5; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-choice, .btn-categoria, .btn_opcion, .lab-fuego):is(:hover, :active) { transform: none; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] :is(.btn-categoria:hover .lab-icono) { transform: none; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] :is(.lab-hangar, .lab-choice:hover .lab-hangar) { transform: rotate(-90deg); }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-fuego.is-vacio { animation: none; }
+  /* Sin viaje: la pregunta aparece y desaparece en su sitio */
+  body.jv-game main.jv-stage[data-juego="laberinto"] :is(.contenedor_general, .pregunta, .contenedor_pregunta) { transform: none; transition-duration: 0.01ms; transition-delay: 0s; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .pregunta.is-saliendo { visibility: hidden; }
+  body.jv-game main.jv-stage[data-juego="laberinto"] .lab-nave, body.jv-game main.jv-stage[data-juego="laberinto"] .lab-nave::before { animation: none; }
 }
