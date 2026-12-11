@@ -1,5 +1,7 @@
 # TECNOLOGÍAS Y DEPENDENCIAS
 
+> **Estado actual (diciembre 2026).** Es un único proyecto Laravel en la raíz: **Laravel 12**, PHP `^8.2` (`config.platform.php` fija 8.2.0 en `composer.json`), Node ≥ 20 (`engines` en `package.json` y `.nvmrc`), con un solo `composer.json`/`composer.lock` y un solo `package.json`/`package-lock.json`. El resto de este documento describe el legado inicial y se conserva como histórico; ya no existe `ViajaPED/package.json` ni gestor npm fuera de la raíz.
+
 Fuente: inspección de cabeceras de archivos y código. No hay gestores de dependencias en la raíz (sin `composer.json`/`package.json`); las librerías están **copiadas manualmente** en el repositorio.
 
 ## 1. Backend
@@ -7,7 +9,7 @@ Fuente: inspección de cabeceras de archivos y código. No hay gestores de depen
 | Elemento | Detalle | Evidencia |
 |---|---|---|
 | Lenguaje | PHP plano (versión no determinable; usa `??`, por lo que ≥ 7.0) | `mapplic/php/chat.php` |
-| Framework | Ninguno en el legado de la raíz; **Laravel 10.50.4** (aplicación en la raíz del repositorio; antes en `laravel/`) | ausencia de `composer.json`/`artisan` en la raíz; `composer.json` de la raíz |
+| Framework | Ninguno en el legado de la raíz; **Laravel 10.50.4** en el diagnóstico inicial (hoy Laravel 12; aplicación en la raíz del repositorio, antes en `laravel/`) | ausencia de `composer.json`/`artisan` en la raíz; `composer.json` de la raíz |
 | Acceso a BD | `mysqli` (procedural/OO) | `conexion*.php` |
 | Motor BD | MySQL 8.0.41 (según los dumps y la instalación local; producción por confirmar) | uso de `mysqli`, charset `utf8` |
 | Bases de datos | `explora` (contenido, juegos) y `pedigital` (usuarios) | `conexion.php`, `conexion_pedigital.php` |
@@ -30,7 +32,7 @@ Fuente: inspección de cabeceras de archivos y código. No hay gestores de depen
 | GSAP + ScrollTrigger | min (versión no leída) | `lineaTiempo/` |
 | AOS | no identificada | `juegos/librerias/aos` |
 | jQuery UI, popper, panzoom, tag-it, wordfind | varias | carpetas de juegos |
-| React 19.1 / react-dom 19.1 / @babel/preset-react | `^19.1.0`, `^7.27.1` | `ViajaPED/package.json` (único gestor npm; `node_modules` ignorado) |
+| React 19.1 / react-dom 19.1 / @babel/preset-react | `^19.1.0`, `^7.27.1` | `ViajaPED/package.json` del legado (eliminado; hoy no hay gestor npm fuera de la raíz) |
 
 ## 3. Datos estáticos
 
