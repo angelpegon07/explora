@@ -76,7 +76,7 @@ $rutas = function () {
         | GET  /api/historial   partidas del usuario con sesión (nunca de otro).
         */
         Route::post('resultados', [ResultadoJuegoController::class, 'store'])
-            ->middleware(['throttle:resultados', 'cuenta.activa'])->name('resultados.store');
+            ->middleware(['throttle:resultados', 'cuenta.activa:invitado'])->name('resultados.store');
         Route::get('historial', HistorialController::class)->middleware(['auth:web', 'cuenta.activa'])->name('historial');
     });
 

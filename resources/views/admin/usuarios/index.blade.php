@@ -80,7 +80,7 @@
             loader = document.getElementById('loader');
             cargarListaUsuarios(1);
 
-            // Paginación: los enlaces los genera el servidor (admin/usuarios/paginacion.blade.php) con «?page=N».
+            // Paginación: los enlaces los genera el servidor (admin/partials/paginador.blade.php) con «?page=N».
             document.addEventListener('click', function(event) {
                 if (event.target.matches('.pagination a')) {
                     event.preventDefault();

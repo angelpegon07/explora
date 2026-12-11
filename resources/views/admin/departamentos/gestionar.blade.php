@@ -32,7 +32,7 @@
                         <div class="box-controls pull-right">
                             <div class="box-header-actions">
                                 <div class="input-group input-group-merge">
-                                    <input type="text" id="busqueda" class="form-control">
+                                    <input type="text" id="busqueda" class="form-control" placeholder="Buscar…" aria-label="Buscar">
                                     <div class="input-group-text" data-password="false">
                                         <span class="fa fa-search"></span>
                                     </div>
@@ -46,10 +46,10 @@
                         <table class="table table-striped">
                             <thead>
                                 <tr>
-                                    <th style="width:40%;">Departamento</th>
-                                    <th style="width:40%;">Capital</th>
-                                    <th style="width:10%;">Estado</th>
-                                    <th style="width:20%;">Acción</th>
+                                    <th class="ev-col-40">Departamento</th>
+                                    <th class="ev-col-40 ev-col-ocultable-movil">Capital</th>
+                                    <th class="ev-col-10">Estado</th>
+                                    <th class="ev-col-20 ev-col-accion">Acción</th>
                                 </tr>
                             </thead>
                             <tbody id="trRegistros">
@@ -77,7 +77,7 @@
 
                 </div>
                 <section>
-                    <div class="row" id="regPreguntas" style="margin: 15px;">
+                    <div class="row" id="regPreguntas">
 
 
                     </div>
@@ -95,8 +95,8 @@
                         <div class="box">
                             <div class="box-body">
                                 <div class="d-md-flex d-block align-items-center justify-content-between">
-                                    <h4 class="box-title">Registro de departmanto </h4>
-                                    <a onclick="mostrarListado();" style="cursor: pointer;" class="btn btn-primary"><i
+                                    <h4 class="box-title">Registro de departamento</h4>
+                                    <a onclick="mostrarListado();" class="btn btn-primary"><i
                                             class="fa fa-reply"></i> Volver a listado</a>
                                 </div>
                             </div>
@@ -384,7 +384,7 @@
                                         </div>
                                         <div class="row">
                                             <h4 class="header-title">Listado de etnias.</h4>
-                                            <div class="col-md-2 offset-md-10" style="text-align: right;">
+                                            <div class="col-md-2 offset-md-10 text-end">
                                                 <button type="button" id="openModalEtnias" onclick="openModalEtnia();"
                                                     class="waves-effect waves-light btn btn-primary mb-5"><i
                                                         class="fa fa-plus"></i>
@@ -394,10 +394,10 @@
                                                 <table id="tableEtnias" class="table table-striped">
                                                     <thead>
                                                         <tr>
-                                                            <th style="width:35%;">Nombre</th>
-                                                            <th style="width:35%;">Nombre alterno</th>
-                                                            <th style="width:20%;">Lengua</th>
-                                                            <th style="width:10%;">Acción</th>
+                                                            <th class="ev-col-35">Nombre</th>
+                                                            <th class="ev-col-35">Nombre alterno</th>
+                                                            <th class="ev-col-20">Lengua</th>
+                                                            <th class="ev-col-10">Acción</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -439,7 +439,7 @@
                                                   </textarea>
                                                     <div class="row mt-4">
                                                         <h4 class="header-title">Listado de fauna.</h4>
-                                                        <div class="col-md-2 offset-md-10" style="text-align: right;">
+                                                        <div class="col-md-2 offset-md-10 text-end">
                                                             <button type="button" id="openModalEtnias"
                                                                 onclick="openModalFauna();"
                                                                 class="waves-effect waves-light btn btn-primary mb-5"><i
@@ -450,8 +450,8 @@
                                                             <table id="tableFauna" class="table table-striped">
                                                                 <thead>
                                                                     <tr>
-                                                                        <th style="width:35%;">Nombre</th>
-                                                                        <th style="width:10%;">Acción</th>
+                                                                        <th class="ev-col-35">Nombre</th>
+                                                                        <th class="ev-col-10">Acción</th>
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
@@ -466,7 +466,7 @@
                                                     </textarea>
                                                     <div class="row mt-4">
                                                         <h4 class="header-title">Listado de flora.</h4>
-                                                        <div class="col-md-2 offset-md-10" style="text-align: right;">
+                                                        <div class="col-md-2 offset-md-10 text-end">
                                                             <button type="button" id="openModalEtnias"
                                                                 onclick="openModalFlora();"
                                                                 class="waves-effect waves-light btn btn-primary mb-5"><i
@@ -477,8 +477,8 @@
                                                             <table id="tableFlora" class="table table-striped">
                                                                 <thead>
                                                                     <tr>
-                                                                        <th style="width:35%;">Nombre</th>
-                                                                        <th style="width:10%;">Acción</th>
+                                                                        <th class="ev-col-35">Nombre</th>
+                                                                        <th class="ev-col-10">Acción</th>
                                                                     </tr>
                                                                 </thead>
                                                                 <tbody>
@@ -589,7 +589,7 @@
                                     <div class="row">
                                         <div class="row">
                                             <h4 class="header-title">Listado de festividades</h4>
-                                            <div class="col-md-2 offset-md-10" style="text-align: right;">
+                                            <div class="col-md-2 offset-md-10 text-end">
                                                 <button type="button" id="openModalFestividades"
                                                     onclick="openModalFestividad();"
                                                     class="waves-effect waves-light btn btn-primary mb-5"><i
@@ -601,8 +601,8 @@
                                                 <table id="tableFestividad" class="table table-striped">
                                                     <thead>
                                                         <tr>
-                                                            <th style="width:85%;">Nombre</th>
-                                                            <th style="width:15%;">Acción</th>
+                                                            <th class="ev-col-85">Nombre</th>
+                                                            <th class="ev-col-15">Acción</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -621,7 +621,7 @@
                                     <div class="row">
                                         <div class="row">
                                             <h4 class="header-title">Listado de sitios de interes.</h4>
-                                            <div class="col-md-2 offset-md-10" style="text-align: right;">
+                                            <div class="col-md-2 offset-md-10 text-end">
                                                 <button type="button" id="openModalSitios" onclick="openModalSitio();"
                                                     class="waves-effect waves-light btn btn-primary mb-5"><i
                                                         class="fa fa-plus"></i>
@@ -632,8 +632,8 @@
                                                 <table id="tableSitios" class="table table-striped">
                                                     <thead>
                                                         <tr>
-                                                            <th style="width:85%;">Nombre</th>
-                                                            <th style="width:15%;">Acción</th>
+                                                            <th class="ev-col-85">Nombre</th>
+                                                            <th class="ev-col-15">Acción</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -651,7 +651,7 @@
                                     <div class="row">
                                         <div class="row">
                                             <h4 class="header-title">Listado de personajes destacados.</h4>
-                                            <div class="col-md-2 offset-md-10" style="text-align: right;">
+                                            <div class="col-md-2 offset-md-10 text-end">
                                                 <button type="button" id="openModalPersonajes"
                                                     onclick="openModalPersonaje();"
                                                     class="waves-effect waves-light btn btn-primary mb-5"><i
@@ -663,8 +663,8 @@
                                                 <table id="tablePersonajes" class="table table-striped">
                                                     <thead>
                                                         <tr>
-                                                            <th style="width:40%;">Nombre</th>
-                                                            <th style="width:15%;">Acción</th>
+                                                            <th class="ev-col-40">Nombre</th>
+                                                            <th class="ev-col-15">Acción</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -700,17 +700,17 @@
                                         <div class="col-md-12">
                                             <div class="form-group">
                                                 <label for="referencia" class="form-label">Referencia :</label>
-                                                <textarea class="textarea" name="contenidoReferencia" id="contenidoReferencia"
+                                                <textarea class="textarea ev-textarea-plano" name="contenidoReferencia" id="contenidoReferencia"
                                                     placeholder="Por favor ingresar las referencias"
-                                                    style="width: 100%; height: 200px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;"></textarea>
+                                                    ></textarea>
                                             </div>
                                         </div>
                                         <div class="col-md-12">
                                             <div class="form-group">
                                                 <label for="webgrafia" class="form-label">Webgrafia :</label>
-                                                <textarea class="textarea" name="contenidoWebgrafia" id="contenidoWebgrafia"
+                                                <textarea class="textarea ev-textarea-plano" name="contenidoWebgrafia" id="contenidoWebgrafia"
                                                     placeholder="Por favor ingresar las webgrafias"
-                                                    style="width: 100%; height: 200px; font-size: 14px; line-height: 18px; border: 1px solid #dddddd; padding: 10px;"></textarea>
+                                                    ></textarea>
 
                                             </div>
                                         </div>
@@ -1114,7 +1114,7 @@
                             </div>
                             <div class="col-12 col-lg-12 col-xl-12">
                                 <div class="card">
-                                    <div class="card-header" style="padding: 0.5rem;">
+                                    <div class="card-header">
                                         <h6 class="card-title">Opciones.</h6>
 
                                     </div>
@@ -1138,7 +1138,7 @@
                             </div>
                             <div class="col-12 col-lg-12 col-xl-12">
                                 <div class="card">
-                                    <div class="card-header" style="padding: 0.5rem;">
+                                    <div class="card-header">
                                         <h6 class="card-title">Respuesta.</h6>
                                     </div>
                                     <div class="card-body">
@@ -2080,11 +2080,11 @@
         function deletePreg(id) {
 
             swal({
-                title: "Esta seguro?",
-                text: "No podrás recuperar este registrto!",
+                title: "¿Está seguro?",
+                text: "No podrás recuperar este registro!",
                 type: "warning",
                 showCancelButton: true,
-                confirmButtonColor: "#fec801",
+                confirmButtonColor: "#0A7F72",
                 confirmButtonText: "Si, eliminar!",
                 cancelButtonText: "No, cancelar!",
                 closeOnConfirm: false,
@@ -2119,7 +2119,7 @@
                         })
 
                 } else {
-                    swal("Cancelado", "Tu registro esta salvo :)", "error");
+                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2127,11 +2127,11 @@
         function eliminarDepartamento(id) {
 
             swal({
-                title: "Esta seguro?",
-                text: "No podrás recuperar este registrto!",
+                title: "¿Está seguro?",
+                text: "No podrás recuperar este registro!",
                 type: "warning",
                 showCancelButton: true,
-                confirmButtonColor: "#fec801",
+                confirmButtonColor: "#0A7F72",
                 confirmButtonText: "Si, eliminar!",
                 cancelButtonText: "No, cancelar!",
                 closeOnConfirm: false,
@@ -2166,7 +2166,7 @@
                         })
 
                 } else {
-                    swal("Cancelado", "Tu registro esta salvo :)", "error");
+                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2661,11 +2661,11 @@
             let idDepartamento = document.getElementById("idDepartamento").value;
 
             swal({
-                title: "Esta seguro?",
-                text: "No podrás recuperar este registrto!",
+                title: "¿Está seguro?",
+                text: "No podrás recuperar este registro!",
                 type: "warning",
                 showCancelButton: true,
-                confirmButtonColor: "#fec801",
+                confirmButtonColor: "#0A7F72",
                 confirmButtonText: "Si, eliminar!",
                 cancelButtonText: "No, cancelar!",
                 closeOnConfirm: false,
@@ -2694,7 +2694,7 @@
                         .catch(error => console.error('Error:', error));
 
                 } else {
-                    swal("Cancelado", "Tu registro esta salvo :)", "error");
+                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2703,11 +2703,11 @@
             let idDepartamento = document.getElementById("idDepartamento").value;
 
             swal({
-                title: "Esta seguro?",
-                text: "No podrás recuperar este registrto!",
+                title: "¿Está seguro?",
+                text: "No podrás recuperar este registro!",
                 type: "warning",
                 showCancelButton: true,
-                confirmButtonColor: "#fec801",
+                confirmButtonColor: "#0A7F72",
                 confirmButtonText: "Si, eliminar!",
                 cancelButtonText: "No, cancelar!",
                 closeOnConfirm: false,
@@ -2738,7 +2738,7 @@
                         .catch(error => console.error('Error:', error));
 
                 } else {
-                    swal("Cancelado", "Tu registro esta salvo :)", "error");
+                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2747,11 +2747,11 @@
             let idDepartamento = document.getElementById("idDepartamento").value;
 
             swal({
-                title: "Esta seguro?",
-                text: "No podrás recuperar este registrto!",
+                title: "¿Está seguro?",
+                text: "No podrás recuperar este registro!",
                 type: "warning",
                 showCancelButton: true,
-                confirmButtonColor: "#fec801",
+                confirmButtonColor: "#0A7F72",
                 confirmButtonText: "Si, eliminar!",
                 cancelButtonText: "No, cancelar!",
                 closeOnConfirm: false,
@@ -2780,7 +2780,7 @@
                         .catch(error => console.error('Error:', error));
 
                 } else {
-                    swal("Cancelado", "Tu registro esta salvo :)", "error");
+                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2789,11 +2789,11 @@
             let idDepartamento = document.getElementById("idDepartamento").value;
 
             swal({
-                title: "Esta seguro?",
-                text: "No podrás recuperar este registrto!",
+                title: "¿Está seguro?",
+                text: "No podrás recuperar este registro!",
                 type: "warning",
                 showCancelButton: true,
-                confirmButtonColor: "#fec801",
+                confirmButtonColor: "#0A7F72",
                 confirmButtonText: "Si, eliminar!",
                 cancelButtonText: "No, cancelar!",
                 closeOnConfirm: false,
@@ -2822,7 +2822,7 @@
                         .catch(error => console.error('Error:', error));
 
                 } else {
-                    swal("Cancelado", "Tu registro esta salvo :)", "error");
+                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2831,11 +2831,11 @@
             let idDepartamento = document.getElementById("idDepartamento").value;
 
             swal({
-                title: "Esta seguro?",
-                text: "No podrás recuperar este registrto!",
+                title: "¿Está seguro?",
+                text: "No podrás recuperar este registro!",
                 type: "warning",
                 showCancelButton: true,
-                confirmButtonColor: "#fec801",
+                confirmButtonColor: "#0A7F72",
                 confirmButtonText: "Si, eliminar!",
                 cancelButtonText: "No, cancelar!",
                 closeOnConfirm: false,
@@ -2864,7 +2864,7 @@
                         .catch(error => console.error('Error:', error));
 
                 } else {
-                    swal("Cancelado", "Tu registro esta salvo :)", "error");
+                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2873,11 +2873,11 @@
             let idDepartamento = document.getElementById("idDepartamento").value;
 
             swal({
-                title: "Esta seguro?",
-                text: "No podrás recuperar este registrto!",
+                title: "¿Está seguro?",
+                text: "No podrás recuperar este registro!",
                 type: "warning",
                 showCancelButton: true,
-                confirmButtonColor: "#fec801",
+                confirmButtonColor: "#0A7F72",
                 confirmButtonText: "Si, eliminar!",
                 cancelButtonText: "No, cancelar!",
                 closeOnConfirm: false,
@@ -2906,7 +2906,7 @@
                         .catch(error => console.error('Error:', error));
 
                 } else {
-                    swal("Cancelado", "Tu registro esta salvo :)", "error");
+                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }

@@ -449,3 +449,25 @@ Las pieles por juego están descritas en `REGISTRO_CAMBIOS.md`, «Juegos, fase 2
 - **Pruebas:** nuevas en `marco-juego`, `portal-juegos` y `juego-*.spec.js`; 110 aprobadas entre los 5 specs.
 - **Resuelto (2026-12-11):** el telón de `banderas-color` tenía `height: 100%` con el `top` desplazado (unos 63 px de sobra).
 
+
+## Panel de administración y docente (piel `.ev-admin`)
+
+**Archivos**
+- `public/css/ev/piel-admin.css`: piel sobre la plantilla heredada (InvestX + Bootstrap 5) para `/admin/*`. Índice en su cabecera: 0 foco y enlace de salto · 1 base · 2 cabecera · 3 botón redondo · 4 menú lateral · 5 pie · 6 tarjetas · 7 botones · 8 tablas · 9 tablero · 10 formularios/select2 · 11 modales · 12 SweetAlert 1.x · 13 utilidades heredadas · 14 movimiento reducido · 15 migas · 16 usuarios · 17 paginador · 18 departamentos/regiones · 19 jQuery Steps · 20 pestañas y listas internas · 21 formularios del gestor/CKEditor · 22 preguntas · 23 modales con scroll · 24 tarjetas públicas.
+- `public/css/ev/piel-admin-login.css`: login autónomo (clase `.ev-acceso`; no carga Bootstrap).
+- `resources/views/admin/partials/paginador.blade.php`: paginador único (`->links('admin.partials.paginador', ['clase' => 'pag2'])` en preguntas).
+
+**Método.** Piel sobre plantilla heredada: todo cuelga de `body.ev-admin`, se carga después de `vendors_css/style/skin_color` y no se cambia el marcado. Los `!important` se limitan a vencer otro `!important` de la plantilla (utilidades `.bg-*`, `.text-*`, `.badge-*`), estilos en línea de SweetAlert 1.x y el `box-shadow` del foco; cada uno lleva su comentario. Tema claro/oscuro por tokens (`data-theme` en `<html>`, botón `data-ev-theme-toggle`, script anti-parpadeo en `head.blade.php`).
+
+**Contrato que no se debe romper**
+- Ids y clases que leen `template.js`, `demo.js`, SweetAlert, select2, CKEditor y el JS de cada vista (`#trRegistros`, `#pagination-links`, `#pagination-linksPreg`, `#regPreguntas`, `.pagination a` con `?page=N`, `.pag2 a`).
+- `lang="es"`, `<title>` distinto por página, `#contenido-principal` (`role="main"`) y enlace «Saltar al contenido».
+- Pruebas: `AdminPanelTest`, `AdminPielTest` (piel, sprite, sin CDN, CSS existentes) y `AdminEscapadoTest` (escapado).
+
+**Cómo se verificó.** `php artisan test` (suite completa) y revisión de CSS/HTML. Las pruebas de escapado sustituyen la conexión `explora` por SQLite en memoria o prueban los métodos con objetos: nunca escriben en bases reales. No hay prueba de navegador del panel (`tests/Browser` no tiene sesión de panel).
+
+**Limitaciones conocidas**
+- CKEditor 4 no se reviste (lleva su propia skin `.cke_*`).
+- Las filas de las listas internas del asistente las arma JS sin `tabindex`: no se alcanzan con teclado.
+- El pie del modal de lista queda dentro del área con scroll.
+- Todo texto plano que el servidor arma como HTML pasa por `e()` (`tarjetaDepartamento`, `filaRegion`, listas, preguntas y opciones). El extracto de la tarjeta sale del HTML de CKEditor pero se reduce a texto y se escapa. Pendiente: las plantillas JS de `gestionar.blade.php` (p. ej. `value="${pregunta.opcion}"` al editar una pregunta) inyectan valores sin escapar en el navegador.

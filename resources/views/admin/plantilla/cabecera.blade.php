@@ -31,7 +31,7 @@
             <ul class="header-megamenu nav">
                 <li class="btn-group nav-item">
                     <a href="#" class="waves-effect waves-light nav-link push-btn btn-primary-light"
-                        data-toggle="push-menu" role="button">
+                        data-toggle="push-menu" role="button" aria-label="Mostrar u ocultar el menú lateral">
                         <i data-feather="menu"></i>
                     </a>
                 </li>
@@ -58,7 +58,7 @@
 
                 <li class="btn-group nav-item d-xl-inline-flex d-none">
                     <a href="#" data-provide="fullscreen"
-                        class="waves-effect waves-light nav-link btn-primary-light svg-bt-icon" title="Full Screen">
+                        class="waves-effect waves-light nav-link btn-primary-light svg-bt-icon" title="Pantalla completa" aria-label="Pantalla completa">
                         <i data-feather="maximize"></i>
                     </a>
                 </li>
@@ -67,7 +67,7 @@
                 <li class="dropdown user user-menu">
                     <a href="#"
                         class="waves-effect waves-light dropdown-toggle w-auto l-h-12 bg-transparent p-0 no-shadow"
-                        title="User" data-bs-toggle="modal" data-bs-target="#quick_user_toggle">
+                        title="Cuenta de usuario" aria-label="Cuenta de usuario" data-bs-toggle="modal" data-bs-target="#quick_user_toggle">
                         <img src="{{ $avatarUsuario }}"
                             class="avatar rounded bg-primary-light" alt="" />
                     </a>
@@ -85,8 +85,8 @@
                 <div class="d-flex align-items-center justify-content-between pb-30">
                     <h4 class="m-0">{{ $nombreUsuario }}
                     </h4>
-                    <a href="#" class="btn btn-icon btn-primary-light btn-sm no-shadow" data-bs-dismiss="modal">
-                        <span class="fa fa-close"></span>
+                    <a href="#" class="btn btn-icon btn-primary-light btn-sm no-shadow" data-bs-dismiss="modal" aria-label="Cerrar el panel de cuenta" role="button">
+                        <span class="fa fa-close" aria-hidden="true"></span>
                     </a>
                 </div>
                 <div>
@@ -119,9 +119,10 @@
                     </div>
                     --}}
                     <div class="d-flex align-items-center mb-30">
-                        <div class="me-15 bg-primary-light h-50 w-50 l-h-60 rounded text-center">
-                            <span class="icon-Sign-out fs-24"><span class="path1"></span><span
-                                    class="path2"></span></span>
+                        {{-- Icono de salida del sprite (#i-exit). El de la fuente `icon-Sign-out` (dos <span> path1/path2)
+                             se pintaba como una «C» rota porque la fuente de iconos no trae ese glifo. --}}
+                        <div class="me-15 bg-primary-light h-50 w-50 rounded d-flex align-items-center justify-content-center ev-icono-salir">
+                            <svg class="pv-ico" aria-hidden="true" focusable="false"><use href="#i-exit"/></svg>
                         </div>
                         <div class="d-flex flex-column fw-500">
                             <a href="{{ route('admin.logout') }}" class="text-dark hover-primary mb-1 fs-16">Cerrar
