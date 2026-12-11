@@ -274,4 +274,29 @@ class AdminPanelTest extends TestCase
             $this->assertFileExists(public_path('app-assets/'.$ruta));
         }
     }
+
+    /**
+     * La sesión del panel comparte cookie con el mapa, pero el mapa es solo para estudiantes: una sesión de docente o
+     * administrador NO cuenta como sesión allí (API y páginas) y el panel sigue abierto.
+     */
+    public function test_la_sesion_del_panel_no_cuenta_como_sesion_en_el_mapa(): void
+    {
+        foreach (['Profesor', 'Administrador', 'root'] as $rol) {
+            $this->conRol($rol);
+            $this->post('/admin/login', ['usuario' => 'usuario1', 'contrasena' => 'password'])->assertRedirect('/admin/administracion');
+
+            $this->getJson('/api/sesion')->assertStatus(401)->assertJsonPath('success', false);
+            $this->patchJson('/api/perfil/avatar', ['avatar' => 3])->assertStatus(401);
+            $this->getJson('/api/historial')->assertStatus(401);
+
+            // Guardar una partida se atiende como invitado (pide los datos del invitado), no con la cuenta del docente.
+            $this->postJson('/api/resultados', [])->assertStatus(422);
+
+            // Las páginas del mapa lo ven como visitante, y el panel sigue abierto.
+            $this->get('/perfil')->assertOk()->assertViewHas('datos', null);
+            $this->get('/admin/administracion')->assertOk();
+
+            $this->post('/admin/logout');
+        }
+    }
 }
