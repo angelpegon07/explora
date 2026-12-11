@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Explora\Departamento;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -50,10 +51,10 @@ final class IntencionOllama
      * Interpreta la frase con el modelo local.
      *
      * @param  string  $consulta  Frase cruda del niño.
-     * @param  Collection<int, \App\Models\Explora\Departamento>  $departamentos  Filas con `nombre` y `capital`; sirven
-     *                                                                              de lista en el prompt.
+     * @param  Collection<int, Departamento>  $departamentos  Filas con `nombre` y `capital`; sirven
+     *                                                        de lista en el prompt.
      * @return array{lugar: string, categoria: string|null, respuesta: string|null}|null Pista, o null si no hay
-     *                                                                                    (apagado, fallo o JSON vacío).
+     *                                                                                   (apagado, fallo o JSON vacío).
      */
     public static function pista(string $consulta, Collection $departamentos, array $historial = []): ?array
     {
@@ -119,7 +120,7 @@ final class IntencionOllama
     /**
      * Deja la marca de fallo y un aviso fijo en el log. Nunca se registra la consulta del niño ni la respuesta.
      */
-    private static function fallar(): ?array
+    private static function fallar(): null
     {
         Cache::put(self::CLAVE_APAGADO, true, self::SEGUNDOS_APAGADO);
         Log::warning('Ollama no respondió');
@@ -133,7 +134,7 @@ final class IntencionOllama
      *
      * @param  array<mixed>  $pista  JSON ya decodificado del contenido del modelo.
      * @return array{lugar: string, categoria: string|null, respuesta: string|null}|null null si no quedó ni lugar ni
-     *                                                                                    respuesta.
+     *                                                                                   respuesta.
      */
     private static function normalizarPista(array $pista): ?array
     {
@@ -193,7 +194,7 @@ final class IntencionOllama
     /**
      * El mensaje de usuario: la frase nueva y, si hay, los turnos anteriores, para que una continuación se entienda.
      *
-     * @param  array<int, array<string, mixed>>  $historial  Turnos `{rol: yo|chat, texto}` ya acotados.
+     * @param  array<int, mixed>  $historial  Turnos `{rol: yo|chat, texto}` ya acotados.
      */
     private static function mensajeUsuario(string $consulta, array $historial): string
     {
@@ -231,7 +232,7 @@ final class IntencionOllama
      * charla cotidiana redacta él 1 o 2 frases; si el tema no es de Explora o está fuera de lugar, corta con una
      * frase amable sin dar el dato.
      *
-     * @param  Collection<int, \App\Models\Explora\Departamento>  $departamentos  Filas con `nombre` y `capital`.
+     * @param  Collection<int, Departamento>  $departamentos  Filas con `nombre` y `capital`.
      */
     private static function instrucciones(Collection $departamentos): string
     {

@@ -162,7 +162,7 @@ class CatalogoJuegos
      * Datos de UN juego por su slug (lo usa el marco común de las páginas de juego para rotular el HUD con el nombre real).
      *
      * @param  string  $slug  Carpeta del juego (`config/juegos.php`).
-     * @return array<string, mixed>|null  La misma forma que {@see todos()}, o null si el slug no existe.
+     * @return array<string, mixed>|null La misma forma que {@see todos()}, o null si el slug no existe.
      */
     public static function porSlug(string $slug): ?array
     {

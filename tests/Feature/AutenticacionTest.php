@@ -6,7 +6,6 @@ use App\Models\Explora\PerfilExplora;
 use App\Models\Pedigital\Usuario;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Auth\Authenticatable;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\TestResponse;
 use Tests\Concerns\RespaldaPerfiles;

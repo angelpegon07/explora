@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -25,7 +26,7 @@ class PaginasEstaticasTest extends TestCase
      */
     private function pedir(string $uri): TestResponse
     {
-        return $this->createTestResponse($this->app->make(Kernel::class)->handle(Request::create('http://localhost'.$uri, 'GET')));
+        return $this->createTestResponse($this->app->make(Kernel::class)->handle($peticion = Request::create('http://localhost'.$uri, 'GET')), $peticion);
     }
 
     /**
@@ -46,9 +47,8 @@ class PaginasEstaticasTest extends TestCase
      * absolutas (el original dependía de rutas relativas en el HTML).
      *
      * @param  list<string>  $ids
-     *
-     * @dataProvider paginas
      */
+    #[DataProvider('paginas')]
     public function test_cada_pagina_se_sirve_con_barra_final(string $slug, string $titulo, array $ids): void
     {
         $respuesta = $this->pedir("/$slug/");
@@ -74,9 +74,8 @@ class PaginasEstaticasTest extends TestCase
      *
      * @param  list<string>  $ids
      * @param  list<string>  $scripts
-     *
-     * @dataProvider paginas
      */
+    #[DataProvider('paginas')]
     public function test_orden_de_los_scripts(string $slug, string $titulo, array $ids, array $scripts): void
     {
         $html = $this->pedir("/$slug/")->getContent();
@@ -118,9 +117,8 @@ class PaginasEstaticasTest extends TestCase
     /**
      * La forma sin barra y `index.html` redirigen (301) a la forma canónica CON barra, conservando la consulta. Se compara la
      * cabecera Location exacta (assertRedirect recortaría la barra final y no detectaría un bucle).
-     *
-     * @dataProvider paginas
      */
+    #[DataProvider('paginas')]
     public function test_sin_barra_e_index_html_redirigen_a_la_forma_canonica(string $slug): void
     {
         $casos = [

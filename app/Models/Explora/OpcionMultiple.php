@@ -27,7 +27,7 @@ class OpcionMultiple extends Model
      * Pregunta a la que pertenece esta opción. Se llama preguntaPadre() porque la tabla tiene una columna `pregunta`
      * (entero) y un método `pregunta()` quedaría oculto por ella.
      *
-     * @return BelongsTo Relación N:1 hacia {@see Pregunta}.
+     * @return BelongsTo<Pregunta, $this> Relación N:1 hacia {@see Pregunta}.
      */
     public function preguntaPadre(): BelongsTo
     {

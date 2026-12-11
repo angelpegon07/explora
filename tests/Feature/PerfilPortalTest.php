@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Explora\PerfilExplora;
 use App\Models\Pedigital\Usuario;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
 use Tests\Concerns\RespaldaPerfiles;
