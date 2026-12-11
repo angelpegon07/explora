@@ -167,6 +167,14 @@
 
     /** La nave trae la pregunta desde la izquierda y se detiene en el centro; al cerrar, se la lleva por la derecha. */
     function panel(visible) {
+        // Si se abre justo después de salir (el resumen final tras la última pregunta), la tarjeta sigue a la derecha y la nave
+        // volvería marcha atrás: se la devuelve de golpe a la izquierda para que siempre entre hacia delante.
+        if (visible && !$pregunta.hasClass('is-abierta')) {
+            var salida = $pregunta.find('.contenedor_pregunta').off('transitionend.lab').css('transition', 'none');
+            $pregunta.removeClass('is-saliendo');
+            void salida[0].offsetWidth; // aplica la posición inicial antes de animar
+            salida.css('transition', '');
+        }
         $pregunta.toggleClass('is-abierta', visible).toggleClass('is-saliendo', !visible).attr('aria-hidden', visible ? 'false' : 'true');
         fondo.reaccionar(visible ? 'pregunta' : 'despedida');
         if (visible) { return; }

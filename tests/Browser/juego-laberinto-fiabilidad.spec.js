@@ -237,6 +237,32 @@ test('laberinto: la nave trae la pregunta desde la izquierda, se detiene en el c
     expect(Math.min(...salida.map((/** @type {any} */ v) => v.centro))).toBeGreaterThan(0.4); // nunca retrocede
 });
 
+test('laberinto: tras la última pregunta, el resumen también entra desde la izquierda (la nave no vuelve marcha atrás)', async ({ page }) => {
+    test.setTimeout(60_000);
+    await preparar(page);
+    await empezar(page);
+    await page.locator('#play_pause').click();
+    await lab(page, 'D.sinOvnis(); P.respondidas = 5; D.llegar();');
+    await expect(page.locator('.btn_opcion').first()).toBeVisible();
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => { const w = /** @type {any} */ (window); /** @type {HTMLElement} */ ([...document.querySelectorAll('.btn_opcion')].find((x) => w.jQuery(x).data('correcta'))).click(); });
+    // Dónde está la tarjeta en cada cuadro desde que el resumen empieza a entrar.
+    const centros = await page.evaluate(() => new Promise((listo) => {
+        const c = /** @type {HTMLElement} */ (document.querySelector('.contenedor_pregunta')), lista = /** @type {number[]} */ ([]);
+        let salio = false, fin = 0;
+        (function f() {
+            const r = c.getBoundingClientRect(), abierta = !!document.querySelector('#pregunta.is-abierta');
+            if (!abierta) salio = true;
+            if (salio && abierta) { fin = fin || performance.now() + 1800; lista.push((r.left + r.right) / 2 / innerWidth); }
+            if (fin && performance.now() > fin) listo(lista); else requestAnimationFrame(f);
+        })();
+    }));
+    await expect(page.locator('#pregunta_text')).toContainText('de 6 preguntas');
+    expect(centros[0]).toBeLessThan(0.2);
+    expect(Math.max(...centros)).toBeLessThan(0.6);
+    expect(centros.at(-1)).toBeCloseTo(0.5, 1);
+});
+
 test('laberinto: el fondo SVG tiene figuras de cada mundo y reacciona a una explosión; con movimiento reducido queda quieto', async ({ page }) => {
     await preparar(page);
     await empezar(page);
