@@ -198,7 +198,7 @@ class ConsultaChatTest extends TestCase
             'cuéntame un chiste' => ConsultaChat::RESPUESTA_CHISTE,
             'me gusta el futbol' => ConsultaChat::RESPUESTA_GUSTO,
             'xyz' => ConsultaChat::RESPUESTA_GENERAL,
-            'quién ganó el mundial' => ConsultaChat::RESPUESTA_PREGUNTA,
+            'quién es el rey de Francia' => ConsultaChat::RESPUESTA_PREGUNTA,
         ];
         foreach ($esperados as $consulta => $variantes) {
             $j = $this->postJson('/api/v1/chat', ['consulta' => $consulta])->assertOk()->json();
@@ -207,6 +207,104 @@ class ConsultaChatTest extends TestCase
             $this->assertStringNotContainsString('Boyacá', $j['texto'], $consulta);
             $this->assertStringNotContainsString('Huila', $j['texto'], $consulta);
         }
+    }
+
+    /**
+     * Sin IA: los temas ajenos a Explora reciben una redirección amable, y lo inapropiado, un rechazo claro.
+     */
+    public function test_temas_ajenos_se_redirigen_con_amabilidad(): void
+    {
+        $esperado = [
+            'quién ganó el mundial' => 'De deportes no sé',
+            'cuánto es 2 más 2' => 'De tareas y cuentas no sé',
+            'quién es el presidente' => 'De política no sé',
+            'dime una grosería' => 'Eso no es para este chat',
+        ];
+        foreach ($esperado as $consulta => $fragmento) {
+            $j = $this->postJson('/api/v1/chat', ['consulta' => $consulta])->assertOk()->json();
+            $this->assertConversacion($j);
+            $this->assertStringContainsString($fragmento, $j['texto'], $consulta);
+            $this->assertStringContainsString('Colombia', $j['texto'], $consulta);
+        }
+    }
+
+    /**
+     * Sin IA: emociones y preguntas sobre el chat reciben respuestas propias; «tengo hambre» no es la Guajira.
+     */
+    public function test_emociones_ayuda_y_hambre(): void
+    {
+        foreach (['estoy triste', 'me aburro', 'te quiero', 'eres un robot', 'tengo hambre', 'qué puedes hacer', 'ayuda', 'cómo juego'] as $consulta) {
+            $j = $this->postJson('/api/v1/chat', ['consulta' => $consulta])->assertOk()->json();
+            $this->assertConversacion($j);
+            $this->assertNull($j['departamento'], $consulta);
+            $this->assertNotContains($j['texto'], array_merge(ConsultaChat::RESPUESTA_GENERAL, ConsultaChat::RESPUESTA_PREGUNTA), $consulta);
+        }
+
+        $ayuda = $this->postJson('/api/v1/chat', ['consulta' => 'ayuda'])->assertOk()->json();
+        $this->assertStringContainsString('departamentos de Colombia', $ayuda['texto']);
+    }
+
+    /**
+     * Sin IA: datos de Colombia que no dependen de un departamento, el mar y los apodos.
+     */
+    public function test_datos_generales_mar_y_apodos(): void
+    {
+        $esperado = [
+            'cuál es el ave nacional' => 'cóndor',
+            'cuándo fue la independencia' => '20 de julio',
+            'cuál es el río más largo' => 'Magdalena',
+            'qué departamentos tienen mar' => 'Chocó',
+            'tiene mar el cauca' => 'sí tiene costa',
+            'tiene mar boyacá' => 'no tiene costa',
+            'quién fue simón bolívar' => 'Libertador',
+            'qué es el eje cafetero' => 'Risaralda',
+        ];
+        foreach ($esperado as $consulta => $fragmento) {
+            $j = $this->postJson('/api/v1/chat', ['consulta' => $consulta])->assertOk()->json();
+            $this->assertConversacion($j);
+            $this->assertStringContainsString($fragmento, $j['texto'], $consulta);
+        }
+
+        $this->assertSame('Valle del Cauca', $this->postJson('/api/v1/chat', ['consulta' => 'clima del valle'])->assertOk()->json('departamento'));
+        $this->assertSame('Antioquia', $this->postJson('/api/v1/chat', ['consulta' => 'que flores hay en antioquia'])->assertOk()->json('departamento'));
+        $this->assertSame('flora', $this->postJson('/api/v1/chat', ['consulta' => 'que flores hay en antioquia'])->assertOk()->json('categoria'));
+    }
+
+    /**
+     * Sin IA: las cinco regiones tienen lista y fichas propias (no se confunden con un departamento).
+     */
+    public function test_regiones_tienen_ficha_propia(): void
+    {
+        $j = $this->postJson('/api/v1/chat', ['consulta' => 'cuáles son las regiones'])->assertOk()->json();
+        $this->assertConversacion($j);
+        $this->assertStringContainsString('5 regiones', $j['texto']);
+
+        $j = $this->postJson('/api/v1/chat', ['consulta' => 'háblame de la región Andina'])->assertOk()->json();
+        $this->assertTrue($j['ok']);
+        $this->assertNull($j['departamento']);
+        $this->assertStringContainsString('Andina', $j['titulo']);
+        $this->assertNotEmpty($j['lista']);
+
+        $j = $this->postJson('/api/v1/chat', ['consulta' => 'comida de la región pacífica'])->assertOk()->json();
+        $this->assertNull($j['departamento']);
+        $this->assertSame('gastronomia', $j['categoria']);
+        $this->assertStringContainsString('Pacífica', $j['titulo']);
+    }
+
+    /**
+     * Sin IA: una palabra suelta se busca en los textos de las fichas; si es muy común, lo dice.
+     */
+    public function test_palabra_suelta_se_busca_en_las_fichas(): void
+    {
+        $j = $this->postJson('/api/v1/chat', ['consulta' => 'bandeja paisa'])->assertOk()->json();
+        $this->assertConversacion($j);
+        $this->assertStringContainsString('Antioquia', $j['texto']);
+
+        $j = $this->postJson('/api/v1/chat', ['consulta' => 'café'])->assertOk()->json();
+        $this->assertStringContainsString('muchos departamentos', $j['texto']);
+
+        $j = $this->postJson('/api/v1/chat', ['consulta' => 'cuál departamento es el más caliente'])->assertOk()->json();
+        $this->assertStringContainsString('Todavía no sé comparar', $j['texto']);
     }
 
     /**

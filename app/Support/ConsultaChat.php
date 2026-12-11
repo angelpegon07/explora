@@ -56,10 +56,10 @@ final class ConsultaChat
 
     /** Último recurso (ni lugar, ni tema, ni charla, ni pregunta): honesto, corto y sin plantilla de consulta. Varias frases; sale una al azar. */
     public const RESPUESTA_GENERAL = [
-        'Te escucho. De eso no tengo datos en Explora.',
-        'Te leo. De eso no sé nada todavía.',
-        'Cuéntame más. Eso no lo tengo en Explora.',
-        'Qué interesante. De eso no tengo datos en Explora.',
+        'Eso no lo tengo en Explora, pero puedo contarte de los departamentos de Colombia: su clima, su comida, sus fiestas y sus animales.',
+        'De eso no sé nada todavía. Pregúntame por un departamento, una capital, una fiesta o un animal de Colombia.',
+        'Esa no la tengo. Elige un departamento en el mapa y pregúntame lo que quieras de él.',
+        'Hmm, de eso no tengo datos. Prueba con «clima de Medellín» o «animales del Amazonas».',
     ];
 
     /** Respuesta cuando el niño pide un chiste. */
@@ -84,10 +84,10 @@ final class ConsultaChat
 
     /** Respuesta a una pregunta que no nombró ningún lugar ni tema conocido. */
     public const RESPUESTA_PREGUNTA = [
-        'De eso no tengo datos en Explora.',
-        'Esa no me la sé. En Explora no tengo ese dato.',
-        'Uy, de eso todavía no sé nada.',
-        'No tengo ese dato en Explora.',
+        'De eso no tengo datos en Explora. Pregúntame por los departamentos de Colombia.',
+        'Esa no me la sé. En Explora conozco los departamentos de Colombia y sus capitales.',
+        'Uy, de eso todavía no sé nada. Sí puedo contarte del clima, la comida o las fiestas de un departamento.',
+        'No tengo ese dato en Explora. Elige un departamento y pregúntame por él.',
     ];
 
     /** Primeras palabras (normalizadas) que delatan una pregunta. «por que» se comprueba aparte. */
@@ -206,10 +206,10 @@ final class ConsultaChat
         'hasta luego' => ['Hasta luego.', 'Hasta luego, que estés muy bien.', 'Hasta pronto.'],
         'nos vemos' => ['Hasta luego.', 'Nos vemos, que te vaya muy bien.', 'Hasta pronto.'],
         // Quién es el chat.
-        'quien eres' => ['Soy el chat de Explora. Habla conmigo de lo que quieras.', 'Soy el chat de Explora, tu compañero de charla.'],
+        'quien eres' => ['Soy el chat de Explora, tu compañero para conocer los departamentos de Colombia.', 'Soy el chat de Explora. Te cuento de los departamentos de Colombia y sus capitales.'],
         'como te llamas' => ['Soy el chat de Explora. Habla conmigo de lo que quieras.', 'Me llamo Chat de Explora. ¿Y tú?'],
         'que eres' => ['Soy el chat de Explora. Habla conmigo de lo que quieras.', 'Soy un chat que acompaña tu paseo por Explora.'],
-        'que puedes hacer' => ['Soy el chat de Explora. Habla conmigo de lo que quieras.', 'Puedo charlar contigo y contarte lo que hay en las fichas de Explora.'],
+        'que puedes hacer' => ['Puedo contarte de los departamentos de Colombia y sus capitales: clima, comida, fiestas, animales, plantas, sitios y personajes. Prueba con «qué se come en Boyacá».'],
         // Respuestas cortas que siguen la conversación.
         'bien' => ['Me alegra. Aquí sigo contigo.', 'Qué bueno saberlo.', 'Me alegra mucho.'],
         'muy bien' => ['Me alegra mucho. Aquí sigo contigo.', 'Qué bueno saberlo.'],
@@ -253,21 +253,21 @@ final class ConsultaChat
      */
     private const PALABRAS_CLAVE = [
         'capital' => ['capital', 'cabecera'],
-        'clima' => ['clima', 'temperatura'],
-        'cultura' => ['cultura', 'danza', 'musica', 'baile', 'arte'],
-        'demografia' => ['poblacion', 'habitantes', 'demografia'],
+        'clima' => ['clima', 'temperatura', 'calor', 'frio', 'lluvia', 'llueve'],
+        'cultura' => ['cultura', 'danza', 'musica', 'baile', 'arte', 'instrumentos', 'canciones', 'tradiciones', 'costumbres', 'artesanias'],
+        'demografia' => ['poblacion', 'habitantes', 'demografia', 'gente'],
         'descripcion' => ['descripcion', 'resumen'],
-        'economia' => ['economia', 'productos'],
+        'economia' => ['economia', 'productos', 'producen', 'produce', 'cultivos', 'cultivan', 'agricultura', 'industria', 'trabajan'],
         'etnografia' => ['etnografia', 'etnia', 'indigena', 'comunidades'],
-        'fauna' => ['fauna', 'animales'],
-        'flora' => ['flora', 'plantas'],
-        'festividad' => ['festividad', 'fiesta', 'feria', 'carnaval'],
-        'gastronomia' => ['gastronomia', 'comida', 'plato', 'tipica'],
+        'fauna' => ['fauna', 'animales', 'animal', 'aves', 'ave', 'peces', 'mamiferos', 'reptiles'],
+        'flora' => ['flora', 'plantas', 'planta', 'flores', 'flor', 'arboles', 'arbol', 'orquideas'],
+        'festividad' => ['festividad', 'fiesta', 'feria', 'carnaval', 'festival', 'celebran', 'celebracion'],
+        'gastronomia' => ['gastronomia', 'comida', 'plato', 'tipica', 'comen', 'comer', 'platos', 'postres', 'bebidas'],
         'geografia' => ['geografia', 'relieve', 'limites', 'ubicacion'],
         'hidrografia' => ['hidrografia', 'rios', 'rio', 'laguna'],
         'historia' => ['historia'],
-        'personajes' => ['personaje', 'personajes', 'celebre'],
-        'sitios' => ['sitios', 'sitio', 'turismo', 'turistico'],
+        'personajes' => ['personaje', 'personajes', 'celebre', 'famosos', 'famosas'],
+        'sitios' => ['sitios', 'sitio', 'turismo', 'turistico', 'visitar', 'lugares', 'playas', 'parques'],
     ];
 
     /** Encabezado del título («Capital de Antioquia») por categoría. */
@@ -326,6 +326,7 @@ final class ConsultaChat
         }
 
         [$saludo, $resto] = self::separarSaludo($normal);
+        $resto = self::apodos($resto);
         $departamentos = Departamento::query()->orderBy('id')->get(['id', 'nombre', 'capital']);
 
         // «el más grande», «mas grande», «el departamento más pequeño»: se compara la extensión de la ficha.
@@ -333,6 +334,12 @@ final class ConsultaChat
         $comparacion = self::compararTamano($resto);
         if ($comparacion !== null) {
             return self::conSaludo($comparacion, $saludo);
+        }
+
+        // Ayuda, regiones, mar y datos generales de Colombia: no dependen de un lugar y deben ganar a su búsqueda.
+        $general = ChatGeneral::previa($resto, $departamentos);
+        if ($general !== null) {
+            return self::conSaludo($general, $saludo);
         }
 
         $indice = null; // Se construye solo si el departamento y la capital no bastaron (consulta pesada).
@@ -415,6 +422,16 @@ final class ConsultaChat
             return self::conversacion(self::RESPUESTA_RECOMENDACION);
         }
 
+        // Emociones, conversación y temas ajenos («estoy triste», «quién ganó el mundial», «tarea de matemáticas»).
+        if ($tema === null && ($charla = ChatGeneral::charla($resto)) !== null) {
+            return $charla;
+        }
+
+        // «animales de Colombia»: lo nacional cambia en cada departamento, así que se pide uno.
+        if ($tema !== null && str_contains($enmarcado, ' colombia ')) {
+            return self::conversacion('Eso cambia en cada departamento. Dime cuál y te cuento '.self::TEMAS[$tema].'.');
+        }
+
         $recordadoValido = $recordado !== null && trim($recordado) !== ''
             ? self::detectarDepartamento($recordado, $departamentos)
             : null; // También cubre un departamento recordado que ya no existe en la base.
@@ -437,6 +454,12 @@ final class ConsultaChat
             $respuesta['categoria'] = $tema;
 
             return $respuesta;
+        }
+
+        // Una palabra suelta («arepa», «bandeja paisa», «café») se busca en los textos de las fichas.
+        $encontrada = ChatGeneral::buscarEnFichas($resto);
+        if ($encontrada !== null) {
+            return $encontrada;
         }
 
         $primera = explode(' ', $resto)[0];
@@ -469,6 +492,19 @@ final class ConsultaChat
         }
 
         return false;
+    }
+
+    /**
+     * Nombres con los que los niños llaman a un departamento: «el valle» es el Valle del Cauca (pero «valle» a secas no elige departamento); «providencia» es
+     * parte del archipiélago de San Andrés, Providencia y Santa Catalina.
+     *
+     * @param  string  $resto  Consulta normalizada, sin el saludo.
+     */
+    private static function apodos(string $resto): string
+    {
+        $resto = preg_replace('/\b(del|en el|el) valle\b(?! del cauca)/', '$1 valle del cauca', $resto) ?? $resto;
+
+        return preg_replace('/\b(providencia|archipielago)\b(?! y santa)/', 'san andres providencia y santa catalina', $resto) ?? $resto;
     }
 
     /**
@@ -560,7 +596,7 @@ final class ConsultaChat
      * @param  string  $texto  Consulta (se normaliza por seguridad).
      * @return string|null Clave de categoría, o null.
      */
-    private static function detectarTema(string $texto): ?string
+    public static function detectarTema(string $texto): ?string
     {
         $porClave = self::detectarCategoria($texto);
         if ($porClave !== null) {
@@ -1523,7 +1559,7 @@ final class ConsultaChat
      * @param  mixed  $html  Valor crudo del campo (puede ser null).
      * @return string|null Texto plano, o null si el campo está vacío.
      */
-    private static function cortar(mixed $html): ?string
+    public static function cortar(mixed $html): ?string
     {
         $texto = ResumenDepartamento::texto($html);
         if ($texto === null || mb_strlen($texto) <= self::LONGITUD_TEXTO) {
