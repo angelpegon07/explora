@@ -1,0 +1,188 @@
+/* ==========================================================================
+   PORTADA · escena «isla» · public/css/portada-isla.css  (parcial resources/views/partials/portada-isla.blade.php)
+   ---------------------------------------------------------------------------
+   Se carga DESPUÉS de portada.css, de la que toma la página, el logo y el modo oscuro. El mar lo pinta
+   js/ev/portada-mar.js; aquí solo está el degradado de reserva. Medidas en `vh`, como en la otra escena.
+   ========================================================================== */
+
+.pt-main--isla { background: #0A5CA8; }
+
+.pt-mar {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(60vh 52vh at 50% 64%, #6FE0DC, #1FB4D8 45%, #0B74BE 78%, #08529B);
+}
+.pt-mar__olas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
+.pt-mar__olas.is-lista { opacity: 1; }
+.pt-mar::after {                  /* velo del modo oscuro: de noche los faros alumbran más */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pt-noche);
+}
+
+/* ---------- Isla central y logo ---------- */
+.pt-main--isla .pt-mapa { z-index: 2; top: 32vh; height: 64vh; perspective: none; }
+.pt-main--isla .pt-mapa img {
+  animation: none;
+  filter: drop-shadow(0 .5vh 0 #E7C583) drop-shadow(0 1vh 0 #B98F52) drop-shadow(0 2vh 1.6vh rgba(0, 40, 80, .5));
+}
+.pt-main--isla:has(.pt-faro--explora:is(:hover, :focus-visible)) .pt-mapa img {
+  filter: drop-shadow(0 .5vh 0 #E7C583) drop-shadow(0 1vh 0 #B98F52) drop-shadow(0 0 2.4vh #FFF3A6);
+}
+.pt-main--isla .pt-marca { top: 2.5vh; height: 30vh; }
+
+.pt-globo {
+  position: absolute;
+  z-index: 5;
+  left: calc(50% + 17vh);
+  top: 4vh;
+  max-width: 27vh;
+  margin: 0;
+  padding: 1.6vh 2.4vh;
+  border-radius: 3vh;
+  background: #fff;
+  color: #3C1E7A;
+  font: 600 2.5vh/1.25 var(--ev-font-display, system-ui, sans-serif);
+  box-shadow: 0 1.2vh 2.4vh rgba(10, 25, 60, .3);
+  transform-origin: 0 100%;
+}
+.pt-globo::after {
+  content: "";
+  position: absolute;
+  left: -1.6vh;
+  bottom: 2.2vh;
+  border: 1.6vh solid transparent;
+  border-right-color: #fff;
+  border-left: 0;
+  transform: skewY(18deg);
+}
+.pt-globo.is-nuevo { animation: pt-brota .45s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes pt-brota { from { transform: scale(.4); opacity: 0; } }
+
+/* ---------- Islitas con faro ---------- */
+.pt-faro {
+  --c2: #1FA23A;
+  --c3: #0B7A2E;
+  position: absolute;
+  z-index: 3;
+  left: 5.5vw;
+  bottom: 6vh;
+  width: 43.5vh;
+  aspect-ratio: 420 / 560;
+  text-align: center;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.pt-faro--explorador {
+  --c2: #7636D6;
+  --c3: #43178F;
+  left: auto;
+  right: 5.5vw;
+}
+.pt-faro__isla { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.pt-faro__color { fill: var(--c2); }
+
+.pt-faro__palma { transform-origin: 84px 424px; animation: pt-palma 4.5s ease-in-out infinite alternate; }
+.pt-faro__haz { transform-origin: 210px 138px; animation: pt-barrido 7s ease-in-out infinite alternate; }
+.pt-faro__luz { animation: pt-luz 3.5s ease-in-out infinite; }
+.pt-faro--explorador .pt-faro__haz { animation-delay: -3.5s; }
+.pt-faro__emblema {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform .4s var(--ev-spring, cubic-bezier(.34, 1.56, .64, 1));
+}
+.pt-faro:is(:hover, :focus-visible) .pt-faro__emblema { transform: scale(1.14); }
+.pt-faro:active .pt-faro__emblema { transform: scale(.97); }
+.pt-faro__engranaje { transform-origin: 210px 286px; }
+.pt-faro:is(:hover, :focus-visible) .pt-faro__engranaje { animation: pt-girar 3s linear infinite; }
+@keyframes pt-barrido {
+  from { transform: scaleX(1) rotate(5deg); }
+  to   { transform: scaleX(-1) rotate(5deg); }
+}
+@keyframes pt-luz { 50% { opacity: 1; } }
+
+.pt-faro__letrero {
+  position: absolute;
+  left: 50%;
+  bottom: 3.5%;
+  padding: .7vh 2.6vh 1vh;
+  border-radius: 2.2vh;
+  background: #fff;
+  box-shadow: 0 .7vh 0 var(--c2), 0 1.8vh 2vh rgba(0, 30, 70, .4);
+  white-space: nowrap;
+  translate: -50% 0;
+  transition: transform .35s var(--ev-spring, cubic-bezier(.34, 1.56, .64, 1));
+}
+.pt-faro:is(:hover, :focus-visible) .pt-faro__letrero { transform: translateY(-.8vh); }
+.pt-faro:focus-visible { outline: none; }
+.pt-faro:focus-visible .pt-faro__letrero { outline: 5px solid #14213D; outline-offset: 3px; }
+.pt-faro__nombre {
+  display: block;
+  font: 700 4vh/1.1 var(--ev-font-display, system-ui, sans-serif);
+  color: var(--c3);
+}
+.pt-faro__texto { display: block; font-size: max(2.1vh, 14px); font-weight: 800; line-height: 1.25; color: #33415F; }
+
+/* ---------- Barco, ballena y nubes ---------- */
+.pt-barco { position: absolute; z-index: 1; left: 0; top: 0; width: 13vh; animation: pt-navega 46s linear -9s infinite; }
+.pt-barco svg { display: block; width: 100%; overflow: visible; transform-origin: 50% 80%; animation: pt-cabecea 3s ease-in-out infinite; }
+.pt-ballena { position: absolute; z-index: 1; right: 5vw; top: 5vh; width: 26vh; height: 20vh; overflow: hidden; }
+.pt-ballena svg { position: absolute; left: 10%; bottom: 0; width: 80%; transform-origin: 50% 190%; animation: pt-arco 8s ease-in-out infinite; }
+.pt-nubarron { position: absolute; z-index: 4; left: 0; width: 46vh; height: 20vh; pointer-events: none; animation: pt-pasa linear infinite; }
+.pt-nubarron--1 { top: 4vh; animation-duration: 58s; animation-delay: -20s; }
+.pt-nubarron--2 { top: 30vh; scale: .8; animation-duration: 74s; animation-delay: -61s; }
+.pt-nubarron--3 { top: 17vh; scale: .62; animation-duration: 66s; animation-delay: -8s; }
+.pt-nubarron i {
+  position: absolute;
+  inset: 0;
+  opacity: .86;
+  filter: blur(.5vh);
+  background:
+    radial-gradient(closest-side, #fff 55%, transparent) 0 70% / 46% 62% no-repeat,
+    radial-gradient(closest-side, #fff 60%, transparent) 42% 10% / 50% 84% no-repeat,
+    radial-gradient(closest-side, #fff 55%, transparent) 100% 76% / 48% 62% no-repeat;
+}
+.pt-nubarron i:first-child { opacity: .2; filter: blur(1.4vh) brightness(0); transform: translate(5vh, 13vh); }  /* su sombra en el mar */
+[data-theme="dark"] .pt-nubarron { opacity: .45; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .pt-nubarron { opacity: .45; } }
+
+@keyframes pt-navega {
+  0% { transform: translate(-16vw, 27vh); }
+  30% { transform: translate(14vw, 20vh); }
+  46% { transform: translate(24vw, 9vh); }
+  62% { transform: translate(45vw, -4vh); }
+  78%, 100% { transform: translate(70vw, -20vh); }
+}
+@keyframes pt-cabecea { 0%, 100% { transform: rotate(-2.4deg); } 50% { transform: translateY(-.8vh) rotate(2.4deg); } }
+@keyframes pt-arco { 0%, 15% { transform: rotate(85deg); } 65%, 100% { transform: rotate(-85deg); } }
+@keyframes pt-pasa { from { transform: translateX(-60vh); } to { transform: translateX(calc(100vw + 30vh)); } }
+
+/* ---------- Tablet horizontal (4:3) ---------- */
+@media (max-aspect-ratio: 3/2) {
+  .pt-faro { left: 1.5vw; width: 38vh; }
+  .pt-faro--explorador { left: auto; right: 1.5vw; }
+  .pt-faro__nombre { font-size: 3.6vh; }
+  .pt-main--isla .pt-mapa { top: 33vh; height: 60vh; }
+  .pt-main--isla .pt-marca { height: 29vh; }
+}
+
+/* ---------- Pantalla vertical: la isla arriba y las dos islitas debajo ---------- */
+@media (max-aspect-ratio: 11/10) {
+  .pt-main--isla .pt-marca { height: 20vh; }
+  .pt-main--isla .pt-mapa { top: 22vh; height: min(42vh, 105vw); }
+  .pt-globo { left: calc(50% + 12vh); max-width: 19.5vh; padding: 1.2vh 1.8vh; font-size: 1.9vh; }
+  .pt-faro { left: 5vw; bottom: 3vh; width: min(27vh, 43vw); }
+  .pt-faro--explorador { left: auto; right: 5vw; }
+  .pt-faro__nombre { font-size: min(3vh, 5vw); }
+  .pt-ballena { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-nubarron--1 { left: 12vw; }
+  .pt-nubarron--2 { left: 84vw; }
+  .pt-nubarron--3 { left: 24vw; }
+  .pt-barco { left: 20vw; top: 12vh; }
+  .pt-ballena { display: none; }
+  .pt-faro__emblema, .pt-faro__letrero { transform: none !important; }
+}

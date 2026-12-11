@@ -13,8 +13,8 @@
 
     Piel «Explora vivo» por dentro (fase 2): css/ev/piel-juego-laberinto.css (cargada la ÚLTIMA entre las hojas del juego) y
     juegos/juegos/laberinto/js/ev-laberinto.js (carga al final). Cambios de marcado respecto a la fase 1 (ids de la lógica intactos):
-      · El bloque `.lab-hud` (temporizador #timer_text + aciertos #marcador1 + fallos #marcador2 + #play_pause + .replay) lo MUEVE
-        ev-laberinto.js al hueco #hud-stats del HUD; lab-juego.js sigue escribiendo en los mismos nodos.
+      · El HUD propio (temporizador #timer_text, aciertos #marcador1, fallos #marcador2, vidas, #play_pause y .replay) va en
+        @section('hud'): el marco lo imprime dentro de #hud-stats y lab-juego.js escribe en esos nodos.
       · Un solo <h1> en la página (el del HUD): #timer_text pasó de <h1> a <span> y #pregunta_text de <h1> a <h2>.
       · Pausa/jugar, reiniciar y las flechas pasan de <div role="button"> con imagen de fondo a <button> con estilo .ev-btn
         (teclado nativo: antes un <div> no respondía a Enter/Espacio). Se quitó el estorbo `#timer` (cartel con imagen) y la bandera decorativa.
@@ -29,6 +29,8 @@
 @section('viewport', 'width=device-width, initial-scale=1.0')
 
 @push('cabecera')
+        {{-- Temas y preguntas: lab-juego.js los pide al final de la carga; así ya están. --}}
+        <link rel="preload" as="fetch" href="{{ asset('juegos/juegos/laberinto/js/preguntas.json') }}" crossorigin>
         <link rel="stylesheet" href="{{ asset_v('juegos/juegos/laberinto/css/css2.css') }}">
         <link rel="stylesheet" href="{{ asset_v('juegos/librerias/bootstrap-5.3/css/bootstrap.min.css') }}">
         <script src="{{ asset_v('juegos/librerias/bootstrap-5.3/js/bootstrap.bundle.min.js') }}"></script>
@@ -41,6 +43,43 @@
         {{-- Piel «Explora vivo» del laberinto: DESPUÉS de las hojas del juego (gana por orden y por especificidad) y antes de piel-juego.css (la añade el layout). --}}
         <link rel="stylesheet" href="{{ asset_v('css/ev/piel-juego-laberinto.css') }}">
 @endpush
+
+{{--
+    HUD propio: el marco lo pone en #hud-stats ya desde el servidor. Antes lo movía ev-laberinto.js al final de la carga y, mientras
+    bajaba Phaser, se veía fuera de sitio. Ids (#timer_text, #marcador1, #marcador2, #play_pause) y .replay: los usa lab-juego.js, no renombrar.
+--}}
+@section('hud_clase', 'lab-hud-stats')
+@section('hud')
+    <div class="jv-timer lab-timer" role="group" aria-label="Tiempo restante">
+        <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-clock"/></svg>
+        <span id="timer_text" class="jv-timer__txt">05:00</span>
+        <div class="ev-progress jv-timer__bar" aria-hidden="true"><span class="ev-progress__bar"></span></div>
+    </div>
+    <div class="lab-score lab-score--ok" role="group" aria-label="Aciertos">
+        <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-check-circle"/></svg>
+        <div id="marcador1">0</div>
+    </div>
+    <div class="lab-score lab-score--bad" role="group" aria-label="Fallos">
+        <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-x-circle"/></svg>
+        <div id="marcador2">0</div>
+    </div>
+    <div class="lab-score lab-score--lives" id="lab-vidas" role="group" aria-label="Vidas: 3">
+        <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z" fill="currentColor" stroke="none"/></svg>
+        <div id="marcador_vidas">3</div>
+    </div>
+    <div class="lab-ctrl">
+        {{-- Las clases .play / .pausa las alterna lab-juego.js según el estado de la partida: el icono y el texto cambian por CSS según la clase. --}}
+        <button type="button" class="ev-btn ev-btn--sm lab-play play" id="play_pause" onclick="playPause()" aria-label="Jugar">
+            <svg class="ev-icon lab-play__ic lab-play__ic--play" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-play"/></svg>
+            <svg class="ev-icon lab-play__ic lab-play__ic--pause" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3"/></svg>
+            <span class="lab-play__txt lab-play__txt--play">Jugar</span>
+            <span class="lab-play__txt lab-play__txt--pause">Pausa</span>
+        </button>
+        <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon ev-btn--sm replay" onclick="replay()" aria-label="Reiniciar: volver al menú principal">
+            <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>
+        </button>
+    </div>
+@endsection
 
 @section('juego')
 <div id="contenedor_general" class="contenedor_general">
@@ -79,49 +118,12 @@
     </div>
 </div>
 
-{{--
-    HUD propio: ev-laberinto.js lo traslada a #hud-stats (header#hud). Mientras no se mueva (sin JS) queda aquí, visible, y sigue siendo usable.
-    Los ids (#timer_text, #marcador1, #marcador2, #play_pause) y la clase .replay son los que usa lab-juego.js: no renombrar.
---}}
-<div class="lab-hud" id="lab-hud">
-    <div class="jv-timer lab-timer" role="group" aria-label="Tiempo restante">
-        <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-clock"/></svg>
-        <span id="timer_text" class="jv-timer__txt">5:00</span>
-        <div class="ev-progress jv-timer__bar" aria-hidden="true"><span class="ev-progress__bar"></span></div>
-    </div>
-    <div class="lab-score lab-score--ok" role="group" aria-label="Aciertos">
-        <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-check-circle"/></svg>
-        <div id="marcador1">0</div>
-    </div>
-    <div class="lab-score lab-score--bad" role="group" aria-label="Fallos">
-        <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-x-circle"/></svg>
-        <div id="marcador2">0</div>
-    </div>
-    <div class="lab-score lab-score--lives" id="lab-vidas" role="group" aria-label="Vidas: 3">
-        <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.8a4.3 4.3 0 0 1 7.5 2.7c0 5.4-7.5 10-7.5 10z" fill="currentColor" stroke="none"/></svg>
-        <div id="marcador_vidas">3</div>
-    </div>
-    <div class="lab-ctrl">
-        {{-- Las clases .play / .pausa las alterna lab-juego.js según el estado de la partida: el icono y el texto cambian por CSS según la clase. --}}
-        <button type="button" class="ev-btn ev-btn--sm lab-play play" id="play_pause" onclick="playPause()" aria-label="Jugar">
-            <svg class="ev-icon lab-play__ic lab-play__ic--play" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-play"/></svg>
-            <svg class="ev-icon lab-play__ic lab-play__ic--pause" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3"/></svg>
-            <span class="lab-play__txt lab-play__txt--play">Jugar</span>
-            <span class="lab-play__txt lab-play__txt--pause">Pausa</span>
-        </button>
-        <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon ev-btn--sm replay" onclick="replay()" aria-label="Reiniciar: volver al menú principal">
-            <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>
-        </button>
-    </div>
-</div>
-
-
 {{-- Pregunta de la nave: entra por la izquierda (`is-abierta`) y sale por la derecha (`is-saliendo`); lo maneja lab-juego.js. También muestra el final de la partida. --}}
 <div class="pregunta" id="pregunta" aria-hidden="true">
     <div class="contenedor_pregunta">
         <span class="lab-nave" aria-hidden="true"><canvas width="256" height="256"></canvas></span>
         <div class="contenedor_respuesta lab-q ev-glass ev-glass--strong">
-            <img src="{{ asset('juegos/juegos/laberinto/css/perdio.png') }}" id="perdio_gano" alt="">
+            <img src="{{ asset('juegos/juegos/laberinto/css/perdio.png') }}" id="perdio_gano" alt="" fetchpriority="low">
             <h2 id="pregunta_text" tabindex="-1">Pregunta</h2>
             <div id="opciones_container" class="lab-opts"></div>
         </div>
@@ -187,6 +189,6 @@
         <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-fondo.js') }}"></script>
         <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-sonido.js') }}"></script>
         <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-juego.js') }}"></script>
-        {{-- Traslada el HUD propio a #hud-stats y mantiene al día su barra de tiempo y el botón jugar/pausa. --}}
+        {{-- Mantiene al día la barra de tiempo del HUD y el botón jugar/pausa. --}}
         <script src="{{ asset_v('juegos/juegos/laberinto/js/ev-laberinto.js') }}"></script>
 @endpush

@@ -284,3 +284,26 @@ test('laberinto: el fondo SVG tiene figuras de cada mundo y reacciona a una expl
     await page.waitForTimeout(400);
     expect(await sitio()).toBe(quieta);
 });
+
+test('laberinto: con una carga lenta el HUD y el paisaje ya salen en su sitio y las tarjetas se abren vestidas', async ({ page }) => {
+    await preparar(page);
+    /** @type {() => void} */
+    let soltar = () => {};
+    const espera = new Promise((r) => { soltar = () => r(null); });
+    await page.route('**/phaser.min.js*', async (route) => { await espera; await route.continue(); });
+    await page.goto(URL, { waitUntil: 'commit' });
+
+    // Phaser sigue bajando: ningún script del juego ha corrido todavía.
+    const jugar = page.locator('header#hud #hud-stats #play_pause');
+    await expect(jugar).toBeVisible();
+    await expect(jugar).toHaveCSS('background-image', 'none');
+    await expect(page.locator('#hud-stats #marcador1')).toHaveCSS('background-image', 'none');
+    await expect(page.locator('#hud-sub')).toHaveText('Mundo Espacio');
+    await expect(page.locator('#mundo-fondo')).toHaveCSS('background-image', /laberinto\/css\/fondo\.webp/);
+    expect(await page.evaluate(() => 'LabEscena' in window)).toBe(false);
+
+    soltar();
+    // En cuanto se ve el diálogo, el material del mundo ya está puesto.
+    await page.waitForFunction(() => document.getElementById('miModal2')?.classList.contains('show'));
+    expect(await page.locator('#contenido-principal').evaluate((el) => el.style.getPropertyValue('--lab-tarjeta'))).toContain('blob:');
+});

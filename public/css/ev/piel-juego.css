@@ -110,7 +110,7 @@ body.jv-game[data-world="montana"]  { --jv-accent: var(--ev-cat-11-strong); --jv
 }
 
 /* Capa de fondo fija: marco-juego.js crea una <img> por mundo y marca `.is-on` la activa (fundido cruzado). */
-body.jv-game .jv-world { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--ev-bg-2); pointer-events: none; }
+body.jv-game .jv-world { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--ev-bg-2) center bottom / cover no-repeat; pointer-events: none; }
 body.jv-game .jv-world img {
   position: absolute;
   inset: 0;

@@ -14,15 +14,8 @@
     <div class="ev-dialog__body ev-stack">
         <p id="mundo-desc">Cambia el paisaje de fondo de tus juegos. Las reglas son las mismas.</p>
         <div class="ev-chips jv-worlds jv-worlds--center" role="group" aria-label="Mundo del juego">
-            @foreach ([
-                ['desierto', 'Desierto', 8, 'juegos/juegos/completa/fondo.webp'],
-                ['playa', 'Playa', 3, 'juegos/juegos/juego_ahorcado/fondo.webp'],
-                ['espacio', 'Espacio', 6, 'juegos/juegos/laberinto/css/fondo.webp'],
-                ['pradera', 'Pradera', 9, 'juegos/juegos/sopa_letras/images/fondo.webp'],
-                ['aula', 'Aula', 5, 'juegos/juegos/banderas-color/assets/fondo.png'],
-                ['montana', 'Montaña', 11, 'juegos/juegos/arrastra/img/fondo.png'],
-            ] as [$id, $nombre, $cat, $imagen])
-                <button type="button" class="ev-chip" data-world="{{ $id }}" data-cat="{{ $cat }}" data-img="{{ asset($imagen) }}" aria-pressed="false">{{ $nombre }}</button>
+            @foreach (\App\Support\CatalogoJuegos::MUNDOS as $id => $m)
+                <button type="button" class="ev-chip" data-world="{{ $id }}" data-cat="{{ $m['cat'] }}" data-img="{{ asset($m['fondo']) }}" aria-pressed="false">{{ $m['nombre'] }}</button>
             @endforeach
         </div>
     </div>
