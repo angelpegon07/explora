@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Explora\Departamento;
 use App\Support\ConsultaChat;
 use Tests\TestCase;
 
@@ -205,6 +206,31 @@ class ConsultaChatTest extends TestCase
             $this->assertContains($j['texto'], $variantes, $consulta);
             $this->assertStringNotContainsString('Boyacá', $j['texto'], $consulta);
             $this->assertStringNotContainsString('Huila', $j['texto'], $consulta);
+        }
+    }
+
+    /**
+     * Sin IA: las preguntas generales sobre Explora se contestan con reglas, no con «no tengo ese dato».
+     */
+    public function test_preguntas_generales_se_contestan_con_reglas(): void
+    {
+        $total = Departamento::count();
+
+        $j = $this->postJson('/api/v1/chat', ['consulta' => 'cuántos departamentos hay'])->assertOk()->json();
+        $this->assertConversacion($j);
+        $this->assertStringContainsString('32 departamentos', $j['texto']);
+        $this->assertStringContainsString((string) $total, $j['texto']);
+
+        foreach (['cuál es la capital de Colombia', 'qué es la capital de colombia'] as $consulta) {
+            $j = $this->postJson('/api/v1/chat', ['consulta' => $consulta])->assertOk()->json();
+            $this->assertConversacion($j);
+            $this->assertStringContainsString('Bogotá', $j['texto'], $consulta);
+        }
+
+        foreach (['qué departamento me recomiendas', 'cuál me recomiendas para ver animales'] as $consulta) {
+            $j = $this->postJson('/api/v1/chat', ['consulta' => $consulta])->assertOk()->json();
+            $this->assertConversacion($j);
+            $this->assertContains($j['texto'], ConsultaChat::RESPUESTA_RECOMENDACION, $consulta);
         }
     }
 

@@ -17,8 +17,8 @@ use Illuminate\Support\Collection;
 
 /**
  * Chat de la portada: entiende UNA FRASE del niño («qué hay en Valledupar», «tayrona», «clima de Medellín») y la
- * contesta con datos de las fichas cuando hay un lugar. Sin lugar, un Ollama local puede redactar la charla
- * ({@see IntencionOllama}); un lugar de las fichas siempre se responde con la ficha.
+ * contesta con datos de las fichas cuando hay un lugar. Sin lugar, responde con una frase breve de conversación.
+ * Todo son reglas en PHP: no usa IA ni servicios externos.
  *
  * Sustituye a `public/mapplic/php/chat.php` (que llamaba a Ollama y abría mysqli con credenciales en el archivo). Aquí:
  *  1. La consulta se normaliza (minúsculas UTF-8, sin tildes) y se interpreta con reglas:
@@ -74,6 +74,12 @@ final class ConsultaChat
         'Qué bueno. De eso no tengo datos en Explora.',
         'Qué chévere que te guste. Yo de eso no sé mucho.',
         'Me alegra. De eso no tengo datos en Explora.',
+    ];
+
+    /** Respuesta cuando piden una recomendación («qué departamento me recomiendas»). */
+    public const RESPUESTA_RECOMENDACION = [
+        'Todos tienen algo distinto. Elige uno en el mapa y pregúntame por su fauna, su flora, su comida o sus fiestas.',
+        'Cualquiera te va a gustar. Toca un departamento en el mapa y pregúntame lo que quieras de él.',
     ];
 
     /** Respuesta a una pregunta que no nombró ningún lugar ni tema conocido. */
@@ -312,7 +318,7 @@ final class ConsultaChat
      *                                              la consulta nueva no nombra ningún lugar Y trae un tema.
      * @return array<string, mixed> Cuerpo JSON (ver la descripción de la clase).
      */
-    public static function responder(string $consulta, ?string $departamentoRecordado = null, array $historial = []): array
+    public static function responder(string $consulta, ?string $departamentoRecordado = null): array
     {
         $normal = self::normalizar($consulta);
         if (isset(self::CONVERSACION[$normal])) {
@@ -351,50 +357,7 @@ final class ConsultaChat
             ? self::responderLugar($lugar, $tema)
             : self::responderSinLugar($resto, $tema, $departamentoRecordado, $departamentos);
 
-        $respuesta = self::interpretarConOllama($respuesta, $consulta, $departamentos, $indice, $historial);
-
         return self::conSaludo($respuesta, $saludo);
-    }
-
-    /**
-     * Segunda opinión local: SOLO si las reglas acabaron en una frase de respaldo (las dos de «no tengo datos», la del
-     * chiste o la del gusto), se le pide a
-     * {@see IntencionOllama} una pista de lugar, categoría y respuesta. Si el lugar se resuelve, la respuesta pasa a ser
-     * la ficha (misma lógica que las reglas) y la `respuesta` del modelo se IGNORA. Si no hay lugar pero el modelo
-     * trae `respuesta`, esa frase es la conversación. Si falla o no trae nada, queda `$respuesta` (reglas).
-     *
-     * @param  array<string, mixed>  $respuesta  Respuesta ya armada por las reglas.
-     * @param  string  $consulta  Frase cruda del niño.
-     * @param  Collection<int, Departamento>  $departamentos  Filas de `list_departamentos`.
-     * @param  array<string, mixed>|null  $indice  Índice de ítems (se reutiliza o se construye si hace falta).
-     * @return array<string, mixed>
-     */
-    private static function interpretarConOllama(array $respuesta, string $consulta, Collection $departamentos, ?array &$indice, array $historial = []): array
-    {
-        // Entran las dos frases de hueco y también las fijas de chiste y gusto: lo cotidiano lo redacta el modelo.
-        $frasesDeRespaldo = array_merge(self::RESPUESTA_GENERAL, self::RESPUESTA_PREGUNTA, self::RESPUESTA_CHISTE, self::RESPUESTA_GUSTO);
-        if (! config('chat.ollama') || ! in_array($respuesta['texto'] ?? null, $frasesDeRespaldo, true)) {
-            return $respuesta;
-        }
-
-        $pista = IntencionOllama::pista($consulta, $departamentos, $historial);
-        $lugar = $pista === null || $pista['lugar'] === '' ? null : self::resolverLugar(self::normalizar($pista['lugar']), $departamentos, $indice);
-        if ($lugar === null) {
-            // Sin lugar en las fichas: si el modelo contestó con una frase, esa es la conversación (sin datos de ficha).
-            if ($pista === null || ($pista['respuesta'] ?? null) === null) {
-                return $respuesta;
-            }
-            $frase = self::fraseCoherente($consulta, $historial, $pista['respuesta'], $departamentos);
-
-            return self::conversacion($frase);
-        }
-
-        $tema = isset(self::TEMAS[$pista['categoria'] ?? '']) ? $pista['categoria'] : null;
-        if ($lugar['item'] !== null && $tema === $lugar['item']['categoria']) {
-            $tema = null; // Igual que en las reglas: el tema del propio ítem equivale a contar el ítem.
-        }
-
-        return self::responderLugar($lugar, $tema);
     }
 
     /**
@@ -438,6 +401,18 @@ final class ConsultaChat
             if (str_contains($enmarcado, ' '.$gusto.' ')) {
                 return self::conversacion(self::RESPUESTA_GUSTO);
             }
+        }
+
+        // Preguntas generales sobre Explora que no nombran un lugar: se contestan con datos que la aplicación sí conoce.
+        if (preg_match('/\bcuantos (departamentos|lugares)\b/', $resto) === 1) {
+            return self::conversacion('Colombia tiene 32 departamentos y Bogotá, su distrito capital. En el mapa de Explora hay '
+                .$departamentos->count().' lugares para conocer.');
+        }
+        if (str_contains($enmarcado, ' capital ') && preg_match('/\b(de|del) (colombia|pais)\b/', $resto) === 1) {
+            return self::conversacion('La capital de Colombia es Bogotá. Cada departamento del mapa tiene además su propia capital.');
+        }
+        if (str_contains($enmarcado, ' recomiend')) {
+            return self::conversacion(self::RESPUESTA_RECOMENDACION);
         }
 
         $recordadoValido = $recordado !== null && trim($recordado) !== ''
@@ -494,117 +469,6 @@ final class ConsultaChat
         }
 
         return false;
-    }
-
-    /**
-     * El modelo a veces contesta solo «hola» a un tema que no es un saludo. Eso no es una respuesta.
-     */
-    private static function esSaludoSuelto(string $texto): bool
-    {
-        return in_array(self::normalizar($texto), [
-            'hola', 'holis', 'hey', 'hi', 'hello', 'buenas', 'buenos dias', 'buenas tardes', 'buenas noches',
-        ], true);
-    }
-
-    /**
-     * Si el modelo rechaza o saluda una charla que sí es de Explora (departamentos, capitales, ciudades, el mapa,
-     * o una continuación de esa charla), se cambia por una frase que sí responde. Un tema ajeno se deja como llegó.
-     *
-     * @param  array<int, mixed>  $historial  Turnos anteriores `{rol, texto}`.
-     * @param  Collection<int, Departamento>  $departamentos  Lista real, para detectar un lugar que el niño no escribió.
-     */
-    private static function fraseCoherente(string $consulta, array $historial, string $frase, Collection $departamentos): string
-    {
-        $deExplora = self::hablaDeExplora($consulta, $historial);
-        $rechazo = str_contains(self::normalizar($frase), 'ese tema no entra');
-        $saludo = self::esSaludoSuelto($frase) && ! isset(self::CONVERSACION[self::normalizar($consulta)]);
-        if ($deExplora && ($rechazo || $saludo)) {
-            return 'En el mapa puedes mirar cualquier departamento. Cada uno tiene su capital y algo distinto.';
-        }
-        if ($saludo || (! $deExplora && self::meteUnLugar($frase, $consulta, $departamentos))) {
-            return 'Este chat es para conocer los departamentos de Colombia y ese tema no entra aquí.';
-        }
-
-        return $frase;
-    }
-
-    /**
-     * La frase nombra un departamento o una capital que no está en lo que escribió el niño.
-     * Así un tema ajeno no se disfraza con un dato inventado. «meta» se omite: también es una palabra común.
-     *
-     * @param  Collection<int, Departamento>  $departamentos  Lista real.
-     */
-    private static function meteUnLugar(string $frase, string $consulta, Collection $departamentos): bool
-    {
-        $enFrase = ' '.self::normalizar($frase).' ';
-        $enConsulta = ' '.self::normalizar($consulta).' ';
-        foreach ($departamentos as $departamento) {
-            foreach ([$departamento->nombre, $departamento->capital] as $nombre) {
-                $normal = self::normalizar((string) $nombre);
-                if ($normal === '' || $normal === 'meta' || mb_strlen($normal) < 4) {
-                    continue;
-                }
-                if (str_contains($enFrase, ' '.$normal.' ') && ! str_contains($enConsulta, ' '.$normal.' ')) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * La charla va de Explora: el mensaje o un turno anterior del niño nombra departamento, capital, ciudad o mapa,
-     * o este mensaje es una continuación corta de un turno anterior que sí lo nombraba.
-     *
-     * @param  array<int, mixed>  $historial  Turnos anteriores `{rol, texto}`.
-     */
-    private static function hablaDeExplora(string $consulta, array $historial): bool
-    {
-        if (self::tienePalabraDeExplora(self::normalizar($consulta))) {
-            return true;
-        }
-        if (! self::esContinuacion(self::normalizar($consulta))) {
-            return false;
-        }
-        foreach ($historial as $turno) {
-            if (is_array($turno) && ($turno['rol'] ?? '') === 'yo'
-                && self::tienePalabraDeExplora(self::normalizar((string) ($turno['texto'] ?? '')))) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /** @param  string  $normal  Texto ya normalizado. */
-    private static function tienePalabraDeExplora(string $normal): bool
-    {
-        $enmarcado = ' '.$normal.' ';
-        foreach (['departamento', 'departamentos', 'capital', 'capitales', 'ciudad', 'ciudades', 'mapa', 'mapas'] as $palabra) {
-            if (str_contains($enmarcado, ' '.$palabra.' ')) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Mensaje corto que solo enlaza con lo anterior («y ese», «también», «el otro»).
-     *
-     * @param  string  $normal  Texto ya normalizado.
-     */
-    private static function esContinuacion(string $normal): bool
-    {
-        $palabras = $normal === '' ? [] : explode(' ', $normal);
-        if ($palabras === [] || count($palabras) > 5) {
-            return false;
-        }
-        $enlace = ['y', 'e', 'tambien', 'ese', 'esa', 'eso', 'otro', 'otra', 'otros', 'otras', 'mismo', 'misma',
-            'alli', 'alla', 'ahi', 'la', 'el', 'los', 'las', 'de', 'del', 'su', 'sus', 'que', 'cual', 'mas', 'ahora', 'entonces'];
-
-        return array_diff($palabras, $enlace) === [];
     }
 
     /**

@@ -27,7 +27,7 @@ pm.max_spare_servers = 5
 ; Recicla los procesos para acotar fugas de memoria (las fichas antiguas llegan a 200 MB de pico).
 pm.max_requests = 500
 
-; El chat legado puede tardar hasta 120 s esperando a Ollama.
+; El chat legado (retirado) podía tardar hasta 120 s esperando a Ollama.
 request_terminate_timeout = 130s
 
 ; PHP no hereda variables de entorno del sistema: toda la configuración sale de .env / bootstrap/cache/config.php.
