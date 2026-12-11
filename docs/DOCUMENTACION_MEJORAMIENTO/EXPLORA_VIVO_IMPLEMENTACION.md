@@ -354,7 +354,7 @@ Además, `processData` pide a la vez los 33 SVG de departamento (`maps/*.svg`, 4
 
 | Juego | Niveles | Dónde se comprueba |
 |---|---|---|
-| Navega y aprende (`laberinto`) | Principiante, Experto | `js/js2.js` `seleccionar_nivel` |
+| Navega y aprende (`laberinto`) | Principiante, Experto | `js/lab-partida.js` `NIVELES` |
 | Conoce las banderas (`banderas-color`) | sin niveles (la API guarda «Normal») | `script.js` |
 | Rompecabezas (`puzzle`) | Principiante, **Intermedio**, Experto | `script.js` `seleccionar_nivel` |
 | Sopa de letras (`sopa_letras`) | Principiante, Experto | `juego.js` `selectNivel` |
@@ -447,5 +447,5 @@ Las pieles por juego están descritas en `REGISTRO_CAMBIOS.md`, «Juegos, fase 2
 - **Sopa y ahorcado:** el telón de SweetAlert queda bajo el HUD (`top: var(--jv-hud-h)`); «Omitir» se alinea al contenedor; los paneles vacíos se ocultan con `:has` (`.sl-grid` en la sopa, `.ah-grid` en el ahorcado); el teclado del ahorcado es una rejilla de 13 columnas.
 - **Arrastra:** `.ar-grid` con `align-items: start`.
 - **Pruebas:** nuevas en `marco-juego`, `portal-juegos` y `juego-*.spec.js`; 110 aprobadas entre los 5 specs.
-- **Pendiente conocido:** el telón de `banderas-color` tiene `height: 100%` con el `top` desplazado (unos 63 px de sobra).
+- **Resuelto (2026-12-11):** el telón de `banderas-color` tenía `height: 100%` con el `top` desplazado (unos 63 px de sobra).
 

@@ -225,7 +225,7 @@ function inicio() {
     }, 500)
 
     setTimeout(() => {
-      guardar_resultado("Ahorcado", palabras_adivinadas, contador_juego, nivel_seleccionado, palabras_categoria.categoria);  
+      guardar_resultado("Ahorcado", palabras_adivinadas, contador_juego, nivel_seleccionado, palabras_categoria.categoria, palabras_adivinadas / 10);  
     }, 500)
 
     audio2.play();

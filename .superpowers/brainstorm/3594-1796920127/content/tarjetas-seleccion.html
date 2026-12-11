@@ -1,0 +1,88 @@
+<h2>¿Qué estilo quieres para elegir tema y nivel?</h2>
+<p class="subtitle">Hoy son tarjetas pastel genéricas (iguales en todos los juegos). Tres maneras de llevarlas al mundo espacial. Muestro el paso 1 (tema); el paso 2 (nivel) seguiría el mismo estilo.</p>
+
+<style>
+  .sel-demo{width:100%;flex:1 1 100%;align-self:stretch;height:330px;position:relative;overflow:hidden;border-radius:12px;padding:18px;box-sizing:border-box;
+    background:radial-gradient(ellipse at 80% 10%,#34478a 0,#121838 45%,#060918 100%);font-family:system-ui,sans-serif;color:#fff}
+  .sel-demo::before{content:"";position:absolute;inset:0;background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 33% 75%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 85% 45%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 62% 88%,#cde 50%,transparent 51%);}
+  .sel-demo h4{margin:0 0 4px;font-size:11px;letter-spacing:.15em;color:#7ff;opacity:.85;position:relative}
+  .sel-demo h5{margin:0 0 12px;font-size:16px;position:relative}
+  /* A: cabina holográfica */
+  .holo{display:grid;grid-template-columns:1fr 1fr;gap:9px;position:relative}
+  .holo div{border:1px solid #5ff8;background:linear-gradient(135deg,#0ff1,#08f1);border-radius:8px;padding:9px 10px;font-size:12px;
+    box-shadow:0 0 12px #0ff3 inset,0 0 8px #0ff2;display:flex;gap:8px;align-items:center;clip-path:polygon(0 0,92% 0,100% 25%,100% 100%,8% 100%,0 75%)}
+  .holo div b{font-size:16px}
+  .holo div.on{background:linear-gradient(135deg,#0ff4,#08f3);border-color:#9ff;box-shadow:0 0 18px #0ff8 inset,0 0 14px #0ff8}
+  /* B: planetas */
+  .plan{display:flex;flex-wrap:wrap;gap:12px 6px;justify-content:center;position:relative;margin-top:4px}
+  .plan div{width:84px;text-align:center;font-size:10.5px;line-height:1.2}
+  .plan i{display:block;width:52px;height:52px;margin:0 auto 5px;border-radius:50%;box-shadow:0 0 16px var(--g),inset -8px -8px 14px #0008;
+    background:radial-gradient(circle at 35% 30%,#fff8,var(--c) 40%,#0008 100%)}
+  .plan div.on i{outline:2px dashed #fff;outline-offset:5px;animation:gira 6s linear infinite}
+  @keyframes gira{to{outline-offset:7px}}
+  /* C: insignias de misión */
+  .ins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;position:relative}
+  .ins div{background:linear-gradient(#2a3466,#1a2148);border:2px solid #f4c430;border-radius:12px 12px 22px 22px;padding:10px 6px 8px;text-align:center;font-size:10.5px;
+    box-shadow:0 4px 0 #0b0f26,0 0 0 3px #1a2148 inset}
+  .ins div b{display:block;font-size:20px;margin-bottom:3px}
+  .ins div small{display:block;color:#f4c430;font-size:9px;letter-spacing:.1em;margin-top:3px}
+  .ins div.on{border-color:#7ff;box-shadow:0 4px 0 #0b0f26,0 0 16px #7ff8}
+</style>
+
+<div class="cards">
+  <div class="card" data-choice="holografico" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="sel-demo">
+      <h4>CABINA · PASO 1 DE 2</h4><h5>Elige tu misión</h5>
+      <div class="holo">
+        <div class="on"><b>🗺️</b>Mapa Político</div><div><b>🚩</b>Evolución de la Bandera</div>
+        <div><b>🌳</b>Parques Nacionales</div><div><b>🌊</b>Hidrografía</div>
+        <div><b>🧑‍🤝‍🧑</b>Etnias</div><div><b>⛰️</b>Relieve</div>
+        <div><b>☀️</b>Clima</div>
+      </div>
+    </div></div>
+    <div class="card-body">
+      <h3>A · Pantallas holográficas de cabina</h3>
+      <p>Paneles de vidrio cian con esquinas cortadas, como la consola de la nave. Sobrio, se lee fácil y escala a cualquier número de temas.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="planetas" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="sel-demo">
+      <h4>PASO 1 DE 2</h4><h5>¿A qué planeta viajamos?</h5>
+      <div class="plan">
+        <div class="on" style="--c:#4f7fff;--g:#4f7fff88"><i></i>Mapa Político</div>
+        <div style="--c:#ffcc33;--g:#ffcc3388"><i></i>Evolución Bandera</div>
+        <div style="--c:#3fbf6f;--g:#3fbf6f88"><i></i>Parques Nacionales</div>
+        <div style="--c:#28b6d8;--g:#28b6d888"><i></i>Hidrografía</div>
+        <div style="--c:#d0743c;--g:#d0743c88"><i></i>Etnias</div>
+        <div style="--c:#8f8f9f;--g:#c0c0d088"><i></i>Relieve</div>
+        <div style="--c:#ff7a4f;--g:#ff7a4f88"><i></i>Clima</div>
+      </div>
+    </div></div>
+    <div class="card-body">
+      <h3>B · Cada tema es un planeta</h3>
+      <p>El niño «elige a dónde viajar». Muy de juego, y combina con el fondo 3D (el planeta elegido podría aparecer detrás del laberinto). Nivel: dos naves, la lenta y la rápida. <b>Mi recomendación.</b></p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="insignias" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="sel-demo">
+      <h4>PASO 1 DE 2</h4><h5>Escoge tu insignia de misión</h5>
+      <div class="ins">
+        <div class="on"><b>🗺️</b>Mapa Político<small>MISIÓN 01</small></div>
+        <div><b>🚩</b>Bandera<small>MISIÓN 02</small></div>
+        <div><b>🌳</b>Parques<small>MISIÓN 03</small></div>
+        <div><b>🌊</b>Hidrografía<small>MISIÓN 04</small></div>
+        <div><b>🧑‍🤝‍🧑</b>Etnias<small>MISIÓN 05</small></div>
+        <div><b>⛰️</b>Relieve<small>MISIÓN 06</small></div>
+      </div>
+    </div></div>
+    <div class="card-body">
+      <h3>C · Insignias de misión</h3>
+      <p>Parches tipo agencia espacial con borde dorado y número de misión. Da sensación de colección (se podría marcar cuáles ya completó). Más ornamentado.</p>
+    </div>
+  </div>
+</div>
+<p class="subtitle" style="margin-top:14px">Los íconos aquí son emojis de relleno; en el juego irían ilustraciones propias.</p>

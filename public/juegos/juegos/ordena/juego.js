@@ -242,11 +242,11 @@
         pintarHud();
         if (bien === n) {
             partida.terminada = true;
-            EvPartida.terminar(puntos, '¡Ordenaste las ' + n + ' tarjetas! Conseguiste ' + puntos + ' puntos.');
+            EvPartida.terminar(puntos, '¡Ordenaste las ' + n + ' tarjetas! Conseguiste ' + puntos + ' puntos.', puntos / (PUNTOS_BIEN * n));
         } else if (partida.comprobaciones >= COMPROBACIONES) {
             partida.terminada = true;
             var solucion = partida.correcto.map(function (x) { return x.texto + ' (' + x.valor + ')'; }).join(' → ');
-            EvPartida.terminar(puntos, 'Se acabaron las comprobaciones: ' + bien + ' de ' + n + ' bien colocadas, ' + puntos + ' puntos. El orden correcto era: ' + solucion + '.');
+            EvPartida.terminar(puntos, 'Se acabaron las comprobaciones: ' + bien + ' de ' + n + ' bien colocadas, ' + puntos + ' puntos. El orden correcto era: ' + solucion + '.', puntos / (PUNTOS_BIEN * n));
         } else {
             var quedan = COMPROBACIONES - partida.comprobaciones;
             anunciar('Bien colocadas: ' + bien + ' de ' + n + '. Te ' + (quedan === 1 ? 'queda 1 comprobación' : 'quedan ' + quedan + ' comprobaciones') + '.', 'bad');

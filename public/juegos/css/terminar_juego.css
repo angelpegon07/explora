@@ -2,25 +2,25 @@
    EXPLORA VIVO · public/juegos/css/terminar_juego.css  (diálogo «¡Partida terminada!»)
    ---------------------------------------------------------------------------
    PROPÓSITO
-     Aspecto del <dialog id="modal_guardar_resultado"> que crea public/juegos/js/terminar_juego.js al acabar una
-     partida: estadísticas, estado de guardado, formulario de invitado con avatares, Top 5 y botones. Adaptación de la
-     sección «Final» de docs/mockups/explora-vivo/juego.css. Sustituye al modal de Bootstrap morado de antes.
+     Aspecto del <dialog id="modal_guardar_resultado"> que crea public/juegos/js/terminar_juego.js al acabar una partida, en dos
+     pasos (uno visible a la vez): estrellas y estadísticas · quién jugó junto al Top 5. Cabe sin desplazarse en PC y tableta.
 
    ÁMBITO
-     Cargada por los 7 juegos (parcial juegos/partials/terminar-css) ANTES de la hoja propia de cada juego. TODO cuelga de
+     Cargada por todos los juegos (parcial juegos/partials/terminar-css) ANTES de la hoja propia de cada juego. TODO cuelga de
      `#modal_guardar_resultado`: el id vence por especificidad a las reglas de clase de los juegos y de Bootstrap.
-     Usa solo tokens --ev-* (tokens.css y components.css los carga layouts/juego.blade.php) y los componentes `.ev-dialog`,
+     Usa tokens --ev-* (tokens.css y components.css los carga layouts/juego.blade.php) y los componentes `.ev-dialog`,
      `.ev-field`, `.ev-input`, `.ev-select`, `.ev-btn` y `.ev-ranking`.
+     El borde es el material del mundo: --lab-muro la pone LabArte.vestir() en el diálogo; antes se ve --final-reserva.
 
    `!important`
-     Solo en `.ranking_item` (§5): cada hoja de juego pinta esa clase de marrón/negro/morado con `!important` y aquí cada
-     fila es una <tr> que debe verse como la tabla del sistema. El id añade especificidad y gana entre `!important`.
+     En `[hidden]` (los pasos y botones tienen su propio `display`) y en `.ranking_item` (§5: cada hoja de juego pinta esa clase con
+     `!important`; el id añade especificidad y gana entre `!important`).
 
-   Índice: 1 base del diálogo · 2 estadísticas y mensajes · 3 formulario y avatares · 4 Top 5 · 5 fila y compatibilidad · 6 pie y adaptaciones
+   Índice: 1 base y material · 2 celebración, estadísticas y mensajes · 3 quién jugó · 4 Top 5 · 5 compatibilidad · 6 pie y adaptaciones
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. Base del diálogo
+   1. Base del diálogo y material del mundo
    Algunos juegos declaran `* { font-family: … }` (sopa y ahorcado): el id lo vence sin !important.
    -------------------------------------------------------------------------- */
 #modal_guardar_resultado,
@@ -31,39 +31,69 @@
 }
 #modal_guardar_resultado h2,
 #modal_guardar_resultado h3,
+#modal_guardar_resultado h2 *,
 #modal_guardar_resultado .ev-num,
 #modal_guardar_resultado .ev-ranking__num,
 #modal_guardar_resultado .ev-ranking__pos { font-family: var(--ev-font-display); }
 #modal_guardar_resultado {
-  width: min(560px, calc(100vw - 2 * var(--ev-space-4)));
-  max-height: min(92dvh, 860px);
-  text-align: left;
+  --final-reserva: #3a86e8;
+  --final-redondo: 20px;
+  width: min(620px, calc(100vw - 2 * var(--ev-space-4)));
+  max-height: min(94dvh, 860px);
+  border: 14px solid transparent;
+  border-radius: var(--final-redondo);
+  background: linear-gradient(var(--ev-surface), var(--ev-surface)) padding-box, var(--lab-muro, none) center / 720px 480px border-box var(--final-reserva);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.35), 0 22px 50px rgba(0, 0, 0, 0.5);
+  text-align: center;
   letter-spacing: normal;
 }
+body[data-world="espacio"] #modal_guardar_resultado { --final-reserva: #7d818c; --final-redondo: 28px; }
+body[data-world="montana"] #modal_guardar_resultado { --final-reserva: #2f6e2a; --final-redondo: 36px; }
+body[data-world="desierto"] #modal_guardar_resultado { --final-reserva: #b98450; --final-redondo: 18px; }
+body[data-world="playa"] #modal_guardar_resultado { --final-reserva: #cdb07c; --final-redondo: 34px; }
+body[data-world="pradera"] #modal_guardar_resultado { --final-reserva: #b98a30; --final-redondo: 24px; }
 /* Un <dialog> cerrado no se muestra aunque alguna hoja del juego toque su `display` */
 #modal_guardar_resultado:not([open]) { display: none; }
-/* Título centrado y botón de cerrar en la esquina (no empuja al título) */
-#modal_guardar_resultado .ev-dialog__header { position: relative; justify-content: center; padding: var(--ev-space-5) 64px 0; }
-#modal_guardar_resultado #btn_cerrar_resultado { position: absolute; top: var(--ev-space-2); right: var(--ev-space-2); }
-#modal_guardar_resultado .ev-dialog__title { margin: 0; color: var(--ev-text); font-size: var(--ev-fs-h3); }
-/* El título recibe el foco al abrir: no es un control, sin anillo */
-#modal_guardar_resultado .ev-dialog__title:focus,
-#modal_guardar_resultado .ev-dialog__title:focus-visible { outline: none; box-shadow: none; }
-#modal_guardar_resultado .ev-dialog__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ev-space-3);
-  padding-top: var(--ev-space-2);
-}
+#modal_guardar_resultado [hidden] { display: none !important; }
+#modal_guardar_resultado #btn_cerrar_resultado { position: absolute; z-index: 3; top: var(--ev-space-2); right: var(--ev-space-2); }
+#modal_guardar_resultado[data-paso="guarda"] { width: min(960px, calc(100vw - 2 * var(--ev-space-4))); }
+#modal_guardar_resultado[data-paso="celebra"] { cursor: pointer; /* un toque adelanta el cambio de paso */ }
+/* Los títulos reciben el foco al cambiar de paso: no son controles, sin anillo */
+#modal_guardar_resultado :is(h2, h3):is(:focus, :focus-visible) { outline: none; box-shadow: none; }
+#modal_guardar_resultado .ev-dialog__body { display: flex; flex-direction: column; gap: var(--ev-space-3); padding: var(--ev-space-5) var(--ev-space-6); }
 /* Sin esto, el contenido se comprime cuando el cuerpo desborda y hace scroll */
 #modal_guardar_resultado .ev-dialog__body > * { flex-shrink: 0; }
 #modal_guardar_resultado p { margin: 0; }
+#modal_guardar_resultado .jv-paso { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-4); animation: jv-paso 0.3s ease-out; }
+@keyframes jv-paso { from { opacity: 0; transform: translateX(26px); } }
+#modal_guardar_resultado .jv-final__principal { min-width: min(320px, 100%); min-height: 56px; font-size: 1.1875rem; }
+/* Cuánto falta para pasar solo al paso 2 (misma duración que MS_CELEBRA) */
+#modal_guardar_resultado .jv-espera { display: block; width: min(220px, 60%); height: 8px; border-radius: 4px; overflow: hidden; background: var(--ev-surface-2); box-shadow: inset 0 0 0 1px var(--ev-border); }
+#modal_guardar_resultado .jv-espera i { display: block; height: 100%; border-radius: inherit; background: var(--ev-primary); transform-origin: left; animation: jv-espera 5s linear both; }
+@keyframes jv-espera { from { transform: scaleX(0); } }
+#modal_guardar_resultado .jv-confeti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 2; }
+#modal_guardar_resultado .jv-confeti i { position: absolute; top: 0; width: 9px; height: 15px; border-radius: 2px; }
 
 /* --------------------------------------------------------------------------
-   2. Estadísticas y mensajes
+   2. Celebración, estadísticas y mensajes
    -------------------------------------------------------------------------- */
-#modal_guardar_resultado .jv-final__msg { font: 600 var(--ev-fs-h4)/1.3 var(--ev-font-display); color: var(--ev-text); text-wrap: balance; }
-#modal_guardar_resultado .jv-final__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ev-space-2); margin: 0; text-align: center; }
+#modal_guardar_resultado .jv-estrellas { display: flex; align-items: flex-end; justify-content: center; gap: var(--ev-space-2); }
+#modal_guardar_resultado .jv-estrella { width: 92px; height: 88px; overflow: visible; }
+#modal_guardar_resultado .jv-estrella:nth-child(1) { rotate: -10deg; }
+#modal_guardar_resultado .jv-estrella:nth-child(2) { width: 120px; height: 115px; }
+#modal_guardar_resultado .jv-estrella:nth-child(3) { rotate: 10deg; }
+#modal_guardar_resultado .jv-estrella path { fill: var(--ev-surface-2); stroke: var(--ev-border-strong); stroke-width: 4; stroke-linejoin: round; stroke-dasharray: 7 7; stroke-linecap: round; }
+/* Ganada: borde continuo y relleno (no solo color); entran una a una */
+#modal_guardar_resultado .jv-estrella.is-ganada path { fill: #ffc928; stroke: #b87a08; stroke-dasharray: none; }
+#modal_guardar_resultado .jv-estrella.is-ganada { filter: drop-shadow(0 5px 6px rgba(184, 122, 8, 0.45)); animation: jv-estrella 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; animation-delay: 0.35s; }
+#modal_guardar_resultado .jv-estrella.is-ganada:nth-child(2) { animation-delay: 0.75s; }
+#modal_guardar_resultado .jv-estrella.is-ganada:nth-child(3) { animation-delay: 1.15s; }
+@keyframes jv-estrella { from { opacity: 0; transform: scale(2.6) rotate(-50deg); } }
+#modal_guardar_resultado .ev-dialog__title { margin: 0; color: var(--ev-text); font-weight: 600; font-size: clamp(1.875rem, 1.5rem + 1.4vw, 2.5rem); line-height: 1.15; }
+#modal_guardar_resultado #final_elogio { font-weight: 600; }
+#modal_guardar_resultado .jv-final__antetitulo { display: block; margin-bottom: 2px; font: 700 var(--ev-fs-caption)/1.4 var(--ev-font-body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ev-text-muted); }
+#modal_guardar_resultado .jv-final__msg { margin-top: calc(-1 * var(--ev-space-2)); font-size: 1.0625rem; color: var(--ev-text-soft); text-wrap: balance; }
+#modal_guardar_resultado .jv-final__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ev-space-2); width: 100%; margin: 0; text-align: center; }
 #modal_guardar_resultado .jv-final__stats > div { padding: var(--ev-space-2) var(--ev-space-1); border: 1px solid var(--ev-border); border-radius: var(--ev-radius-md); background: var(--ev-surface-2); }
 #modal_guardar_resultado .jv-final__stats dt { margin: 0; font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-bold); color: var(--ev-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
 #modal_guardar_resultado .jv-final__stats dd { margin: 0; font: 600 1.5rem/1.2 var(--ev-font-display); color: var(--ev-text); overflow-wrap: anywhere; }
@@ -80,48 +110,48 @@
 #modal_guardar_resultado .jv-final__aviso.is-warn { background: var(--ev-accent-soft); border-color: var(--ev-accent-edge); color: var(--ev-text); }
 #modal_guardar_resultado .jv-final__aviso.is-error { background: var(--ev-danger-soft); border-color: var(--ev-danger-bright); color: var(--ev-danger-text); }
 
+/* Vacío (invitado que aún no ha guardado): sigue en el documento para que se anuncie lo que llegue, sin ocupar sitio */
+#modal_guardar_resultado .jv-save:empty { min-height: 0; margin-top: calc(-1 * var(--ev-space-4)); padding: 0; border: 0; }
+
 /* --------------------------------------------------------------------------
-   3. Formulario de invitado y avatares
+   3. Quién jugó: avatar grande con flechas, nombre y grado
    -------------------------------------------------------------------------- */
-#modal_guardar_resultado .jv-final__form { display: flex; flex-direction: column; gap: var(--ev-space-3); }
-#modal_guardar_resultado .jv-final__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-3); }
+#modal_guardar_resultado .jv-final__h { margin: 0; font: 600 var(--ev-fs-h3)/1.2 var(--ev-font-display); color: var(--ev-text); }
+#modal_guardar_resultado .jv-paso--guarda { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); align-items: start; gap: var(--ev-space-6); }
+#modal_guardar_resultado :is(.jv-quien, .jv-top) { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-4); min-width: 0; }
+#modal_guardar_resultado .jv-quien { align-self: center; }
+#modal_guardar_resultado .jv-final__form { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-4); width: 100%; margin: 0; }
+#modal_guardar_resultado .jv-carrusel { display: grid; grid-template-columns: auto auto auto; align-items: center; justify-content: center; justify-items: center; gap: var(--ev-space-1); }
+#modal_guardar_resultado .jv-carrusel__foto { display: block; width: 150px; height: 150px; border: 5px solid var(--ev-primary); border-radius: 50%; overflow: hidden; background: var(--ev-surface-2); }
+#modal_guardar_resultado .jv-carrusel__foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#modal_guardar_resultado .jv-carrusel > .ev-btn--sm { grid-column: 1 / -1; min-height: var(--ev-tap); text-decoration: underline; }
+/* Con un invitado recordado, «Ver todos» y «No soy yo» van en la misma fila */
+#modal_guardar_resultado .jv-carrusel__otro:not([hidden]) { grid-row: 2; justify-self: end; }
+#modal_guardar_resultado .jv-carrusel:has(.jv-carrusel__otro:not([hidden])) .jv-carrusel__todos { grid-row: 2; justify-self: start; }
+#modal_guardar_resultado .jv-final__campos { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--ev-space-3); width: 100%; text-align: left; }
+/* Ficha del jugador: sustituye al formulario al guardarse (o desde el principio, con sesión) */
+#modal_guardar_resultado .jv-ficha { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-3); animation: jv-paso 0.3s ease-out; }
+#modal_guardar_resultado .jv-ficha__nombre { font: 600 1.5rem/1.2 var(--ev-font-display); color: var(--ev-text); overflow-wrap: anywhere; }
+#modal_guardar_resultado .jv-ficha .jv-final__puesto { text-wrap: balance; }
+#modal_guardar_resultado .ev-field { margin: 0; }
 #modal_guardar_resultado .ev-label { margin: 0; color: var(--ev-text); }
+#modal_guardar_resultado :is(.ev-input, .ev-select select) { width: 100%; min-height: 50px; font-size: 1.0625rem; }
 #modal_guardar_resultado .ev-input.is-invalid,
 #modal_guardar_resultado .ev-select select.is-invalid { border-color: var(--ev-danger); }
-/* Rejilla desplazable de 35 avatares (radiogroup); objetivos táctiles de 56 px */
-#modal_guardar_resultado #div_avatar {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
-  gap: var(--ev-space-2);
-  max-height: 176px;
-  padding: var(--ev-space-2);
-  overflow-y: auto;
-  border: 1px solid var(--ev-border);
-  border-radius: var(--ev-radius-md);
-  background: var(--ev-surface-2);
-}
+/* Cuadrícula completa: los 35 a la vista, en el sitio de los campos (el Top 5 no se mueve) */
+#modal_guardar_resultado .jv-final__form:has(.jv-avatares:not([hidden])) :is(.jv-carrusel__foto, #btn_avatar_anterior, #btn_avatar_siguiente, #btn_no_soy_yo) { display: none; }
+#modal_guardar_resultado .jv-avatares { order: -1; width: 100%; display: grid; gap: var(--ev-space-2); }
+#modal_guardar_resultado #div_avatar { display: grid; grid-template-columns: repeat(auto-fill, minmax(50px, 1fr)); gap: var(--ev-space-1); padding: var(--ev-space-2); border: 1px solid var(--ev-border); border-radius: var(--ev-radius-md); background: var(--ev-surface-2); }
 #modal_guardar_resultado #div_avatar.is-locked { opacity: 0.55; pointer-events: none; }
-#modal_guardar_resultado .avatar_container {
-  width: 56px;
-  height: 56px;
-  margin-inline: auto;
-  border: 3px solid transparent;
-  border-radius: 50%;
-  overflow: hidden;
-  background: var(--ev-surface);
-  cursor: pointer;
-  transition: transform var(--ev-dur-base) var(--ev-spring);
-}
+#modal_guardar_resultado .avatar_container { width: 50px; height: 50px; margin-inline: auto; border: 3px solid transparent; border-radius: 50%; overflow: hidden; background: var(--ev-surface); cursor: pointer; transition: transform var(--ev-dur-base) var(--ev-spring); }
 #modal_guardar_resultado .avatar_container img { width: 100%; height: 100%; object-fit: cover; }
-@media (hover: hover) { #modal_guardar_resultado .avatar_container:hover { transform: scale(1.06); } }
+@media (hover: hover) { #modal_guardar_resultado .avatar_container:hover { transform: scale(1.08); } }
 /* Elegido: anillo doble (forma, no solo color) */
 #modal_guardar_resultado .avatar_container.active { border-color: var(--ev-primary-text); box-shadow: 0 0 0 2px var(--ev-surface), 0 0 0 5px var(--ev-primary); }
-#modal_guardar_resultado .jv-final__guardar { align-self: center; min-width: 200px; min-height: var(--ev-tap); }
 
 /* --------------------------------------------------------------------------
    4. Top 5 (tabla .ev-ranking del sistema, versión compacta)
    -------------------------------------------------------------------------- */
-#modal_guardar_resultado .jv-final__h { margin-top: var(--ev-space-2); font: 600 var(--ev-fs-body)/1.3 var(--ev-font-display); color: var(--ev-text); }
 #modal_guardar_resultado .jv-mini { border-spacing: 0 var(--ev-space-1); text-align: left; }
 #modal_guardar_resultado .jv-mini { table-layout: auto; }
 #modal_guardar_resultado .jv-mini th { padding: 0 var(--ev-space-3); }
@@ -137,6 +167,10 @@
 #modal_guardar_resultado .jv-mini__grado { font-size: 0.75rem; font-weight: var(--ev-fw-regular); color: var(--ev-text-muted); }
 #modal_guardar_resultado .jv-mini__vacio { text-align: center; color: var(--ev-text-soft); font-weight: var(--ev-fw-medium); }
 #modal_guardar_resultado .ev-ranking__row.is-me td { font-weight: var(--ev-fw-bold); }
+#modal_guardar_resultado .ev-ranking__row.is-me { animation: jv-fila-mia 0.5s ease-out 0.2s backwards; }
+@keyframes jv-fila-mia { from { opacity: 0; transform: scale(0.9); } }
+#modal_guardar_resultado .jv-mini { width: 100%; }
+#modal_guardar_resultado .jv-final__puesto { font: 600 1.25rem/1.3 var(--ev-font-display); color: var(--ev-text); }
 
 /* --------------------------------------------------------------------------
    5. Compatibilidad: cada fila conserva la clase `.ranking_item` (contrato con pruebas y juegos)
@@ -148,24 +182,34 @@
 /* --------------------------------------------------------------------------
    6. Pie y adaptaciones
    -------------------------------------------------------------------------- */
-#modal_guardar_resultado .ev-dialog__footer { justify-content: center; }
+#modal_guardar_resultado .ev-dialog__footer { justify-content: center; padding-block: var(--ev-space-4); }
 #modal_guardar_resultado .ev-dialog__footer .ev-btn { min-height: var(--ev-tap); text-decoration: none; }
-@media (max-width: 480px) {
-  #modal_guardar_resultado .jv-final__campos { grid-template-columns: 1fr; }
-  #modal_guardar_resultado .jv-final__stats dd { font-size: 1.25rem; }
+@media (max-width: 760px) {
+  #modal_guardar_resultado .jv-paso--guarda { grid-template-columns: minmax(0, 1fr); }
+  #modal_guardar_resultado .jv-quien { width: 100%; }
+}
+@media (max-width: 560px) {
+  #modal_guardar_resultado { border-width: 8px; }
   #modal_guardar_resultado .ev-dialog__body { padding-inline: var(--ev-space-4); }
+  #modal_guardar_resultado .jv-carrusel__foto { width: 116px; height: 116px; }
+  #modal_guardar_resultado .jv-estrella { width: 70px; height: 67px; }
+  #modal_guardar_resultado .jv-estrella:nth-child(2) { width: 92px; height: 88px; }
+  #modal_guardar_resultado .jv-final__stats dd { font-size: 1.25rem; }
+  #modal_guardar_resultado .ev-dialog__footer { gap: var(--ev-space-2); padding-inline: var(--ev-space-3); }
   #modal_guardar_resultado .jv-mini th, #modal_guardar_resultado .jv-mini td { padding-inline: var(--ev-space-2); }
   #modal_guardar_resultado .jv-mini .ev-ranking__player { gap: var(--ev-space-2); }
   #modal_guardar_resultado .jv-mini .ev-avatar { --_size: 28px; }
-  #modal_guardar_resultado .jv-final__guardar { align-self: stretch; }
 }
-/* Movimiento reducido: el giro del indicador de «Guardando» se detiene (queda un aro estático) */
+/* Movimiento reducido: sin entradas ni brincos; el indicador de «Guardando» queda en un aro estático */
 @media (prefers-reduced-motion: reduce) {
-  #modal_guardar_resultado .jv-spin { animation: none; }
+  #modal_guardar_resultado :is(.jv-spin, .jv-paso, .jv-ficha, .jv-estrella.is-ganada, .ev-ranking__row.is-me) { animation: none; }
   #modal_guardar_resultado .avatar_container:hover { transform: none; }
 }
-/* Horizontal bajo (móvil girado): el diálogo usa todo el alto disponible */
-@media (max-height: 500px) {
-  #modal_guardar_resultado { max-height: 96dvh; }
-  #modal_guardar_resultado #div_avatar { max-height: 120px; }
+/* Pantallas bajas: menos aire y estrellas más pequeñas */
+@media (max-height: 640px) {
+  #modal_guardar_resultado { max-height: 98dvh; }
+  #modal_guardar_resultado .ev-dialog__body { padding-block: var(--ev-space-3); }
+  #modal_guardar_resultado .jv-paso { gap: var(--ev-space-3); }
+  #modal_guardar_resultado .jv-estrella { width: 62px; height: 59px; }
+  #modal_guardar_resultado .jv-estrella:nth-child(2) { width: 80px; height: 77px; }
 }

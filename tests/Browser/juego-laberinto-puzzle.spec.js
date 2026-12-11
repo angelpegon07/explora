@@ -22,7 +22,7 @@ const ERRORES_HEREDADOS = ['panzoom.on is not a function', '$.widget is not a fu
 
 const JUEGOS = {
     laberinto: {
-        url: '/juegos/juegos/laberinto/',
+        url: '/juegos/juegos/laberinto/?lab-prueba=1', // expone window.LabDebug
         titulo: 'Navega y aprende',
         /** Ids de la lógica que deben seguir existiendo y verse dentro del HUD. */
         hud: ['#timer_text', '#marcador1', '#marcador2', '#play_pause', '.replay'],
@@ -31,8 +31,8 @@ const JUEGOS = {
         categoria: '#categorias_container button',
         nivel: '#miModal .card_nivel',
         /** Elementos del juego que deben quedar enteros dentro de la ventana una vez empezada la partida. */
-        lienzo: ['#mapa', '.lab-dpad'],
-        listo: async (/** @type {import('@playwright/test').Page} */ page) => { await expect(page.locator('#mapa tr')).toHaveCount(21); },
+        lienzo: ['#lab-juego canvas', '.lab-dpad', '#btn-disparar'],
+        listo: async (/** @type {import('@playwright/test').Page} */ page) => { await page.waitForFunction(() => /** @type {any} */ (window).LabDebug?.vista); },
     },
     puzzle: {
         url: '/juegos/juegos/puzzle/',
@@ -238,10 +238,12 @@ for (const [slug, j] of Object.entries(JUEGOS)) {
                 if (slug === 'laberinto') {
                     await medir('#marcador1');
                     await medir('#marcador2');
-                    // Pregunta y opciones (se muestra la tarjeta a mano: llegar a la casilla de destino sería lento y azaroso)
-                    await page.evaluate(() => { /** @type {any} */ (window).mostrar_pregunta(); });
+                    // Pregunta y opciones (se deja la nave junto al portal: llegar jugando sería lento y azaroso)
+                    await medir('#btn-disparar');
+                    await page.locator('#play_pause').click();
+                    await page.evaluate(() => { const D = /** @type {any} */ (window).LabDebug; D.sinOvnis(); D.llegar(); });
                     await expect(page.locator('.btn_opcion')).toHaveCount(4);
-                    await page.waitForTimeout(4600);
+                    await page.waitForTimeout(2000);
                     await medir('#pregunta_text');
                     await medir('.btn_opcion');
                 }
@@ -255,10 +257,9 @@ for (const [slug, j] of Object.entries(JUEGOS)) {
             await page.goto(j.url);
             await empezar(page, j);
             if (slug === 'laberinto') {
-                // La casilla de destino «late» sin reducción; con ella solo lleva contorno fijo.
-                const objetivo = page.locator('#mapa td.aumentar_disminuir');
-                await expect(objetivo).toHaveCount(1);
-                expect(await objetivo.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
+                // La escena se crea sin sacudidas ni flotación, y la pregunta aparece sin deslizarse.
+                expect(await page.evaluate(() => /** @type {any} */ (window).LabDebug.vista.reducido)).toBe(true);
+                expect(await page.locator('.contenedor_pregunta').evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThan(0.02);
             } else {
                 // Se pasa el ratón por el centro de una pieza (las sueltas se solapan: se mide la que quede encima en ese punto).
                 const caja = await page.locator('.puzzle-piece').first().boundingBox();
@@ -289,8 +290,9 @@ test('laberinto: pausa/jugar cambia de estado, el temporizador corre y los conta
     await play.click();
     await expect(play).toHaveClass(/play/);
 
-    // La lógica de js2.js escribe en los MISMOS nodos que ahora están en el HUD (mostrar_pregunta + responder mal).
-    await page.evaluate(() => { /** @type {any} */ (window).mostrar_pregunta(); });
+    // La partida escribe en los MISMOS nodos que ahora están en el HUD (llegar al portal y responder).
+    await play.click();
+    await page.evaluate(() => { const D = /** @type {any} */ (window).LabDebug; D.sinOvnis(); D.llegar(); });
     await expect(page.locator('.btn_opcion')).toHaveCount(4);
     const antes = Number(await page.locator('#marcador1').innerText()) + Number(await page.locator('#marcador2').innerText());
     await page.locator('.btn_opcion').first().click();
@@ -298,38 +300,35 @@ test('laberinto: pausa/jugar cambia de estado, el temporizador corre y los conta
     await expect(page.locator('#hud-stats #marcador1, #hud-stats #marcador2')).toHaveCount(2);
 });
 
-test('laberinto: la cruceta mueve la nave y la nave sigue sobre su casilla al cambiar el tamaño de la ventana', async ({ page }) => {
+test('laberinto: la cruceta mueve la nave, y esta sigue dentro del tablero al cambiar el tamaño de la ventana', async ({ page }) => {
     await page.setViewportSize({ width: 1366, height: 768 });
     await preparar(page);
     await page.goto(JUEGOS.laberinto.url);
     await empezar(page, JUEGOS.laberinto);
     await page.locator('#play_pause').click();
+    await page.evaluate(() => /** @type {any} */ (window).LabDebug.sinOvnis());
 
-    /** Distancia (px) entre el centro de la nave y el de su casilla según el estado de js2.js. */
-    const desfase = () => page.evaluate(() => {
-        const w = /** @type {any} */ (window);
-        const td = /** @type {HTMLTableElement} */ (document.getElementById('mapa')).rows[w.eval('playerPosition.row')].cells[w.eval('playerPosition.col')].getBoundingClientRect();
-        const n = /** @type {HTMLElement} */ (document.getElementById('player')).getBoundingClientRect();
-        return Math.hypot((td.left + td.width / 2) - (n.left + n.width / 2), (td.top + td.height / 2) - (n.top + n.height / 2));
-    });
-    await page.waitForTimeout(600);
-    // Cerca de la casilla (la nave mide 1,1 celdas: centro a menos de medio lado).
-    expect(await desfase()).toBeLessThan(20);
-
-    const antes = await page.evaluate(() => /** @type {any} */ (window).eval('playerPosition.col'));
-    // Se prueba cada flecha hasta que alguna mueva (la posición inicial puede tener paredes a algún lado).
+    const sala = () => page.evaluate(() => String(/** @type {any} */ (window).LabDebug.partida.nave.a));
+    const antes = await sala();
+    // Se prueba cada flecha hasta que alguna mueva (la sala inicial puede tener muros a algún lado).
     for (const dir of ['derecha', 'izquierda', 'arriba', 'abajo']) {
-        await page.getByRole('button', { name: new RegExp(dir, 'i') }).click();
+        await page.getByRole('button', { name: new RegExp('^Mover.*' + dir, 'i') }).click();
         await page.waitForTimeout(450);
+        if (await sala() !== antes) break;
     }
-    const posiciones = await page.evaluate(() => /** @type {any} */ (window).eval('JSON.stringify(playerPosition)'));
-    expect(posiciones).toBeTruthy();
-    expect(antes).toBeGreaterThanOrEqual(0);
+    expect(await sala()).not.toBe(antes);
 
-    // Cambia el tamaño: el mapa se recalcula y la nave se recoloca sobre su casilla.
-    await page.setViewportSize({ width: 1000, height: 560 });
-    await page.waitForTimeout(900);
-    expect(await desfase()).toBeLessThan(20);
+    for (const [width, height] of [[1000, 560], [375, 667], [1366, 768]]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForTimeout(900);
+        const m = await page.evaluate(() => {
+            const n = /** @type {any} */ (window).LabDebug.vista.naveEnPantalla();
+            const r = /** @type {Element} */ (document.querySelector('#lab-juego')).getBoundingClientRect();
+            return { dentro: n.x > r.left && n.x < r.right && n.y > r.top && n.y < r.bottom, carril: n.carril };
+        });
+        expect(m.dentro, `${width}x${height}`).toBe(true);
+        expect(m.carril, `ancho del carril a ${width}x${height}`).toBeGreaterThan(44); // los carriles no pueden volver a ser diminutos
+    }
 });
 
 test('laberinto: una partida llega al final y abre el diálogo de guardado (sin guardar nada)', async ({ page }) => {
@@ -337,8 +336,7 @@ test('laberinto: una partida llega al final y abre el diálogo de guardado (sin 
     await preparar(page);
     await page.goto(JUEGOS.laberinto.url);
     await empezar(page, JUEGOS.laberinto);
-    // El final real exige 4 preguntas en 4 casillas distintas: se invoca directamente el cierre de js2.js (como al responder la cuarta).
-    await page.evaluate(() => { /** @type {any} */ (window).preguntas_correctas = 3; /** @type {any} */ (window).mostrar_finalJuego(); });
+    await page.evaluate(() => /** @type {any} */ (window).LabDebug.terminar(3, 60));
     await expect(page.locator('#opciones_container .lab-btn')).toHaveCount(2);
     await expect(page.locator('#perdio_gano')).toBeVisible();
     await expect(page.locator('#modal_guardar_resultado')).toBeVisible({ timeout: 15_000 });

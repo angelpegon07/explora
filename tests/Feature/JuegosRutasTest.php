@@ -29,8 +29,8 @@ class JuegosRutasTest extends TestCase
 
     /** @var array<string, list<string>> JS y CSS PROPIOS de cada juego (relativos a su carpeta); los de terceros no se analizan. */
     private const PROPIOS = [
-        'laberinto' => ['js/js2.js', 'css/css2.css', 'estilo-pagina.css'],
-        'banderas-color' => ['script.js', 'style.css', 'estilo-pagina.css'],
+        'laberinto' => ['js/lab-juego.js', 'js/lab-sonido.js', 'css/css2.css', 'estilo-pagina.css'],
+        'banderas-color' => ['script.js', 'js/bnd-tela.js', 'js/bnd-taller.js', 'estilo-pagina.css'],
         'puzzle' => ['script.js', 'styles.css', 'estilo-pagina.css'],
         'sopa_letras' => ['juego.js', 'wordfindgame.js', 'style.css', 'estilo-pagina.css'],
         'juego_ahorcado' => ['ahorcado.js', 'estilo-ahoracado.css', 'estilo-pagina.css'],
@@ -163,7 +163,7 @@ class JuegosRutasTest extends TestCase
             $this->assertStringNotContainsString('../../index.html', $contenido, basename($archivo).' aún enlaza ../../index.html');
             $conVolver += substr_count($contenido, "'/juegos'");
         }
-        // 13 usos en los JS + 11 en las vistas Blade.
-        $this->assertSame(24, $conVolver, 'Número de enlaces «volver» a /juegos');
+        // 9 usos en los JS + 9 en las vistas Blade.
+        $this->assertSame(18, $conVolver, 'Número de enlaces «volver» a /juegos');
     }
 }

@@ -55,6 +55,7 @@ test('recorrido completo guarda el resultado con juego «Parejas»', async ({ pa
     await expect(page.locator('#seccion-resultados')).toBeVisible();
     await expect(page.locator('#np-resultado-texto')).toContainText('6 parejas');
     await expect(page.locator('#modal_guardar_resultado')).toBeVisible({ timeout: 5000 });
+    await page.locator('.jv-paso--celebra').click();
     await page.locator('#nombre_jugador').fill('Prueba');
     await page.locator('#grado_jugador').selectOption({ index: 1 });
     await page.locator('#btnGuardar').click();
