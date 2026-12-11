@@ -172,14 +172,14 @@ class DepartamentoController extends Controller
 
                 $tdTable .= '<tr>
                                 <td>'.e($item->nombre).'</td>
-                                <td>'.e($item->capital).'</td>
+                                <td class="ev-col-ocultable-movil">'.e($item->capital).'</td>
                                 <td>'.$estado.'</td>
                                 <td class="table-action min-w-100">
-                                    <a onclick="pregDepartamento('.$item->id.');" style="cursor: pointer;" title="Preguntas" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="pregDepartamento('.$item->id.');" title="Preguntas" aria-label="Preguntas" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="check-circle"></i></a>
-                                    <a onclick="editarDepartamento('.$item->id.');" style="cursor: pointer;" title="Editar" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="editarDepartamento('.$item->id.');" title="Editar" aria-label="Editar" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="edit-2"></i></a>
-                                    <a onclick="eliminarDepartamento('.$item->id.');" style="cursor: pointer;" title="Eliminar" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="eliminarDepartamento('.$item->id.');" title="Eliminar" aria-label="Eliminar" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="trash"></i></a>
                                 </td>
                             </tr>';
@@ -187,7 +187,7 @@ class DepartamentoController extends Controller
             }
         }
 
-        $pagination = $ListDepartamento->links('admin.departamentos.paginacion-departamento')->toHtml();
+        $pagination = $ListDepartamento->links('admin.partials.paginador')->toHtml();
 
         return response()->json([
             'departamentos' => $tdTable,
@@ -238,11 +238,11 @@ class DepartamentoController extends Controller
                                 <td>'.e($item->nombre).'</td>
                                 <td>'.e($item->ndepartamento).'</td>
                                 <td class="table-action min-w-100">
-                                    <a onclick="pregRegiones('.$item->id.');" style="cursor: pointer;" title="Preguntas" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="pregRegiones('.$item->id.');" title="Preguntas" aria-label="Preguntas" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="check-circle"></i></a>
-                                    <a onclick="editarRegiones('.$item->id.');" style="cursor: pointer;" title="Editar" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="editarRegiones('.$item->id.');" title="Editar" aria-label="Editar" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="edit-2"></i></a>
-                                    <a onclick="eliminarRegiones('.$item->id.');" style="cursor: pointer;" title="Eliminar" class="text-fade hover-primary"><i class="align-middle"
+                                    <a onclick="eliminarRegiones('.$item->id.');" title="Eliminar" aria-label="Eliminar" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
                                             data-feather="trash"></i></a>
                                 </td>
                             </tr>';
@@ -250,7 +250,7 @@ class DepartamentoController extends Controller
             }
         }
 
-        $pagination = $ListRegiones->links('admin.regiones.paginacion-regiones')->toHtml();
+        $pagination = $ListRegiones->links('admin.partials.paginador')->toHtml();
 
         return response()->json([
             'regiones' => $tdTable,
@@ -287,73 +287,12 @@ class DepartamentoController extends Controller
 
         foreach ($ListDepartamento as $i => $item) {
             if (! is_null($item)) {
-                $regexImg = '/<img.*?src=["\'](.*?)["\'].*?>/i';
-                preg_match($regexImg, $item->contenido, $coincidencias);
-
-                if (! isset($coincidencias[0])) {
-                    preg_match($regexImg, $item->bandera, $coincidencias);
-                }
-
-                $urlPrimeraImagen = $coincidencias[1] ?? null;
-
-                // Eliminar la primera etiqueta <img> solo si existe en el contenido
-                if (isset($coincidencias[0])) {
-                    $contenido = str_replace($coincidencias[0], '', $item->contenido);
-                } else {
-                    $contenido = $item->contenido;
-                }
-
-                // Extraer todos los párrafos
-                $regexP = '/<p\b[^>]*>(.*?)<\/p>/i';
-                preg_match_all($regexP, $contenido, $parrafos);
-
-                $parrafosHTML = ''; // Variable para acumular los párrafos procesados
-                $contador = 0; // Contador para limitar a 2 párrafos
-
-                if (! empty($parrafos[1]) && is_array($parrafos[1])) { // Verificamos que haya contenido
-                    foreach ($parrafos[1] as $p) {
-                        // Limpiar el contenido y verificar que no esté vacío
-                        $textoSinEtiquetas = strip_tags($p);
-                        $textoLimpio = trim(preg_replace('/\s+/', ' ', $textoSinEtiquetas)); // Quitar espacios extras
-
-                        if (! empty($textoLimpio)) { // Verificar que el párrafo no esté vacío
-                            $textoRecortado = substr($textoLimpio, 0, 200); // Recortar a 200 caracteres
-                            $parrafosHTML .= '<p>'.$textoRecortado.'...</p>'; // Añadir al resultado con puntos suspensivos
-                            $contador++;
-                        }
-
-                        // Detener el bucle después de procesar 2 párrafos
-                        if ($contador >= 2) {
-                            break;
-                        }
-                    }
-                }
-
-                // Si no hay contenido válido, mostrar un mensaje predeterminado
-                if (empty($parrafosHTML)) {
-                    $parrafosHTML = '<p>No hay descripción disponible.</p>';
-                }
-
-                $tdTable .= '<div class="col-lg-6" onclick="mostrarInformacionDepartamento('.$item->id.')" style="cursor: pointer;">
-                    <div class="card animated bounce">
-                        <div class="row g-0 align-items-center">
-                            <div class="col-md-4" style="padding-left: 10px;">
-                                <img src="'.$urlPrimeraImagen.'" class="card-img" alt="...">
-                            </div>
-                            <div class="col-md-8">
-                                <div class="card-body">
-                                    <h5 class="card-title fw-600">'.$item->nombre.' - '.$item->capital.'</h5>
-                                    <div style="text-align: justify;">'.$parrafosHTML.'</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>';
+                $tdTable .= $this->tarjetaDepartamento($item);
                 $x++;
             }
         }
 
-        $pagination = $ListDepartamento->links('admin.departamentos.paginacion-departamento')->toHtml();
+        $pagination = $ListDepartamento->links('admin.partials.paginador')->toHtml();
 
         $tdTableRegiones = '';
         $regiones = DB::connection('explora')
@@ -372,17 +311,7 @@ class DepartamentoController extends Controller
             ->get();
 
         foreach ($regiones as $i => $item) {
-            $tdTableRegiones .= '<div style="cursor: pointer;" onclick="mostrarInformacionRegiones('.$item->id.')" class="d-flex pb-15 mb-15 bb-1 bb-dashed border-primary">
-                        <div class="" style="width: 50px;    margin-right:2px;">
-                            <i class="cc QTUM"></i>
-                        </div>
-                        <div class="text-overflow" style="margin-left: 3px;">
-                            <a href="#">
-                                <p style="font-size: 18px; text-transform: capitalize;" class="mb-0 fw-600 text-overflow">'.$item->nombre.'</p>
-                                <p style="font-size: 14px;" class="mb-0 fw-500 text-light">'.$item->ndepartamento.'</p>
-                            </a>
-                        </div>
-                    </div>';
+            $tdTableRegiones .= $this->filaRegion($item);
             $x++;
         }
 
@@ -391,6 +320,103 @@ class DepartamentoController extends Controller
             'regiones' => $tdTableRegiones,
             'links' => $pagination,
         ]);
+    }
+
+    /**
+     * Arma el HTML de la tarjeta pública de un departamento (primera imagen + «nombre - capital» + 2 párrafos).
+     *
+     * Escapado: `nombre`, `capital`, la URL de la imagen y el extracto se imprimen con `e()`. El extracto sale del HTML
+     * de CKEditor de `contenido`, pero se reduce a texto plano (strip_tags + decodificar entidades + recortar) y se
+     * vuelve a escapar, así que NUNCA se emite HTML crudo de la base. Es `public` solo para poder probarlo aislado.
+     *
+     * @param  object  $item  Fila con `id`, `nombre`, `capital`, `contenido`, `bandera`.
+     */
+    public function tarjetaDepartamento(object $item): string
+    {
+        $regexImg = '/<img.*?src=["\'](.*?)["\'].*?>/i';
+        preg_match($regexImg, $item->contenido, $coincidencias);
+
+        if (! isset($coincidencias[0])) {
+            preg_match($regexImg, $item->bandera, $coincidencias);
+        }
+
+        $urlPrimeraImagen = $coincidencias[1] ?? null;
+
+        // Eliminar la primera etiqueta <img> solo si existe en el contenido
+        if (isset($coincidencias[0])) {
+            $contenido = str_replace($coincidencias[0], '', $item->contenido);
+        } else {
+            $contenido = $item->contenido;
+        }
+
+        // Extraer todos los párrafos
+        $regexP = '/<p\b[^>]*>(.*?)<\/p>/i';
+        preg_match_all($regexP, $contenido, $parrafos);
+
+        $parrafosHTML = ''; // Variable para acumular los párrafos procesados
+        $contador = 0; // Contador para limitar a 2 párrafos
+
+        if (! empty($parrafos[1]) && is_array($parrafos[1])) { // Verificamos que haya contenido
+            foreach ($parrafos[1] as $p) {
+                // Limpiar el contenido y verificar que no esté vacío
+                // Se decodifican las entidades (&nbsp;, &aacute;…) para recortar texto real y luego se
+                // escapa con e() al imprimir: el extracto es texto plano, nunca HTML.
+                $textoSinEtiquetas = html_entity_decode(strip_tags($p), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $textoLimpio = trim(preg_replace('/\s+/', ' ', $textoSinEtiquetas)); // Quitar espacios extras
+
+                if (! empty($textoLimpio)) { // Verificar que el párrafo no esté vacío
+                    $textoRecortado = mb_substr($textoLimpio, 0, 200); // Recortar a 200 caracteres (sin partir tildes)
+                    $parrafosHTML .= '<p>'.e($textoRecortado).'...</p>'; // Añadir al resultado con puntos suspensivos
+                    $contador++;
+                }
+
+                // Detener el bucle después de procesar 2 párrafos
+                if ($contador >= 2) {
+                    break;
+                }
+            }
+        }
+
+        // Si no hay contenido válido, mostrar un mensaje predeterminado
+        if (empty($parrafosHTML)) {
+            $parrafosHTML = '<p>No hay descripción disponible.</p>';
+        }
+
+        return '<div class="col-lg-6" onclick="mostrarInformacionDepartamento('.$item->id.')">
+            <div class="card animated bounce">
+                <div class="row g-0 align-items-center">
+                    <div class="col-md-4 ev-card-media">
+                        <img src="'.e($urlPrimeraImagen).'" class="card-img" alt="...">
+                    </div>
+                    <div class="col-md-8">
+                        <div class="card-body">
+                            <h5 class="card-title fw-600">'.e($item->nombre).' - '.e($item->capital).'</h5>
+                            <div class="ev-justificado">'.$parrafosHTML.'</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>';
+    }
+
+    /**
+     * Arma el HTML de una fila de región del panel lateral (nombre y departamentos que la componen), con `e()`.
+     *
+     * @param  object  $item  Fila con `id`, `nombre`, `ndepartamento`.
+     */
+    public function filaRegion(object $item): string
+    {
+        return '<div onclick="mostrarInformacionRegiones('.$item->id.')" class="d-flex pb-15 mb-15 bb-1 bb-dashed border-primary ev-region-fila">
+                        <div class="ev-region-icono">
+                            <i class="cc QTUM"></i>
+                        </div>
+                        <div class="text-overflow ev-region-texto">
+                            <a href="#">
+                                <p class="mb-0 fw-600 text-overflow ev-region-nombre">'.e($item->nombre).'</p>
+                                <p class="mb-0 fw-500 text-light ev-region-deptos">'.e($item->ndepartamento).'</p>
+                            </a>
+                        </div>
+                    </div>';
     }
 
     public function VisualizacionPreguntas(Request $request)
@@ -420,7 +446,7 @@ class DepartamentoController extends Controller
                         <div class="box">
                             <div class="box-body">
                                 <h5 class="box-title  mt-20 d-block mb-10">Pregunta.</h5>
-                                <p class="text-gray-600">'.$item->pregunta.'</p>
+                                <p class="text-gray-600">'.e($item->pregunta).'</p>
                             </div>
                             <div id="opcionesResp" style="margin: 15px;">';
                     $opciones = DB::connection('explora')
@@ -433,7 +459,7 @@ class DepartamentoController extends Controller
                         $tdTable .= '<div class="input-group mb-1">
                             <span class="input-group-addon" style="width: 100%;text-align: left;">
                                 <input type="checkbox" '.$checcked.' disabled id="addon_CheckboxOpcionesVis_'.($x - 1).'" >
-                                <label for="addon_CheckboxVerFal_'.($x - 1).'">'.$opcion->opcion.'</label>
+                                <label for="addon_CheckboxVerFal_'.($x - 1).'">'.e($opcion->opcion).'</label>
                             </span>
                         </div>';
                     }
@@ -468,7 +494,7 @@ class DepartamentoController extends Controller
                             
                             <div class="box-body">
                                 <h5 class="box-title  mt-20 d-block mb-10">Pregunta</h5>
-                                <p class="text-gray-600">'.$item->pregunta.'</p>
+                                <p class="text-gray-600">'.e($item->pregunta).'</p>
                             </div>
                             <div id="opcionesRespVerFal" style="margin: 15px;">
                             <div class="input-group mb-1">
@@ -501,9 +527,9 @@ class DepartamentoController extends Controller
             }
         }
         if ($origen == 'departamento') {
-            $pagination = $ListDepartamento->links('admin.departamentos.paginacion-preguntas')->toHtml();
+            $pagination = $ListDepartamento->links('admin.partials.paginador', ['clase' => 'pag2'])->toHtml();
         } else {
-            $pagination = $ListDepartamento->links('admin.regiones.paginacion-preguntas')->toHtml();
+            $pagination = $ListDepartamento->links('admin.partials.paginador', ['clase' => 'pag2'])->toHtml();
         }
 
         return response()->json([

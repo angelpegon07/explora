@@ -20,6 +20,11 @@
   <script src="{{ asset('app-assets/js/demo.js') }}"></script>
   <script src="{{ asset('app-assets/js/template.js') }}"></script>
 
+  {{-- demo.js registra `$('[data-theme]').on('click', e => e.preventDefault())` para su selector de skins. Como la piel
+       «Explora vivo» marca el tema con `data-theme` en <html>, ese manejador capturaba y cancelaba TODOS los clics del
+       panel (menú, «Cerrar sesión», enlaces). Se retira solo del elemento <html>; el panel no usa el selector de skins. --}}
+  <script>jQuery(function () { jQuery(document.documentElement).off('click'); });</script>
+
   {{-- Explora vivo: ui.js solo aporta aquí el botón de tema ([data-ev-theme-toggle]). No choca con el JS del panel:
        no usa jQuery, escucha clics delegados en `document` solo sobre atributos data-ev-* / .ev-chip / .ev-tabs (que
        el panel no emplea) y no toca las clases del <body> que gobiernan template.js/demo.js. --}}

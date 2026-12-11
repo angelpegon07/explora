@@ -11,13 +11,17 @@
     {{-- Sprite SVG inline de Explora vivo (iconos #i-moon / #i-sun del botón de tema). --}}
     @include('partials.ev-sprite')
 
+    {{-- Enlace «Saltar al contenido»: invisible hasta recibir el foco con Tab (estilo en piel-admin.css, sección 0). --}}
+    <a class="ev-admin-saltar" href="#contenido-principal">Saltar al contenido</a>
+
     <div class="wrapper">
         <div id="loader"></div>
         @include('admin.plantilla.cabecera')
         @include('admin.plantilla.menu')
 
         <!-- Content Wrapper. Contains page content -->
-        <div class="content-wrapper">
+        {{-- role="main" + id: landmark y destino del enlace de salto (tabindex=-1 para poder recibir el foco). --}}
+        <div class="content-wrapper" id="contenido-principal" role="main" tabindex="-1">
             <div class="container-full">
                 <!-- Main content: cada vista abre y cierra su propio <section class="content"> -->
                 @yield('Contenido')
