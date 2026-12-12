@@ -10,7 +10,7 @@
    ÁMBITO Y CASCADA
      · Lo del escenario cuelga de `body.jv-game main.jv-stage[data-juego="laberinto"]` (0,4,2): gana a piel-juego.css §3
        (`.jv-stage[data-juego="laberinto"]`, que recorta con overflow:hidden) y a css2.css / Bootstrap por especificidad.
-     · Lo del HUD (los nodos que ev-laberinto.js mueve a #hud-stats) cuelga de `body.jv-game .jv-hud`.
+     · Lo del HUD (@section('hud') de la vista, dentro de #hud-stats) cuelga de `body.jv-game .jv-hud`.
      · Los modales de Bootstrap y SweetAlert se acotan con `body.jv-game[data-slug="laberinto"]` (el backdrop y Swal van
        directo en <body>, fuera de <main>).
      · Se carga ANTES de piel-juego.css (el layout la añade la última): por eso cada regla suya que compite con aquella
@@ -193,7 +193,7 @@ body.jv-game main.jv-stage[data-juego="laberinto"] #lab-aviso { display: block; 
 body.jv-game main.jv-stage[data-juego="laberinto"] #lab-aviso:empty { display: none; }
 
 /* --------------------------------------------------------------------------
-   3. HUD propio dentro del HUD del marco (ev-laberinto.js mueve estos nodos a #hud-stats)
+   3. HUD propio dentro del HUD del marco (@section('hud') de la vista, dentro de #hud-stats)
    Aspecto de jv-timer / jv-score de la maqueta. Los ids de lab-juego.js (#timer_text, #marcador1/2) se conservan.
    -------------------------------------------------------------------------- */
 body.jv-game .jv-hud .lab-hud-stats { flex-wrap: nowrap; gap: var(--ev-space-3); }
@@ -207,11 +207,11 @@ body.jv-game .jv-hud .lab-timer .jv-timer__txt {
   text-align: right;
 }
 body.jv-game .jv-hud .lab-timer .jv-timer__bar { --_bar: var(--jv-accent); flex: 1; min-width: 36px; height: 12px; }
-body.jv-game .jv-hud .lab-timer .ev-progress__bar { transition: transform 260ms linear; }
+body.jv-game .jv-hud .lab-timer .ev-progress__bar { --ev-p: 1; /* llena hasta que ev-laberinto.js la mida */ transition: transform 260ms linear; }
 body.jv-game .jv-hud .lab-timer.is-low .jv-timer__bar { --_bar: var(--ev-danger-bright); }
 body.jv-game .jv-hud .lab-timer.is-low .jv-timer__txt { color: var(--ev-danger-text); }
 
-/* Aciertos / fallos: píldoras con icono (nunca solo color). css2.css les ponía imágenes de fondo y 50x50 px por id. */
+/* Aciertos / fallos: píldoras con icono (nunca solo color). */
 body.jv-game .jv-hud .lab-score {
   display: flex;
   align-items: center;
@@ -235,17 +235,15 @@ body.jv-game .jv-hud #marcador_vidas {
   height: auto;
   min-width: 1.2ch;
   margin: 0;
-  background: none; /* css2.css: correcto.png / incorrecto.png */
   font: 700 1.25rem/1 var(--ev-font-display);
   font-variant-numeric: tabular-nums;
   color: inherit;
   text-align: center;
 }
 
-/* Jugar/pausa y reiniciar: .ev-btn. css2.css les ponía imagen de fondo y 60x60 px por clase (.play/.pausa/.replay). */
+/* Jugar/pausa y reiniciar: .ev-btn. */
 body.jv-game .jv-hud .lab-ctrl { display: flex; align-items: center; gap: var(--ev-space-2); flex: none; }
-body.jv-game .jv-hud :is(.lab-play, .replay) { background-image: none; transition: transform var(--ev-dur-base) var(--ev-spring); }
-body.jv-game .jv-hud :is(.lab-play, .replay):hover { transform: none; } /* css2.css: scale(1.1); el .ev-btn ya sube 2px */
+body.jv-game .jv-hud :is(.lab-play, .replay) { transition: transform var(--ev-dur-base) var(--ev-spring); }
 body.jv-game .jv-hud .replay { width: var(--ev-tap); height: auto; }
 body.jv-game .jv-hud .lab-play { width: auto; height: auto; padding: var(--ev-space-2) var(--ev-space-4); }
 /* lab-juego.js alterna `play` (detenido) / `pausa` (corriendo): el icono y el texto siguen a la clase */

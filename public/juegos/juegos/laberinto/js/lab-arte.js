@@ -390,19 +390,18 @@
 
     /**
      * Deja los retales de `mundo` en `nodo` como variables CSS --lab-muro, --lab-suelo y --lab-tarjeta. Se pintan una vez por mundo.
-     * `vigente()` dice si ese mundo sigue elegido cuando las imágenes están listas.
+     * `vigente()` dice si ese mundo sigue elegido cuando las imágenes están listas. Devuelve una promesa que se cumple con ellas puestas.
      */
     var vestidos = {}, PARTES = ['muro', 'suelo', 'tarjeta'];
     function vestir(nodo, mundo, vigente) {
         function poner(v) { if (vigente()) { PARTES.forEach(function (p) { nodo.style.setProperty('--lab-' + p, v[p]); }); } }
-        if (vestidos[mundo]) { poner(vestidos[mundo]); return; }
+        if (vestidos[mundo]) { poner(vestidos[mundo]); return Promise.resolve(); }
         var partes = retales(mundo), listo = {};
-        PARTES.forEach(function (parte) {
-            partes[parte].toBlob(function (b) {
-                listo[parte] = 'url("' + raiz.URL.createObjectURL(b) + '")';
-                if (Object.keys(listo).length === PARTES.length) { vestidos[mundo] = listo; poner(listo); }
-            }, 'image/jpeg', 0.88);
-        });
+        return Promise.all(PARTES.map(function (parte) {
+            return new Promise(function (hecho) {
+                partes[parte].toBlob(function (b) { listo[parte] = 'url("' + raiz.URL.createObjectURL(b) + '")'; hecho(); }, 'image/jpeg', 0.88);
+            });
+        })).then(function () { vestidos[mundo] = listo; poner(listo); });
     }
 
     /* ---------------------------------------------- Figuras ---------------------------------------------- */

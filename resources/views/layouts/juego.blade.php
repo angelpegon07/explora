@@ -28,6 +28,7 @@
       @push('cabecera')                hojas de estilo y scripts del <head>, EN SU ORDEN (CSS y JS en la misma pila para
                                        respetar el orden relativo del original). El <style> inline original va como
                                        <link> a `estilo-pagina.css` en su posición.
+      @section('hud')                  (opcional) HUD propio del juego, ya dentro de #hud-stats; `hud_clase` añade clases a ese hueco.
       @section('juego')                el cuerpo de la página (sin los scripts finales); el marco lo envuelve en <main>.
       @push('pie')                     scripts del final del <body>, en su orden (jQuery < explora-api < terminar_juego).
     Bloques comunes: parciales en `juegos/partials/` (terminar-css/js, explora-api, pantalla-css/js).
@@ -52,6 +53,19 @@
             antes del primer pintado; js/ev/ui.js hace lo mismo y enlaza el botón. try/catch: localStorage puede lanzar.
         --}}
         <script>try{var t=localStorage.getItem('ev-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+        {{-- Fondo del mundo elegido y fuentes: se piden ya, sin esperar a que los scripts creen las imágenes o a que el CSS las descubra. --}}
+        <script>
+            window.EV_MUNDOS = @json(array_map(fn (array $m): array => ['nombre' => $m['nombre'], 'img' => asset($m['fondo'])], \App\Support\CatalogoJuegos::MUNDOS));
+            (function () {
+                var id = null, l = document.createElement('link');
+                try { id = localStorage.getItem('ev-juego-mundo'); } catch (e) { /* bloqueado: mundo del juego */ }
+                window.EV_MUNDO = Object.prototype.hasOwnProperty.call(EV_MUNDOS, id) ? id : '@yield('mundo', 'desierto')';
+                l.rel = 'preload'; l.as = 'image'; l.href = EV_MUNDOS[EV_MUNDO].img;
+                document.head.appendChild(l);
+            })();
+        </script>
+        <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/ev/fredoka-latin-wght-normal.woff2') }}" crossorigin>
+        <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/ev/nunito-latin-wght-normal.woff2') }}" crossorigin>
         <link rel="stylesheet" href="{{ asset_v('css/ev/fuentes.css') }}">
         <link rel="stylesheet" href="{{ asset_v('css/ev/components.css') }}">
         @stack('cabecera')
@@ -61,8 +75,13 @@
 
 @section('contenido')
 {{-- Mundo elegido en una visita anterior (clave `ev-juego-mundo`): se aplica ya, antes del primer pintado, para que el acento no parpadee. --}}
-<script>try{var m=localStorage.getItem('ev-juego-mundo');if(/^(desierto|playa|espacio|pradera|aula|montana)$/.test(m))document.body.setAttribute('data-world',m);}catch(e){}</script>
+<script>document.body.setAttribute('data-world', EV_MUNDO);</script>
 @include('juegos.marco.cabecera', ['juego' => \App\Support\CatalogoJuegos::porSlug($__env->yieldContent('slug'))])
+{{-- El paisaje y su nombre se ven desde el primer pintado; marco-juego.js pone después sus capas encima (mismo fondo). --}}
+<script>
+    document.getElementById('mundo-fondo').style.backgroundImage = 'url("' + EV_MUNDOS[EV_MUNDO].img + '")';
+    document.getElementById('hud-sub').textContent = 'Mundo ' + EV_MUNDOS[EV_MUNDO].nombre;
+</script>
 
 <main id="contenido-principal" class="jv-stage" tabindex="-1" data-juego="@yield('slug')"@yield('atributos_main')>
 @yield('juego')

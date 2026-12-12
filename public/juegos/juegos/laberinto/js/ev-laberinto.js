@@ -3,16 +3,14 @@
    ---------------------------------------------------------------------------
    PROPÓSITO
      Complemento del HUD, sin lógica de juego:
-       1. Traslada el HUD propio (#lab-hud: #timer_text, #marcador1, #marcador2, vidas, #play_pause y .replay) al hueco
-          #hud-stats del HUD del marco. Se MUEVEN los nodos, no se copian: lab-juego.js sigue escribiendo en ellos por id.
-       2. Mantiene al día la barra del temporizador (+ aviso de poco tiempo) y el nombre accesible del botón jugar/pausa
+       1. Mantiene al día la barra del temporizador (+ aviso de poco tiempo) y el nombre accesible del botón jugar/pausa
           (lab-juego.js solo alterna la clase `play` / `pausa`).
-       3. Publica la altura real del HUD en <body> (ver publicarAlturaHud()).
+       2. Publica la altura real del HUD en <body> (ver publicarAlturaHud()).
 
    DEPENDENCIAS
      Se carga DESPUÉS de lab-juego.js. Marco: layouts/juego.blade.php (#hud, #hud-stats, --jv-hud-h). Sin jQuery propio.
 
-   Índice: 1. Utilidades · 2. HUD propio en el marco · 3. Barra del temporizador y botón jugar/pausa · 4. Altura real del HUD
+   Índice: 1. Utilidades · 2. Barra del temporizador y botón jugar/pausa · 3. Altura real del HUD
    ========================================================================== */
 (function () {
   'use strict';
@@ -22,8 +20,6 @@
      --------------------------------------------------------------------- */
   var main = document.getElementById('contenido-principal');
   var hud = document.getElementById('hud');
-  var stats = document.getElementById('hud-stats');
-  var origen = document.getElementById('lab-hud');
   if (!main) return;
 
   /** Duración total del temporizador del juego (REGLAS.TIEMPO_TOTAL_S de lab-partida.js), en segundos. */
@@ -32,18 +28,7 @@
   var POCO_S = 60;
 
   /* ---------------------------------------------------------------------
-     2. HUD propio dentro del HUD del marco
-     --------------------------------------------------------------------- */
-  if (stats && origen) {
-    // El marco entrega el hueco con `hidden` y vacío; al llenarlo hay que mostrarlo.
-    while (origen.firstChild) stats.appendChild(origen.firstChild);
-    origen.parentNode.removeChild(origen);
-    stats.hidden = false;
-    stats.classList.add('lab-hud-stats');
-  }
-
-  /* ---------------------------------------------------------------------
-     3. Barra del temporizador y botón jugar/pausa
+     2. Barra del temporizador y botón jugar/pausa
      --------------------------------------------------------------------- */
   var timerTxt = document.getElementById('timer_text');
   var timerCaja = timerTxt ? timerTxt.closest('.jv-timer') : null;
@@ -62,7 +47,7 @@
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
 
-  /** Refleja el tiempo restante en la barra, marca «poco tiempo» y normaliza el reloj a mm:ss (el marcado trae «5:00»). */
+  /** Refleja el tiempo restante en la barra, marca «poco tiempo» y normaliza el reloj a mm:ss (lab-juego.js escribe «4:59»). */
   function pintarTiempo() {
     if (!timerTxt) return;
     var s = segundos(timerTxt.textContent);
@@ -92,7 +77,7 @@
   }
 
   /* ---------------------------------------------------------------------
-     4. Altura real del HUD
+     3. Altura real del HUD
      --------------------------------------------------------------------- */
   /**
    * Publica la altura REAL del HUD en --jv-hud-h sobre <body>. Motivo: marco-juego.js la publica en <html>, pero

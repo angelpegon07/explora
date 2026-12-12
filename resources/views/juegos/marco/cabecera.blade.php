@@ -8,7 +8,7 @@
       #mundo-fondo   capa donde el JS crea una <img> por mundo (rutas de data-img de los botones de #dlg-mundo).
       #sr-live       región role=status para anunciar cambios (mundo, pantalla completa); la usa también terminar_juego.js.
       #hud-sub       subtítulo del HUD («Mundo X»); los juegos pueden cambiarlo con window.EVJuego.subtitulo(texto).
-      #hud-stats     hueco VACÍO y oculto para el HUD propio de cada juego (temporizador, puntaje, vidas; fase 2).
+      #hud-stats     HUD propio de cada juego: lo rellena la vista con @section('hud') o, si no, el script del juego.
       #btn-fs        pantalla completa: nace oculto y el JS lo muestra solo si existe la Fullscreen API.
       #btn-mundo     abre #dlg-mundo.
 --}}
@@ -24,7 +24,7 @@
         </a>
         <div class="jv-hud__title">
             <h1>{{ $juego['titulo'] ?? 'Juego' }}</h1>
-            <p class="jv-hud__sub" id="hud-sub">Mundo Desierto</p>
+            <p class="jv-hud__sub" id="hud-sub">Mundo {{ \App\Support\CatalogoJuegos::MUNDOS[$__env->yieldContent('mundo', 'desierto')]['nombre'] }}</p>
         </div>
 
         <div class="jv-hud__tools">
@@ -40,7 +40,14 @@
             </button>
         </div>
 
-        {{-- Hueco para el HUD propio de cada juego (fase 2): temporizador, puntaje, vidas y pausa. Vacío y oculto en la fase 1. --}}
+        {{-- HUD propio de cada juego (temporizador, puntaje, vidas, pausa). Con @section('hud') sale ya colocado desde el servidor;
+             sin ella queda vacío y oculto, y lo llena el script del juego. --}}
+        @hasSection('hud')
+        <div class="jv-hud__stats @yield('hud_clase')" id="hud-stats">
+@yield('hud')
+        </div>
+        @else
         <div class="jv-hud__stats" id="hud-stats" hidden></div>
+        @endif
     </div>
 </header>

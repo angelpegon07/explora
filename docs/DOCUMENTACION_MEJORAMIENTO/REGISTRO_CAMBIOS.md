@@ -581,3 +581,24 @@ Diseño y reparto de archivos: `docs/superpowers/specs/2026-12-10-laberinto-desd
 - **Estrellas:** `guardar_resultado` recibe un 6.º argumento opcional, `logro` (0 a 1): 3 estrellas desde 0,9; 2 desde 0,6; 1 si es mayor que 0. Arrastra, Sopa de letras y Puzzle solo terminan al completarse, así que dan siempre 3. Las estrellas no se envían a la API.
 - **Invitado recordado:** tras guardar, nombre, grado y avatar quedan en ese navegador (`ev-juego-invitado` en localStorage); «No soy yo» los borra.
 - **Pruebas:** `marco-juego.spec.js` (estrellas, invitado recordado, sesión, sin desplazamiento).
+
+## Portada con fondo vivo (2026-12-11)
+
+- **Qué cambia:** `/` pasa de los dos botones redondos a una de dos escenas animadas, elegida **al azar en cada carga** por `PortadaController`. Las dos llevan el logo con la mascota, el mapa en el centro y los mismos enlaces: «Explora» (`/explora`) y «Administrador» (`/admin`), con los ids `tarjeta-explora` y `tarjeta-explorador` y los subtítulos «Descubre Colombia» y «Gestiona contenidos».
+  - `minimalista`: paisaje colombiano (montañas, palmas de cera, iglesia, camino con orquídeas y heliconias) y las opciones en dos letreros de madera (los dibujos descartados de la chiva y la casa están en `docs/ideas-portada/chiva-y-casa/`).
+  - `isla`: el mapa como isla en el mar y las opciones como dos islitas con faro.
+- **Ver una en concreto:** `/?escena=isla` o `/?escena=minimalista`; otro valor se ignora.
+- **Archivos:** `portada.blade.php` (marco) y `partials/portada-{telon,marca,minimalista,paisaje,isla}.blade.php`; `css/portada.css` y `css/portada-isla.css`; `js/ev/portada.js` (mascota y profundidad) y `js/ev/portada-mar.js` (mar en WebGL, solo en la isla); imágenes en `public/img/portada/`. `img/mapa-explora.webp` ya no se usa en la portada.
+- **Rendimiento:** en el paisaje el desenfoque va dentro de cada SVG y solo se animan `transform` y `opacity` (con `filter: blur()` de CSS bajaba a 24 fps a 1920×1080). El mar baja su resolución solo si el equipo no llega a 40 fps; sin WebGL queda un degradado.
+- **Entrada sin parpadeo blanco:** `partials/portada-telon` pinta en línea el color de la escena en cuanto llega el HTML; las hojas de la portada se enlazan en el `<body>` (sección nueva `estilos_base` en `layouts/base`) para no detener ese primer pintado, y `portada.js` levanta el telón cuando imágenes y fuentes están listas (máximo 2,5 s; sin JavaScript, 4 s). El mar se compila en segundo plano.
+- **Accesibilidad:** enlaces reales, foco visible, modo oscuro y escena quieta con `prefers-reduced-motion`.
+- **Pruebas:** `PortadaTest` (las dos escenas y el azar) y `portada-tarjetas.spec.js` (cada escena).
+
+## Laberinto: carga sin estilos viejos (2026-12-11)
+
+- **Causa:** el HUD se imprimía fuera de su barra y `ev-laberinto.js` lo movía al final de la carga, después de bajar Phaser; mientras tanto se veía con los PNG antiguos de `css2.css`.
+- **HUD:** el marco acepta `@section('hud')` y `@section('hud_clase')` y lo imprime ya dentro de `#hud-stats`. El laberinto lo usa; los demás juegos siguen igual.
+- **Precarga (todos los juegos):** paisaje del mundo elegido y fuentes desde el `<head>`. La lista de mundos vive en `CatalogoJuegos::MUNDOS`.
+- **Precarga (laberinto):** `preguntas.json`, iconos de los temas y material del mundo; las tarjetas esperan a tenerlos (2,5 s como mucho).
+- **Eliminado:** reglas antiguas de `css2.css` y `correcto.png`, `incorrecto.png`, `play.png` y `replay.png`, sin uso.
+- **Pruebas:** `juego-laberinto-fiabilidad.spec.js` (carga con Phaser retenido).

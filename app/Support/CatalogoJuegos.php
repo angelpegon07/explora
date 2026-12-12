@@ -42,6 +42,19 @@ class CatalogoJuegos
     public const NIVEL_NORMAL = 'Normal';
 
     /**
+     * Paisajes del marco de los juegos: id => nombre visible, color del chip (`data-cat`) y fondo (ruta bajo public/).
+     * Los usan el selector de mundo (juegos/marco/dialogos) y la precarga del fondo (layouts/juego).
+     */
+    public const MUNDOS = [
+        'desierto' => ['nombre' => 'Desierto', 'cat' => 8, 'fondo' => 'juegos/juegos/completa/fondo.webp'],
+        'playa' => ['nombre' => 'Playa', 'cat' => 3, 'fondo' => 'juegos/juegos/juego_ahorcado/fondo.webp'],
+        'espacio' => ['nombre' => 'Espacio', 'cat' => 6, 'fondo' => 'juegos/juegos/laberinto/css/fondo.webp'],
+        'pradera' => ['nombre' => 'Pradera', 'cat' => 9, 'fondo' => 'juegos/juegos/sopa_letras/images/fondo.webp'],
+        'aula' => ['nombre' => 'Aula', 'cat' => 5, 'fondo' => 'juegos/juegos/banderas-color/assets/fondo.png'],
+        'montana' => ['nombre' => 'Montaña', 'cat' => 11, 'fondo' => 'juegos/juegos/arrastra/img/fondo.png'],
+    ];
+
+    /**
      * Categorías compartidas por laberinto, completa, sopa de letras y ahorcado (mismos nombres en sus JSON).
      *
      * @var list<string>

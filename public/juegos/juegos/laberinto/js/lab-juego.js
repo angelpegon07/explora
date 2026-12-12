@@ -67,7 +67,23 @@
     }
 
     /** Viste diálogos y tarjetas con el material del mundo (variables que usa el CSS). */
-    function vestir(id) { raiz.LabArte.vestir(doc.getElementById('contenido-principal'), id, function () { return mundo() === id; }); }
+    function vestir(id) { return raiz.LabArte.vestir(doc.getElementById('contenido-principal'), id, function () { return mundo() === id; }); }
+
+    /** Descarga los iconos de los temas: el navegador no pide las máscaras de un diálogo cerrado y las tarjetas se abrirían sin ellos. */
+    function precargarIconos() {
+        return Promise.all(Object.keys(datos).map(function (clave) {
+            return new Promise(function (hecho) {
+                var img = new raiz.Image();
+                img.crossOrigin = 'anonymous';   // igual que las pide mask-image, para que sirva la misma copia
+                img.onload = img.onerror = hecho;
+                img.src = datos[clave].mapa;
+            });
+        }));
+    }
+    /** Espera a `promesa` como mucho `ms`: si algo tarda o falla, el juego se abre igual. */
+    function comoMucho(promesa, ms) {
+        return Promise.race([promesa.catch(function () {}), new Promise(function (hecho) { raiz.setTimeout(hecho, ms); })]);
+    }
 
     function elegirTema(clave) {
         if (tema || !datos[clave]) { return; }
@@ -331,8 +347,9 @@
         datos = d;
         pintarTemas();
         pintarNaves();
-        vestir(mundo());
-        return raiz.pantalla_completa('#2d2d2d', '#7b7b7b', 'bold');
+        // Mientras se responde a «pantalla completa» se preparan el material y los iconos: las tarjetas se abren ya vestidas.
+        var listas = comoMucho(Promise.all([vestir(mundo()), precargarIconos()]), 2500);
+        return raiz.pantalla_completa('#2d2d2d', '#7b7b7b', 'bold').then(function () { return listas; });
     }).then(function () { abrirModal('miModal2'); }).catch(function (error) { raiz.console.error('Error cargando los datos:', error); });
 
     if (/[?&]lab-prueba=1(&|$)/.test(raiz.location.search)) {
