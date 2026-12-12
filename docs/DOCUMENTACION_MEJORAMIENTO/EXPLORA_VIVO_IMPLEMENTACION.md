@@ -460,7 +460,7 @@ Las pieles por juego están descritas en `REGISTRO_CAMBIOS.md`, «Juegos, fase 2
 **Método.** Piel sobre plantilla heredada: todo cuelga de `body.ev-admin`, se carga después de `vendors_css/style/skin_color` y no se cambia el marcado. Los `!important` se limitan a vencer otro `!important` de la plantilla (utilidades `.bg-*`, `.text-*`, `.badge-*`), estilos en línea de SweetAlert 1.x y el `box-shadow` del foco; cada uno lleva su comentario. Tema claro/oscuro por tokens (`data-theme` en `<html>`, botón `data-ev-theme-toggle`, script anti-parpadeo en `head.blade.php`).
 
 **Contrato que no se debe romper**
-- Ids y clases que leen `template.js`, `demo.js`, SweetAlert, select2, CKEditor y el JS de cada vista (`#trRegistros`, `#pagination-links`, `#pagination-linksPreg`, `#regPreguntas`, `.pagination a` con `?page=N`, `.pag2 a`).
+- Ids y clases que leen `template.js`, `admin-avisos.js`, select2, CKEditor y el JS de cada vista (`#trRegistros`, `#pagination-links`, `#pagination-linksPreg`, `#regPreguntas`, `.pagination a` con `?page=N`, `.pag2 a`).
 - `lang="es"`, `<title>` distinto por página, `#contenido-principal` (`role="main"`) y enlace «Saltar al contenido».
 - Pruebas: `AdminPanelTest`, `AdminPielTest` (piel, sprite, sin CDN, CSS existentes) y `AdminEscapadoTest` (escapado).
 
@@ -471,3 +471,29 @@ Las pieles por juego están descritas en `REGISTRO_CAMBIOS.md`, «Juegos, fase 2
 - Las filas de las listas internas del asistente las arma JS sin `tabindex`: no se alcanzan con teclado.
 - El pie del modal de lista queda dentro del área con scroll.
 - Todo texto plano que el servidor arma como HTML pasa por `e()` (`tarjetaDepartamento`, `filaRegion`, listas, preguntas y opciones). El extracto de la tarjeta sale del HTML de CKEditor pero se reduce a texto y se escapa. Pendiente: las plantillas JS de `gestionar.blade.php` (p. ej. `value="${pregunta.opcion}"` al editar una pregunta) inyectan valores sin escapar en el navegador.
+
+## Rediseño del panel, fases 5–9 (2026-12)
+
+Plan y resultado de cada fase: `PLAN_REDISENO_PANEL.md`. Resumen de lo que quedó y de lo que hay que saber para tocarlo.
+
+**Piezas nuevas**
+- `public/js/ev/admin-listado.js` + `resources/views/admin/partials/listado.blade.php` + `App\Support\Listado`: listado único de departamentos, regiones y usuarios (buscador con espera, filtros, orden por cabecera con `aria-sort`, contador, estado vacío, error con «Reintentar»). Contrato JSON común: `{<clave>, links, total, desde, hasta, pagina, por_pagina, orden, direccion}`. Orden y filtros con lista blanca; `LIKE` con `ESCAPE '!'` (`Listado::patronLike()` + `Listado::ESCAPE_LIKE`). Admite valores iniciales por URL (`?q=`, `?estado=`, `?region=`, `?rol=`).
+- `public/js/ev/admin-avisos.js`: `EvAviso.aviso()` (toasts), `EvAviso.confirmar()` (`<dialog>` modal; `escribir` pide teclear el nombre) y `evEscapar()`. Sustituye a SweetAlert 1 en el panel.
+- `public/js/ev/admin-base.js`: arranque mínimo (menú lateral y tooltips). Sustituye a `demo.js`.
+- `App\Support\ResumenContenido`: pendientes del Inicio (solo lectura de `explora`; devuelve `null` si no puede consultar).
+- `resources/views/errors/_tarjeta.blade.php` + 403, 404, 419, 429, 500 y 503: páginas de error autónomas con la piel del acceso; no muestran el mensaje de la excepción (el 403 lo escapa).
+
+**Cosas que no son obvias**
+- `preguntas.departamento` apunta a `departamento_descripcion.id` (no a `list_departamentos.id`); en las preguntas de regiones apunta a `regiones.id`.
+- `demo.js` registraba `$('[data-theme]').on('click', preventDefault)`; como la piel pone `data-theme` en `<html>`, cancelaba TODOS los clics del panel. Solo se manifiesta con un tema guardado en `localStorage` (`ev-theme`), por eso un navegador limpio no lo reproduce.
+- El asistente de departamentos guarda solo con «Guardar» por sección; cambiar de paso no guarda (Fase 5).
+- `listaRegiones` usa `FIND_IN_SET`/`GROUP_CONCAT … SEPARATOR` (MySQL): sus filas no se prueban en SQLite.
+
+**Red de seguridad (pruebas)**
+- PHPUnit: `AdminListadosTest`, `AdminInicioTest`, `AdminAvisosTest`, `AdminDepartamentoGuardadoTest`, `AdminPielTest`, `AdminEscapadoTest`.
+- Playwright (clics reales, sin escribir nada; ver cabecera de cada spec): `panel-navegacion` (menú, migas, tema, panel de cuenta, cierre de sesión, roles y un guardián que registra clics en enlaces cancelados), `panel-listados`, `panel-inicio`, `panel-avisos`, `panel-asistente`. Se ejecutan con `EXPLORA_BASE_URL=http://127.0.0.1:<puerto> npx playwright test tests/Browser/panel-*.spec.js` contra un servidor con las fixtures SQLite (usuario1 Administrador, usuario2 Profesor, usuario3 Estudiante). Comprobado por mutación: reintroducir el bloqueo de `demo.js` hace fallar 4 pruebas de `panel-navegacion`.
+
+**Decisiones de la fase 9**
+- No se sube Bootstrap 5.0.0 → 5.3: viene empaquetado dentro de `app-assets/js/vendors.min.js` junto con otras librerías y no hay paso de compilación; actualizarlo es un trabajo aparte (rehacer ese paquete y repasar modales, tooltips y pestañas). Las specs de arriba sirven de red para hacerlo.
+- Retirados del pie: `demo.js`, SweetAlert 1, `bootstrap-wysihtml5` (580 KB) y `bootstrap-select`; ninguna vista los usaba. Quedan en `public/app-assets` por si otra parte del sitio los necesita.
+- Quitadas las reglas CSS muertas `.ev-preguntas` y `th.ev-col-60`; el resto de clases `ev-*` de `piel-admin.css` tienen uso (las de rol y toast se generan dinámicamente).

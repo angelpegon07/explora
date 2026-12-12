@@ -9,7 +9,7 @@
                 <div class="d-inline-block align-items-center">
                     <nav>
                         <ol class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="#"><i class="mdi mdi-home-outline"></i></a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.administracion') }}" aria-label="Inicio"><i class="mdi mdi-home-outline"></i></a></li>
                             <li class="breadcrumb-item" aria-current="page">Inicio</li>
                             <li class="breadcrumb-item active" aria-current="page">Gestionar regiones</li>
                         </ol>
@@ -24,43 +24,16 @@
         <div class="row">
 
             <div id="listado" class="col-12 col-xl-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title">Listado de regiones</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="box-controls pull-right">
-                            <div class="box-header-actions">
-                                <div class="input-group input-group-merge">
-                                    <input type="text" id="busqueda" class="form-control" placeholder="Buscar…" aria-label="Buscar">
-                                    <div class="input-group-text" data-password="false">
-                                        <span class="fa fa-search"></span>
-                                    </div>
-                                    <button type="button" onclick="nuevoRegistro();" class="btn btn-xs btn-primary"><i
-                                            class="fa fa-plus"></i> Nuevo
-                                        registro</button>
-                                </div>
-
-                            </div>
-                        </div>
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th class="ev-col-20">Región</th>
-                                    <th class="ev-col-60">Departamentos</th>
-                                    <th class="ev-col-20 ev-col-accion">Acción</th>
-                                </tr>
-                            </thead>
-                            <tbody id="trRegistros">
-
-
-                            </tbody>
-                        </table>
-                        <div id="pagination-links" class="text-center ml-1 mt-2">
-
-                        </div>
-                    </div>
-                </div>
+                @include('admin.partials.listado', [
+                    'titulo' => 'Listado de regiones',
+                    'placeholder' => 'Buscar por región o departamento',
+                    'nuevo' => ['texto' => 'Nuevo registro', 'onclick' => 'nuevoRegistro();'],
+                    'columnas' => [
+                        ['etiqueta' => 'Región', 'clave' => 'nombre', 'clase' => 'ev-col-20'],
+                        ['etiqueta' => 'Departamentos', 'clase' => 'ev-col-50'],
+                        ['etiqueta' => 'Acción', 'clase' => 'ev-col-30 ev-col-accion'],
+                    ],
+                ])
             </div>
             <div id="listadoPreguntas" class="col-12 col-xl-12" style="display: none;">
                 <div class="card">
@@ -495,6 +468,7 @@
         </div><!-- /.modal -->
     </div><!-- /.modal -->
 
+    <script src="{{ asset_v('js/ev/admin-listado.js') }}"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             let menuP = document.getElementById("principalRegiones");
@@ -539,7 +513,7 @@
 
                     if (currentForm.valid()) {
                         guardarFormulario(currentForm);
-                        swal("¡Buen trabajo!",
+                        EvAviso.aviso("¡Buen trabajo!",
                             "La operación fue realizada exitosamente",
                             "success");
                         setTimeout(() => {
@@ -644,23 +618,10 @@
 
             });
 
-            cargarListaRegiones(1);
             cargarDepartamentos();
 
-            // Evento click para la paginación
-            document.addEventListener('click', function(event) {
-                if (event.target.matches('.pagination a')) {
-                    event.preventDefault();
-                    var href = event.target.getAttribute('href');
-                    var page = href.split('page=')[1];
-
-                    // Asegurarse de que 'page' sea un número antes de hacer la solicitud
-                    if (!isNaN(page)) {
-                        cargarListaRegiones(page);
-                    }
-                }
-            });
-
+            // La carga inicial, la búsqueda, el orden y la paginación del listado los gestiona EvListado
+            // (public/js/ev/admin-listado.js, creado más abajo); aquí solo queda la paginación de preguntas.
             document.addEventListener('click', async function(event) {
                 if (event.target.matches('.pag2 a')) {
                     event.preventDefault();
@@ -674,14 +635,6 @@
                 }
             });
 
-
-            // Evento input para el campo de búsqueda
-            document.getElementById('busqueda').addEventListener('input', function() {
-                var searchTerm = this.value;
-                cargarListaRegiones(1,
-                    searchTerm); // Cargar la primera página con el término de búsqueda
-            });
-
         });
 
         function validarFormulario(currentForm) {
@@ -690,52 +643,31 @@
                 let nombreRegion = document.getElementById('nombreRegion').value;
                 let departamentos = document.getElementById('departamentos').value;
                 if (nombreRegion == '') {
-                    swal("¡Advertencia!", "El nombre de la región es obligatorio", "warning");
+                    EvAviso.aviso("¡Advertencia!", "El nombre de la región es obligatorio", "warning");
                     return false;
                 }
                 if (departamentos == '') {
-                    swal("¡Advertencia!", "Debe seleccionar al menos un departamento", "warning");
+                    EvAviso.aviso("¡Advertencia!", "Debe seleccionar al menos un departamento", "warning");
                     return false;
                 }
             }
         }
 
-        function cargarListaRegiones(page, searchTerm = '') {
-            let url = "{{ route('admin.departametos.listaRegiones') }}"; // Definir la URL
+        /**
+         * Listado de regiones: búsqueda, orden, paginación y contador los gestiona EvListado
+         * (public/js/ev/admin-listado.js). Al crearse ya pide la primera página.
+         */
+        const listadoRegiones = EvListado.crear({
+            url: "{{ route('admin.departametos.listaRegiones') }}",
+            claveFilas: 'regiones'
+        });
 
-            // Eliminar los campos ocultos anteriores
-            var oldPageInput = document.getElementById('page');
-            var oldSearchTermInput = document.getElementById('searchTerm');
-            if (oldPageInput) oldPageInput.remove();
-            if (oldSearchTermInput) oldSearchTermInput.remove();
-
-            var data = {
-                page: page,
-                search: searchTerm
-            };
-
-            // Limpiar la tabla antes de cargar nuevos datos
-
-
-            fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                    },
-                    body: JSON.stringify(data)
-                })
-                .then(response => response.json())
-                .then(responseData => {
-                    // Rellenar la tabla con las filas generadas
-                    document.getElementById('trRegistros').innerHTML = responseData.regiones;
-                    feather.replace();
-                    // Colocar los enlaces de paginación
-                    document.getElementById('pagination-links').innerHTML = responseData.links;
-                    loadNow(0);
-                })
-                .catch(error => console.error('Error:', error));
-
+        /**
+         * Recarga el listado de regiones conservando búsqueda y orden (sin argumentos) o pidiendo la página / búsqueda
+         * indicada. Firma heredada: la usan el guardado y eliminarRegiones().
+         */
+        function cargarListaRegiones(page, searchTerm) {
+            return listadoRegiones.cargar(page, searchTerm);
         }
 
         function nuevoRegistro() {
@@ -993,19 +925,27 @@
         }
 
 
-        function eliminarRegiones(id) {
+        /**
+         * Nombre del registro de la fila cuya acción de «Eliminar» se acaba de activar (clic o teclado). Se usa para pedir
+         * que se escriba antes de borrar. Si no se encuentra, la confirmación sigue funcionando sin la escritura.
+         */
+        function nombreDeLaFilaActiva() {
+            var fila = document.activeElement && document.activeElement.closest ? document.activeElement.closest('tr') : null;
+            var celda = fila ? fila.querySelector('td') : null;
+            return celda ? celda.textContent.trim() : '';
+        }
 
-            swal({
-                title: "¿Está seguro?",
-                text: "No podrás recuperar este registro!",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0A7F72",
-                confirmButtonText: "Si, eliminar!",
-                cancelButtonText: "No, cancelar!",
-                closeOnConfirm: false,
-                closeOnCancel: false
-            }, function(isConfirm) {
+        function eliminarRegiones(id) {
+            const nombre = nombreDeLaFilaActiva();
+
+            EvAviso.confirmar({
+                titulo: nombre ? "Eliminar «" + nombre + "»" : "¿Está seguro?",
+                texto: "Se eliminará esta región y no se puede deshacer.",
+                confirmar: "Sí, eliminar",
+                cancelar: "No, cancelar",
+                peligro: true,
+                escribir: nombre
+            }).then(function(isConfirm) {
                 if (isConfirm) {
                     let url = "{{ route('admin.departamentos.eliminarRegiones') }}";
                     fetch(url, {
@@ -1022,20 +962,17 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                swal("¡Buen trabajo!",
+                                EvAviso.aviso("¡Buen trabajo!",
                                     data.message,
                                     "success");
                                 cargarListaRegiones()
                             } else {
-                                swal("¡Alerta!",
+                                EvAviso.aviso("¡Alerta!",
                                     "La operación fue realizada exitosamente",
                                     data.message,
                                     "success");
                             }
                         })
-
-                } else {
-                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -1081,7 +1018,7 @@
                                                 <input type="checkbox" ${correcta} name="checkOpcionesPreg[]" value="${consOpcion}" id="addon_Checkbox_${consOpcion}" onclick="checkOnlyThis(this)">
                                                 <label for="addon_Checkbox_${consOpcion}" style="padding-left: 20px; height: 17px;"></label>
                                                 </span>
-                                                <input type="text" value="${pregunta.opcion}" name="textOpcionesPreg[]" class="form-control">
+                                                <input type="text" value="${evEscapar(pregunta.opcion)}" name="textOpcionesPreg[]" class="form-control">
                                                 <span class="input-group-addon" style="width: 100%; text-align: left;">
                                                 <a href="javascript:deleteOpcion(${consOpcion})" class="text-danger" data-bs-toggle="tooltip" data-bs-original-title="Eliminar">
                                                     <i class="ti-trash" aria-hidden="true"></i>
@@ -1115,17 +1052,13 @@
 
         function deletePreg(id) {
 
-            swal({
-                title: "¿Está seguro?",
-                text: "No podrás recuperar este registro!",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0A7F72",
-                confirmButtonText: "Si, eliminar!",
-                cancelButtonText: "No, cancelar!",
-                closeOnConfirm: false,
-                closeOnCancel: false
-            }, function(isConfirm) {
+            EvAviso.confirmar({
+                titulo: "¿Está seguro?",
+                texto: "No podrás recuperar este registro!",
+                confirmar: "Si, eliminar!",
+                cancelar: "No, cancelar!",
+                peligro: true
+            }).then(function(isConfirm) {
                 if (isConfirm) {
                     let url = "{{ route('admin.preguntas.eliminarPregunta') }}";
                     fetch(url, {
@@ -1142,20 +1075,17 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                swal("¡Buen trabajo!",
+                                EvAviso.aviso("¡Buen trabajo!",
                                     data.message,
                                     "success");
                                 cargarPreguntasRegiones();
                             } else {
-                                swal("¡Alerta!",
+                                EvAviso.aviso("¡Alerta!",
                                     "La operación fue realizada exitosamente",
                                     data.message,
                                     "success");
                             }
                         })
-
-                } else {
-                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -1331,7 +1261,7 @@
             if (tipPreg.value == 'multiple') {
                 let pregunta = document.getElementById('contPregunta').value.trim();
                 if (!pregunta) {
-                    swal("¡Alerta!",
+                    EvAviso.aviso("¡Alerta!",
                         "Por favor, ingrese la pregunta.",
                         "warning");
 
@@ -1350,7 +1280,7 @@
                 });
 
                 if (opcionesValidas > 0) {
-                    swal("¡Alerta!",
+                    EvAviso.aviso("¡Alerta!",
                         "Debes de ingresar todas las opciones.",
                         "warning");
                     return;
@@ -1367,7 +1297,7 @@
                 });
 
                 if (!seleccionada) {
-                    swal("¡Alerta!",
+                    EvAviso.aviso("¡Alerta!",
                         "Por favor, seleccione una opción como correcta.",
                         "warning");
                     return;
@@ -1376,7 +1306,7 @@
 
                 let pregunta = document.getElementById('preguntaVerfal').value.trim();
                 if (!pregunta) {
-                    swal("¡Alerta!",
+                    EvAviso.aviso("¡Alerta!",
                         "Por favor, ingrese la pregunta.",
                         "warning");
 
@@ -1394,14 +1324,14 @@
                 });
 
                 if (!seleccionada) {
-                    swal("¡Alerta!",
+                    EvAviso.aviso("¡Alerta!",
                         "Por favor, seleccione si es verdadera o falsa.",
                         "warning");
                     return;
                 }
 
             } else {
-                swal("¡Alerta!",
+                EvAviso.aviso("¡Alerta!",
                     "Por favor, seleccione uyn tipo de pregunta.",
                     "warning");
                 return;
@@ -1431,7 +1361,7 @@
                 .then(data => {
 
                     if (data.success) {
-                        swal("¡Buen trabajo!",
+                        EvAviso.aviso("¡Buen trabajo!",
                             "La operación fue realizada exitosamente",
                             "success");
                         document.getElementById('savePregunta').setAttribute('disabled', 'disabled')

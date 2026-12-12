@@ -622,7 +622,10 @@ class Departamento
                     'estado_registro' => 'COMPLETO',
                 ]);
 
-            $respuesta = $request['idEtnia'];
+            // El valor devuelto no se usa (el controlador solo mira si es un JsonResponse de error). Antes leía
+            // `$request['idEtnia']`, clave que el formulario de referencias no envía: el aviso «Undefined array key»
+            // se convertía en excepción DESPUÉS del UPDATE y la función devolvía un error aunque el registro ya estaba COMPLETO.
+            $respuesta = $request['idDepartamento'];
         } catch (Exception $e) {
             // Manejo del error
             return response()->json([

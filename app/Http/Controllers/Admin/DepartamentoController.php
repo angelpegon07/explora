@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Admin\Departamento;
 use App\Models\Admin\Regiones;
+use App\Support\Listado;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Gestión de contenido del panel de administración: departamentos, regiones y sus preguntas, etnias, festividades,
@@ -29,7 +32,12 @@ class DepartamentoController extends Controller
     {
         $bandera = '';
 
-        return view('admin.departamentos.gestionar', compact('bandera'));
+        // Opciones del filtro «Región» del listado (id → nombre). Sin la tabla (p. ej. en pruebas) el filtro queda sin opciones.
+        $regiones = Schema::connection('explora')->hasTable('regiones')
+            ? DB::connection('explora')->table('regiones')->orderBy('nombre')->pluck('nombre', 'id')->all()
+            : [];
+
+        return view('admin.departamentos.gestionar', compact('bandera', 'regiones'));
     }
 
     /** Pantalla «Gestionar regiones» (la lista se carga por AJAX). */
@@ -135,127 +143,151 @@ class DepartamentoController extends Controller
         return response()->json($departamentos);
     }
 
+    /**
+     * Claves de orden del listado de departamentos → columna real. Lista blanca: el cliente solo elige la clave.
+     *
+     * @var array<string, string>
+     */
+    private const ORDEN_DEPARTAMENTOS = [
+        'nombre' => 'list_departamentos.nombre',
+        'capital' => 'list_departamentos.capital',
+        'estado' => 'departamento_descripcion.estado_registro',
+    ];
+
+    /**
+     * Listado de departamentos (HTML de filas + paginación + contador), por AJAX.
+     *
+     * Entrada: `page`, `search` (nombre o capital), `sort` (`nombre`|`capital`|`estado`), `dir` (`asc`|`desc`), `estado`
+     * (`COMPLETO`|`INCOMPLETO`) y `region` (id de una región: solo sus departamentos). Lo que no esté en la lista blanca se
+     * ignora. El orden es siempre determinista (la clave pedida y, como desempate, el id).
+     *
+     * @return JsonResponse Contrato común de los listados ({@see Listado::respuesta()}) con las filas en `departamentos`.
+     */
     public function listaDepartamento(Request $request)
     {
+        $porPagina = (int) config('explorador.listado_por_pagina', 10);
+        $pagina = Listado::pagina($request->input('page', 1));
+        $busqueda = Listado::busqueda($request->input('search'));
+        $orden = Listado::orden($request->input('sort'), array_keys(self::ORDEN_DEPARTAMENTOS), 'nombre');
+        $direccion = Listado::direccion($request->input('dir'));
+        $estado = Listado::filtro($request->input('estado'), ['COMPLETO', 'INCOMPLETO']);
+        $region = Listado::entero($request->input('region'));
 
-        $perPage = 10; // Número de posts por página
-        $page = request()->get('page', 1);
-        $search = request()->get('search');
-        if (! is_numeric($page)) {
-            $page = 1; // Establecer un valor predeterminado si no es numérico
-        }
-
-        $departamento = DB::connection('explora')
+        $consulta = DB::connection('explora')
             ->table('departamento_descripcion')
             ->leftJoin('list_departamentos', 'list_departamentos.id', 'departamento_descripcion.departamento')
             ->where('departamento_descripcion.estado', 'ACTIVO')
             ->select('list_departamentos.nombre', 'list_departamentos.capital', 'departamento_descripcion.estado_registro', 'departamento_descripcion.id');
 
-        if ($search) {
-            $departamento->where(function ($query) use ($search) {
-                $query->where('nombre', 'LIKE', '%'.$search.'%')
-                    ->orWhere('capital', 'LIKE', '%'.$search.'%');
+        if ($busqueda !== '') {
+            $patron = Listado::patronLike($busqueda);
+            $consulta->where(function ($q) use ($patron) {
+                $q->whereRaw('list_departamentos.nombre LIKE ?'.Listado::ESCAPE_LIKE, [$patron])
+                    ->orWhereRaw('list_departamentos.capital LIKE ?'.Listado::ESCAPE_LIKE, [$patron]);
             });
         }
 
-        $ListDepartamento = $departamento->paginate($perPage, ['*'], 'page', $page);
-
-        $tdTable = '';
-        $x = ($page - 1) * $perPage + 1;
-
-        foreach ($ListDepartamento as $i => $item) {
-            if (! is_null($item)) {
-                $estado = '<span class="badge badge-sm badge-success-light">COMPLETO</span>';
-                if ($item->estado_registro == 'INCOMPLETO') {
-                    $estado = '<span class="badge badge-sm badge-danger-light">INCOMPLETO</span>';
-                }
-
-                $tdTable .= '<tr>
-                                <td>'.e($item->nombre).'</td>
-                                <td class="ev-col-ocultable-movil">'.e($item->capital).'</td>
-                                <td>'.$estado.'</td>
-                                <td class="table-action min-w-100">
-                                    <a onclick="pregDepartamento('.$item->id.');" title="Preguntas" aria-label="Preguntas" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
-                                            data-feather="check-circle"></i></a>
-                                    <a onclick="editarDepartamento('.$item->id.');" title="Editar" aria-label="Editar" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
-                                            data-feather="edit-2"></i></a>
-                                    <a onclick="eliminarDepartamento('.$item->id.');" title="Eliminar" aria-label="Eliminar" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
-                                            data-feather="trash"></i></a>
-                                </td>
-                            </tr>';
-                $x++;
-            }
+        if ($estado !== null) {
+            $consulta->where('departamento_descripcion.estado_registro', $estado);
         }
 
-        $pagination = $ListDepartamento->links('admin.partials.paginador')->toHtml();
+        if ($region !== null) {
+            // `regiones.departamentos` guarda los ids separados por comas (de ahí FIND_IN_SET, propio de MySQL).
+            $consulta->whereRaw('FIND_IN_SET(list_departamentos.id, (select departamentos from regiones where id = ?)) > 0', [$region]);
+        }
 
-        return response()->json([
-            'departamentos' => $tdTable,
-            'links' => $pagination,
-        ]);
+        $consulta->orderBy(self::ORDEN_DEPARTAMENTOS[$orden], $direccion)->orderBy('departamento_descripcion.id');
+
+        $paginador = $consulta->paginate($porPagina, ['*'], 'page', $pagina);
+
+        $filas = '';
+        foreach ($paginador as $item) {
+            $estadoHtml = $item->estado_registro == 'INCOMPLETO'
+                ? '<span class="badge badge-sm badge-danger-light">INCOMPLETO</span>'
+                : '<span class="badge badge-sm badge-success-light">COMPLETO</span>';
+
+            $filas .= '<tr>'
+                .'<td>'.e($item->nombre).'</td>'
+                .'<td class="ev-col-ocultable-movil">'.e($item->capital).'</td>'
+                .'<td>'.$estadoHtml.'</td>'
+                .Listado::acciones([
+                    ['funcion' => 'pregDepartamento', 'etiqueta' => 'Preguntas', 'icono' => 'check-circle'],
+                    ['funcion' => 'editarDepartamento', 'etiqueta' => 'Editar', 'icono' => 'edit-2'],
+                    ['funcion' => 'eliminarDepartamento', 'etiqueta' => 'Eliminar', 'icono' => 'trash', 'peligro' => true],
+                ], (int) $item->id)
+                .'</tr>';
+        }
+
+        if ($filas === '') {
+            $filas = '<tr><td colspan="4" class="text-center text-fade ev-vacio">No hay departamentos que coincidan.</td></tr>';
+        }
+
+        return response()->json(Listado::respuesta($paginador, 'departamentos', $filas, $orden, $direccion));
     }
 
+    /**
+     * Subconsulta (MySQL) con los nombres de los departamentos ACTIVOS de una región, separados por coma y por orden
+     * alfabético. Se usa como columna y, con otro filtro, dentro de `exists` para buscar por nombre de departamento.
+     */
+    private const DEPARTAMENTOS_ACTIVOS_DE_REGION = 'from list_departamentos ld '
+        .'inner join departamento_descripcion dd on dd.departamento = ld.id '
+        ."where dd.estado = 'ACTIVO' and FIND_IN_SET(ld.id, regiones.departamentos) > 0";
+
+    /**
+     * Listado de regiones (HTML de filas + paginación + contador), por AJAX.
+     *
+     * Entrada: `page`, `search` (nombre de la región o de uno de sus departamentos), `sort` (`nombre`) y `dir`.
+     * Una región SIEMPRE aparece aunque no tenga departamentos activos, y al buscar por departamento la fila muestra
+     * TODOS los departamentos de la región (no solo el que coincide).
+     *
+     * @return JsonResponse Contrato común de los listados ({@see Listado::respuesta()}) con las filas en `regiones`.
+     */
     public function listaRegiones(Request $request)
     {
+        $porPagina = (int) config('explorador.listado_por_pagina', 10);
+        $pagina = Listado::pagina($request->input('page', 1));
+        $busqueda = Listado::busqueda($request->input('search'));
+        $orden = Listado::orden($request->input('sort'), ['nombre'], 'nombre');
+        $direccion = Listado::direccion($request->input('dir'));
 
-        $perPage = 10; // Número de posts por página
-        $page = request()->get('page', 1);
-        $search = request()->get('search');
-        if (! is_numeric($page)) {
-            $page = 1; // Establecer un valor predeterminado si no es numérico
-        }
-
-        $regiones = DB::connection('explora')
+        $consulta = DB::connection('explora')
             ->table('regiones')
-            ->leftJoin('list_departamentos', function ($join) {
-                $join->on(DB::raw('FIND_IN_SET(list_departamentos.id, regiones.departamentos)'), '>', DB::raw('0'));
-            })
-            ->leftJoin('departamento_descripcion', 'list_departamentos.id', '=', 'departamento_descripcion.departamento')
-            ->where('departamento_descripcion.estado', 'ACTIVO')
             ->select(
                 'regiones.id',
                 'regiones.nombre',
-                DB::raw("GROUP_CONCAT(DISTINCT list_departamentos.nombre ORDER BY list_departamentos.nombre SEPARATOR ', ') AS ndepartamento")
-            )
-            ->groupBy('regiones.id', 'regiones.nombre');
+                DB::raw("(select GROUP_CONCAT(ld.nombre ORDER BY ld.nombre SEPARATOR ', ') ".self::DEPARTAMENTOS_ACTIVOS_DE_REGION.') as ndepartamento')
+            );
 
-        if ($search) {
-            $regiones->where(function ($query) use ($search) {
-                $query->where('regiones.nombre', 'LIKE', '%'.$search.'%')
-                    ->orWhere('list_departamentos.nombre', 'LIKE', '%'.$search.'%');
+        if ($busqueda !== '') {
+            $patron = Listado::patronLike($busqueda);
+            $consulta->where(function ($q) use ($patron) {
+                $q->whereRaw('regiones.nombre LIKE ?'.Listado::ESCAPE_LIKE, [$patron])
+                    ->orWhereRaw('exists (select 1 '.self::DEPARTAMENTOS_ACTIVOS_DE_REGION.' and ld.nombre like ?'.Listado::ESCAPE_LIKE.')', [$patron]);
             });
         }
 
-        $ListRegiones = $regiones->paginate($perPage, ['*'], 'page', $page);
+        $consulta->orderBy('regiones.nombre', $direccion)->orderBy('regiones.id');
 
-        $tdTable = '';
-        $x = ($page - 1) * $perPage + 1;
+        $paginador = $consulta->paginate($porPagina, ['*'], 'page', $pagina);
 
-        foreach ($ListRegiones as $i => $item) {
-            if (! is_null($item)) {
-
-                $tdTable .= '<tr>
-                                <td>'.e($item->nombre).'</td>
-                                <td>'.e($item->ndepartamento).'</td>
-                                <td class="table-action min-w-100">
-                                    <a onclick="pregRegiones('.$item->id.');" title="Preguntas" aria-label="Preguntas" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
-                                            data-feather="check-circle"></i></a>
-                                    <a onclick="editarRegiones('.$item->id.');" title="Editar" aria-label="Editar" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
-                                            data-feather="edit-2"></i></a>
-                                    <a onclick="eliminarRegiones('.$item->id.');" title="Eliminar" aria-label="Eliminar" role="button" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click();}" class="text-fade hover-primary"><i class="align-middle"
-                                            data-feather="trash"></i></a>
-                                </td>
-                            </tr>';
-                $x++;
-            }
+        $filas = '';
+        foreach ($paginador as $item) {
+            $filas .= '<tr>'
+                .'<td>'.e($item->nombre).'</td>'
+                .'<td>'.e($item->ndepartamento).'</td>'
+                .Listado::acciones([
+                    ['funcion' => 'pregRegiones', 'etiqueta' => 'Preguntas', 'icono' => 'check-circle'],
+                    ['funcion' => 'editarRegiones', 'etiqueta' => 'Editar', 'icono' => 'edit-2'],
+                    ['funcion' => 'eliminarRegiones', 'etiqueta' => 'Eliminar', 'icono' => 'trash', 'peligro' => true],
+                ], (int) $item->id)
+                .'</tr>';
         }
 
-        $pagination = $ListRegiones->links('admin.partials.paginador')->toHtml();
+        if ($filas === '') {
+            $filas = '<tr><td colspan="3" class="text-center text-fade ev-vacio">No hay regiones que coincidan.</td></tr>';
+        }
 
-        return response()->json([
-            'regiones' => $tdTable,
-            'links' => $pagination,
-        ]);
+        return response()->json(Listado::respuesta($paginador, 'regiones', $filas, $orden, $direccion));
     }
 
     public function visualizacionDepartamento(Request $request)
@@ -610,123 +642,129 @@ class DepartamentoController extends Controller
         return response()->json($personaje);
     }
 
+    /**
+     * Formularios del asistente de departamentos que guarda `guardarDepartamento`: `form_id` => [método del modelo,
+     * campo oculto con el id de la fila de la sección].
+     *
+     * El campo oculto sirve para saber si el modelo hizo INSERT (el campo llega vacío) o UPDATE: en el primer caso el
+     * modelo devuelve el id de la fila nueva, y se le devuelve al navegador para que un segundo «Guardar» de la misma
+     * sección actualice en vez de insertar un duplicado.
+     *
+     * @var array<string, array{0: string, 1: string}>
+     */
+    private const FORMULARIOS_DEPARTAMENTO = [
+        'historia' => ['GuardarHistoriaDepart', 'idHistoria'],
+        'geografia' => ['GuardarGeografiaDepart', 'idGeografia'],
+        'hidrografia' => ['GuardarHidrografiaDepart', 'idHidrografia'],
+        'clima' => ['GuardarClimaDepart', 'idClima'],
+        'demografia' => ['GuardarDemografiaDepart', 'idDemografia'],
+        'etnografia' => ['GuardarEtnografiaDepart', 'idEtnografia'],
+        'faunaflora' => ['GuardarFaunafloraDepart', 'idFauFlora'],
+        'economia' => ['GuardarEconomiaDepart', 'idEconomia'],
+        'cultura' => ['GuardarCulturaDepart', 'idCultura'],
+        'gastronomia' => ['GuardarGastronomiaDepart', 'idGastronomia'],
+        'capital' => ['GuardarCapitalDepart', 'idCapital'],
+        'referencia' => ['GuardarReferenciaDepart', 'idReferencia'],
+    ];
+
+    /**
+     * Guarda UNA sección del asistente de departamentos (la que indica `form_id`).
+     *
+     * Respuestas:
+     *  - 200 `{success:true, ...}` solo si el modelo guardó; `descripcion` añade `idDepartamento` (entero) e `idRegistro`;
+     *    las demás secciones añaden `idRegistro` (id de la fila de la sección, para reutilizarlo en el siguiente guardado).
+     *  - 400 `{success:false, error}` si falta `form_id` o no se reconoce.
+     *  - 422 `{success:false, error}` si una sección distinta de `descripcion` llega sin `idDepartamento`.
+     *  - 500 `{success:false, error}` si el modelo falló. Los modelos capturan sus excepciones y devuelven un JsonResponse
+     *    de error en lugar de lanzarlas; antes este método lo ignoraba y respondía `success:true`.
+     */
     public function guardarDepartamento(Request $request)
     {
         $data = $request->all();
-        $idFomulario = $data['form_id'];
+        $idFormulario = $data['form_id'] ?? null;
 
-        switch ($idFomulario) {
-            case 'descripcion':
-
-                $departamento = Departamento::GuardaeDescripcionDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                        'idDepartamento' => $departamento,
-                    ]
-                );
-            case 'historia':
-                $departamento = Departamento::GuardarHistoriaDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-            case 'geografia':
-                $departamento = Departamento::GuardarGeografiaDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-            case 'hidrografia':
-                $departamento = Departamento::GuardarHidrografiaDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-            case 'clima':
-                $departamento = Departamento::GuardarClimaDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-            case 'demografia':
-                $departamento = Departamento::GuardarDemografiaDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-            case 'etnografia':
-                $departamento = Departamento::GuardarEtnografiaDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-            case 'faunaflora':
-                $departamento = Departamento::GuardarFaunafloraDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-            case 'economia':
-                $departamento = Departamento::GuardarEconomiaDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-            case 'cultura':
-                $departamento = Departamento::GuardarCulturaDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-            case 'gastronomia':
-                $departamento = Departamento::GuardarGastronomiaDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-            case 'capital':
-                $departamento = Departamento::GuardarCapitalDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-            case 'referencia':
-                $departamento = Departamento::GuardarReferenciaDepart($data);
-                $departamento = Departamento::UpdateEstadoDepart($data);
-
-                return response()->json(
-                    [
-                        'success' => true,
-                    ]
-                );
-
-            default:
-                return response()->json(['error' => 'Formulario no reconocido'], 400);
+        if (! is_string($idFormulario) || $idFormulario === '') {
+            return response()->json(['success' => false, 'error' => 'Falta el identificador del formulario (form_id).'], 400);
         }
+
+        if ($idFormulario === 'descripcion') {
+            $resultado = Departamento::GuardaeDescripcionDepart($data);
+
+            // En alta devuelve el id de la nueva fila; en edición, el idDepartamento recibido. Un id no numérico (o 0)
+            // es un fallo aunque el modelo no lanzara nada.
+            $falla = $this->falloDeModelo($resultado, true);
+            if ($falla !== null) {
+                return $falla;
+            }
+
+            $idDepartamento = (int) $resultado;
+
+            return response()->json([
+                'success' => true,
+                'idDepartamento' => $idDepartamento,
+                // La fila de descripción ES el departamento: sirve para que el siguiente guardado actualice.
+                'idRegistro' => $idDepartamento,
+            ]);
+        }
+
+        if (! isset(self::FORMULARIOS_DEPARTAMENTO[$idFormulario])) {
+            return response()->json(['success' => false, 'error' => 'Formulario no reconocido'], 400);
+        }
+
+        // Sin departamento el modelo insertaría una fila huérfana (departamento = NULL).
+        if (! is_numeric($data['idDepartamento'] ?? null)) {
+            return response()->json(['success' => false, 'error' => 'Guarda primero la Descripción del departamento.'], 422);
+        }
+
+        [$metodo, $campoId] = self::FORMULARIOS_DEPARTAMENTO[$idFormulario];
+        $eraAlta = ! isset($data[$campoId]) || $data[$campoId] === '';
+        $resultado = Departamento::$metodo($data);
+
+        $falla = $this->falloDeModelo($resultado, true);
+        if ($falla !== null) {
+            return $falla;
+        }
+
+        if ($idFormulario === 'referencia') {
+            // Flujo original: al guardar la referencia el registro pasa a COMPLETO. Este modelo devuelve `$request['idEtnia']`
+            // (normalmente null), por eso aquí solo se vigila el JsonResponse de error y no un resultado «falsy».
+            $falla = $this->falloDeModelo(Departamento::UpdateEstadoDepart($data), false);
+            if ($falla !== null) {
+                return $falla;
+            }
+        }
+
+        return response()->json([
+            'success' => true,
+            // En alta el modelo devuelve el id de la fila nueva; en edición devuelve el idDepartamento (no es id de fila).
+            'idRegistro' => $eraAlta ? (int) $resultado : (int) $data[$campoId],
+        ]);
+    }
+
+    /**
+     * Traduce el resultado de un método de guardado del modelo a una respuesta de error, o devuelve null si todo fue bien.
+     *
+     * Los métodos `Guardar*Depart` devuelven el id (insertGetId) o el `idDepartamento` si guardaron, o un JsonResponse
+     * `{success:false, message}` HTTP 500 si capturaron una excepción.
+     *
+     * @param  mixed  $resultado  Lo que devolvió el modelo.
+     * @param  bool  $exigirValor  true: un valor «falsy» o no numérico (null, false, '', 0) también es fallo. false: solo cuenta
+     *                             el JsonResponse (para `UpdateEstadoDepart`, que devuelve un valor sin significado).
+     */
+    private function falloDeModelo(mixed $resultado, bool $exigirValor): ?JsonResponse
+    {
+        if ($resultado instanceof JsonResponse) {
+            $datos = $resultado->getData(true);
+            $mensaje = (string) ($datos['message'] ?? $datos['error'] ?? 'No se pudo guardar.');
+
+            return response()->json(['success' => false, 'error' => $mensaje, 'message' => $mensaje], 500);
+        }
+
+        if ($exigirValor && (! $resultado || ! is_numeric($resultado))) {
+            return response()->json(['success' => false, 'error' => 'No se pudo guardar la sección.'], 500);
+        }
+
+        return null;
     }
 
     public function guardarRegiones(Request $request)

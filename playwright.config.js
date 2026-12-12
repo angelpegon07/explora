@@ -11,8 +11,10 @@ import { defineConfig } from '@playwright/test';
  * Navegador: el Chromium que descarga Playwright (`npx playwright install chromium`, queda en
  * ~/Library/Caches/ms-playwright, FUERA del repositorio). Antes se usó el Google Chrome del sistema
  * (`channel: 'chrome'`), pero depender de una instalación externa hizo fallar las pruebas en cuanto ese Chrome
- * desapareció del equipo. VERSIÓN FIJADA en 1.60.0: Playwright 1.65 ya no soporta macOS 13 con ningún navegador
- * («does not support chromium on mac13»); al actualizar, comprobar antes que el sistema operativo sea compatible.
+ * desapareció del equipo. VERSIÓN FIJADA en 1.66.0 (antes 1.60.0): Playwright 1.65 en adelante ya no soporta macOS 13 con ningún
+ * navegador («does not support chromium on mac13»), así que en ese sistema hay que quedarse en 1.60.0. Al actualizar, comprobar antes que el
+ * sistema operativo sea compatible. Con 1.66 el Chromium cambió de versión (160) y tras actualizar hay que volver a bajar el navegador
+ * (`npx playwright install chromium`).
  *
  * Ejecución: `npm run test:e2e` (o `npx playwright test`) desde la raíz del repositorio.
  *

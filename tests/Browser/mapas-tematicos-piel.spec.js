@@ -79,6 +79,15 @@ for (const mapa of MAPAS) {
             const r = /** @type {HTMLElement} */ (document.querySelector('.mapplic-map-image') || document.querySelector('.mapplic-layer')).getBoundingClientRect();
             return { w: Math.round(r.width), h: Math.round(r.height) };
         });
+        // El encuadre inicial se mide cuando el mapa termina de animarse: mapplic lo ajusta al visor con una animación de jQuery
+        // (`moveTo`, 100 ms) y medir antes da un valor intermedio (p. ej. 1230 px) distinto del que devuelve «Reencuadrar» (1280 px).
+        // Se comparan dos lecturas separadas por una espera real; dos lecturas seguidas pueden coincidir en pleno movimiento.
+        await expect.poll(async () => {
+            const antes = await tamano();
+            await page.waitForTimeout(250);
+            const despues = await tamano();
+            return antes.w === despues.w && antes.h === despues.h;
+        }).toBe(true);
         const inicial = await tamano();
         // Al inicio el mapa cubre el visor: «Alejar» está activo (antes estaba desactivado desde el principio).
         await expect(page.locator('.mapplic-zoomout-button')).not.toHaveClass(/mapplic-disabled/);

@@ -4,7 +4,94 @@
     {{-- Los estilos de la cabecera de seccion, el esqueleto de carga y el aviso de seccion vacia (.seccion-icono,
          .seccion-cabecera, .esqueleto-tarjeta, .seccion-vacia) viven ahora en public/css/ev/piel-admin.css (seccion 9). --}}
 
+    <div class="content-header">
+        <div class="d-flex align-items-center">
+            <div class="me-auto">
+                <h4 class="page-title">Inicio</h4>
+                <div class="d-inline-block align-items-center">
+                    <nav aria-label="Ruta de navegación">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{{ route('admin.administracion') }}" aria-label="Inicio"><i class="mdi mdi-home-outline"></i></a></li>
+                            <li class="breadcrumb-item active" aria-current="page">Inicio</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
     <section class="content">
+        {{-- ============ Inicio orientado a tareas (Fase 7) ============ --}}
+        <div class="ev-inicio-pagina">
+        <div class="ev-inicio" id="inicioTareas">
+            <h2 class="ev-inicio__titulo">{{ $esDocente ? 'Tu trabajo con las preguntas' : 'Qué necesita atención' }}</h2>
+            @if ($resumen === null)
+                <p class="ev-inicio__aviso" role="status">No se pudo calcular el resumen en este momento. Los accesos de abajo siguen funcionando.</p>
+            @else
+                <ul class="ev-resumen" aria-label="Resumen del contenido">
+                    <li class="ev-resumen__dato {{ $resumen['sin_preguntas'] > 0 ? 'ev-resumen__dato--aviso' : 'ev-resumen__dato--ok' }}">
+                        <svg class="ev-resumen__icono" aria-hidden="true" focusable="false"><use href="{{ $resumen['sin_preguntas'] > 0 ? '#i-info' : '#i-check-circle' }}"/></svg>
+                        <span class="ev-resumen__cifra">{{ $resumen['sin_preguntas'] }}</span>
+                        <span class="ev-resumen__texto">de {{ $resumen['departamentos'] }} departamentos sin preguntas</span>
+                    </li>
+                    <li class="ev-resumen__dato {{ $resumen['regiones_sin_preguntas'] > 0 ? 'ev-resumen__dato--aviso' : 'ev-resumen__dato--ok' }}">
+                        <svg class="ev-resumen__icono" aria-hidden="true" focusable="false"><use href="{{ $resumen['regiones_sin_preguntas'] > 0 ? '#i-info' : '#i-check-circle' }}"/></svg>
+                        <span class="ev-resumen__cifra">{{ $resumen['regiones_sin_preguntas'] }}</span>
+                        <span class="ev-resumen__texto">de {{ $resumen['regiones'] }} regiones sin preguntas</span>
+                    </li>
+                    @unless ($esDocente)
+                        <li class="ev-resumen__dato {{ $resumen['incompletos'] > 0 ? 'ev-resumen__dato--aviso' : 'ev-resumen__dato--ok' }}">
+                        <svg class="ev-resumen__icono" aria-hidden="true" focusable="false"><use href="{{ $resumen['incompletos'] > 0 ? '#i-info' : '#i-check-circle' }}"/></svg>
+                        <span class="ev-resumen__cifra">{{ $resumen['incompletos'] }}</span>
+                        <span class="ev-resumen__texto">departamentos con registro incompleto</span>
+                    </li>
+                        <li class="ev-resumen__dato {{ $resumen['sin_descripcion'] > 0 ? 'ev-resumen__dato--aviso' : 'ev-resumen__dato--ok' }}">
+                        <svg class="ev-resumen__icono" aria-hidden="true" focusable="false"><use href="{{ $resumen['sin_descripcion'] > 0 ? '#i-info' : '#i-check-circle' }}"/></svg>
+                        <span class="ev-resumen__cifra">{{ $resumen['sin_descripcion'] }}</span>
+                        <span class="ev-resumen__texto">departamentos sin descripción</span>
+                    </li>
+                    @endunless
+                    <li class="ev-resumen__dato">
+                        <span class="ev-resumen__cifra">{{ $resumen['preguntas'] }}</span>
+                        <span class="ev-resumen__texto">preguntas en total</span>
+                    </li>
+                </ul>
+
+                @if ($resumen['pendientes'] === [])
+                    <p class="ev-inicio__aviso ev-inicio__aviso--ok" role="status">No hay departamentos pendientes: todo está completo.</p>
+                @else
+                    <h3 class="ev-inicio__subtitulo">Departamentos por revisar</h3>
+                    <ul class="ev-pendientes">
+                        @foreach ($resumen['pendientes'] as $p)
+                            <li class="ev-pendientes__fila">
+                                <a class="ev-pendientes__nombre" href="{{ route('admin.departamentos.gestionar', ['q' => $p['nombre']]) }}">{{ $p['nombre'] }}</a>
+                                <span class="ev-pendientes__motivos">{{ implode(' · ', $p['motivos']) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            @endif
+
+            <h3 class="ev-inicio__subtitulo">Accesos rápidos</h3>
+            <ul class="ev-accesos">
+                <li><a class="ev-acceso" href="{{ route('admin.departamentos.gestionar') }}"><i data-feather="map-pin" aria-hidden="true"></i><span class="ev-acceso__texto"><strong>Departamentos</strong><small>Contenido, preguntas y estado de cada uno</small></span></a></li>
+                <li><a class="ev-acceso" href="{{ route('admin.regiones.gestionar') }}"><i data-feather="map" aria-hidden="true"></i><span class="ev-acceso__texto"><strong>Regiones</strong><small>Agrupa departamentos y sus preguntas</small></span></a></li>
+                @if ($puedeGestionarUsuarios)
+                <li><a class="ev-acceso" href="{{ route('admin.usuarios.index') }}"><i data-feather="users" aria-hidden="true"></i><span class="ev-acceso__texto"><strong>Usuarios</strong><small>Consulta de cuentas de pedigital</small></span></a></li>
+                @endif
+                @if ($resumen !== null && $resumen['incompletos'] > 0 && ! $esDocente)
+                <li><a class="ev-acceso" href="{{ route('admin.departamentos.gestionar', ['estado' => 'INCOMPLETO']) }}"><i data-feather="alert-circle" aria-hidden="true"></i><span class="ev-acceso__texto"><strong>Ver incompletos</strong><small>Departamentos con registro por terminar</small></span></a></li>
+                @endif
+                <li><a class="ev-acceso" href="{{ url('/explora') }}"><i data-feather="external-link" aria-hidden="true"></i><span class="ev-acceso__texto"><strong>Ver la portada</strong><small>Cómo lo ve el estudiante</small></span></a></li>
+            </ul>
+        </div>
+
+        {{-- Las tarjetas públicas pasan a una vista secundaria, plegada por omisión. --}}
+        <button type="button" class="ev-plegable" id="botonVistaPublica" aria-expanded="false" aria-controls="vistaPublica">
+            <i data-feather="eye" aria-hidden="true"></i>
+            <span>Vista previa pública de departamentos y regiones</span>
+        </button>
+        </div>
+        <div id="vistaPublica" hidden>
         <div class="row" id="listDepartamentos">
             <div class="col-xl-9 col-12">
                 <div class="card bg-primary-light seccion-cabecera">
@@ -705,9 +792,23 @@
                 </div>
             </div>
         </div>
+        </div>
     </section>
 
 
+    <script>
+        (function () {
+            var boton = document.getElementById('botonVistaPublica');
+            var zona = document.getElementById('vistaPublica');
+            if (!boton || !zona) { return; }
+            boton.addEventListener('click', function () {
+                var abrir = zona.hidden;
+                zona.hidden = !abrir;
+                boton.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+                if (window.feather) { window.feather.replace(); }
+            });
+        })();
+    </script>
     <script>
         document.addEventListener("DOMContentLoaded", async function() {
 
@@ -972,13 +1073,13 @@
                     .then(data => {
 
                         document.getElementById('nombreDepartamento').innerHTML =
-                            `Departamento de ${data.nombreDepartamento.nombre}`
-                        document.getElementById('descCapital').innerHTML = data.nombreDepartamento.capital
+                            `Departamento de ${evEscapar(data.nombreDepartamento.nombre)}`
+                        document.getElementById('descCapital').innerHTML = evEscapar(data.nombreDepartamento.capital)
                         document.getElementById('contenidoDepartameto').innerHTML = data.descripcion.contenido
-                        document.getElementById('descPoblacion').innerHTML = data.descripcion.poblacion
-                        document.getElementById('descClima').innerHTML = data.descripcion.clima
-                        document.getElementById('descTemperatura').innerHTML = data.descripcion.temperatura
-                        document.getElementById('descExtension').innerHTML = data.descripcion.extension
+                        document.getElementById('descPoblacion').innerHTML = evEscapar(data.descripcion.poblacion)
+                        document.getElementById('descClima').innerHTML = evEscapar(data.descripcion.clima)
+                        document.getElementById('descTemperatura').innerHTML = evEscapar(data.descripcion.temperatura)
+                        document.getElementById('descExtension').innerHTML = evEscapar(data.descripcion.extension)
 
                         document.getElementById('bandera').innerHTML = data.descripcion.bandera
                         document.getElementById('escudo').innerHTML = data.descripcion.escudo
@@ -1135,7 +1236,7 @@
                     .then(data => {
 
                         document.getElementById('nombreDepartamento').innerHTML =
-                            `Región  ${data.region.nombre}`
+                            `Región  ${evEscapar(data.region.nombre)}`
 
                         document.getElementById('desDescripcionRegiones').innerHTML = data.region.descripcion
 
@@ -1211,7 +1312,7 @@
                             navEtnias += `<li class="nav-item">
                                         <a href="#etnia${etnia.id}" data-bs-toggle="tab" aria-expanded="false"
                                             class="nav-link rounded-0 ${active}">
-                                            <span class="d-none d-md-block">${etnia.nombre}</span>
+                                            <span class="d-none d-md-block">${evEscapar(etnia.nombre)}</span>
                                         </a>
                                     </li>`;
                             active = "";
@@ -1238,7 +1339,7 @@
                             navFestividad += `<li class="nav-item">
                                         <a href="#festi${festi.id}" data-bs-toggle="tab" aria-expanded="false"
                                             class="nav-link rounded-0 ${active}">
-                                            <span class="d-none d-md-block">${festi.nombre}</span>
+                                            <span class="d-none d-md-block">${evEscapar(festi.nombre)}</span>
                                         </a>
                                     </li>`;
                             active = "";
@@ -1263,7 +1364,7 @@
                             navSitios += `<li class="nav-item">
                                         <a href="#sitios${sitios.id}" data-bs-toggle="tab" aria-expanded="false"
                                             class="nav-link rounded-0 ${active}">
-                                            <span class="d-none d-md-block">${sitios.nombre}</span>
+                                            <span class="d-none d-md-block">${evEscapar(sitios.nombre)}</span>
                                         </a>
                                     </li>`;
                             active = "";
@@ -1289,7 +1390,7 @@
                             navPersonajes += `<li class="nav-item">
                                         <a href="#perso${perso.id}" data-bs-toggle="tab" aria-expanded="false"
                                             class="nav-link rounded-0 ${active}">
-                                            <span class="d-none d-md-block">${perso.nombre}</span>
+                                            <span class="d-none d-md-block">${evEscapar(perso.nombre)}</span>
                                         </a>
                                     </li>`;
                             active = "";
@@ -1314,7 +1415,7 @@
                             navFauna += `<li class="nav-item">
                                         <a href="#fauna${fauna.id}" data-bs-toggle="tab" aria-expanded="false"
                                             class="nav-link rounded-0 ${active}">
-                                            <span class="d-none d-md-block">${fauna.nombre}</span>
+                                            <span class="d-none d-md-block">${evEscapar(fauna.nombre)}</span>
                                         </a>
                                     </li>`;
                             active = "";
@@ -1338,7 +1439,7 @@
                             navFlora += `<li class="nav-item">
                                         <a href="#flora${flora.id}" data-bs-toggle="tab" aria-expanded="false"
                                             class="nav-link rounded-0 ${active}">
-                                            <span class="d-none d-md-block">${flora.nombre}</span>
+                                            <span class="d-none d-md-block">${evEscapar(flora.nombre)}</span>
                                         </a>
                                     </li>`;
                             active = "";

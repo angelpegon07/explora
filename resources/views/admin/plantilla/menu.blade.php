@@ -1,77 +1,51 @@
+{{-- Menú lateral. La página activa se marca en el servidor (clase `active` + aria-current="page"), sin depender del JS de cada vista.
+     Los ids `principal*` los conservan las vistas y las pruebas. Cada rol ve solo lo que puede usar: Usuarios, solo root y
+     Administrador (el middleware 'rol:usuarios' lo protege igualmente en el servidor). --}}
+@php
+    $__rolMenu = strtolower(trim(auth()->user()?->rol() ?? ''));
+    $__verUsuarios = in_array($__rolMenu, ['root', 'administrador'], true);
+    $__activo = fn (string $patron): array => request()->routeIs($patron) ? ['class' => ' active', 'aria' => ' aria-current="page"'] : ['class' => '', 'aria' => ''];
+    $__inicio = $__activo('admin.administracion');
+    $__deptos = $__activo('admin.departamentos.*');
+    $__regiones = $__activo('admin.regiones.*');
+    $__usuarios = $__activo('admin.usuarios.*');
+@endphp
 <aside class="main-sidebar">
-    <!-- sidebar-->
     <section class="sidebar position-relative">
         <div class="multinav">
             <div class="multinav-scroll" style="height: 97%;">
-                <!-- sidebar menu-->
-                <ul class="sidebar-menu" data-widget="tree">
-                    <li id="principal">
-                        <a href="{{ route('admin.administracion') }}">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round" class="feather feather-home">
-                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                                <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                            </svg>
-                            <span>Inicio</span>
-                        </a>
-                    </li>
-                    <li id="principalDepartamento">
-                        <a href="{{ route('admin.departamentos.gestionar') }}">
-                            <i data-feather="grid"></i>
-                            <span>Departamentos</span>                           
-                        </a>
-                    </li>
-                    <li id="principalRegiones">
-                        <a href="{{ route('admin.regiones.gestionar') }}">
-                            <i data-feather="grid"></i>
-                            <span>Regiones</span>                           
-                        </a>
-                    </li>
-
-                    {{-- Bloque "Parametros": estaba oculto con display:none y sus enlaces apuntaban a
-                         tables_simple.html / tables_data.html, plantillas demo del tema que no existen.
-                         Se comenta por ser codigo muerto. --}}
-                    {{--
-                    <li class="treeview" style="display: none;">
-                        <a href="#">
-                            <i data-feather="settings"></i>
-                            <span>Parametros</span>
-                            <span class="pull-right-container">
-                                <i class="fa fa-angle-right pull-right"></i>
-                            </span>
-                        </a>
-                        <ul class="treeview-menu">
-                            <li><a href="tables_simple.html"><i class="icon-Commit"><span class="path1"></span><span
-                                            class="path2"></span></i>Config 1</a></li>
-                            <li><a href="tables_data.html"><i class="icon-Commit"><span class="path1"></span><span
-                                            class="path2"></span></i>Config 2</a></li>
-
-                        </ul>
-                    </li>
-                    --}}
-                    {{-- La gestión de usuarios solo se muestra a quien puede entrar:
-                         el middleware 'rol:usuarios' la protege igualmente en el servidor. --}}
-                    @if (in_array(strtolower(trim(auth()->user()?->rol() ?? '')), ['root', 'administrador']))
-                    <li id="principalUsuarios" class="treeview">
-                        <a href="#">
-                            <i data-feather="users"></i>
-                            <span>Usuarios</span>
-                            <span class="pull-right-container">
-                                <i class="fa fa-angle-right pull-right"></i>
-                            </span>
-                        </a>
-                        <ul class="treeview-menu">
-                            <li id="principalUsuarioGestionar">
-                                <a href="{{ route('admin.usuarios.index') }}">
-                                    <i class="icon-Commit"><span class="path1"></span><span
-                                            class="path2"></span></i>Gestionar
+                <nav aria-label="Menú del panel">
+                    <ul class="sidebar-menu" data-widget="tree">
+                        <li id="principal" class="{{ trim($__inicio['class']) }}">
+                            <a href="{{ route('admin.administracion') }}"{!! $__inicio['aria'] !!}>
+                                <i data-feather="home" aria-hidden="true"></i>
+                                <span>Inicio</span>
+                            </a>
+                        </li>
+                        <li class="ev-menu-grupo" aria-hidden="true">Contenido</li>
+                        <li id="principalDepartamento" class="{{ trim($__deptos['class']) }}">
+                            <a href="{{ route('admin.departamentos.gestionar') }}"{!! $__deptos['aria'] !!}>
+                                <i data-feather="map-pin" aria-hidden="true"></i>
+                                <span>Departamentos</span>
+                            </a>
+                        </li>
+                        <li id="principalRegiones" class="{{ trim($__regiones['class']) }}">
+                            <a href="{{ route('admin.regiones.gestionar') }}"{!! $__regiones['aria'] !!}>
+                                <i data-feather="map" aria-hidden="true"></i>
+                                <span>Regiones</span>
+                            </a>
+                        </li>
+                        @if ($__verUsuarios)
+                            <li class="ev-menu-grupo" aria-hidden="true">Cuentas</li>
+                            <li id="principalUsuarios" class="{{ trim($__usuarios['class']) }}">
+                                <a href="{{ route('admin.usuarios.index') }}"{!! $__usuarios['aria'] !!}>
+                                    <i data-feather="users" aria-hidden="true"></i>
+                                    <span>Usuarios</span>
                                 </a>
                             </li>
-                        </ul>
-                    </li>
-                    @endif
-                </ul>
+                        @endif
+                    </ul>
+                </nav>
             </div>
         </div>
     </section>

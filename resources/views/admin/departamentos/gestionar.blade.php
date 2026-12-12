@@ -9,7 +9,7 @@
                 <div class="d-inline-block align-items-center">
                     <nav>
                         <ol class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="#"><i class="mdi mdi-home-outline"></i></a></li>
+                            <li class="breadcrumb-item"><a href="{{ route('admin.administracion') }}" aria-label="Inicio"><i class="mdi mdi-home-outline"></i></a></li>
                             <li class="breadcrumb-item" aria-current="page">Inicio</li>
                             <li class="breadcrumb-item active" aria-current="page">Gestionar departamentos</li>
                         </ol>
@@ -24,44 +24,21 @@
         <div class="row">
 
             <div id="listado" class="col-12 col-xl-12">
-                <div class="card">
-                    <div class="card-header">
-                        <h5 class="card-title">Listado de departamentos</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="box-controls pull-right">
-                            <div class="box-header-actions">
-                                <div class="input-group input-group-merge">
-                                    <input type="text" id="busqueda" class="form-control" placeholder="Buscar…" aria-label="Buscar">
-                                    <div class="input-group-text" data-password="false">
-                                        <span class="fa fa-search"></span>
-                                    </div>
-                                    <button type="button" onclick="nuevoRegistro();" class="btn btn-xs btn-primary"><i
-                                            class="fa fa-plus"></i> Nuevo
-                                        registro</button>
-                                </div>
-
-                            </div>
-                        </div>
-                        <table class="table table-striped">
-                            <thead>
-                                <tr>
-                                    <th class="ev-col-40">Departamento</th>
-                                    <th class="ev-col-40 ev-col-ocultable-movil">Capital</th>
-                                    <th class="ev-col-10">Estado</th>
-                                    <th class="ev-col-20 ev-col-accion">Acción</th>
-                                </tr>
-                            </thead>
-                            <tbody id="trRegistros">
-
-
-                            </tbody>
-                        </table>
-                        <div id="pagination-links" class="text-center ml-1 mt-2">
-
-                        </div>
-                    </div>
-                </div>
+                @include('admin.partials.listado', [
+                    'titulo' => 'Listado de departamentos',
+                    'placeholder' => 'Buscar por departamento o capital',
+                    'nuevo' => ['texto' => 'Nuevo registro', 'onclick' => 'nuevoRegistro();'],
+                    'columnas' => [
+                        ['etiqueta' => 'Departamento', 'clave' => 'nombre', 'clase' => 'ev-col-25'],
+                        ['etiqueta' => 'Capital', 'clave' => 'capital', 'clase' => 'ev-col-25 ev-col-ocultable-movil'],
+                        ['etiqueta' => 'Estado', 'clave' => 'estado', 'clase' => 'ev-col-15'],
+                        ['etiqueta' => 'Acción', 'clase' => 'ev-col-35 ev-col-accion'],
+                    ],
+                    'filtros' => [
+                        ['param' => 'estado', 'etiqueta' => 'Estado', 'opciones' => ['' => 'Todos', 'COMPLETO' => 'Completo', 'INCOMPLETO' => 'Incompleto']],
+                        ['param' => 'region', 'etiqueta' => 'Región', 'opciones' => ['' => 'Todas'] + ($regiones ?? [])],
+                    ],
+                ])
             </div>
             <div id="listadoPreguntas" class="col-12 col-xl-12" style="display: none;">
                 <div class="card">
@@ -96,8 +73,14 @@
                             <div class="box-body">
                                 <div class="d-md-flex d-block align-items-center justify-content-between">
                                     <h4 class="box-title">Registro de departamento</h4>
-                                    <a onclick="mostrarListado();" class="btn btn-primary"><i
-                                            class="fa fa-reply"></i> Volver a listado</a>
+                                    <div class="ev-cabecera-form">
+                                        {{-- Indicador global: se rellena con «Cambios sin guardar» mientras alguna sección esté sucia.
+                                             Es una región aria-live="polite" siempre presente (un aviso en una región recién mostrada
+                                             no se anuncia de forma fiable); vacía no ocupa espacio (ver piel-admin.css, sección 19b). --}}
+                                        <span id="indicadorCambios" class="ev-indicador-cambios" aria-live="polite" aria-atomic="true"></span>
+                                        <button type="button" onclick="mostrarListado();" class="btn btn-primary"><i
+                                                class="fa fa-reply" aria-hidden="true"></i> Volver a listado</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1182,6 +1165,7 @@
         </div><!-- /.modal -->
     </div><!-- /.modal -->
 
+    <script src="{{ asset_v('js/ev/admin-listado.js') }}"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function() {
             let menuP = document.getElementById("principalDepartamento");
@@ -1202,56 +1186,31 @@
                     previous: "Anterior"
                 },
 
+                /*
+                 * Cambiar de paso (adelante o atrás) YA NO guarda nada: cada sección se guarda con su botón «Guardar»
+                 * (ver guardarFormulario). Lo único que se vigila aquí es que un registro NUEVO no salga del paso 0
+                 * hasta que la Descripción se haya guardado (y con ella exista `#idDepartamento`); en edición se navega libre.
+                 */
                 onStepChanging: function(event, currentIndex, newIndex) {
-                    if (currentIndex == 11 || currentIndex == 12 || currentIndex == 13) {
-                        return true; // Permitir el cambio de pestaña sin hacer el guardado
+                    if (newIndex > currentIndex && newIndex > 0 && !document.getElementById("idDepartamento").value) {
+                        const form0 = $(formularioDeSeccion(0));
+                        // Marca los campos inválidos de la Descripción para que el usuario vea qué falta.
+                        validarFormulario(form0);
+                        form0.valid();
+                        mostrarAvisoSeccion(0, 'error',
+                            'Guarda primero la Descripción: pulsa «Guardar» para poder abrir los demás pasos.');
+                        return false;
                     }
 
-                    if (newIndex > currentIndex) {
-                        // Selecciona el formulario en la sección actual
-                        var currentForm = $(".tab-wizard").find("section").eq(currentIndex).find(
-                            "form");
-                        let result = validarFormulario(currentForm)
-                        // Valida el formulario en la sección actual
-                        if (currentForm.valid()) {
-                            guardarFormulario(currentForm);
-                        } else {
-                            return false;
-                        }
-                    }
-
-                    return true; // Permitir el cambio de paso
+                    return true;
                 },
+                // «Finalizar» (último paso, Referencias): guarda con await y solo sale si el servidor confirma.
                 onFinished: function(event, currentIndex) {
-                    var currentForm = $(".tab-wizard").find("section").eq(currentIndex).find(
-                        "form");
-
-                    let result = validarFormulario(currentForm)
-
-                    if (currentForm.valid()) {
-                        guardarFormulario(currentForm);
-                        swal("¡Buen trabajo!",
-                            "La operación fue realizada exitosamente",
-                            "success");
-                        setTimeout(() => {
-                            cargarListaDepartamentos(1)
-                            mostrarListado()
-                        }, 1000);
-                    }
-                },
-                onStepChanged: function(event, currentIndex, priorIndex) {
-                    var currentForm = $(".tab-wizard").find("section").eq(currentIndex).find(
-                        "form");
-
-                    let idFor = currentForm.attr('id');
-                    let idDep = document.getElementById("idDepartamento").value;
-
-                    if (idFor == "etnografia" || idFor == "festividades" ||
-                        idFor == "sitiosInteres" || idFor == "personajesDestacados") {
-                        buscarLista(idFor, idDep);
-                    }
+                    finalizarAsistente(currentIndex);
                 }
             });
+
+            prepararGuardadoExplicito();
 
 
             $('.select2').select2();
@@ -1295,7 +1254,7 @@
             $(function() {
                 "use strict";
                 ids.forEach(id => {
-                    CKEDITOR.replace(id, {
+                    const editor = CKEDITOR.replace(id, {
                         extraPlugins: 'uploadimage,pastefromword,maximize,image',
                         toolbar: [{
                                 name: 'basicstyles',
@@ -1352,6 +1311,8 @@
                         resize_enabled: true, // Deshabilitar la opción de redimensionar el editor
                         image_disableResizer: false
                     });
+                    // Seguimiento de cambios: el evento `change` del editor marca su sección como «sucia».
+                    vigilarEditor(editor);
                 });
 
             });
@@ -1428,22 +1389,8 @@
             });
 
 
-            cargarListaDepartamentos(1);
-
-            // Evento click para la paginación
-            document.addEventListener('click', function(event) {
-                if (event.target.matches('.pagination a')) {
-                    event.preventDefault();
-                    var href = event.target.getAttribute('href');
-                    var page = href.split('page=')[1];
-
-                    // Asegurarse de que 'page' sea un número antes de hacer la solicitud
-                    if (!isNaN(page)) {
-                        cargarListaDepartamentos(page);
-                    }
-                }
-            });
-
+            // La carga inicial, la búsqueda, los filtros, el orden y la paginación del listado los gestiona EvListado
+            // (public/js/ev/admin-listado.js, creado al final de este script); aquí solo queda la paginación de preguntas.
             document.addEventListener('click', async function(event) {
                 if (event.target.matches('.pag2 a')) {
                     event.preventDefault();
@@ -1455,14 +1402,6 @@
                         await cargarPreguntasDepartamento(page);
                     }
                 }
-            });
-
-
-            // Evento input para el campo de búsqueda
-            document.getElementById('busqueda').addEventListener('input', function() {
-                var searchTerm = this.value;
-                cargarListaDepartamentos(1,
-                    searchTerm); // Cargar la primera página con el término de búsqueda
             });
 
         });
@@ -1606,57 +1545,578 @@
             document.getElementById('cancelPregunta').style.display = 'initial'
         }
 
-        function guardarFormulario(currentForm) {
+        /* ==========================================================================================================
+         * Guardado EXPLÍCITO del asistente de departamentos
+         *
+         * Cada paso con formulario propio de contenido (índices 0–10, 14 y 15) tiene un botón «Guardar», un estado
+         * («Sin cambios» / «Cambios sin guardar» / «Guardado») y avisos dentro de la página. Los pasos 11–13 (festividades,
+         * sitios y personajes) se guardan por sus modales y no entran aquí. Cambiar de paso NO guarda.
+         * ========================================================================================================== */
 
-            for (var instanceName in CKEDITOR.instances) {
-                CKEDITOR.instances[instanceName].updateElement();
+        /**
+         * Secciones guardables: índice del paso => formulario, campo oculto con el id de la fila y nombre legible.
+         * (El formulario `clima` comparte id con el <select> de la Descripción y `capital` con su <input>, por eso
+         * los formularios siempre se buscan por la posición de su <section>, nunca con getElementById.)
+         */
+        const SECCIONES_GUARDABLES = {
+            0: { form: 'descripcion', campoId: 'idDescripcion', nombre: 'Descripción' },
+            1: { form: 'historia', campoId: 'idHistoria', nombre: 'Historia' },
+            2: { form: 'geografia', campoId: 'idGeografia', nombre: 'Geografía' },
+            3: { form: 'hidrografia', campoId: 'idHidrografia', nombre: 'Hidrografía' },
+            4: { form: 'clima', campoId: 'idClima', nombre: 'Clima' },
+            5: { form: 'demografia', campoId: 'idDemografia', nombre: 'Demografía' },
+            6: { form: 'etnografia', campoId: 'idEtnografia', nombre: 'Etnografía' },
+            7: { form: 'faunaflora', campoId: 'idFauFlora', nombre: 'Fauna y Flora' },
+            8: { form: 'economia', campoId: 'idEconomia', nombre: 'Economía' },
+            9: { form: 'cultura', campoId: 'idCultura', nombre: 'Cultura' },
+            10: { form: 'gastronomia', campoId: 'idGastronomia', nombre: 'Gastronomía' },
+            14: { form: 'capital', campoId: 'idCapital', nombre: 'Capital' },
+            15: { form: 'referencia', campoId: 'idReferencia', nombre: 'Referencias' }
+        };
+
+        /** Textos del estado de cada sección según su `estado`. */
+        const TEXTOS_ESTADO_SECCION = {
+            limpio: 'Sin cambios',
+            sucio: 'Cambios sin guardar',
+            guardando: 'Guardando…',
+            guardado: 'Guardado'
+        };
+
+        /**
+         * Estado por sección: `estado` (limpio | sucio | guardando | guardado), `base` (huella del contenido guardado/cargado,
+         * contra la que se compara para saber si hay cambios reales) y `tuvoGuardado`.
+         */
+        const estadoSecciones = {};
+
+        /** true mientras se carga un registro: los eventos que genera la propia carga (setData de CKEditor, etc.) no cuentan como cambio. */
+        let ignorarCambios = true;
+        let temporizadorBase = null;
+        /** Se incrementa en cada reinicio para descartar el sondeo de «asentamiento» de una carga anterior. */
+        let generacionCarga = 0;
+        /** Referencias a los elementos de la barra de cada sección. */
+        const barrasSeccion = {};
+        let temporizadorAvisoOk = {};
+
+        /** Devuelve el elemento <form> de la sección (paso) con ese índice. */
+        function formularioDeSeccion(indice) {
+            return $(".tab-wizard").find("section").eq(indice).find("form")[0];
+        }
+
+        /** Índice del paso al que pertenece un elemento del DOM, o -1 si no está dentro de ninguna sección. */
+        function indiceDeSeccionDe(elemento) {
+            const seccion = $(elemento).closest(".tab-wizard section");
+            return seccion.length ? $(".tab-wizard").find("section").index(seccion) : -1;
+        }
+
+        /**
+         * Copia el contenido de los CKEditor que están dentro del formulario a sus <textarea> (para FormData y para
+         * comparar). CKEditor no lo hace solo hasta que se envía un <form> real.
+         */
+        function sincronizarEditores(formulario) {
+            for (const nombre in CKEDITOR.instances) {
+                const editor = CKEDITOR.instances[nombre];
+                const textarea = editor.element && editor.element.$;
+                if (textarea && formulario.contains(textarea)) {
+                    editor.updateElement();
+                }
             }
-            // Recolecta los datos del formulario
+        }
 
-            let idFormulario = currentForm.attr('id');
-            let idDepartamento = document.getElementById("idDepartamento");
+        /**
+         * «Huella» del contenido actual de una sección (campos + editores serializados): sirve para detectar cambios reales.
+         * Excluye el campo oculto con el id de la fila: lo asigna el servidor al guardar y no es contenido editado por la persona.
+         */
+        function huellaSeccion(indice) {
+            const formulario = formularioDeSeccion(indice);
+            sincronizarEditores(formulario);
+            const datos = new FormData(formulario);
+            datos.delete(SECCIONES_GUARDABLES[indice].campoId);
+            return new URLSearchParams(datos).toString();
+        }
 
-            var formData = new FormData(currentForm[0]);
+        /** true si alguna sección tiene cambios sin guardar (o se está guardando todavía). */
+        function hayCambiosSinGuardar() {
+            return Object.values(estadoSecciones).some(s => s.estado === 'sucio' || s.estado === 'guardando');
+        }
 
-            // Opcional: Agrega un identificador único al formulario
+        /** Nombres legibles de las secciones con cambios sin guardar. */
+        function seccionesSucias() {
+            return Object.keys(estadoSecciones)
+                .filter(i => estadoSecciones[i].estado === 'sucio' || estadoSecciones[i].estado === 'guardando')
+                .map(i => SECCIONES_GUARDABLES[i].nombre);
+        }
 
-            formData.append('form_id', idFormulario);
+        /** Pinta en la barra, el paso y el indicador global el estado actual de una sección. */
+        function pintarSeccion(indice) {
+            const s = estadoSecciones[indice];
+            const barra = barrasSeccion[indice];
+            if (!s || !barra) {
+                return;
+            }
+            barra.estado.dataset.estado = s.estado;
+            barra.estado.textContent = TEXTOS_ESTADO_SECCION[s.estado];
+            barra.boton.disabled = s.estado === 'guardando';
+            barra.boton.setAttribute('aria-busy', s.estado === 'guardando' ? 'true' : 'false');
+            barra.textoBoton.textContent = s.estado === 'guardando' ? 'Guardando…' : 'Guardar';
+
+            // Punto + texto accesible de «pendiente de guardar» en el título del paso (lista de pasos y h6 del contenido).
+            const pendiente = s.estado === 'sucio' || s.estado === 'guardando';
+            const objetivos = [
+                $(".tab-wizard > .steps > ul > li").eq(indice),
+                $(".tab-wizard > .content > h6.title").eq(indice)
+            ];
+            objetivos.forEach(function(objetivo) {
+                objetivo.toggleClass('ev-paso-pendiente', pendiente);
+                const destino = objetivo.is('li') ? objetivo.children('a') : objetivo;
+                destino.children('.ev-sr-solo').remove();
+                if (pendiente) {
+                    destino.append('<span class="ev-sr-solo"> (pendiente de guardar)</span>');
+                }
+            });
+
+            actualizarIndicadorGlobal();
+        }
+
+        /** Muestra u oculta el indicador «Cambios sin guardar» de la cabecera del formulario. */
+        function actualizarIndicadorGlobal() {
+            const indicador = document.getElementById('indicadorCambios');
+            if (!indicador) {
+                return;
+            }
+            const sucias = seccionesSucias();
+            indicador.textContent = sucias.length ? 'Cambios sin guardar' : '';
+            indicador.title = sucias.length ? 'Pendiente de guardar: ' + sucias.join(', ') : '';
+        }
+
+        /** Oculta los avisos de una sección (el de éxito y el de error). */
+        function limpiarAvisosSeccion(indice) {
+            const barra = barrasSeccion[indice];
+            if (!barra) {
+                return;
+            }
+            clearTimeout(temporizadorAvisoOk[indice]);
+            barra.avisoOk.hidden = true;
+            barra.avisoOk.textContent = '';
+            barra.avisoError.hidden = true;
+            barra.avisoError.textContent = '';
+        }
+
+        /**
+         * Muestra un aviso no bloqueante junto al botón «Guardar» de la sección.
+         * El de éxito (role="status") se oculta solo a los 6 s; el de error (role="alert") permanece hasta reintentar.
+         *
+         * @param {number} indice Paso de la sección.
+         * @param {'ok'|'error'} tipo Tipo de aviso.
+         * @param {string} texto Mensaje.
+         */
+        function mostrarAvisoSeccion(indice, tipo, texto) {
+            const barra = barrasSeccion[indice];
+            if (!barra) {
+                return;
+            }
+            limpiarAvisosSeccion(indice);
+            const aviso = tipo === 'ok' ? barra.avisoOk : barra.avisoError;
+            aviso.textContent = texto;
+            aviso.hidden = false;
+            if (tipo === 'ok') {
+                temporizadorAvisoOk[indice] = setTimeout(function() {
+                    aviso.hidden = true;
+                }, 6000);
+            }
+        }
+
+        /** Recalcula si una sección está sucia comparando su huella con la base (se llama en input/change y en change de CKEditor). */
+        function revisarCambiosSeccion(indice) {
+            const s = estadoSecciones[indice];
+            if (ignorarCambios || !s || s.estado === 'guardando') {
+                return;
+            }
+            const sucia = huellaSeccion(indice) !== s.base;
+            const nuevo = sucia ? 'sucio' : (s.tuvoGuardado ? 'guardado' : 'limpio');
+            if (nuevo !== s.estado) {
+                s.estado = nuevo;
+                if (sucia) {
+                    // Al editar de nuevo, el «Guardado» anterior ya no aplica.
+                    barrasSeccion[indice].avisoOk.hidden = true;
+                }
+                pintarSeccion(indice);
+            }
+        }
+
+        /**
+         * Suspende el seguimiento de cambios (y marca el formulario como «no listo») mientras se carga un registro, hasta
+         * que {@see reiniciarEstadoCambios} termine. Así nada de lo que ocurra durante la carga cuenta como cambio.
+         */
+        function suspenderSeguimientoCambios() {
+            ignorarCambios = true;
+            clearTimeout(temporizadorBase);
+            generacionCarga++;
+            document.getElementById('formulario').dataset.cambiosListo = 'false';
+        }
+
+        /** Huella conjunta de todas las secciones guardables (para detectar que el contenido ya dejó de cambiar). */
+        function huellaDeTodasLasSecciones() {
+            return Object.keys(estadoSecciones).map(huellaSeccion).join('\u0001');
+        }
+
+        /**
+         * Deja todas las secciones como «Sin cambios» y toma de nuevo la base de comparación, SIN depender de un
+         * retardo fijo. CKEditor reescribe (normaliza) el HTML cargado de forma asíncrona, y con contenido enorme
+         * (ubicaciones de ~1 MB con imágenes) tarda segundos; una base tomada antes saldría como «cambio» sin que
+         * nadie editara. Por eso se sondea cada 300 ms y la base solo se fija cuando TODOS los editores están listos
+         * y el contenido de todas las secciones lleva 4 sondeos seguidos sin variar (tope: ~60 s). Mientras tanto los
+         * eventos de la propia carga se ignoran y `#formulario[data-cambios-listo]` vale «false».
+         */
+        function reiniciarEstadoCambios() {
+            suspenderSeguimientoCambios();
+            const formulario = document.getElementById('formulario');
+            Object.keys(estadoSecciones).forEach(function(i) {
+                estadoSecciones[i].estado = 'limpio';
+                estadoSecciones[i].tuvoGuardado = false;
+                limpiarAvisosSeccion(i);
+                pintarSeccion(i);
+            });
+
+            const generacion = generacionCarga;
+            let anterior = null;
+            let estables = 0;
+            let sondeos = 0;
+            const sondear = function() {
+                if (generacion !== generacionCarga) {
+                    return; // Empezó otra carga: este sondeo ya no vale.
+                }
+                sondeos++;
+                const listos = Object.values(CKEDITOR.instances).every(editor => editor.status === 'ready');
+                const actual = listos ? huellaDeTodasLasSecciones() : null;
+                estables = (actual !== null && actual === anterior) ? estables + 1 : 0;
+                anterior = actual;
+
+                if (estables >= 4 || sondeos >= 200) {
+                    // El historial de deshacer arrastra los estados anteriores a la carga (editor vacío, datos del departamento
+                    // previo): sin esto, un Ctrl+Z de más vaciaría el editor. Se reinicia con el contenido ya asentado.
+                    Object.values(CKEDITOR.instances).forEach(function(editor) {
+                        if (editor.status === 'ready') {
+                            editor.resetUndo();
+                            editor.resetDirty();
+                        }
+                    });
+                    Object.keys(estadoSecciones).forEach(function(i) {
+                        estadoSecciones[i].base = huellaSeccion(i);
+                    });
+                    ignorarCambios = false;
+                    formulario.dataset.cambiosListo = 'true';
+                    return;
+                }
+                temporizadorBase = setTimeout(sondear, 300);
+            };
+            temporizadorBase = setTimeout(sondear, 300);
+        }
+
+        /**
+         * Habilita o bloquea el salto directo a los pasos 2 en adelante desde la lista de pasos. Se bloquean en un registro
+         * nuevo hasta guardar la Descripción; el plugin solo cambia `aria-disabled` al avanzar, así que se mantiene a mano
+         * junto con la clase `disabled` (que es la que impide el clic).
+         *
+         * @param {boolean} habilitar true en edición o tras guardar la Descripción.
+         */
+        function habilitarPasos(habilitar) {
+            $(".tab-wizard > .steps > ul > li").not(":first").each(function() {
+                $(this).toggleClass("disabled", !habilitar).attr("aria-disabled", habilitar ? "false" : "true");
+            });
+        }
+
+        /** Vuelve al paso 0 del asistente (el plugin no implementa setStep): retrocede paso a paso, lo cual nunca se bloquea. */
+        function irAlPrimerPaso() {
+            const asistente = $(".tab-wizard");
+            let guardia = 20;
+            while (asistente.steps("getCurrentIndex") > 0 && guardia-- > 0) {
+                asistente.steps("previous");
+            }
+            // Los pasos visitados quedan marcados como «hechos» (✓) y el último con error en rojo: se borran al reiniciar.
+            asistente.find("> .steps > ul > li").removeClass("done error");
+        }
+
+        /**
+         * Construye la barra «Guardar + estado + avisos» de cada sección guardable y engancha el seguimiento de cambios.
+         * Se llama una sola vez, justo después de iniciar el asistente.
+         */
+        function prepararGuardadoExplicito() {
+            Object.keys(SECCIONES_GUARDABLES).forEach(function(clave) {
+                const indice = Number(clave);
+                const seccion = $(".tab-wizard").find("section").get(indice);
+                const formulario = formularioDeSeccion(indice);
+
+                const barra = document.createElement('div');
+                barra.className = 'ev-barra-guardado';
+                barra.innerHTML =
+                    '<div class="ev-barra-guardado__fila">' +
+                    '<button type="button" class="btn btn-primary ev-guardar-seccion" data-seccion="' + indice + '">' +
+                    '<i class="ti-save" aria-hidden="true"></i> <span class="ev-guardar-seccion__texto">Guardar</span></button>' +
+                    '<span class="ev-estado-seccion" data-estado="limpio">Sin cambios</span>' +
+                    '</div>' +
+                    '<div class="ev-aviso-seccion ev-aviso-seccion--ok" role="status" hidden></div>' +
+                    '<div class="ev-aviso-seccion ev-aviso-seccion--error" role="alert" hidden></div>';
+                seccion.insertBefore(barra, seccion.firstChild);
+
+                barrasSeccion[indice] = {
+                    boton: barra.querySelector('.ev-guardar-seccion'),
+                    textoBoton: barra.querySelector('.ev-guardar-seccion__texto'),
+                    estado: barra.querySelector('.ev-estado-seccion'),
+                    avisoOk: barra.querySelector('.ev-aviso-seccion--ok'),
+                    avisoError: barra.querySelector('.ev-aviso-seccion--error')
+                };
+                estadoSecciones[indice] = { estado: 'limpio', base: '', tuvoGuardado: false };
+
+                barrasSeccion[indice].boton.addEventListener('click', function() {
+                    guardarFormulario($(formulario));
+                });
+                // Intro dentro de un campo: guardar la sección en lugar de enviar (y recargar) la página.
+                formulario.addEventListener('submit', function(evento) {
+                    evento.preventDefault();
+                    guardarFormulario($(formulario));
+                });
+                formulario.addEventListener('input', function() { revisarCambiosSeccion(indice); });
+                formulario.addEventListener('change', function() { revisarCambiosSeccion(indice); });
+            });
+
+            // Aviso del navegador al cerrar o recargar la pestaña con cambios sin guardar.
+            window.addEventListener('beforeunload', function(evento) {
+                if (hayCambiosSinGuardar()) {
+                    evento.preventDefault();
+                    evento.returnValue = '';
+                }
+            });
+
+            reiniciarEstadoCambios();
+        }
+
+        /**
+         * Engancha el evento `change` de cada instancia de CKEditor a la sección que la contiene.
+         * Los editores de los modales (etnias, fauna…) quedan fuera de las secciones y se ignoran.
+         *
+         * @param {Object} editor Instancia devuelta por CKEDITOR.replace.
+         */
+        function vigilarEditor(editor) {
+            // Un `change` de CKEditor también salta por su propia normalización del HTML cargado. Solo se acepta si el
+            // editor tiene el foco o hubo una interacción reciente (tecla, pegado, arrastre, comando de la barra, diálogo);
+            // aun así la sección solo se marca si su contenido difiere de la base (ver revisarCambiosSeccion).
+            let ultimaInteraccion = 0;
+            const anotar = function() { ultimaInteraccion = Date.now(); };
+            ['key', 'paste', 'afterPaste', 'drop', 'afterCommandExec', 'dialogShow', 'dialogHide', 'insertHtml', 'insertText', 'insertElement']
+                .forEach(function(evento) { editor.on(evento, anotar); });
+
+            // Además de `change` (el gestor de deshacer de CKEditor lo emite tarde, o no lo emite, con documentos de cientos de KB o
+            // cuando el texto entra sin eventos de teclado completos), se escuchan los eventos reales del documento editable. Son de
+            // interacción de la persona (CKEditor nunca los genera al hacer setData) y se revisan con un debounce corto.
+            let temporizadorRevision = null;
+            const revisarPronto = function() {
+                anotar();
+                clearTimeout(temporizadorRevision);
+                temporizadorRevision = setTimeout(function() {
+                    const indice = indiceDeSeccionDe(editor.element && editor.element.$);
+                    if (indice in SECCIONES_GUARDABLES) {
+                        revisarCambiosSeccion(indice);
+                    }
+                }, 350);
+            };
+            editor.on('contentDom', function() {
+                const editable = editor.editable();
+                ['keyup', 'input', 'paste', 'cut', 'drop'].forEach(function(evento) {
+                    editable.attachListener(editable, evento, revisarPronto);
+                });
+                // Red de seguridad: texto que entra sin eventos de teclado/entrada (herramientas de accesibilidad, autocompletado
+                // del sistema…). Solo cuenta si el editor tiene el foco, para no confundirlo con una reescritura de CKEditor.
+                if (window.MutationObserver && editable.$ && editable.$.nodeType === 1) {
+                    new MutationObserver(function() {
+                        if (editor.focusManager.hasFocus) {
+                            revisarPronto();
+                        }
+                    }).observe(editable.$, { childList: true, characterData: true, subtree: true });
+                }
+            });
+            editor.on('afterCommandExec', revisarPronto);   // negrita, deshacer/rehacer desde la barra, etc.
+
+            editor.on('change', function() {
+                const interactuando = editor.focusManager.hasFocus || (Date.now() - ultimaInteraccion) < 5000;
+                if (!interactuando) {
+                    return;
+                }
+                const indice = indiceDeSeccionDe(editor.element && editor.element.$);
+                if (indice in SECCIONES_GUARDABLES) {
+                    revisarCambiosSeccion(indice);
+                }
+            });
+        }
+
+        /**
+         * Guarda UNA sección del asistente en el servidor y muestra el resultado junto al botón.
+         *
+         * Comprueba `response.ok` y `data.success`; en el paso 0 de un registro nuevo exige además un `idDepartamento`
+         * numérico válido y lo conserva (habilitando los demás pasos). Cualquier fallo queda visible (role="alert") y la
+         * sección sigue «Cambios sin guardar».
+         *
+         * @param {jQuery} currentForm Formulario de la sección (dentro de su <section>).
+         * @returns {Promise<boolean>} true solo si el servidor confirmó el guardado.
+         */
+        async function guardarFormulario(currentForm) {
+            const formulario = currentForm[0];
+            const indice = indiceDeSeccionDe(formulario);
+            const config = SECCIONES_GUARDABLES[indice];
+            const estado = estadoSecciones[indice];
+            if (!config || estado.estado === 'guardando') {
+                return false;
+            }
+
+            limpiarAvisosSeccion(indice);
+
+            // Validación de campos (solo la Descripción tiene reglas: departamento, población, clima).
+            validarFormulario(currentForm);
+            if (!currentForm.valid()) {
+                mostrarAvisoSeccion(indice, 'error', 'Revisa los campos marcados en rojo antes de guardar.');
+                const invalido = formulario.querySelector('.error:not(label)');
+                if (invalido) {
+                    invalido.focus();
+                }
+                return false;
+            }
+
+            const idDepartamento = document.getElementById("idDepartamento");
+            if (indice !== 0 && !idDepartamento.value) {
+                mostrarAvisoSeccion(indice, 'error', 'Guarda primero la Descripción del departamento.');
+                return false;
+            }
+
+            // Todos los editores, como antes (por si algún campo oculto depende de otro); y huella de lo que se envía.
+            for (const nombre in CKEDITOR.instances) {
+                CKEDITOR.instances[nombre].updateElement();
+            }
+            const huellaEnviada = huellaSeccion(indice);
+
+            const formData = new FormData(formulario);
+            formData.append('form_id', config.form);
             formData.append('idDepartamento', idDepartamento.value);
 
-            // Define la URL del backend
-            let url = "{{ route('admin.form.handle') }}";
+            estado.estado = 'guardando';
+            pintarSeccion(indice);
 
-            // Enviar los datos del formulario al backend usando fetch
-            fetch(url, {
+            try {
+                const response = await fetch("{{ route('admin.form.handle') }}", {
                     method: 'POST',
                     body: formData,
                     headers: {
-                        'X-CSRF-TOKEN': document.querySelector(
-                            'meta[name="csrf-token"]').getAttribute('content')
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
                     }
-                })
-                .then(response => response.json())
-                .then(data => {
-                    console.log("Datos del formulario enviados correctamente:",
-                        data);
-                    // Maneja la respuesta del backend aquí
-                    if (data.success) {
-                        if (idFormulario == 'descripcion') {
-                            document.getElementById("idDepartamento").value = data
-                                .idDepartamento;
-                        }
-                    } else {
-                        // Manejar errores si es necesario
-                        console.error('Error en el procesamiento:', data.message);
-                    }
-                })
-                .catch(error => {
-                    console.error("Error al enviar los datos:", error);
-                    // Maneja el error
                 });
+
+                let data = null;
+                try {
+                    data = await response.json();
+                } catch (errorJson) {
+                    data = null; // Respuesta no JSON (sesión caducada, error del servidor…).
+                }
+
+                if (!response.ok || !data || data.success !== true) {
+                    throw new Error((data && (data.error || data.message)) ||
+                        'El servidor respondió con el estado ' + response.status + '.');
+                }
+
+                if (indice === 0) {
+                    // Alta o edición de la Descripción: el servidor debe devolver el id numérico del departamento.
+                    const nuevoId = Number(data.idDepartamento);
+                    if (!Number.isInteger(nuevoId) || nuevoId <= 0) {
+                        throw new Error('El servidor no devolvió un identificador de departamento válido.');
+                    }
+                    idDepartamento.value = nuevoId;
+                    habilitarPasos(true);
+                }
+
+                // Guarda el id de la fila creada: así el siguiente «Guardar» actualiza en lugar de insertar otra fila.
+                const campoId = formulario.querySelector('input[name="' + config.campoId + '"]');
+                const idRegistro = Number(data.idRegistro);
+                if (campoId && !campoId.value && Number.isInteger(idRegistro) && idRegistro > 0) {
+                    campoId.value = idRegistro;
+                }
+
+                // La base pasa a ser lo enviado; si el usuario siguió escribiendo mientras guardaba, sigue sucia.
+                estado.base = huellaEnviada;
+                estado.tuvoGuardado = true;
+                estado.estado = huellaSeccion(indice) === huellaEnviada ? 'guardado' : 'sucio';
+                pintarSeccion(indice);
+                mostrarAvisoSeccion(indice, 'ok', 'Sección «' + config.nombre + '» guardada correctamente.');
+                return true;
+            } catch (error) {
+                console.error("Error al guardar la sección " + config.form + ":", error);
+                estado.estado = 'sucio';
+                pintarSeccion(indice);
+                // El mensaje viene del servidor: se le asegura el punto final antes de añadir la indicación de reintento.
+                const motivo = String(error && error.message ? error.message : 'error de conexión').replace(/[.!?\s]*$/, '');
+                mostrarAvisoSeccion(indice, 'error',
+                    'No se pudo guardar «' + config.nombre + '»: ' + motivo + '. Tus cambios siguen en pantalla; vuelve a pulsar «Guardar» para reintentar.');
+                return false;
+            }
+        }
+
+        /**
+         * «Finalizar» (último paso): avisa si otras secciones tienen cambios sin guardar; si no, guarda Referencias con
+         * await y solo si el servidor lo confirma muestra «¡Buen trabajo!», recarga el listado y vuelve a él.
+         *
+         * @param {number} indiceActual Paso actual (el de Referencias).
+         */
+        async function finalizarAsistente(indiceActual) {
+            const otras = Object.keys(estadoSecciones)
+                .filter(i => Number(i) !== indiceActual &&
+                    (estadoSecciones[i].estado === 'sucio' || estadoSecciones[i].estado === 'guardando'))
+                .map(i => SECCIONES_GUARDABLES[i].nombre);
+            if (otras.length) {
+                EvAviso.aviso("Hay secciones sin guardar",
+                    "Guarda estas secciones antes de finalizar: " + otras.join(', ') + ".",
+                    "warning");
+                return;
+            }
+
+            const guardado = await guardarFormulario($(formularioDeSeccion(indiceActual)));
+            if (!guardado) {
+                return; // El error queda visible en la sección; no se sale del asistente.
+            }
+
+            EvAviso.aviso("¡Buen trabajo!", "La operación fue realizada exitosamente", "success");
+            cargarListaDepartamentos(1);
+            mostrarListado(true);
+        }
+
+        /**
+         * Pide confirmación (diálogo propio, EvAviso) para abandonar cambios sin guardar.
+         *
+         * @param {Function} alConfirmar Se ejecuta solo si el usuario elige «Salir sin guardar».
+         */
+        function confirmarSalidaConCambios(alConfirmar) {
+            EvAviso.confirmar({
+                titulo: "Hay cambios sin guardar",
+                texto: "Si sales ahora perderás los cambios de: " + seccionesSucias().join(', ') + ".",
+                confirmar: "Salir sin guardar",
+                cancelar: "Seguir editando"
+            }).then(function(isConfirm) {
+                if (isConfirm) {
+                    alConfirmar();
+                }
+            });
+        }
+
+        /** true si el formulario del asistente está a la vista. */
+        function formularioVisible() {
+            return document.getElementById("formulario").style.display !== "none";
         }
 
         function nuevoRegistro() {
+            // Si hay un registro abierto con cambios sin guardar, se pregunta antes de reemplazarlo.
+            if (formularioVisible() && hayCambiosSinGuardar()) {
+                confirmarSalidaConCambios(function() {
+                    reiniciarEstadoCambios();
+                    nuevoRegistro();
+                });
+                return;
+            }
 
             let listado = document.getElementById("listado");
             let formulario = document.getElementById("formulario");
@@ -1664,17 +2124,34 @@
             listado.style.display = "none";
             formulario.style.display = "block";
 
-            $(".tab-wizard").find(".steps li").not(":first").addClass("disabled");
+            suspenderSeguimientoCambios();
+            habilitarPasos(false);
+            irAlPrimerPaso();
             limpiarFormularios();
             cargarDepartamentos();
+            reiniciarEstadoCambios();
         }
 
-        function mostrarListado() {
+        /**
+         * Vuelve al listado. Con cambios sin guardar pide confirmación («Salir sin guardar» / «Seguir editando»).
+         *
+         * @param {boolean} [forzar] true para salir sin preguntar (tras finalizar con éxito).
+         */
+        function mostrarListado(forzar) {
+            if (forzar !== true && hayCambiosSinGuardar()) {
+                confirmarSalidaConCambios(function() {
+                    reiniciarEstadoCambios();
+                    mostrarListado(true);
+                });
+                return;
+            }
+
             let listado = document.getElementById("listado");
             let formulario = document.getElementById("formulario");
 
             listado.style.display = "block";
             formulario.style.display = "none";
+            reiniciarEstadoCambios();
         }
 
         function cargarDepartamentos() {
@@ -1785,7 +2262,7 @@
                     .then(data => {
 
                         if (data.success) {
-                            swal("¡Buen trabajo!",
+                            EvAviso.aviso("¡Buen trabajo!",
                                 "La operación fue realizada exitosamente",
                                 "success");
                             document.getElementById('saveEtnia').setAttribute('disabled', 'disabled')
@@ -1834,7 +2311,7 @@
                     .then(data => {
 
                         if (data.success) {
-                            swal("¡Buen trabajo!",
+                            EvAviso.aviso("¡Buen trabajo!",
                                 "La operación fue realizada exitosamente",
                                 "success");
                             document.getElementById('saveFestividad').setAttribute('disabled', 'disabled')
@@ -1884,7 +2361,7 @@
                     .then(data => {
 
                         if (data.success) {
-                            swal("¡Buen trabajo!",
+                            EvAviso.aviso("¡Buen trabajo!",
                                 "La operación fue realizada exitosamente",
                                 "success");
                             document.getElementById('saveSitio').setAttribute('disabled', 'disabled')
@@ -1934,7 +2411,7 @@
                     .then(data => {
 
                         if (data.success) {
-                            swal("¡Buen trabajo!",
+                            EvAviso.aviso("¡Buen trabajo!",
                                 "La operación fue realizada exitosamente",
                                 "success");
                             document.getElementById('saveFauna').setAttribute('disabled', 'disabled')
@@ -1984,7 +2461,7 @@
                     .then(data => {
 
                         if (data.success) {
-                            swal("¡Buen trabajo!",
+                            EvAviso.aviso("¡Buen trabajo!",
                                 "La operación fue realizada exitosamente",
                                 "success");
                             document.getElementById('saveFlora').setAttribute('disabled', 'disabled')
@@ -2045,7 +2522,7 @@
                                                 <input type="checkbox" ${correcta} name="checkOpcionesPreg[]" value="${consOpcion}" id="addon_Checkbox_${consOpcion}" onclick="checkOnlyThis(this)">
                                                 <label for="addon_Checkbox_${consOpcion}" style="padding-left: 20px; height: 17px;"></label>
                                                 </span>
-                                                <input type="text" value="${pregunta.opcion}" name="textOpcionesPreg[]" class="form-control">
+                                                <input type="text" value="${evEscapar(pregunta.opcion)}" name="textOpcionesPreg[]" class="form-control">
                                                 <span class="input-group-addon" style="width: 100%; text-align: left;">
                                                 <a href="javascript:deleteOpcion(${consOpcion})" class="text-danger" data-bs-toggle="tooltip" data-bs-original-title="Eliminar">
                                                     <i class="ti-trash" aria-hidden="true"></i>
@@ -2079,17 +2556,13 @@
 
         function deletePreg(id) {
 
-            swal({
-                title: "¿Está seguro?",
-                text: "No podrás recuperar este registro!",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0A7F72",
-                confirmButtonText: "Si, eliminar!",
-                cancelButtonText: "No, cancelar!",
-                closeOnConfirm: false,
-                closeOnCancel: false
-            }, function(isConfirm) {
+            EvAviso.confirmar({
+                titulo: "¿Está seguro?",
+                texto: "No podrás recuperar este registro!",
+                confirmar: "Si, eliminar!",
+                cancelar: "No, cancelar!",
+                peligro: true
+            }).then(function(isConfirm) {
                 if (isConfirm) {
                     let url = "{{ route('admin.preguntas.eliminarPregunta') }}";
                     fetch(url, {
@@ -2106,37 +2579,42 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                swal("¡Buen trabajo!",
+                                EvAviso.aviso("¡Buen trabajo!",
                                     data.message,
                                     "success");
                                 cargarPreguntasDepartamento();
                             } else {
-                                swal("¡Alerta!",
+                                EvAviso.aviso("¡Alerta!",
                                     "La operación fue realizada exitosamente",
                                     data.message,
                                     "success");
                             }
                         })
-
-                } else {
-                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
 
-        function eliminarDepartamento(id) {
+        /**
+         * Nombre del registro de la fila cuya acción de «Eliminar» se acaba de activar (clic o teclado). Se usa para pedir
+         * que se escriba antes de borrar. Si no se encuentra, la confirmación sigue funcionando sin la escritura.
+         */
+        function nombreDeLaFilaActiva() {
+            var fila = document.activeElement && document.activeElement.closest ? document.activeElement.closest('tr') : null;
+            var celda = fila ? fila.querySelector('td') : null;
+            return celda ? celda.textContent.trim() : '';
+        }
 
-            swal({
-                title: "¿Está seguro?",
-                text: "No podrás recuperar este registro!",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0A7F72",
-                confirmButtonText: "Si, eliminar!",
-                cancelButtonText: "No, cancelar!",
-                closeOnConfirm: false,
-                closeOnCancel: false
-            }, function(isConfirm) {
+        function eliminarDepartamento(id) {
+            const nombre = nombreDeLaFilaActiva();
+
+            EvAviso.confirmar({
+                titulo: nombre ? "Eliminar «" + nombre + "»" : "¿Está seguro?",
+                texto: "Se eliminará la ficha de este departamento y no se puede deshacer.",
+                confirmar: "Sí, eliminar",
+                cancelar: "No, cancelar",
+                peligro: true,
+                escribir: nombre
+            }).then(function(isConfirm) {
                 if (isConfirm) {
                     let url = "{{ route('admin.departamento.eliminarDepartamento') }}";
                     fetch(url, {
@@ -2153,20 +2631,17 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                swal("¡Buen trabajo!",
+                                EvAviso.aviso("¡Buen trabajo!",
                                     data.message,
                                     "success");
                                 cargarListaDepartamentos();
                             } else {
-                                swal("¡Alerta!",
+                                EvAviso.aviso("¡Alerta!",
                                     "La operación fue realizada exitosamente",
                                     data.message,
                                     "success");
                             }
                         })
-
-                } else {
-                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2201,7 +2676,7 @@
                     .then(data => {
 
                         if (data.success) {
-                            swal("¡Buen trabajo!",
+                            EvAviso.aviso("¡Buen trabajo!",
                                 "La operación fue realizada exitosamente",
                                 "success");
                             document.getElementById('savePersonaje').setAttribute('disabled', 'disabled')
@@ -2660,17 +3135,13 @@
         function deleteEtnia(idEtnia) {
             let idDepartamento = document.getElementById("idDepartamento").value;
 
-            swal({
-                title: "¿Está seguro?",
-                text: "No podrás recuperar este registro!",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0A7F72",
-                confirmButtonText: "Si, eliminar!",
-                cancelButtonText: "No, cancelar!",
-                closeOnConfirm: false,
-                closeOnCancel: false
-            }, function(isConfirm) {
+            EvAviso.confirmar({
+                titulo: "¿Está seguro?",
+                texto: "No podrás recuperar este registro!",
+                confirmar: "Si, eliminar!",
+                cancelar: "No, cancelar!",
+                peligro: true
+            }).then(function(isConfirm) {
                 if (isConfirm) {
                     let url = "{{ route('admin.etnias.eliminarEtnia') }}";
                     fetch(url, {
@@ -2687,14 +3158,11 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                swal("Eliminar!", "El registro ha sido eliminado.", "success");
+                                EvAviso.aviso("Eliminar!", "El registro ha sido eliminado.", "success");
                                 buscarLista('etnografia', idDepartamento);
                             }
                         })
                         .catch(error => console.error('Error:', error));
-
-                } else {
-                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2702,17 +3170,13 @@
         function deleteFestividad(idFesti) {
             let idDepartamento = document.getElementById("idDepartamento").value;
 
-            swal({
-                title: "¿Está seguro?",
-                text: "No podrás recuperar este registro!",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0A7F72",
-                confirmButtonText: "Si, eliminar!",
-                cancelButtonText: "No, cancelar!",
-                closeOnConfirm: false,
-                closeOnCancel: false
-            }, function(isConfirm) {
+            EvAviso.confirmar({
+                titulo: "¿Está seguro?",
+                texto: "No podrás recuperar este registro!",
+                confirmar: "Si, eliminar!",
+                cancelar: "No, cancelar!",
+                peligro: true
+            }).then(function(isConfirm) {
                 if (isConfirm) {
                     let url = "{{ route('admin.festividad.eliminarFestividad') }}";
                     fetch(url, {
@@ -2729,16 +3193,13 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                swal("Eliminar!", data.message, "success");
+                                EvAviso.aviso("Eliminar!", data.message, "success");
                                 buscarLista('festividad', idDepartamento);
                             } else {
-                                swal("Error!", data.message, "error");
+                                EvAviso.aviso("Error!", data.message, "error");
                             }
                         })
                         .catch(error => console.error('Error:', error));
-
-                } else {
-                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2746,17 +3207,13 @@
         function deleteSitios(idSitio) {
             let idDepartamento = document.getElementById("idDepartamento").value;
 
-            swal({
-                title: "¿Está seguro?",
-                text: "No podrás recuperar este registro!",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0A7F72",
-                confirmButtonText: "Si, eliminar!",
-                cancelButtonText: "No, cancelar!",
-                closeOnConfirm: false,
-                closeOnCancel: false
-            }, function(isConfirm) {
+            EvAviso.confirmar({
+                titulo: "¿Está seguro?",
+                texto: "No podrás recuperar este registro!",
+                confirmar: "Si, eliminar!",
+                cancelar: "No, cancelar!",
+                peligro: true
+            }).then(function(isConfirm) {
                 if (isConfirm) {
                     let url = "{{ route('admin.sitio.eliminarSitio') }}";
                     fetch(url, {
@@ -2773,14 +3230,11 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                swal("Eliminar!", "El registro ha sido eliminado.", "success");
+                                EvAviso.aviso("Eliminar!", "El registro ha sido eliminado.", "success");
                                 buscarLista('Sitios', idDepartamento);
                             }
                         })
                         .catch(error => console.error('Error:', error));
-
-                } else {
-                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2788,17 +3242,13 @@
         function deleteFauna(idFauna) {
             let idDepartamento = document.getElementById("idDepartamento").value;
 
-            swal({
-                title: "¿Está seguro?",
-                text: "No podrás recuperar este registro!",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0A7F72",
-                confirmButtonText: "Si, eliminar!",
-                cancelButtonText: "No, cancelar!",
-                closeOnConfirm: false,
-                closeOnCancel: false
-            }, function(isConfirm) {
+            EvAviso.confirmar({
+                titulo: "¿Está seguro?",
+                texto: "No podrás recuperar este registro!",
+                confirmar: "Si, eliminar!",
+                cancelar: "No, cancelar!",
+                peligro: true
+            }).then(function(isConfirm) {
                 if (isConfirm) {
                     let url = "{{ route('admin.fauna.eliminarFauna') }}";
                     fetch(url, {
@@ -2815,14 +3265,11 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                swal("Eliminar!", "El registro ha sido eliminado.", "success");
+                                EvAviso.aviso("Eliminar!", "El registro ha sido eliminado.", "success");
                                 buscarLista('fauna', idDepartamento);
                             }
                         })
                         .catch(error => console.error('Error:', error));
-
-                } else {
-                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2830,17 +3277,13 @@
         function deleteFlora(idFlora) {
             let idDepartamento = document.getElementById("idDepartamento").value;
 
-            swal({
-                title: "¿Está seguro?",
-                text: "No podrás recuperar este registro!",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0A7F72",
-                confirmButtonText: "Si, eliminar!",
-                cancelButtonText: "No, cancelar!",
-                closeOnConfirm: false,
-                closeOnCancel: false
-            }, function(isConfirm) {
+            EvAviso.confirmar({
+                titulo: "¿Está seguro?",
+                texto: "No podrás recuperar este registro!",
+                confirmar: "Si, eliminar!",
+                cancelar: "No, cancelar!",
+                peligro: true
+            }).then(function(isConfirm) {
                 if (isConfirm) {
                     let url = "{{ route('admin.flora.eliminarFlora') }}";
                     fetch(url, {
@@ -2857,14 +3300,11 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                swal("Eliminar!", "El registro ha sido eliminado.", "success");
+                                EvAviso.aviso("Eliminar!", "El registro ha sido eliminado.", "success");
                                 buscarLista('flora', idDepartamento);
                             }
                         })
                         .catch(error => console.error('Error:', error));
-
-                } else {
-                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
@@ -2872,17 +3312,13 @@
         function deletePersonaje(idPersonaje) {
             let idDepartamento = document.getElementById("idDepartamento").value;
 
-            swal({
-                title: "¿Está seguro?",
-                text: "No podrás recuperar este registro!",
-                type: "warning",
-                showCancelButton: true,
-                confirmButtonColor: "#0A7F72",
-                confirmButtonText: "Si, eliminar!",
-                cancelButtonText: "No, cancelar!",
-                closeOnConfirm: false,
-                closeOnCancel: false
-            }, function(isConfirm) {
+            EvAviso.confirmar({
+                titulo: "¿Está seguro?",
+                texto: "No podrás recuperar este registro!",
+                confirmar: "Si, eliminar!",
+                cancelar: "No, cancelar!",
+                peligro: true
+            }).then(function(isConfirm) {
                 if (isConfirm) {
                     let url = "{{ route('admin.personajes.eliminarPersonaje') }}";
                     fetch(url, {
@@ -2899,57 +3335,47 @@
                         .then(response => response.json())
                         .then(data => {
                             if (data.success) {
-                                swal("Eliminar!", "El registro ha sido eliminado.", "success");
+                                EvAviso.aviso("Eliminar!", "El registro ha sido eliminado.", "success");
                                 buscarLista('personajes', idDepartamento);
                             }
                         })
                         .catch(error => console.error('Error:', error));
-
-                } else {
-                    swal("Cancelado", "Tu registro está a salvo :)", "error");
                 }
             });
         }
 
-        function cargarListaDepartamentos(page, searchTerm = '') {
-            let url = "{{ route('admin.departametos.listaDepartamentos') }}"; // Definir la URL
+        /**
+         * Listado de departamentos: búsqueda, filtros (estado y región), orden, paginación y contador los gestiona
+         * EvListado (public/js/ev/admin-listado.js). Al crearse ya pide la primera página.
+         */
+        const listadoDepartamentos = EvListado.crear({
+            url: "{{ route('admin.departametos.listaDepartamentos') }}",
+            claveFilas: 'departamentos'
+        });
 
-            // Eliminar los campos ocultos anteriores
-            var oldPageInput = document.getElementById('page');
-            var oldSearchTermInput = document.getElementById('searchTerm');
-            if (oldPageInput) oldPageInput.remove();
-            if (oldSearchTermInput) oldSearchTermInput.remove();
-
-            var data = {
-                page: page,
-                search: searchTerm
-            };
-
-            // Limpiar la tabla antes de cargar nuevos datos
-
-
-            fetch(url, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                    },
-                    body: JSON.stringify(data)
-                })
-                .then(response => response.json())
-                .then(responseData => {
-                    // Rellenar la tabla con las filas generadas
-                    document.getElementById('trRegistros').innerHTML = responseData.departamentos;
-                    feather.replace();
-                    // Colocar los enlaces de paginación
-                    document.getElementById('pagination-links').innerHTML = responseData.links;
-                    loadNow(0);
-                })
-                .catch(error => console.error('Error:', error));
-
+        /**
+         * Recarga el listado de departamentos conservando búsqueda, filtros y orden (sin argumentos) o pidiendo la
+         * página / búsqueda indicada. Firma heredada: la usan finalizarAsistente() y eliminarDepartamento().
+         */
+        function cargarListaDepartamentos(page, searchTerm) {
+            return listadoDepartamentos.cargar(page, searchTerm);
         }
 
         async function editarDepartamento(idDepartamento) {
+            // Si ya hay un registro abierto con cambios sin guardar, se pregunta antes de abrir otro.
+            if (formularioVisible() && hayCambiosSinGuardar()) {
+                confirmarSalidaConCambios(function() {
+                    reiniciarEstadoCambios();
+                    editarDepartamento(idDepartamento);
+                });
+                return;
+            }
+
+            // Parte siempre de un formulario vacío en el paso 0: si no, las secciones que este departamento aún no tiene
+            // conservarían el contenido y los ids ocultos del departamento anterior y «Guardar» los sobrescribiría.
+            suspenderSeguimientoCambios();
+            irAlPrimerPaso();
+            limpiarFormularios();
             document.getElementById("idDepartamento").value = idDepartamento;
             let listado = document.getElementById("listado");
             let formulario = document.getElementById("formulario");
@@ -2959,7 +3385,7 @@
             loader.style.display = 'block';
             loadNow(1);
 
-            $(".tab-wizard").find(".steps li").removeClass("disabled");
+            habilitarPasos(true);
 
             try {
                 // Espera a que cargarDepartamentos complete su ejecución
@@ -3007,9 +3433,11 @@
                         if (data.geografia) {
                             document.getElementById("idGeografia").value = data.geografia.id;
                             CKEDITOR.instances['contenidoUbicacion'].setData(data.geografia.ubicacion);
-                            // CKEDITOR.instances['contenidoCoordenadas'].setData(data.geografia.coordenadas);
-                            //CKEDITOR.instances['contenidoLimites'].setData(data.geografia.limites);
-                            //CKEDITOR.instances['contenidoRelieve'].setData(data.geografia.relieve);
+                            // Coordenadas, límites y relieve no se ven (campos ocultos) pero SÍ se guardan con la sección:
+                            // hay que cargarlos o «Guardar» los sobrescribiría con vacío.
+                            CKEDITOR.instances['contenidoCoordenadas'].setData(data.geografia.coordenadas || '');
+                            CKEDITOR.instances['contenidoLimites'].setData(data.geografia.limites || '');
+                            CKEDITOR.instances['contenidoRelieve'].setData(data.geografia.relieve || '');
                         }
                         //carga hidrografica
                         if (data.hidrografia) {
@@ -3083,6 +3511,8 @@
                             CKEDITOR.instances['contenidoWebgrafia'].setData(data.referencia.webgrafia);
                         }
                         loadNow(0);
+                        // La carga inicial no cuenta como cambio: todo queda «Sin cambios».
+                        reiniciarEstadoCambios();
                     })
                     .catch(error => console.error('Error:', error));
             } catch (error) {
@@ -3091,6 +3521,8 @@
         }
 
         function limpiarFormularios() {
+            // Sin id de departamento no hay registro abierto (nuevo): el asistente no deja pasar del paso 0 hasta guardar.
+            document.getElementById("idDepartamento").value = ''
             //limpiar Descripcion
             const descripcion = document.getElementById('descripcion')
             descripcion.reset()
@@ -3272,7 +3704,7 @@
             if (tipPreg.value == 'multiple') {
                 let pregunta = document.getElementById('contPregunta').value.trim();
                 if (!pregunta) {
-                    swal("¡Alerta!",
+                    EvAviso.aviso("¡Alerta!",
                         "Por favor, ingrese la pregunta.",
                         "warning");
 
@@ -3291,7 +3723,7 @@
                 });
 
                 if (opcionesValidas > 0) {
-                    swal("¡Alerta!",
+                    EvAviso.aviso("¡Alerta!",
                         "Debes de ingresar todas las opciones.",
                         "warning");
                     return;
@@ -3308,7 +3740,7 @@
                 });
 
                 if (!seleccionada) {
-                    swal("¡Alerta!",
+                    EvAviso.aviso("¡Alerta!",
                         "Por favor, seleccione una opción como correcta.",
                         "warning");
                     return;
@@ -3317,7 +3749,7 @@
 
                 let pregunta = document.getElementById('preguntaVerfal').value.trim();
                 if (!pregunta) {
-                    swal("¡Alerta!",
+                    EvAviso.aviso("¡Alerta!",
                         "Por favor, ingrese la pregunta.",
                         "warning");
 
@@ -3335,14 +3767,14 @@
                 });
 
                 if (!seleccionada) {
-                    swal("¡Alerta!",
+                    EvAviso.aviso("¡Alerta!",
                         "Por favor, seleccione si es verdadera o falsa.",
                         "warning");
                     return;
                 }
 
             } else {
-                swal("¡Alerta!",
+                EvAviso.aviso("¡Alerta!",
                     "Por favor, seleccione uyn tipo de pregunta.",
                     "warning");
                 return;
@@ -3372,7 +3804,7 @@
                 .then(data => {
 
                     if (data.success) {
-                        swal("¡Buen trabajo!",
+                        EvAviso.aviso("¡Buen trabajo!",
                             "La operación fue realizada exitosamente",
                             "success");
                         document.getElementById('savePregunta').setAttribute('disabled', 'disabled')
