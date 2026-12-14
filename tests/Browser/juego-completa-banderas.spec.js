@@ -275,15 +275,16 @@ test.describe('banderas-color', () => {
         expect(await page.evaluate(() => { const p = window.BndDebug.partida(); return p.correctas + p.incorrectas; })).toBe(1);
     });
 
-    test('el paisaje vivo, los recipientes y los materiales cambian con el mundo', async ({ page }) => {
+    test('el paisaje animado del marco, los recipientes y los materiales cambian con el mundo', async ({ page }) => {
         await page.goto(BANDERAS);
         await page.locator('#myModal .cajon_juego').nth(1).click();
         await expect(page.locator('.bnd-recipiente')).toHaveCount(12);
         const vistos = new Set();
         for (const mundo of ['aula', 'playa', 'espacio', 'pradera', 'montana', 'desierto']) {
-            await page.evaluate((m) => document.body.setAttribute('data-world', m), mundo);
-            await expect(page.locator(`#mundo-fondo .pj-mundo--${mundo}`)).toBeVisible();
-            expect(await page.locator(`.pj-mundo--${mundo}`).evaluate((el) => el.getAnimations({ subtree: true }).length)).toBeGreaterThan(3);
+            await page.evaluate((m) => /** @type {any} */ (window).EVJuego.setMundo(m), mundo);
+            // El fondo es el SVG animado del marco; ya no hay paisaje propio de banderas encima (js/ev/paisajes.js).
+            await expect(page.locator('#mundo-fondo img.is-on')).toHaveAttribute('src', new RegExp(`img/mundos/${mundo}\\.svg`));
+            await expect(page.locator('#mundo-fondo .pj-capa')).toHaveCount(0);
             vistos.add(await page.locator('.bnd-utensilio').first().innerHTML());
         }
         expect(vistos.size).toBe(6);

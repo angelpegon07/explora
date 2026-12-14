@@ -8,7 +8,7 @@
     dependencias: jQuery antes de explora-api.js y este antes de terminar_juego.js). Sin datos del servidor y sin salida sin escapar.
     El <style> inline se extrajo a estilo-pagina.css, enlazado en la MISMA posición del <head> (misma cascada).
     Taller temático (2026-12): script.js lleva las dos partidas; js/bnd-tela.js las banderas de tela que ondean y se pintan, y js/bnd-taller.js los
-    recipientes, pinceles y sonidos de cada mundo. El fondo es el paisaje SVG vivo de js/ev/paisajes.js con las figuras que reaccionan de lab-fondo.js;
+    recipientes, pinceles y sonidos de cada mundo. El fondo es el paisaje SVG animado del marco (img/mundos/<id>.svg) con los destellos que reaccionan de lab-fondo.js;
     los materiales de ventanas y letreros salen de lab-arte.js (los dos últimos, del laberinto). El HUD propio nace en las plantillas ocultas
     `#bnd-hud-pinta` / `#bnd-hud-adivina` y script.js mueve sus nodos a `#hud-stats` al elegir el juego. Un único <h1>: el del HUD.
     Marco «Explora vivo» (fase 1): el layout envuelve @yield('juego') en <main id="contenido-principal"> y añade el HUD, el fondo «mundo» y los diálogos
@@ -34,7 +34,6 @@
         @include('juegos.partials.terminar-css')
         <link rel="stylesheet" href="{{ asset_v('juegos/juegos/banderas-color/estilo-pagina.css') }}">
         {{-- Piel «Explora vivo» del interior del juego (fase 2): ACOTADA a main[data-juego="banderas-color"]; va después de las hojas del juego. --}}
-        <link rel="stylesheet" href="{{ asset_v('css/ev/paisajes.css') }}">
         <link rel="stylesheet" href="{{ asset_v('css/ev/piel-juego-banderas.css') }}">
 @endpush
 
@@ -137,8 +136,7 @@
         @include('juegos.partials.terminar-js')
         @include('juegos.partials.pantalla-js')
         <script src="{{ asset_v('juegos/js/ev-azar.js') }}"></script>
-        <script src="{{ asset_v('js/ev/paisajes.js') }}"></script>
-        {{-- Del laberinto: figuras del fondo que reaccionan. Los materiales (lab-arte.js) los carga el layout. --}}
+        {{-- Del laberinto: destellos y ondas del fondo que reaccionan. Los materiales (lab-arte.js) los carga el layout. --}}
         <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-fondo.js') }}"></script>
         <script src="{{ asset_v('juegos/juegos/banderas-color/js/bnd-tela.js') }}"></script>
         <script src="{{ asset_v('juegos/juegos/banderas-color/js/bnd-taller.js') }}"></script>

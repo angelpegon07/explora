@@ -263,14 +263,13 @@ test('laberinto: tras la última pregunta, el resumen también entra desde la iz
     expect(centros.at(-1)).toBeCloseTo(0.5, 1);
 });
 
-test('laberinto: el fondo SVG tiene figuras de cada mundo y reacciona a una explosión; con movimiento reducido queda quieto', async ({ page }) => {
+test('laberinto: la capa del fondo no pinta figuras viejas sobre el paisaje y reacciona a una explosión; con movimiento reducido tampoco hay figuras', async ({ page }) => {
     await preparar(page);
     await empezar(page);
-    const figuras = () => page.evaluate(() => document.querySelector('.lab-fondo > g')?.innerHTML.replace(/transform="[^"]*"/g, '') ?? '');
-    const antes = await figuras();
-    expect(antes.length).toBeGreaterThan(100);
+    // Figuras flotantes apagadas (lab-fondo.js CON_FIGURAS = false): el paisaje animado del marco ya tiene las suyas.
+    await expect(page.locator('.lab-fondo > g').first().locator('g')).toHaveCount(0);
     await page.evaluate(() => /** @type {any} */ (window).EVJuego.setMundo('playa'));
-    await expect.poll(figuras).not.toBe(antes);
+    await expect(page.locator('.lab-fondo > g').first().locator('g')).toHaveCount(0);
     await page.locator('#play_pause').click();
     await lab(page, `D.sinOvnis();
         const dir = Object.keys(LabMapas.DIRS).find(d => LabMapas.abierta(P.mapa, P.nave.a, d)), o = P.ovnis[0];
@@ -279,10 +278,7 @@ test('laberinto: el fondo SVG tiene figuras de cada mundo y reacciona a una expl
 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await empezar(page);
-    const sitio = () => page.evaluate(() => document.querySelector('.lab-fondo g g')?.getAttribute('transform'));
-    const quieta = await sitio();
-    await page.waitForTimeout(400);
-    expect(await sitio()).toBe(quieta);
+    await expect(page.locator('.lab-fondo > g').first().locator('g')).toHaveCount(0);
 });
 
 test('laberinto: con una carga lenta el HUD y el paisaje ya salen en su sitio y las tarjetas se abren vestidas', async ({ page }) => {
@@ -299,7 +295,7 @@ test('laberinto: con una carga lenta el HUD y el paisaje ya salen en su sitio y 
     await expect(jugar).toHaveCSS('background-image', 'none');
     await expect(page.locator('#hud-stats #marcador1')).toHaveCSS('background-image', 'none');
     await expect(page.locator('#hud-sub')).toHaveText('Mundo Espacio');
-    await expect(page.locator('#mundo-fondo')).toHaveCSS('background-image', /laberinto\/css\/fondo\.webp/);
+    await expect(page.locator('#mundo-fondo')).toHaveCSS('background-image', /img\/mundos\/espacio\.svg/);
     expect(await page.evaluate(() => 'LabEscena' in window)).toBe(false);
 
     soltar();

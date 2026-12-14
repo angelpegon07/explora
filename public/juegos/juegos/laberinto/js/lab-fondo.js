@@ -1,6 +1,10 @@
 /**
  * lab-fondo.js — fondo vivo del laberinto: figuras SVG sobre el paisaje del marco que reaccionan a lo que pasa en el juego.
  *
+ * DESDE 2026-12-14 las figuras flotantes están APAGADAS (CON_FIGURAS = false): el marco ya pone un paisaje SVG animado
+ * (img/mundos/<id>.svg) y estas figuras de los fondos anteriores (asteroides, planetas, hojas…) se mezclaban con él.
+ * Siguen las reacciones de la capa: ondas, destellos de color, temblor y confeti (los colores salen de `trozos`).
+ *
  * Cada mundo tiene sus figuras (asteroides, hojas, rodadoras, burbujas, mariposas, aviones de papel…). Flotan con una velocidad
  * propia (`base`) y los sucesos les dan impulsos que se van apagando. Además:
  *   · se apartan del puntero y estallan si se tocan;
@@ -17,6 +21,8 @@
 
     var NS = 'http://www.w3.org/2000/svg';
     var ALCANCE_PUNTERO = 130, MAX_TROZOS = 90;
+    /** Figuras flotantes de cada mundo: apagadas, el paisaje animado del marco ya tiene sus propios seres (ver arriba). */
+    var CON_FIGURAS = false;
 
     /**
      * Figuras por mundo, dibujadas alrededor del (0, 0) en unos 100 px.
@@ -105,6 +111,7 @@
             if (nuevo === mundo) { return; }
             mundo = MUNDOS[nuevo] ? nuevo : 'espacio';
             capaFiguras.textContent = ''; figuras = [];
+            if (!CON_FIGURAS) { return; }
             MUNDOS[mundo].forEach(function (def) {
                 for (var i = 0; i < (ligero ? Math.ceil(def.n / 2) : def.n); i++) {
                     var f = { def: def, g: nodo('g') };

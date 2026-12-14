@@ -79,7 +79,7 @@ body.jv-game {
   --jv-accent: var(--ev-cat-8-strong);
   --jv-accent-text: var(--ev-cat-8-text);
   --jv-accent-soft: var(--ev-cat-8-soft);
-  --jv-tint: color-mix(in srgb, var(--ev-bg) 14%, transparent);
+  --jv-tint: color-mix(in srgb, var(--ev-bg) 30%, transparent);
   /* OJO: --jv-hud-h NO se declara aquí. marco-juego.js la publica en <html>; redeclararla en <body> la taparía
      (la declaración más cercana gana) y el HUD de dos filas (<=719px) dejaría de contarse. El valor por defecto vive en :root. */
   /* Normaliza <body>: cada juego lo trataba como su lienzo (flex, 100vh, overflow); ahora eso lo hace <main> (§3). */
@@ -122,11 +122,24 @@ body.jv-game .jv-world img {
   transition: opacity var(--ev-dur-slower) var(--ev-ease-out);
 }
 body.jv-game .jv-world img.is-on { opacity: 1; }
+/* El paisaje animado queda un poco desenfocado y menos saturado (y con el velo --jv-tint encima) para que sus
+   figuras no se confundan con los botones y las opciones del juego, que van nítidos por delante. */
+body.jv-game .jv-world img { inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); filter: blur(2px) saturate(.82); }
 body.jv-game .jv-world::after { content: ""; position: absolute; inset: 0; background: var(--jv-tint); }
 
 /* Chips de mundo (los genera el marcado de #dlg-mundo; data-cat les da su color) */
 body.jv-game .jv-worlds { gap: var(--ev-space-2); }
 body.jv-game .jv-worlds--center { justify-content: center; }
+/* Elegir mundo: cuadrícula de dos filas de tres (seis mundos), botones del mismo ancho. */
+body.jv-game .jv-mundo .jv-worlds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.jv-game .jv-mundo .jv-worlds .ev-chip { justify-content: flex-start; min-width: 0; min-height: 56px; padding-block: var(--ev-space-2); font-family: var(--ev-font-body); font-size: 1.25rem; font-weight: 900; }
+/* Botón de cerrar arriba a la derecha del diálogo (el título sigue centrado). */
+body.jv-game .jv-mundo .ev-dialog__header { position: relative; }
+body.jv-game .jv-mundo__cerrar { position: absolute; top: var(--ev-space-2); right: var(--ev-space-2); }
+body.jv-game .jv-mundo .ev-dialog__body { padding-bottom: var(--ev-space-5); }
+body.jv-game .jv-mundo .jv-worlds .jv-worlds__icono { width: 38px; height: 38px; }
+/* Las hojas de algunos juegos fijan el peso de los <span>: el nombre hereda el del botón. */
+body.jv-game .jv-mundo .jv-worlds .ev-chip > span { font: inherit; }
 
 /* --------------------------------------------------------------------------
    2. HUD superior de vidrio
@@ -301,7 +314,7 @@ body.jv-game .jv-fsd__icon { display: grid; place-items: center; width: 84px; he
 @keyframes jv-float { from { transform: translateY(0); } to { transform: translateY(-6px); } }
 body.jv-game .jv-fsd__check { align-self: center; color: var(--ev-text); font-weight: var(--ev-fw-bold); }
 body.jv-game .jv-fsd .ev-dialog__body p kbd { vertical-align: 1px; }
-body.jv-game .jv-mundo { width: min(520px, calc(100vw - 2 * var(--ev-space-4))); }
+body.jv-game .jv-mundo { width: min(620px, calc(100vw - 2 * var(--ev-space-4))); }
 body.jv-game .ev-dialog__title { margin: 0; color: var(--ev-text); -webkit-text-stroke: 0; text-shadow: none; }
 body.jv-game .ev-dialog p { margin: 0; }
 /* Los juegos fijan su fuente decorativa (TitanOne, Ahorcado…) y peso en p/label/span/button con selectores de elemento o `*`:
@@ -368,3 +381,44 @@ body.jv-game :is(.card_nivel, .nivel-container, .cajon_juego)[role="button"]:act
   body.jv-game .jv-fsd__icon { animation: none; }
   body.jv-game :is(.card_nivel, .nivel-container, .cajon_juego)[role="button"] { transform: none !important; /* !important: anula el desplazamiento de :hover/:active */ }
 }
+
+/* ---------------------------------------------------------------------------------------------------------------------
+   Selector de mundo (#dlg-mundo): cada botón lleva el icono redondo del mundo (img/mundos/iconos/<id>.svg) y, al pasar
+   el ratón o con el foco del teclado, su efecto propio pintado con ::before (fondo) y ::after (detalle animado) por
+   debajo del icono y del texto: Playa sube el agua con olas y burbujas, Desierto suben las dunas y vuela la arena,
+   Espacio se hace de noche con estrellas, Pradera crece el pasto con flores, Aula se vuelve pizarra y la tiza escribe,
+   Montaña suben los picos y cae nieve. Sustituye al punto de color de .ev-chip (el icono ya identifica el mundo).
+   Con movimiento reducido no hay animaciones, solo el cambio de fondo.
+   --------------------------------------------------------------------------------------------------------------------- */
+body.jv-game .jv-worlds .ev-chip{overflow:hidden;isolation:isolate;padding-left:var(--ev-space-1);transition:transform var(--ev-dur-base) var(--ev-spring),color .3s}
+body.jv-game .jv-worlds .ev-chip>*{position:relative;z-index:2}
+body.jv-game .jv-worlds__icono{width:28px;height:28px;flex:none;border-radius:50%}
+body.jv-game .jv-worlds .ev-chip::before,body.jv-game .jv-worlds .ev-chip::after{content:"";position:absolute;inset:0;z-index:1;width:auto;height:auto;margin:0;border:0;border-radius:0;background:none;pointer-events:none;opacity:0;transform:none;transition:opacity .35s,height .6s ease,transform .6s ease,clip-path 1s ease}
+body.jv-game .jv-worlds .ev-chip:hover,body.jv-game .jv-worlds .ev-chip:focus-visible{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+body.jv-game .jv-worlds .ev-chip:hover::before,body.jv-game .jv-worlds .ev-chip:hover::after,body.jv-game .jv-worlds .ev-chip:focus-visible::before,body.jv-game .jv-worlds .ev-chip:focus-visible::after{opacity:1}
+body.jv-game .jv-worlds .ev-chip[data-world=playa]::before{inset:auto -60px 0 -60px;height:0;opacity:1;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='14'><path d='M0 8q15-10 30 0t30 0v6H0z' fill='%234cc0d8'/><path d='M0 8q15-10 30 0t30 0' fill='none' stroke='white' stroke-width='2.5'/></svg>") repeat-x 0 0/60px 14px,linear-gradient(transparent 13px,#4cc0d8 13px,#1286ad);animation:jvm-olear 1.4s linear infinite}
+body.jv-game .jv-worlds .ev-chip[data-world=playa]:hover::before,body.jv-game .jv-worlds .ev-chip[data-world=playa]:focus-visible::before{height:calc(100% + 4px)}
+body.jv-game .jv-worlds .ev-chip[data-world=playa]::after{background:radial-gradient(circle,#fff 0 2px,transparent 3px) 10px 30px/34px 26px,radial-gradient(circle,#ffffffb0 0 1.5px,transparent 2.5px) 0 0/22px 30px;transition-delay:.25s;animation:jvm-burbujas 2s linear infinite}
+@keyframes jvm-olear{to{background-position:60px 0,0 0}}
+@keyframes jvm-burbujas{to{background-position:10px -26px,0 -30px}}
+body.jv-game .jv-worlds .ev-chip[data-world=desierto]::before{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'><circle cx='170' cy='12' r='9' fill='%23fff1b8'/><path d='M0 24Q50 8 100 22T200 18V40H0z' fill='%23e39a52'/><path d='M0 32Q60 22 120 32T200 28V40H0z' fill='%23c97a38'/></svg>") bottom/100% 100% no-repeat,linear-gradient(#ffcf8a,#f5a95e);transform:translateY(40%)}
+body.jv-game .jv-worlds .ev-chip[data-world=desierto]:hover::before,body.jv-game .jv-worlds .ev-chip[data-world=desierto]:focus-visible::before{transform:none}
+body.jv-game .jv-worlds .ev-chip[data-world=desierto]::after{background:radial-gradient(circle,#fff3d6 0 1.6px,transparent 2.2px) 0 0/18px 14px,radial-gradient(circle,#9c5a2b99 0 1.1px,transparent 1.6px) 7px 5px/26px 20px;animation:jvm-arena 1s linear infinite}
+@keyframes jvm-arena{to{background-position:18px 3px,26px -2px}}
+body.jv-game .jv-worlds .ev-chip[data-world=espacio]::before{background:radial-gradient(circle at 88% 32%,#f2c14e 0 9px,transparent 10px),radial-gradient(circle at 88% 32%,#e2683f 0 7px,transparent 8px),radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/23px 17px,radial-gradient(circle,#bff6f4 0 1.2px,transparent 1.8px) 9px 7px/31px 23px,linear-gradient(120deg,#0d0f2e,#3a1f78)}
+body.jv-game .jv-worlds .ev-chip[data-world=espacio]::after{background:radial-gradient(circle,#fff 0 1.8px,transparent 2.4px) 4px 3px/41px 29px}
+body.jv-game .jv-worlds .ev-chip[data-world=espacio]:hover::after,body.jv-game .jv-worlds .ev-chip[data-world=espacio]:focus-visible::after{animation:jvm-titilar .9s ease-in-out infinite alternate}
+@keyframes jvm-titilar{from{opacity:.15}to{opacity:1}}
+body.jv-game .jv-worlds .ev-chip[data-world=pradera]::before{inset:auto 0 0 0;height:0;opacity:1;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='16'><path d='M0 16L3 4 6 16M6 16L10 0 14 16M14 16L17 6 20 16M18 16L21 3 24 16' fill='%237cc152'/></svg>") repeat-x 0 0/24px 16px,linear-gradient(transparent 15px,#7cc152 15px,#4f8a2b);animation:jvm-brisa 1.6s ease-in-out infinite alternate}
+body.jv-game .jv-worlds .ev-chip[data-world=pradera]:hover::before,body.jv-game .jv-worlds .ev-chip[data-world=pradera]:focus-visible::before{height:120%}
+body.jv-game .jv-worlds .ev-chip[data-world=pradera]::after{background:radial-gradient(circle,#ffd23f 0 2px,#f28cb8 2.5px 5px,transparent 5.5px) 18% 78%/12px 12px no-repeat,radial-gradient(circle,#ffd23f 0 2px,#fff 2.5px 5px,transparent 5.5px) 52% 62%/12px 12px no-repeat,radial-gradient(circle,#ffd23f 0 2px,#b26bd6 2.5px 5px,transparent 5.5px) 76% 80%/12px 12px no-repeat,radial-gradient(circle,#e8413a 0 2px,#ffb347 2.5px 5px,transparent 5.5px) 93% 48%/12px 12px no-repeat;transform:translateY(100%);transition-delay:.3s}
+body.jv-game .jv-worlds .ev-chip[data-world=pradera]:hover::after,body.jv-game .jv-worlds .ev-chip[data-world=pradera]:focus-visible::after{transform:none}
+@keyframes jvm-brisa{to{background-position:6px 0,0 0}}
+body.jv-game .jv-worlds .ev-chip[data-world=aula]::before{background:linear-gradient(#2f5a46,#264d3b)}
+body.jv-game .jv-worlds .ev-chip[data-world=aula]::after{opacity:1;clip-path:inset(0 100% 0 0);background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50' preserveAspectRatio='none'><g fill='none' stroke='white' stroke-width='2' stroke-linecap='round' opacity='.6'><path d='M118 14h8M122 10v8M132 14h8M146 12h6M146 16h6M158 8q6-4 8 2q-8 8-8 8h10'/><path d='M110 38q8-10 16 0t16 0t16 0t16 0'/><path d='M186 12a5 5 0 1 0 .1 0'/></g></svg>") center/100% 100% no-repeat}
+body.jv-game .jv-worlds .ev-chip[data-world=aula]:hover::after,body.jv-game .jv-worlds .ev-chip[data-world=aula]:focus-visible::after{clip-path:inset(0 0 0 0)}
+body.jv-game .jv-worlds .ev-chip[data-world=montana]::before{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50' preserveAspectRatio='none'><path d='M0 50L30 18 50 34 80 8 110 36 140 14 170 32 200 20V50z' fill='%235f7fa8'/><path d='M80 8l7 9-4-1-3 3-3-3-4 1zM140 14l6 7-3-1-3 3-3-2-3 1z' fill='white'/><path d='M0 50Q100 36 200 46V50z' fill='%234c7a3a'/></svg>") bottom/100% 80% no-repeat,linear-gradient(#8fbbe6,#d6e8f7);transform:translateY(45%)}
+body.jv-game .jv-worlds .ev-chip[data-world=montana]:hover::before,body.jv-game .jv-worlds .ev-chip[data-world=montana]:focus-visible::before{transform:none}
+body.jv-game .jv-worlds .ev-chip[data-world=montana]::after{background:radial-gradient(circle,#fff 0 1.7px,transparent 2.3px) 0 0/20px 16px,radial-gradient(circle,#fff 0 1.1px,transparent 1.6px) 8px 6px/28px 22px;animation:jvm-nieve 1.6s linear infinite}
+@keyframes jvm-nieve{to{background-position:6px 16px,-4px 22px}}
+@media (prefers-reduced-motion:reduce){body.jv-game .jv-worlds .ev-chip::before,body.jv-game .jv-worlds .ev-chip::after{animation:none!important;transition:opacity .2s}}

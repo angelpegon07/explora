@@ -1,0 +1,25 @@
+/* ==========================================================================
+   ub-cursores.css — cursores de «Ubica los puntos» (juego arrastra, «Tableros» 2026-12-12)
+   · Sobre la escena y lo que se pulsa: una CHINCHETA con la cabeza del color del mundo (chincheta-<mundo>.svg), punto
+     activo en la punta. Botones y tarjetas: la misma chincheta con el cursor «pointer» de reserva.
+   · Mientras se arrastra una etiqueta o el mapa (#ub-lienzo.ub-arrastrando, lo pone ub-escena.js) y al pasar sobre una
+     etiqueta (#ub-lienzo.ub-sobre): una MANO (mano.svg).
+   · Con forced-colors (alto contraste del sistema) se dejan los cursores del sistema: los SVG no siguen sus colores.
+   Cada cursor lleva el del sistema de reserva por si la imagen no carga. Rutas relativas a esta hoja.
+   ========================================================================== */
+@media not (forced-colors: active) {
+  body.jv-game[data-slug="arrastra"] { --ub-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-desierto.svg") 3 29, auto; --ub-cursor-pulsar: url("../../juegos/juegos/arrastra/cursores/chincheta-desierto.svg") 3 29, pointer; --ub-mano: url("../../juegos/juegos/arrastra/cursores/mano.svg") 16 15, grabbing; }
+  body.jv-game[data-slug="arrastra"][data-world="aula"] { --ub-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-aula.svg") 3 29, auto; --ub-cursor-pulsar: url("../../juegos/juegos/arrastra/cursores/chincheta-aula.svg") 3 29, pointer; }
+  body.jv-game[data-slug="arrastra"][data-world="montana"] { --ub-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-montana.svg") 3 29, auto; --ub-cursor-pulsar: url("../../juegos/juegos/arrastra/cursores/chincheta-montana.svg") 3 29, pointer; }
+  body.jv-game[data-slug="arrastra"][data-world="playa"] { --ub-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-playa.svg") 3 29, auto; --ub-cursor-pulsar: url("../../juegos/juegos/arrastra/cursores/chincheta-playa.svg") 3 29, pointer; }
+  body.jv-game[data-slug="arrastra"][data-world="desierto"] { --ub-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-desierto.svg") 3 29, auto; --ub-cursor-pulsar: url("../../juegos/juegos/arrastra/cursores/chincheta-desierto.svg") 3 29, pointer; }
+  body.jv-game[data-slug="arrastra"][data-world="espacio"] { --ub-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-espacio.svg") 3 29, auto; --ub-cursor-pulsar: url("../../juegos/juegos/arrastra/cursores/chincheta-espacio.svg") 3 29, pointer; }
+  body.jv-game[data-slug="arrastra"][data-world="pradera"] { --ub-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-pradera.svg") 3 29, auto; --ub-cursor-pulsar: url("../../juegos/juegos/arrastra/cursores/chincheta-pradera.svg") 3 29, pointer; }
+
+  /* Escena: la chincheta; sobre una etiqueta o arrastrando: la mano */
+  body.jv-game main.jv-stage[data-juego="arrastra"] #ub-lienzo canvas { cursor: var(--ub-cursor); }
+  body.jv-game main.jv-stage[data-juego="arrastra"] #ub-lienzo:is(.ub-sobre, .ub-arrastrando) canvas { cursor: var(--ub-mano); }
+  /* Lo que se pulsa: botones de la página y tarjetas de las ventanas */
+  body.jv-game main.jv-stage[data-juego="arrastra"] :is(button, a[href], [role="button"]),
+  body.jv-game[data-slug="arrastra"] .ub-modal .jv-choice { cursor: var(--ub-cursor-pulsar); }
+}

@@ -4,7 +4,9 @@ import { test, expect } from '@playwright/test';
 /**
  * Piel «Explora vivo» por dentro (fase 2) de tres juegos: «Arrastra y suelta» (arrastra), «Sopa de letras» (sopa_letras) y
  * «Adivina la palabra» (juego_ahorcado). Vistas: resources/views/juegos/juego/{arrastra,sopa_letras,juego_ahorcado}.blade.php;
- * CSS: css/ev/piel-juego-{arrastra,sopa,ahorcado}.css; JS: juegos/juegos/<slug>/hud-ev.js (mueve los contadores al HUD del marco).
+ * CSS: css/ev/piel-juego-{arrastra,sopa,ahorcado}.css; JS: juegos/juegos/<slug>/hud-ev.js (arrastra: js/ub-juego.js). La sopa vestida (trazos, cursores, mundo)
+ * tiene sus propias pruebas en juego-sopa.spec.js, y «Ubica los puntos» (arrastra, escena de Phaser desde 2026-12-12) las suyas en
+ * juego-ubica.spec.js: arrastre, zoom real, efectos, partida completa hasta la ventana final, tamaños y contraste.
  *
  * Cubre: HUD con los contadores y los ids originales; recorrer nivel/categoría hasta arrancar cada juego (también con teclado);
  * que la intro de sopa y ahorcado no tape el HUD y que «Omitir» funcione; un solo h1; sin desborde horizontal a 375 px; tema
@@ -13,11 +15,11 @@ import { test, expect } from '@playwright/test';
  * Las pruebas INTERCEPTAN `/api/v1/resultados` y `/api/v1/ranking`: no escriben filas en la base y valen contra cualquier
  * servidor. Marcan «No volver a preguntar» de pantalla completa (si no, el diálogo #dlg-fs, modal, taparía el juego).
  *
- * Errores de JS HEREDADOS que no introduce la piel (ver juegos-paginas.spec.js): `panzoom.on` (arrastra), `$.widget` (sopa) y
+ * Errores de JS HEREDADOS que no introduce la piel (ver juegos-paginas.spec.js):
  * `btnInicio is not defined` (ahorcado.js compruebaFin() asigna `btnInicio.onclick`, un elemento que no existe; salta al terminar cada palabra).
  */
 
-const ERRORES_HEREDADOS = ['panzoom.on is not a function', '$.widget is not a function', 'btnInicio is not defined'];
+const ERRORES_HEREDADOS = ['btnInicio is not defined'];
 
 test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
@@ -60,30 +62,36 @@ async function modalListo(page, selector) {
 async function arrancarArrastra(page) {
     await page.goto('/juegos/juegos/arrastra/');
     await modalListo(page, '#categoryModal');
-    const tarjeta = page.locator('#categoriesGrid .category-card').first();
-    await expect(tarjeta).toHaveAttribute('role', 'button');
+    const tarjeta = page.locator('#categoriesGrid button.jv-choice--cat').first();
     await tarjeta.focus();
     await page.keyboard.press('Enter');
     await modalListo(page, '#nivelModal');
     await page.locator('#nivelModal .nivel-container').first().click();
-    await expect(page.locator('#optionsContainer .draggable')).toHaveCount(8);
+    // La escena está lista cuando ub-juego.js coloca los botones sobre ella.
+    await expect(page.locator('.ub-escenario--lista #ub-lienzo canvas')).toBeVisible({ timeout: 15000 });
     await expect(page.locator('#categoryModal')).toBeHidden();
     await expect(page.locator('#nivelModal')).toBeHidden();
 }
 
-/** Intro de Genio de sopa/ahorcado: espera «Omitir», lo pulsa y devuelve el aviso de categoría de SweetAlert2. */
-async function omitirIntro(page) {
-    const omitir = page.locator('#btnomitir');
-    await expect(omitir).toBeVisible({ timeout: 15000 });
-    await omitir.click();
-    await expect(page.locator('.swal2-popup .jv-choice--cat').first()).toBeVisible({ timeout: 15000 });
+/** Tarjetas de categoría: sopa las tiene en el diálogo #categoriaModal (2026-12-12); ahorcado, en un aviso de SweetAlert2. */
+const CATEGORIAS = { sopa_letras: '#categoriaModal .jv-choice--cat', juego_ahorcado: '.swal2-popup .jv-choice--cat' };
+
+/**
+ * Intro de Genio de sopa/ahorcado: espera «Omitir», lo pulsa y espera las tarjetas de categoría. En sopa, Genio solo saluda
+ * la primera vez en el navegador: si la prueba ya abrió el juego, las tarjetas salen directamente.
+ */
+async function omitirIntro(page, slug) {
+    const omitir = page.locator('#btnomitir'), tarjetas = page.locator(CATEGORIAS[slug]).first();
+    await expect.poll(async () => (await omitir.isVisible()) || (await tarjetas.isVisible()), { timeout: 15000 }).toBe(true);
+    if (await omitir.isVisible()) { await omitir.click(); }
+    await expect(tarjetas).toBeVisible({ timeout: 15000 });
 }
 
 /** Arranca sopa: intro -> categoría -> nivel Principiante (modal de Bootstrap) -> tablero. */
 async function arrancarSopa(page) {
     await page.goto('/juegos/juegos/sopa_letras/');
-    await omitirIntro(page);
-    await page.locator('.swal2-popup .jv-choice--cat').first().click();
+    await omitirIntro(page, 'sopa_letras');
+    await page.locator(CATEGORIAS.sopa_letras).first().click();
     await modalListo(page, '#nivelModal');
     await page.locator('#nivelModal .nivel-container').first().click();
     await expect(page.locator('#juego .puzzleSquare').first()).toBeVisible({ timeout: 10000 });
@@ -93,7 +101,7 @@ async function arrancarSopa(page) {
 /** Arranca ahorcado: intro -> categoría -> nivel (ambos de SweetAlert2) -> primera palabra. */
 async function arrancarAhorcado(page) {
     await page.goto('/juegos/juegos/juego_ahorcado/');
-    await omitirIntro(page);
+    await omitirIntro(page, 'juego_ahorcado');
     await page.locator('.swal2-popup .jv-choice--cat').first().click();
     const nivel = page.locator('.swal2-popup .ah-niveles .jv-choice').first();
     await expect(nivel).toBeVisible();
@@ -175,19 +183,16 @@ test('arrastra: zoom, desplazamiento, reiniciar y salir son botones ev-btn con n
         const caja = await b.boundingBox();
         expect(caja && caja.width >= 43.5 && caja.height >= 43.5, `${id} debe medir ≥44 px`).toBe(true);
     }
-    // El zoom sigue funcionando (game.js enlaza el click por id): la transformación del lienzo cambia.
-    const antes = await page.locator('#gameArea').evaluate((e) => getComputedStyle(e).transform);
-    await page.locator('#zoomIn').click();
-    await expect.poll(() => page.locator('#gameArea').evaluate((e) => getComputedStyle(e).transform)).not.toBe(antes);
+    // Que el zoom y las flechas mueven el mapa lo comprueba juego-ubica.spec.js (la escena de Phaser no se ve desde el DOM).
     await expect(page.locator('#resetGame')).toHaveText(/Reiniciar/);
     await expect(page.locator('#checkAnswers')).toHaveText(/Salir/);
 });
 
-test('sopa_letras y juego_ahorcado: sus botones propios son ev-btn (Resolver, Saltar, Volver) con los ids de siempre', async ({ page }) => {
+test('sopa_letras y juego_ahorcado: sus botones propios son ev-btn (Rendirse, Saltar, Volver) con los ids de siempre', async ({ page }) => {
     await interceptarApi(page);
-    // «Resolver» solo se ve cuando hay partida: antes de crearla el panel de opciones está oculto (sin fila de paneles colapsada).
+    // «Rendirse» (antes «Resolver») solo se ve cuando hay partida: antes de crearla el panel de opciones está oculto.
     await arrancarSopa(page);
-    await expect(page.locator('button#solve.ev-btn')).toBeVisible();
+    await expect(page.locator('button#solve.ev-btn')).toContainText('Rendirse');
     await page.goto('/juegos/juegos/juego_ahorcado/');
     await expect(page.locator('button#reset.ev-btn')).toContainText('Saltar');
     await expect(page.locator('button#pista.ev-btn')).toContainText('Volver');
@@ -226,7 +231,7 @@ for (const slug of ['sopa_letras', 'juego_ahorcado']) {
         const caja = await page.locator('#btnomitir').boundingBox();
         expect(caja && caja.y >= geo.hudBottom - 1, '«Omitir» debe quedar bajo el HUD').toBe(true);
         await page.locator('#btnomitir').click();
-        await expect(page.locator('.swal2-popup .jv-choice--cat')).toHaveCount(7, { timeout: 15000 });
+        await expect(page.locator(CATEGORIAS[slug])).toHaveCount(7, { timeout: 15000 });
     });
 }
 
@@ -295,9 +300,10 @@ for (const slug of Object.keys(ARRANQUES)) {
                 return (n[0] + n[1] + n[2]) / 3;
             }, IDS_HUD[slug][0]);
             if (tema === 'dark') {
-                // Los paneles y modales usan tokens: ningún texto del <main> queda negro sobre fondo oscuro.
+                // Los paneles y modales usan tokens: ningún texto del <main> queda negro sobre fondo oscuro. (arrastra ya no tiene
+                // panel de HTML: la escena va en el lienzo; se mira su botón «Salir».)
                 const panel = await page.evaluate(() => {
-                    const el = /** @type {HTMLElement} */ (document.querySelector('main .ev-glass, main .ar-lateral, main #pal'));
+                    const el = /** @type {HTMLElement} */ (document.querySelector('main .ev-glass, main #pal, main .ub-menu #checkAnswers'));
                     const n = (s) => (s.match(/\d+(\.\d+)?/g) || ['0', '0', '0']).slice(0, 3).map(Number);
                     const t = n(getComputedStyle(el).color);
                     return (t[0] + t[1] + t[2]) / 3;
@@ -312,30 +318,9 @@ for (const slug of Object.keys(ARRANQUES)) {
 // ---------------------------------------------------------------------------------------------------------------------
 // Partidas completas hasta el diálogo final
 // ---------------------------------------------------------------------------------------------------------------------
-test('arrastra: colocar las 8 piezas abre el aviso de victoria y el diálogo final con el resultado enviado', async ({ page }) => {
-    const errores = vigilarErrores(page);
-    await interceptarApi(page);
-    await arrancarArrastra(page);
+// arrastra: ubicar los 8 puntos hasta la ventana final se prueba en juego-ubica.spec.js (escena de Phaser, sin piezas en el DOM).
 
-    // Suelta cada pieza sobre su punto con eventos de arrastre reales de DOM (dragstart en la pieza, drop en el lienzo).
-    const nombres = await page.locator('#optionsContainer .draggable').evaluateAll((els) => els.map((e) => /** @type {HTMLElement} */ (e).dataset.name));
-    expect(nombres).toHaveLength(8);
-    for (const nombre of nombres) {
-        await page.evaluate((n) => {
-            const pieza = /** @type {HTMLElement} */ ([...document.querySelectorAll('#optionsContainer .draggable')].find((e) => /** @type {HTMLElement} */ (e).dataset.name === n));
-            const punto = /** @type {HTMLElement} */ ([...document.querySelectorAll('#gameArea .target-point')].find((e) => /** @type {HTMLElement} */ (e).dataset.name === n));
-            const r = punto.getBoundingClientRect();
-            pieza.dispatchEvent(new DragEvent('dragstart', { bubbles: true }));
-            document.getElementById('gameArea')?.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }));
-        }, nombre);
-    }
-    await expect(page.locator('#gameArea .correct')).toHaveCount(8);
-    await expect(page.locator('.swal2-popup')).toContainText('Felicidades', { timeout: 5000 });
-    await expect(page.locator('#modal_guardar_resultado')).toBeVisible({ timeout: 5000 });
-    expect(errores).toEqual([]);
-});
-
-test('sopa_letras: encontrar las 10 palabras muestra la victoria y abre el diálogo final', async ({ page }) => {
+test('sopa_letras: encontrar las 10 palabras abre el diálogo final', async ({ page }) => {
     const errores = vigilarErrores(page);
     await interceptarApi(page);
     await arrancarSopa(page);
@@ -357,9 +342,9 @@ test('sopa_letras: encontrar las 10 palabras muestra la victoria y abre el diál
             casillas[casillas.length - 1].trigger('mouseup');
         });
     });
-    await expect(page.locator('#final')).toBeVisible({ timeout: 5000 });
-    await expect(page.locator('#final h1')).toHaveCount(0);
-    await expect(page.locator('#modal_guardar_resultado')).toBeVisible({ timeout: 5000 });
+    // Sin pantalla #final propia desde 2026-12-12: tras la ola de las fichas se abre la ventana común.
+    await expect(page.locator('#final')).toHaveCount(0);
+    await expect(page.locator('#modal_guardar_resultado')).toBeVisible({ timeout: 8000 });
     expect(errores).toEqual([]);
 });
 

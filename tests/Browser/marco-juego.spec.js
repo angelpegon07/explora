@@ -238,15 +238,15 @@ test('diálogo «Mundo»: cambia data-world, el fondo y el subtítulo; se anunci
     await expect(dialogo.locator('[data-world="desierto"]')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#sr-live')).toHaveText('Mundo Espacio');
     await expect(page.locator('#hud-sub')).toHaveText('Mundo Espacio');
-    await expect(page.locator('#mundo-fondo img.is-on')).toHaveAttribute('src', /laberinto\/css\/fondo\.webp$/);
+    await expect(page.locator('#mundo-fondo img.is-on')).toHaveAttribute('src', /img\/mundos\/espacio\.svg$/);
     expect(await page.evaluate(() => localStorage.getItem('ev-juego-mundo'))).toBe('espacio');
 
     // Sigue siendo una selección única: pulsar otra vez el activo no lo deja sin mundo.
     await dialogo.getByRole('button', { name: 'Espacio' }).click();
     await expect(page.locator('body')).toHaveAttribute('data-world', 'espacio');
 
-    // Se cierra con «Listo» y el foco vuelve al botón «Mundo» (visible).
-    await dialogo.getByRole('button', { name: 'Listo' }).click();
+    // Se cierra con la X de arriba a la derecha y el foco vuelve al botón «Mundo» (visible).
+    await dialogo.getByRole('button', { name: 'Cerrar' }).click();
     await expect(dialogo).toBeHidden();
     await expect(page.locator('#btn-mundo')).toBeFocused();
 

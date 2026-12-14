@@ -2,8 +2,8 @@
  * script.js — «Pinta la bandera» y «Adivina la bandera» (página /juegos/juegos/banderas-color/).
  *
  * Aquí están las reglas y lo que une las piezas con la página:
- *   BndTela (banderas de tela) · BndTaller (recipientes, pinceles y sonidos) · EvPaisajes (paisaje vivo del mundo) ·
- *   LabFondo (figuras que reaccionan) · LabArte (materiales de cada mundo para ventanas y letreros) · EvAzar (sorteo)
+ *   BndTela (banderas de tela) · BndTaller (recipientes, pinceles y sonidos) ·
+ *   LabFondo (destellos y ondas que reaccionan; el paisaje animado lo pone el marco) · LabArte (materiales de cada mundo para ventanas y letreros) · EvAzar (sorteo)
  *
  * Flujo: pantalla completa → #myModal (elegir juego) → 10 banderas → guardar_resultado() + resumen.
  *   Pinta:   elegir color y tocar una franja, o arrastrar el color hasta ella; «Validar». Si falla, se marcan las franjas
@@ -27,7 +27,6 @@
     function anunciar(texto) { if (raiz.EVJuego && raiz.EVJuego.anunciar) { raiz.EVJuego.anunciar(texto); } }
 
     var sonido = Taller.sonidos();
-    var paisaje = raiz.EvPaisajes.crear({ caja: id('mundo-fondo'), mundo: mundo(), reducido: reducido });
     var fondo = raiz.LabFondo.crear({ caja: id('mundo-fondo'), mundo: mundo(), reducido: reducido });
 
     /* ---------------------------------------------- Datos ---------------------------------------------- */
@@ -99,7 +98,7 @@
         banderin(partida.n, bien ? 'bien' : 'mal', bandera.imagen);
         sonido.archivo(bien ? '../sounds/ok.mp3' : '../sounds/over.mp3');
         fondo.reaccionar(bien ? 'acierto' : 'error');
-        if (bien) { paisaje.celebrar(); sonido.sonar('tela'); }
+        if (bien) { sonido.sonar('tela'); }
     }
     function textoAcierto(nombre) { return partida.racha >= 3 ? '¡Increíble! ' + partida.racha + ' aciertos seguidos' : '¡Muy bien! Es la bandera de ' + nombre; }
 
@@ -432,7 +431,7 @@
 
     function vestir() {
         var m = mundo();
-        paisaje.cambiarMundo(m); fondo.cambiarMundo(m);
+        fondo.cambiarMundo(m);
         raiz.LabArte.vestir(body, m, function () { return mundo() === m; });
         vestirUtensilios();
     }

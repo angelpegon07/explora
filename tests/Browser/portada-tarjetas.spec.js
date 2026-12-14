@@ -2,11 +2,11 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * Portada `/`: dos enlaces reales, «Explora» (→ /explora, el mapa) y «Administrador» (→ /admin), en sus dos escenas.
+ * Portada `/`: dos enlaces reales, «Explora» (→ /explora, el mapa) y «Administrador» (→ /admin), en sus cinco escenas.
  * No comprueba el panel de administración (lo cubren sus propias pruebas), solo el destino de los enlaces.
  */
 
-for (const escena of ['minimalista', 'isla']) {
+for (const escena of ['minimalista', 'isla', 'desierto', 'llanos', 'amazonia']) {
     test(`${escena}: muestra las dos opciones con sus textos y destinos`, async ({ page }) => {
         await page.goto(`/?escena=${escena}`);
         await expect(page.getByRole('heading', { level: 1, name: 'Explora' })).toBeVisible();

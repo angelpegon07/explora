@@ -14,9 +14,12 @@
             inset: 0;
             z-index: 2147483647;
             pointer-events: none;
-            background: {{ $escena === 'isla'
-                ? 'radial-gradient(60vh 52vh at 50% 64%, #6FE0DC, #1FB4D8 45%, #0B74BE 78%, #08529B)'
-                : 'linear-gradient(#2FB1F5, #86DAF8 50%, #DDF8FB)' }};
+            background: {{ [
+                'isla' => 'radial-gradient(60vh 52vh at 50% 64%, #6FE0DC, #1FB4D8 45%, #0B74BE 78%, #08529B)',
+                'desierto' => 'linear-gradient(#3DA8EE, #8FD3F4 42%, #FFE6B8 72%, #FFD49A)',
+                'llanos' => 'linear-gradient(#4A86E0, #8FB6F0 30%, #F8B4A8 58%, #FFD596 80%, #FFE6B4)',
+                'amazonia' => 'linear-gradient(#5EC8E8, #A8E4EE 50%, #E4F6EC)',
+            ][$escena] ?? 'linear-gradient(#2FB1F5, #86DAF8 50%, #DDF8FB)' }};
             animation: pt-telon .5s ease 4s forwards;
         }
         html[data-theme="dark"] body.pt-page::before { filter: brightness(.5); }

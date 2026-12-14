@@ -13,6 +13,9 @@
     Piel «Explora vivo» por dentro (fase 2): css/ev/piel-juego-sopa.css + juegos/sopa_letras/hud-ev.js. Marcado reordenado (tres paneles de vidrio,
     botones ev-btn, tarjetas de nivel jv-choice, intro bajo el HUD); se conservan todos los ids y los onclick que usan juego.js y las pruebas.
     Los títulos propios pasaron a h2 (el único h1 es el del HUD del marco).
+    Sopa «vestida» (2026-12-12): HUD desde el servidor, diálogos de tema (#categoriaModal) y nivel vestidos con el mundo, fondo vivo
+    (laberinto/js/lab-fondo.js), trazos y efectos (sopa_letras/sl-vestido.js) y cursores temáticos (css/ev/sl-cursores.css). Sin #final
+    propio (ventana final común), sin «Crear juego» y sin tag-it.js.
 --}}
 @extends('layouts.juego')
 
@@ -22,6 +25,8 @@
 @section('sin_viewport', 'sí')
 
 @push('cabecera')
+        {{-- Las palabras: juego.js las pide al terminar el saludo; así ya están. --}}
+        <link rel="preload" as="fetch" href="{{ asset('juegos/juegos/sopa_letras/datos.json') }}" crossorigin>
         <link rel="stylesheet" type="text/css" href="{{ asset_v('juegos/juegos/sopa_letras/style.css') }}" media="all">
         <link rel="stylesheet" href="{{ asset_v('juegos/librerias/bootstrap-5.3/css/bootstrap.min.css') }}">
         <script src="{{ asset_v('juegos/librerias/bootstrap-5.3/js/bootstrap.bundle.min.js') }}"></script>
@@ -29,7 +34,6 @@
         @include('juegos.partials.explora-api')
         <script type="text/javascript" src="{{ asset_v('juegos/juegos/sopa_letras/wordfind.js') }}"></script>
         <script type="text/javascript" src="{{ asset_v('juegos/juegos/sopa_letras/wordfindgame.js') }}"></script>
-        <script type="text/javascript" src="{{ asset_v('juegos/juegos/sopa_letras/tag-it.js') }}"></script>
         <script src="{{ asset_v('vendor/sweetalert2/sweetalert2.all.min.js') }}"></script>
         <link rel="stylesheet" href="{{ asset_v('vendor/fontawesome/css/all.min.css') }}">
         @include('juegos.partials.pantalla-css')
@@ -37,21 +41,21 @@
         <link rel="stylesheet" href="{{ asset_v('juegos/juegos/sopa_letras/estilo-pagina.css') }}">
         {{-- Piel «Explora vivo» del juego por dentro (fase 2). Después de los css del juego; piel-juego.css (marco) la sigue desde el layout. --}}
         <link rel="stylesheet" href="{{ asset_v('css/ev/piel-juego-sopa.css') }}">
+        <link rel="stylesheet" href="{{ asset_v('css/ev/sl-cursores.css') }}">
 @endpush
 
-@section('juego')
-  {{--
-      HUD propio (fase 2): el temporizador nace aquí y public/juegos/juegos/sopa_letras/hud-ev.js lo MUEVE al hueco #hud-stats del
-      marco conservando el id #contador (juego.js lo actualiza). El puntaje de esta partida (10) es fijo y no se muestra.
-  --}}
-  <div data-hud-pieza hidden>
+{{-- HUD propio, ya dentro de #hud-stats desde el servidor (antes hud-ev.js lo movía al final de la carga y se veía un instante
+     con los estilos viejos). juego.js actualiza #contador; hud-ev.js refleja el tiempo en la barra. --}}
+@section('hud_clase', 'sl-hud-stats')
+@section('hud')
     <div class="jv-timer" id="sl-timer">
       <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg>
       <span class="jv-timer__txt ev-num" id="contador" role="timer" aria-label="Tiempo restante">00:00</span>
       <div class="ev-progress jv-timer__bar" aria-hidden="true"><span class="ev-progress__bar"></span></div>
     </div>
-  </div>
+@endsection
 
+@section('juego')
   {{-- Intro de Genio. Empieza DEBAJO del HUD (piel-juego-sopa.css): el HUD sigue usable y «Omitir» queda a mano. --}}
   <div style="display: none" class="overlay">
     <div class="nube">
@@ -64,19 +68,6 @@
   </div>
 
   <div style="display: none" id="fondo_blanco"></div>
-
-  {{-- Pantalla de victoria: juego.js/wordfindgame.js la muestran con display:flex y opacity:1 (por eso esos dos van en línea). --}}
-  <div style="display: none; opacity: 0;" id="final" class="final">
-    <div class="sl-final ev-glass ev-glass--strong">
-      <img src="{{ asset('juegos/juegos/assets/images/victoria.webp') }}" alt="" class="sl-final__img">
-      <h2 class="sl-final__t" id="texto_final">Felicitaciones, has encontrado todas las palabras</h2>
-      <p class="sl-final__q">¿Quieres jugar nuevamente?</p>
-      <div class="sl-final__acc">
-        <button type="button" onclick="window.location.reload(1)" class="ev-btn ev-btn--success">Sí, jugar</button>
-        <button type="button" onclick="location.href='/juegos'" class="ev-btn ev-btn--secondary">No, salir</button>
-      </div>
-    </div>
-  </div>
 
   <div id="principal" class="sl-juego">
     <div class="sl-grid">
@@ -92,40 +83,58 @@
       </section>
 
       <aside class="sl-opciones ev-glass ev-glass--strong" aria-label="Opciones del juego">
-        <button type="button" onclick="elegir();" class="ev-btn ev-btn--primary">
-          <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-play"/></svg> Crear juego</button>
-        <button type="button" id='solve' class="ev-btn ev-btn--accent">
-          <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Resolver</button>
+        <button type="button" id='solve' class="ev-btn ev-btn--accent" aria-label="Rendirse y ver las palabras">
+          <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Rendirse</button>
         <button type="button" onclick="location.href='/juegos'" class="ev-btn ev-btn--secondary">
           <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-back"/></svg> Volver</button>
       </aside>
     </div>
   </div>
 
-  <!-- Modal Bootstrap: nivel. Los onclick conservan selectNivel(10|5) = minutos de la partida. -->
-  <div class="modal fade" id="nivelModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
-    aria-labelledby="nivelModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+  <!-- Modal Bootstrap: categoría (las tarjetas las pinta juego.js en #categorias). -->
+  <div class="modal fade sl-modal" id="categoriaModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="categoriaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
       <div class="modal-content">
-        <div class="modal-header">
-          <h2 class="modal-title" id="nivelModalLabel">Selecciona un nivel</h2>
-        </div>
         <div class="modal-body">
+          <p class="ev-eyebrow">Paso 1 de 2</p>
+          <h2 class="modal-title" id="categoriaModalLabel">Selecciona un tema</h2>
+          <div class="sl-cats" id="categorias"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Bootstrap: nivel. Los onclick conservan selectNivel(10|7|5) = minutos de la partida. -->
+  <div class="modal fade sl-modal" id="nivelModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="nivelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-body">
+          <p class="ev-eyebrow">Paso 2 de 2</p>
+          <h2 class="modal-title" id="nivelModalLabel">Selecciona un nivel</h2>
           <div class="jv-choices">
-            <div class="nivel-container jv-choice" role="button" tabindex="0" aria-label="Nivel Principiante: 10 minutos para encontrar 10 palabras" onclick="selectNivel(10)">
+            <button type="button" class="nivel-container jv-choice" aria-label="Nivel Principiante: 10 minutos para encontrar 10 palabras" onclick="selectNivel(10)">
               <span class="jv-choice__box">
                 <span class="jv-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
                 <span class="jv-choice__name">Principiante</span>
                 <span class="jv-choice__desc">10 minutos · 10 palabras</span>
               </span>
-            </div>
-            <div class="nivel-container jv-choice" role="button" tabindex="0" aria-label="Nivel Experto: 5 minutos para encontrar 10 palabras" onclick="selectNivel(5)">
+            </button>
+            <button type="button" class="nivel-container jv-choice" aria-label="Nivel Intermedio: 7 minutos para encontrar 10 palabras" onclick="selectNivel(7)">
               <span class="jv-choice__box">
                 <span class="jv-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
+                <span class="jv-choice__name">Intermedio</span>
+                <span class="jv-choice__desc">7 minutos · 10 palabras</span>
+              </span>
+            </button>
+            <button type="button" class="nivel-container jv-choice" aria-label="Nivel Experto: 5 minutos para encontrar 10 palabras" onclick="selectNivel(5)">
+              <span class="jv-choice__box">
+                <span class="jv-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
                 <span class="jv-choice__name">Experto</span>
                 <span class="jv-choice__desc">5 minutos · 10 palabras</span>
               </span>
-            </div>
+            </button>
           </div>
         </div>
       </div>
@@ -136,6 +145,9 @@
 @push('pie')
         @include('juegos.partials.pantalla-js')
         @include('juegos.partials.terminar-js')
+        {{-- Fondo vivo de la nave y lo que se ve alrededor de la lógica (trazo, destellos, material del mundo). --}}
+        <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-fondo.js') }}"></script>
+        <script src="{{ asset_v('juegos/juegos/sopa_letras/sl-vestido.js') }}"></script>
         <script src="{{ asset_v('juegos/juegos/sopa_letras/juego.js') }}"></script>
         {{-- Después de juego.js: mueve #contador al HUD del marco. --}}
         <script src="{{ asset_v('juegos/juegos/sopa_letras/hud-ev.js') }}"></script>

@@ -154,7 +154,7 @@ class ServidorDesarrolloTest extends TestCase
         $this->assertSame(200, $codigo);
         $this->assertStringContainsString('text/css', $tipo);
         // Fase 13: los archivos de la carpeta de un juego se sirven tal cual; su index.html ya no existe y redirige (301).
-        $this->assertSame(200, $this->pedir('/juegos/juegos/puzzle/estilo-pagina.css')[0]);
+        $this->assertSame(200, $this->pedir('/juegos/juegos/completa/estilo-pagina.css')[0]);
         $this->assertSame(301, $this->pedir('/juegos/juegos/puzzle/index.html')[0]);
         $this->assertSame(200, $this->pedir('/miPerfil/script.js')[0]);
         $this->assertSame(200, $this->pedir('/miPerfil/cerrar-sesion.js')[0]);

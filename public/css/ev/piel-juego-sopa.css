@@ -26,12 +26,13 @@
     0. Tipografía (el juego fija `* { font-family }`)
     1. Piezas del HUD (temporizador jv-timer)
     2. Escenario y rejilla de paneles
-    3. Palabras · tablero · opciones
-    4. Intro de Genio (overlay bajo el HUD) y pantalla de victoria
-    5. Modal de nivel y tarjetas jv-choice
+    3. Palabras · bandeja · opciones, con el material del mundo
+    4. Intro de Genio (overlay bajo el HUD)
+    5. Diálogos de tema y nivel, vestidos con el mundo
     6. Foco visible
-    7. SweetAlert2: categoría y avisos
+    7. SweetAlert2: avisos de fin de partida
     8. Movimiento reducido
+    9. Fondo vivo, trazos, destello y ola
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -106,91 +107,111 @@ body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-grid {
 }
 
 /* --------------------------------------------------------------------------
-   3. Palabras · tablero · opciones
+   3. Palabras · tablero · opciones, vestidos con el material del mundo (2026-12-12)
+   Paneles y bandeja con el material del mundo (--lab-muro, que pone LabArte.vestir desde sl-vestido.js) y relieve; mientras
+   llega se ve el color de reserva. Rótulos oscuros con texto blanco y fichas crema con letra oscura (contraste AA en claro y
+   oscuro: no dependen del tema). El color de cada palabra encontrada lo pone su trazo (§9), no la ficha.
    -------------------------------------------------------------------------- */
-body.jv-game main.jv-stage[data-juego="sopa_letras"] #pal {
+body.jv-game main.jv-stage[data-juego="sopa_letras"] { --sl-reserva: #b98450; --sl-redondo: 14px; }
+body.jv-game[data-world="espacio"] main.jv-stage[data-juego="sopa_letras"] { --sl-reserva: #7d818c; --sl-redondo: 18px; }
+body.jv-game[data-world="montana"] main.jv-stage[data-juego="sopa_letras"] { --sl-reserva: #2f6e2a; --sl-redondo: 24px; }
+body.jv-game[data-world="playa"] main.jv-stage[data-juego="sopa_letras"] { --sl-reserva: #cdb07c; --sl-redondo: 22px; }
+body.jv-game[data-world="pradera"] main.jv-stage[data-juego="sopa_letras"] { --sl-reserva: #b98a30; }
+body.jv-game[data-world="aula"] main.jv-stage[data-juego="sopa_letras"] { --sl-reserva: #3a86e8; --sl-redondo: 8px; }
+
+/* Paneles (palabras y opciones) y bandeja: el mismo marco de material con relieve */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] :is(#pal, .sl-opciones, .sl-tablero) {
   box-sizing: border-box;
-  height: auto;
-  padding: var(--ev-space-4);
-  border-radius: var(--ev-radius-lg);
-  border-top: 6px solid var(--jv-accent);
-  background: var(--ev-glass-bg-strong);
+  border: 0;
+  border-radius: calc(var(--sl-redondo) + 8px);
+  background: var(--sl-reserva) var(--lab-muro, none) center / cover;
+  box-shadow: inset 2px 3px 2px rgba(255, 255, 255, 0.4), inset -3px -5px 6px rgba(0, 0, 0, 0.5), 0 14px 30px rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #pal { height: auto; padding: var(--ev-space-3); }
 body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-t {
-  margin: 0 0 var(--ev-space-2);
+  margin: 0 0 var(--ev-space-3);
+  padding: 8px var(--ev-space-3);
+  border-radius: calc(var(--sl-redondo) * 0.6);
+  background: #10141f;
+  box-shadow: inset 0 2px 5px #000;
   font: 600 1.125rem/1.2 var(--ev-font-display);
-  color: var(--ev-text);
-  text-align: left;
+  color: #fff;
+  text-align: center;
   -webkit-text-stroke: 0;
   text-shadow: none;
 }
 body.jv-game main.jv-stage[data-juego="sopa_letras"] #Palabras { padding: 0; }
 body.jv-game main.jv-stage[data-juego="sopa_letras"] #Palabras ul { display: flex; flex-wrap: wrap; gap: var(--ev-space-2); margin: 0; padding: 0; list-style: none; }
+/* Cada palabra: una ficha crema alargada, como las de la bandeja */
 body.jv-game main.jv-stage[data-juego="sopa_letras"] #Palabras li {
   box-sizing: border-box;
-  min-height: 32px;
-  padding: 4px 12px;
-  border: 2px solid var(--ev-border-strong);
-  border-radius: var(--ev-radius-pill);
-  background: var(--ev-surface);
-  color: var(--ev-text);
+  min-height: 34px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: calc(var(--sl-redondo) * 0.6);
+  background: #fff6e0 linear-gradient(#fffaf0, #f1dfba);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 0 rgba(120, 80, 30, 0.28), 0 2px 3px rgba(0, 0, 0, 0.35);
+  color: #2a1d10;
   font: 600 1rem/1.3 var(--ev-font-display);
   text-align: center;
 }
-/* Palabra encontrada: verde + tachada (no solo color) */
+/* Encontrada: tachada con el color de su trazo (lo pone sl-vestido.js en --sl-c) y una marca del mismo color */
 body.jv-game main.jv-stage[data-juego="sopa_letras"] #Palabras .wordFound {
-  border-color: var(--ev-success);
-  background: var(--ev-success-soft);
-  color: var(--ev-success-text);
-  text-decoration: line-through;
+  background: #ece2cc;
+  color: #5b4a35;
+  box-shadow: inset 6px 0 0 var(--sl-c, #3ecf6e), inset 0 -3px 0 rgba(120, 80, 30, 0.2);
 }
 @media (min-width: 1100px) {
   body.jv-game main.jv-stage[data-juego="sopa_letras"] #Palabras ul { flex-direction: column; flex-wrap: nowrap; }
 }
 
-/* Tablero: el original lo dibujaba con una imagen de fondo y casillas fijas de 36 px */
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-tablero { box-sizing: border-box; max-width: 100%; padding: var(--ev-space-3); overflow: hidden; }
+/* Bandeja: el marco de material y, dentro, un fondo oscuro donde descansan las fichas */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-tablero { max-width: 100%; padding: calc(var(--sl-cell) * 0.32); overflow: hidden; }
 body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego {
   float: none;
   margin: 0;
-  padding: 0;
-  background-image: none;
+  padding: calc(var(--sl-cell) * 0.14);
+  border-radius: calc(var(--sl-redondo) * 0.7);
+  background-color: #1a1410;
+  background-image: linear-gradient(rgba(14, 10, 6, 0.6), rgba(14, 10, 6, 0.6)), var(--lab-suelo, none);
+  background-size: cover;
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.8);
   touch-action: none; /* el arrastre con el dedo selecciona letras (touchmove): no debe desplazar la página */
   -webkit-user-select: none;
   user-select: none;
 }
 body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego > div { display: flex; justify-content: center; width: auto; margin: 0; }
+/* Ficha: crema con relieve (luz arriba, canto abajo) y letra oscura */
 body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .puzzleSquare {
   box-sizing: border-box;
   flex: none;
-  width: var(--sl-cell);
-  height: var(--sl-cell);
-  margin: 0;
+  width: calc(var(--sl-cell) * 0.92);
+  height: calc(var(--sl-cell) * 0.92);
+  margin: calc(var(--sl-cell) * 0.04);
   padding: 0;
-  border: 1px solid var(--ev-border-strong);
-  border-radius: calc(var(--sl-cell) * 0.18);
-  background: var(--ev-surface);
-  color: var(--ev-text);
-  font: 700 calc(var(--sl-cell) * 0.52)/1 var(--ev-font-display);
+  border: 0;
+  border-radius: calc(var(--sl-cell) * 0.2);
+  background: #fff6e0 linear-gradient(#fffaf0, #efd9ae);
+  box-shadow: inset 0 1px 0 #fff, inset 0 calc(var(--sl-cell) * -0.08) 0 rgba(120, 80, 30, 0.3), 0 2px 2px rgba(0, 0, 0, 0.45);
+  color: #2a1d10;
+  font: 700 calc(var(--sl-cell) * 0.5)/1 var(--ev-font-display);
   text-transform: uppercase;
   cursor: pointer;
   -webkit-text-stroke: 0;
   text-shadow: none;
 }
-/* Estados: seleccionada (en curso) · encontrada · resuelta por «Resolver» · tablero completo */
-body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .selected { border-color: var(--ev-primary-text); background: var(--ev-primary-soft); color: var(--ev-primary-text); }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .found { border-color: var(--ev-success-edge); background: var(--ev-success); color: var(--ev-on-success); }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .solved { border-color: var(--ev-accent-edge); background: var(--ev-accent); color: var(--ev-on-accent); }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .complete { background: var(--ev-success); color: var(--ev-on-success); }
+/* En curso: la ficha se levanta un poco; encontrada / resuelta / completa: la ficha no cambia (el color es del trazo) */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .selected { background: #fffdf6 linear-gradient(#fffef9, #f7e8c6); transform: translateY(-2px); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego :is(.found, .solved, .complete) { background: #fff6e0 linear-gradient(#fffaf0, #efd9ae); color: #2a1d10; }
 
 /* Opciones */
 body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-opciones {
-  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--ev-space-3);
-  padding: var(--ev-space-4);
-  border-top: 6px solid var(--jv-accent);
+  padding: var(--ev-space-3);
 }
 body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-opciones .ev-btn { width: 100%; -webkit-text-stroke: 0; text-shadow: none; }
 @media (max-width: 1099px) {
@@ -199,7 +220,7 @@ body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-opciones .ev-btn { widt
 }
 
 /* --------------------------------------------------------------------------
-   4. Intro de Genio y pantalla de victoria
+   4. Intro de Genio (la pantalla de victoria propia ya no existe: se usa la ventana común)
    El overlay original (fixed, z-index 1000, a pantalla completa) tapaba el HUD y dejaba «Omitir» encima de él. Ahora empieza
    justo bajo el HUD y su z-index (90) queda por debajo de --ev-z-sticky (100): volver, mundo, tema y pantalla completa
    siguen siendo pulsables durante la intro. #fondo_blanco (velo blanco del fundido) hace lo mismo y no captura el puntero.
@@ -264,88 +285,152 @@ body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-omitir {
    (:empty = sin hijos ni texto). display:none no afecta a la lógica: sigue pudiendo escribir en #juego y #Palabras. */
 body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-grid:has(#juego:empty) { display: none; }
 
-/* Victoria: panel de vidrio centrado bajo el HUD (juego/wordfindgame ponen display:flex y opacity:1 en línea) */
-body.jv-game main.jv-stage[data-juego="sopa_letras"] #final {
-  position: fixed;
-  inset: var(--jv-hud-h, 64px) 0 0 0;
-  z-index: 90;
-  width: auto;
-  height: auto;
-  box-sizing: border-box;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  padding: var(--ev-space-4);
-  overflow-y: auto;
-  background: var(--ev-scrim);
-  text-align: center;
-}
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-final { display: flex; flex-direction: column; align-items: center; gap: var(--ev-space-3); max-width: 560px; margin-block: auto; padding: var(--ev-space-6); }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-final__img { width: min(100%, 360px); max-height: 32dvh; height: auto; object-fit: contain; }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-final__t {
-  margin: 0;
-  font: 600 1.5rem/1.25 var(--ev-font-display);
-  color: var(--ev-text) !important; /* !important: .borde2 del juego fija color con !important */
-  -webkit-text-stroke: 0;
-  text-shadow: none;
-}
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-final__q { margin: 0; font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-final__acc { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ev-space-3); }
-
 /* --------------------------------------------------------------------------
-   5. Modal de nivel (Bootstrap 5.3) y tarjetas jv-choice
-   estilo-pagina.css pinta .modal-content con fondo marrón, borde de 10 px y radio 44 px (sin !important): se vence por especificidad.
+   5. Diálogos de tema (#categoriaModal) y nivel (#nivelModal), vestidos como los del rompecabezas (2026-12-12)
+   Bajo el HUD (Bootstrap los pone en 1050/1055 y taparían «volver al portal»). Marco con --lab-muro, fondo con --lab-suelo
+   oscurecido y tarjetas con --lab-tarjeta; mientras llegan se ve el color de reserva.
    -------------------------------------------------------------------------- */
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .modal-content {
-  border: 1px solid var(--ev-border);
-  border-radius: var(--ev-radius-xl);
-  background: var(--ev-surface);
-  color: var(--ev-text);
+body.jv-game[data-slug="sopa_letras"] .modal {
+  --bs-modal-zindex: calc(var(--ev-z-sticky) - 1);
+  top: var(--jv-hud-h, 64px);
+  height: calc(100% - var(--jv-hud-h, 64px));
 }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .modal-header { padding: var(--ev-space-4) var(--ev-space-5); border-bottom: 1px solid var(--ev-border); }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .modal-title {
+body.jv-game[data-slug="sopa_letras"] .modal-backdrop {
+  --bs-backdrop-zindex: calc(var(--ev-z-sticky) - 2);
+  top: var(--jv-hud-h, 64px);
+  height: calc(100vh - var(--jv-hud-h, 64px));
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .modal-content {
+  overflow: hidden;
+  padding: clamp(12px, 2vw, 22px);
+  border: 0;
+  border-radius: calc(var(--sl-redondo) + 10px);
+  background: var(--sl-reserva) var(--lab-muro, none) center / cover;
+  box-shadow: inset 2px 3px 2px rgba(255, 255, 255, 0.4), inset -3px -5px 6px rgba(0, 0, 0, 0.5), 0 18px 40px rgba(0, 0, 0, 0.5);
+  color: #fff;
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .modal-body {
+  padding: clamp(14px, 2.4vw, 26px);
+  border-radius: var(--sl-redondo);
+  background-color: #10141f;
+  background-image: linear-gradient(rgba(9, 12, 22, 0.66), rgba(9, 12, 22, 0.66)), var(--lab-suelo, none);
+  background-size: cover;
+  box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.75), inset 0 0 0 2px rgba(0, 0, 0, 0.35);
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .modal-title {
   width: 100%;
-  margin: 0;
-  font: 600 1.5rem/1.2 var(--ev-font-display);
-  color: var(--ev-text);
-  text-align: center;
+  margin: var(--ev-space-1) 0 var(--ev-space-4);
+  font: 600 var(--ev-fs-h3)/1.2 var(--ev-font-display);
+  color: #fff;
+  text-align: left;
   -webkit-text-stroke: 0;
-  text-shadow: none;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
 }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .modal-body { padding: var(--ev-space-5); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .ev-eyebrow { margin: 0; font-family: var(--ev-font-body); color: #ffe3a3; }
+/* Temas: 2 filas de 4 (7 temas) en PC y tablet; el diálogo es modal-xl para que quepan. En pantallas estrechas, de 2 en 2. */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-cats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ev-space-3); margin: 0; }
+@media (max-width: 700px) {
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ev-space-3); }
 
-/* Selectores comunes de las tarjetas, en el modal y en el aviso de SweetAlert2 */
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice,
-body.jv-game .swal2-container .jv-choice { color: var(--ev-text); font-size: 1rem; -webkit-text-stroke: 0; text-shadow: none; }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-3); }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .nivel-container.jv-choice { display: block; max-width: none; width: auto; height: auto; margin: 0; background: none; }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__box,
-body.jv-game .swal2-container .jv-choice__box {
-  box-sizing: border-box;
+/* Tarjetas: una pieza del material del mundo, con relieve y rótulo oscuro */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-height: 84px;
-  height: 100%;
-  padding: var(--ev-space-3) var(--ev-space-4);
-  border: 2px solid var(--ev-border-strong);
-  border-radius: var(--ev-radius-lg);
-  background: var(--ev-surface);
-  box-shadow: 0 3px 0 var(--ev-border);
-  text-align: left;
-  transition: transform var(--ev-dur-base) var(--ev-spring);
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ev-space-2);
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  padding: var(--ev-space-3) var(--ev-space-2) var(--ev-space-2);
+  border: 0;
+  border-radius: var(--sl-redondo);
+  background: var(--sl-reserva) var(--lab-tarjeta, none) 0 0 / 720px 480px;
+  box-shadow: inset 2px 3px 2px rgba(255, 255, 255, 0.5), inset -3px -4px 5px rgba(0, 0, 0, 0.45), 0 7px 0 rgba(0, 0, 0, 0.5), 0 12px 16px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  transition: transform var(--ev-dur-base) var(--ev-spring), filter var(--ev-dur-base);
 }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .nivel-container:hover .jv-choice__box { border-color: var(--ev-primary-text); background: var(--ev-primary-soft); box-shadow: 0 3px 0 var(--ev-primary-edge); }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__stars,
-body.jv-game .swal2-container .jv-choice__stars { display: flex; gap: 2px; margin-bottom: 2px; color: var(--ev-accent-text); }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__stars .ev-icon,
-body.jv-game .swal2-container .jv-choice__stars .ev-icon { width: 18px; height: 18px; fill: currentColor; }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__name,
-body.jv-game .swal2-container .jv-choice__name { font: 600 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); -webkit-text-stroke: 0; text-shadow: none; }
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice:nth-child(3n + 2) { background-position: -240px -110px; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice:nth-child(3n) { background-position: -480px -230px; }
+/* Icono del tema: el PNG es la máscara y toma el blanco; el medallón oscuro va detrás (::before de la tarjeta) */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-icono { display: block; flex: none; width: 84px; height: 84px; background: #fff; -webkit-mask: center / 50px 50px no-repeat; mask: center / 50px 50px no-repeat; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice--cat::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: var(--ev-space-3);
+  left: 50%;
+  width: 84px;
+  height: 84px;
+  margin-left: -42px;
+  border-radius: 50%;
+  background: rgba(9, 12, 22, 0.8);
+  box-shadow: inset 0 5px 9px rgba(0, 0, 0, 0.8), 0 0 0 4px var(--jv-accent), 0 2px 1px 4px rgba(255, 255, 255, 0.5);
+}
+/* Rótulo oscuro: el nombre del tema, o el bloque estrellas · nombre · descripción del nivel */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal :is(.jv-choice--cat .jv-choice__name, .nivel-container .jv-choice__box) {
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 52px;
+  height: auto;
+  padding: 6px var(--ev-space-2);
+  border: 0;
+  border-radius: calc(var(--sl-redondo) * 0.6);
+  background: #10141f;
+  box-shadow: inset 0 2px 5px #000;
+  color: #fff;
+  text-align: center;
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice__name { font: 600 1.0625rem/1.2 var(--ev-font-display); color: #fff; overflow-wrap: anywhere; -webkit-text-stroke: 0; text-shadow: none; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .nivel-container .jv-choice__name { font-size: 1.375rem; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice__stars { display: flex; justify-content: center; gap: 2px; color: #ffd98a; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice__stars .ev-icon { width: 20px; height: 20px; fill: currentColor; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: #d5ddf7; }
+/* El nivel lleva arriba una muestra de rejilla de letras (4, 5 o 6 casillas por lado según el nivel) */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .nivel-container::before {
+  content: "";
+  width: 84px;
+  aspect-ratio: 1;
+  border: 5px solid rgba(9, 12, 22, 0.85);
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(25% - 3px), rgba(9, 12, 22, 0.85) calc(25% - 3px) 25%),
+    repeating-linear-gradient(0deg, transparent 0 calc(25% - 3px), rgba(9, 12, 22, 0.85) calc(25% - 3px) 25%),
+    linear-gradient(135deg, #fffaf0, #efd9ae);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+/* Intermedio: 5 casillas por lado; Experto: 6 */
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .nivel-container:nth-child(2)::before {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(20.00% - 2px), rgba(9, 12, 22, 0.85) calc(20.00% - 2px) 20.00%),
+    repeating-linear-gradient(0deg, transparent 0 calc(20.00% - 2px), rgba(9, 12, 22, 0.85) calc(20.00% - 2px) 20.00%),
+    linear-gradient(135deg, #fffaf0, #efd9ae);
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .nivel-container:nth-child(3)::before {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(16.67% - 2px), rgba(9, 12, 22, 0.85) calc(16.67% - 2px) 16.67%),
+    repeating-linear-gradient(0deg, transparent 0 calc(16.67% - 2px), rgba(9, 12, 22, 0.85) calc(16.67% - 2px) 16.67%),
+    linear-gradient(135deg, #fffaf0, #efd9ae);
+}
+@media (hover: hover) {
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice:hover { transform: translateY(-5px); filter: brightness(1.12); }
+}
+body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice:active { transform: translateY(1px) scale(0.98); }
 @media (max-width: 575px) {
   body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choices { grid-template-columns: minmax(0, 1fr); }
-  body.jv-game main.jv-stage[data-juego="sopa_letras"] .modal-body { padding: var(--ev-space-4); }
 }
 
 /* --------------------------------------------------------------------------
@@ -362,7 +447,7 @@ body.jv-game .swal2-container :is(button, [role="button"], [tabindex="0"]):focus
 }
 
 /* --------------------------------------------------------------------------
-   7. SweetAlert2: selección de categoría y avisos (¡se acabó el tiempo! / te diste por vencido)
+   7. SweetAlert2: avisos (¡se acabó el tiempo! / te diste por vencido); la categoría va en #categoriaModal (§5)
    -------------------------------------------------------------------------- */
 /* Telón de los avisos: el de SweetAlert2 es blanco translúcido y en oscuro deslumbraría; se usa el telón del sistema */
 /* El contenedor de Swal (fixed, inset 0) cubría TAMBIÉN el HUD y lo atenuaba; arranca bajo el HUD, igual que en «banderas-color»
@@ -399,31 +484,6 @@ body.jv-game[data-slug="sopa_letras"] .swal2-html-container {
 body.jv-game[data-slug="sopa_letras"] .swal2-html-container h2 { font: 600 1.375rem/1.3 var(--ev-font-display) !important; /* !important: estilo en línea del aviso */ color: var(--ev-text); }
 body.jv-game[data-slug="sopa_letras"] .swal2-html-container img { max-width: 100%; height: auto; }
 
-/* Tarjetas de categoría (juego.js las genera como <button class="jv-choice jv-choice--cat" data-cat="N">) */
-body.jv-game[data-slug="sopa_letras"] .sl-cats { margin: 0; }
-body.jv-game[data-slug="sopa_letras"] .jv-choice--cat { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-body.jv-game[data-slug="sopa_letras"] .jv-choice--cat .jv-choice__box {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--ev-space-3);
-  border-top: 6px solid var(--_strong, var(--ev-border-strong));
-  background: var(--_soft, var(--ev-surface));
-}
-body.jv-game[data-slug="sopa_letras"] .jv-choice--cat .jv-choice__name { font-size: 1rem; color: var(--_text, var(--ev-text)); }
-body.jv-game[data-slug="sopa_letras"] .jv-choice--cat .icono_vocal { position: static; display: flex; flex: none; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 6px; border-radius: 50%; background: #FFF9F0; /* fondo claro fijo: los iconos son línea marrón y en oscuro desaparecerían */ }
-body.jv-game[data-slug="sopa_letras"] .jv-choice--cat .icono_vocal img { width: 100%; height: 100%; object-fit: contain; }
-@media (hover: hover) {
-  body.jv-game[data-slug="sopa_letras"] .jv-choice--cat:hover .jv-choice__box { transform: translateY(-3px); box-shadow: 0 3px 0 var(--_text, var(--ev-border)); }
-}
-body.jv-game[data-slug="sopa_letras"] .jv-choice--cat:active .jv-choice__box { transform: translateY(1px) scale(0.98); }
-body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="1"] { --_soft: var(--ev-cat-1-soft); --_strong: var(--ev-cat-1-strong); --_text: var(--ev-cat-1-text); }
-body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="2"] { --_soft: var(--ev-cat-4-soft); --_strong: var(--ev-cat-4-strong); --_text: var(--ev-cat-4-text); }
-body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="3"] { --_soft: var(--ev-cat-9-soft); --_strong: var(--ev-cat-9-strong); --_text: var(--ev-cat-9-text); }
-body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="4"] { --_soft: var(--ev-cat-5-soft); --_strong: var(--ev-cat-5-strong); --_text: var(--ev-cat-5-text); }
-body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="5"] { --_soft: var(--ev-cat-6-soft); --_strong: var(--ev-cat-6-strong); --_text: var(--ev-cat-6-text); }
-body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="6"] { --_soft: var(--ev-cat-3-soft); --_strong: var(--ev-cat-3-strong); --_text: var(--ev-cat-3-text); }
-body.jv-game[data-slug="sopa_letras"] .jv-choice[data-cat="7"] { --_soft: var(--ev-cat-11-soft); --_strong: var(--ev-cat-11-strong); --_text: var(--ev-cat-11-text); }
-
 /* Botones de los avisos de fin de partida */
 body.jv-game[data-slug="sopa_letras"] .swal2-styled {
   min-height: var(--ev-tap);
@@ -439,7 +499,26 @@ body.jv-game[data-slug="sopa_letras"] .swal2-styled.swal2-cancel { background: v
    8. Movimiento reducido
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  body.jv-game main.jv-stage[data-juego="sopa_letras"] .jv-choice__box,
-  body.jv-game .swal2-container .jv-choice__box { transition: none; transform: none; }
-  body.jv-game[data-slug="sopa_letras"] .jv-choice--cat:is(:hover, :active) .jv-choice__box { transform: none; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice,
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .puzzleSquare { transition: none; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice:is(:hover, :active),
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .selected { transform: none; }
 }
+
+/* --------------------------------------------------------------------------
+   9. Sopa «vestida» (2026-12-12): fondo vivo, trazos, destello y ola (sl-vestido.js)
+   -------------------------------------------------------------------------- */
+body.jv-game[data-slug="sopa_letras"] .lab-fondo { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; overflow: visible; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego { position: relative; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .sl-trazos { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .sl-trazo { fill: var(--sl-c, #3aa0ff); fill-opacity: 0.45; stroke: var(--sl-c, #3aa0ff); stroke-width: 2.5; mix-blend-mode: multiply; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .sl-trazo--vivo { fill-opacity: 0.3; stroke-dasharray: 6 5; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .sl-trazo--resuelta { fill: #8a8f9c; stroke: #6b7080; fill-opacity: 0.35; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #Palabras .wordFound { text-decoration-line: line-through; text-decoration-color: var(--sl-c, currentColor); text-decoration-thickness: 3px; }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .puzzleSquare.sl-destello { animation: sl-destello 450ms ease-out; }
+@keyframes sl-destello { 40% { transform: scale(1.18); filter: brightness(1.35); } }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego.sl-ola .puzzleSquare { animation: sl-ola 700ms ease-in-out calc(var(--sl-i, 0) * 45ms) 1; }
+@keyframes sl-ola { 40% { transform: translateY(-9px) rotate(-4deg); } 70% { transform: translateY(2px); } }
+body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .sl-trazo--nuevo { animation: sl-aparece 300ms ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes sl-aparece { from { opacity: 0; } }
+

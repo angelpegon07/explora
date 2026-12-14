@@ -48,7 +48,7 @@ class RecursosEstaticosPesoTest extends TestCase
         'maps/colombia.webp' => 1771920,                          // estático, ya lossy q80
         'maps/colombia_gris.webp' => 1787558,                     // estático, ya lossy q80
         'ViajaPED/epocas/media.png' => 1960475,                   // referenciado desde data.json
-        'juegos/juegos/puzzle/etnias/7.png' => 1624529,           // nombre armado en script.js
+        'juegos/juegos/puzzle/etnias/7.png' => 1624529,           // nombre armado en js/pz-juego.js
     ];
 
     /**

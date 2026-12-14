@@ -364,6 +364,41 @@
   text-shadow: 0 .2vh 0 #3A1C06, 0 0 .6vh rgba(58, 28, 6, .95);
 }
 
+/* ---------- Escenas regionales: desierto, llanos y Amazonía (partials/portada-region) ---------- */
+/* El dibujo del letrero es más amplio que el enlace: la copa o el cardón asoman por encima del círculo */
+.pt-letrero__madera--amplia { inset: auto; left: -18.18%; top: -56.6%; width: 136.36%; height: 156.6%; pointer-events: none; }
+:is(.pt-main--desierto, .pt-main--llanos, .pt-main--amazonia) .pt-letrero__nombre {
+  color: #4A2508;
+  text-shadow: 0 .25vh 0 rgba(255, 244, 214, .75);
+}
+:is(.pt-main--desierto, .pt-main--llanos, .pt-main--amazonia) .pt-letrero__texto { color: #6B3A12; text-shadow: none; }
+@media (min-aspect-ratio: 3/2) { .pt-main--amazonia .pt-letrero__nombre { font-size: 4.1vh; } }
+/* Sol de cada escena (centro en el cuadro de 1600x900) */
+.pt-main--desierto .pt-giro { left: 79.375%; top: 16.667%; }
+.pt-main--desierto .pt-sol { left: 71.656%; top: 2.944%; width: 15.438%; }
+.pt-main--llanos .pt-giro { left: 69.375%; top: 42.222%; }
+.pt-main--llanos .pt-sol { left: 59.219%; top: 24.167%; width: 20.313%; }
+.pt-main--amazonia .pt-giro { left: 80.625%; top: 12.222%; }
+.pt-main--amazonia .pt-sol { left: 74.125%; top: 0.667%; width: 13%; }
+.pt-main--llanos .pt-aves { top: 26vh; }
+/* Amazonía: la selva pierde color con la bruma general; de día lleva una más ligera */
+.pt-main--amazonia .pt-paisaje::after { background: linear-gradient(rgba(232, 247, 255, 0), rgba(240, 251, 255, .14) 48%, rgba(238, 250, 232, .04)); }
+[data-theme="dark"] .pt-main--amazonia .pt-paisaje::after { background: var(--pt-noche); }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) .pt-main--amazonia .pt-paisaje::after { background: var(--pt-noche); } }
+/* Amazonía: delfín que salta en el río y guacamayas que cruzan */
+.pt-delfin { left: 58.906%; top: 68%; width: 10.719%; animation: pt-delfin 6s ease-in-out infinite; }
+.pt-guacamaya { animation: pt-guacamaya 7s ease-in-out infinite alternate; }
+.pt-guacamaya--1 { left: 15%; top: 24%; width: 7.2%; }
+.pt-guacamaya--2 { left: 27%; top: 12%; width: 5.6%; animation-delay: -2.4s; }
+.pt-guacamaya--3 { left: 69%; top: 23%; width: 5.6%; animation-delay: -4.6s; scale: -1 1; }
+@keyframes pt-delfin {
+  0%, 55%, 100% { transform: translate(0, 40%); opacity: 0; }
+  64% { opacity: 1; }
+  75% { transform: translate(18%, -12%) rotate(-6deg); }
+  90% { transform: translate(42%, 30%) rotate(14deg); opacity: 1; }
+}
+@keyframes pt-guacamaya { to { transform: translate(3vw, -2vh); } }
+
 /* ---------- Tablet horizontal (4:3) ---------- */
 @media (max-aspect-ratio: 3/2) {
   .pt-mapa { top: 28vh; height: 55vh; }
@@ -396,6 +431,7 @@
   .pt-capa { transform: none; }
   .pt-mapa__plano { transform: rotateX(13deg); }
   .pt-letrero, .pt-letrero__disco { transform: none !important; }
+  .pt-delfin { opacity: 0; }
   .pt-nube--1 { left: 8vw; }
   .pt-nube--2 { left: 68vw; }
   .pt-nube--3 { left: 58vw; }

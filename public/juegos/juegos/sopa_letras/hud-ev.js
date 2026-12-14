@@ -4,15 +4,13 @@
    PROPÓSITO
      Pegamento entre el juego y el marco «Explora vivo» SIN tocar la lógica de juego.js:
        0. Publica la altura real del HUD en <body> (ver «0. Altura del HUD»).
-       1. Mueve el temporizador (#contador) al hueco #hud-stats del HUD del marco. Se MUEVE el nodo (no se copia), así que
-          conserva su id y juego.js lo sigue actualizando con `document.getElementById('contador').innerHTML = …`.
+       1. (Ya no) El temporizador sale del servidor dentro de #hud-stats (@section('hud') de la vista, 2026-12-12).
        2. Refleja el tiempo en la barra del HUD y marca `.is-low` cuando quedan 30 s o menos (solo presentación).
-       3. Da operabilidad por teclado a las tarjetas de nivel del modal de Bootstrap (ya tienen role/tabindex pero ningún
-          manejador de Enter/Espacio): Enter y Espacio disparan su click. (Las de categoría son <button> y ya lo traen.)
+       3. (Ya no) Las tarjetas de nivel son <button> desde 2026-12-12 y traen el teclado de serie.
 
    DEPENDENCIAS
      Se carga DESPUÉS de juego.js y después de marco-juego.js (que existe #hud-stats).
-     Marcado: resources/views/juegos/juego/sopa_letras.blade.php (bloque [data-hud-pieza]). Estilos: css/ev/piel-juego-sopa.css.
+     Marcado: resources/views/juegos/juego/sopa_letras.blade.php (@section('hud')). Estilos: css/ev/piel-juego-sopa.css.
 
    QUÉ NO HACER
      · No renombrar #contador ni sustituir su nodo: juego.js lo busca por id en cada tick.
@@ -20,9 +18,7 @@
 
    Índice
     0. Altura del HUD
-    1. Mover las piezas del HUD
     2. Barra y estado «poco tiempo»
-    3. Teclado en las tarjetas de nivel
    ========================================================================== */
 (function () {
   'use strict';
@@ -40,17 +36,6 @@
     medirHud();
     if (window.ResizeObserver) new ResizeObserver(medirHud).observe(hud);
     else window.addEventListener('resize', medirHud);
-  }
-
-  /* ---------------------------------------------------------------------
-     1. Mover las piezas del HUD
-     --------------------------------------------------------------------- */
-  var stats = document.getElementById('hud-stats');
-  var pieza = document.querySelector('[data-hud-pieza]');
-  if (stats && pieza) {
-    Array.prototype.slice.call(pieza.children).forEach(function (nodo) { stats.appendChild(nodo); });
-    stats.hidden = false;
-    pieza.parentNode.removeChild(pieza);
   }
 
   /* ---------------------------------------------------------------------
@@ -80,23 +65,4 @@
     new MutationObserver(reflejarTiempo).observe(contador, { childList: true, characterData: true, subtree: true });
   }
 
-  /* ---------------------------------------------------------------------
-     3. Teclado en las tarjetas de nivel
-     --------------------------------------------------------------------- */
-  /** Hace operable por teclado un elemento con click: foco, rol de botón y Enter/Espacio. */
-  function hacerOperable(el, nombre) {
-    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
-    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
-    if (nombre && !el.hasAttribute('aria-label')) el.setAttribute('aria-label', nombre);
-    el.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-        e.preventDefault();
-        el.click();
-      }
-    });
-  }
-
-  Array.prototype.forEach.call(document.querySelectorAll('#nivelModal .nivel-container'), function (tarjeta) {
-    hacerOperable(tarjeta);
-  });
 })();

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+<!-- Cursor lupa de la sopa de letras (punto activo: centro del cristal, 11 11) -->
+<path d="M17.5 17.5l9.5 9.5" stroke="#1b1206" stroke-width="7" stroke-linecap="round"/>
+<path d="M17.5 17.5l9.5 9.5" stroke="#8a4f1d" stroke-width="4" stroke-linecap="round"/>
+<circle cx="11" cy="11" r="8.2" fill="#fff1d6" fill-opacity=".55" stroke="#1b1206" stroke-width="5.4"/>
+<circle cx="11" cy="11" r="8.2" fill="none" stroke="#e0a046" stroke-width="3"/>
+<path d="M7 8.5a4.5 4.5 0 0 1 3.5-3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

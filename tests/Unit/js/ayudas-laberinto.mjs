@@ -1,12 +1,12 @@
-// Utilidades de las pruebas del laberinto: carga sus scripts de navegador en un contexto aislado, azar con semilla y almacén falso.
+// Utilidades de las pruebas del laberinto y del rompecabezas: carga sus scripts de navegador en un contexto aislado, azar con semilla y almacén falso.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-/** Carga los scripts en orden con un `window` propio (con los extras dados) y lo devuelve. */
-export function cargar(archivos, extras = {}) {
+/** Carga los scripts de `public/juegos/juegos/<carpeta>/js/` en orden con un `window` propio (con los extras dados) y lo devuelve. */
+export function cargar(archivos, extras = {}, carpeta = 'laberinto') {
     const contexto = { window: { ...extras } };
     vm.createContext(contexto);
-    for (const a of archivos) vm.runInContext(readFileSync(new URL('../../../public/juegos/juegos/laberinto/js/' + a, import.meta.url), 'utf8'), contexto);
+    for (const a of archivos) vm.runInContext(readFileSync(new URL('../../../public/juegos/juegos/' + carpeta + '/js/' + a, import.meta.url), 'utf8'), contexto);
     return contexto.window;
 }
 

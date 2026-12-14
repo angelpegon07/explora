@@ -8,8 +8,8 @@ use Illuminate\Http\Request;
 /**
  * Portada del sitio unificado (`GET /`): dos opciones, «Explora» (mapa en `/explora`) y «Administrador» (panel en `/admin`).
  *
- * Tiene dos escenas con los mismos enlaces y en cada carga se muestra una al azar. `/?escena=isla` o `/?escena=minimalista`
- * fija una (para pruebas y demostraciones); cualquier otro valor se ignora.
+ * Tiene cinco escenas con los mismos enlaces y en cada carga se muestra una al azar. `/?escena=<nombre>` (por ejemplo
+ * `/?escena=isla`) fija una para pruebas y demostraciones; cualquier otro valor se ignora.
  *
  * No necesita datos ni sesión. El mapa general que antes vivía en `/` lo sirve ahora `InicioController` en `/explora`
  * (ver `routes/web.php`).
@@ -19,7 +19,7 @@ class PortadaController extends Controller
     /**
      * Escenas disponibles; cada una es el parcial `partials/portada-<escena>`.
      */
-    public const ESCENAS = ['minimalista', 'isla'];
+    public const ESCENAS = ['minimalista', 'isla', 'desierto', 'llanos', 'amazonia'];
 
     /**
      * Muestra la portada con una de las escenas.

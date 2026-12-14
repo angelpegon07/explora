@@ -88,7 +88,8 @@
     function elegirTema(clave) {
         if (tema || !datos[clave]) { return; }
         tema = clave;
-        cerrarModal('miModal2'); abrirModal('miModal');
+        // Sin parpadeo del velo entre las dos ventanas (js/ev/marco-juego.js).
+        raiz.EVJuego.cambiarVentana('miModal2', 'miModal', abrirModal, cerrarModal);
     }
 
     function elegirNivel(n) {

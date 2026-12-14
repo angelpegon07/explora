@@ -26,12 +26,12 @@ namespace App\Support;
  * Niveles verificados en el código de cada juego (public/juegos/juegos/<slug>/…):
  *  - laberinto (js/lab-partida.js `NIVELES`): Principiante, Experto.
  *  - puzzle (script.js `seleccionar_nivel`): Principiante, Intermedio, Experto.
- *  - sopa_letras (juego.js `selectNivel`): Principiante, Experto.
- *  - arrastra (game.js `selectNivel`): Principiante, Experto.
+ *  - sopa_letras (juego.js `selectNivel`): Principiante, Intermedio, Experto (10, 7 y 5 minutos).
+ *  - arrastra (js/ub-partida.js `NIVELES`): Principiante, Experto.
  *  - juego_ahorcado (ahorcado.js `seleccionarNivel`): Principiante, Experto.
  *  - completa (script.js `seleccionarNivel`): Principiante, Experto.
  *  - banderas-color (script.js): sin niveles; guarda siempre «Normal».
- * Por tanto SOLO «Puzzle» tiene «Intermedio» y SOLO banderas «Normal»; el resto: Principiante y Experto.
+ * Por tanto solo «Puzzle» y «Sopa de letras» tienen «Intermedio» y solo banderas «Normal»; el resto: Principiante y Experto.
  *
  * Las categorías están copiadas de los JSON/JS de cada juego (el valor es el `nombre` que el juego envía a la API);
  * `CatalogoJuegosTest` las compara con esos archivos para detectar desajustes.
@@ -42,16 +42,18 @@ class CatalogoJuegos
     public const NIVEL_NORMAL = 'Normal';
 
     /**
-     * Paisajes del marco de los juegos: id => nombre visible, color del chip (`data-cat`) y fondo (ruta bajo public/).
+     * Paisajes del marco de los juegos: id => nombre visible, color del chip (`data-cat`), fondo e icono (rutas bajo public/).
+     * El fondo es una escena SVG animada con CSS dentro del propio archivo (img/mundos/<id>.svg; se queda quieta con
+     * prefers-reduced-motion) y el icono, su miniatura redonda (img/mundos/iconos/<id>.svg) para el botón del selector.
      * Los usan el selector de mundo (juegos/marco/dialogos) y la precarga del fondo (layouts/juego).
      */
     public const MUNDOS = [
-        'desierto' => ['nombre' => 'Desierto', 'cat' => 8, 'fondo' => 'juegos/juegos/completa/fondo.webp'],
-        'playa' => ['nombre' => 'Playa', 'cat' => 3, 'fondo' => 'juegos/juegos/juego_ahorcado/fondo.webp'],
-        'espacio' => ['nombre' => 'Espacio', 'cat' => 6, 'fondo' => 'juegos/juegos/laberinto/css/fondo.webp'],
-        'pradera' => ['nombre' => 'Pradera', 'cat' => 9, 'fondo' => 'juegos/juegos/sopa_letras/images/fondo.webp'],
-        'aula' => ['nombre' => 'Aula', 'cat' => 5, 'fondo' => 'juegos/juegos/banderas-color/assets/fondo.png'],
-        'montana' => ['nombre' => 'Montaña', 'cat' => 11, 'fondo' => 'juegos/juegos/arrastra/img/fondo.png'],
+        'desierto' => ['nombre' => 'Desierto', 'cat' => 8, 'fondo' => 'img/mundos/desierto.svg', 'icono' => 'img/mundos/iconos/desierto.svg'],
+        'playa' => ['nombre' => 'Playa', 'cat' => 3, 'fondo' => 'img/mundos/playa.svg', 'icono' => 'img/mundos/iconos/playa.svg'],
+        'espacio' => ['nombre' => 'Espacio', 'cat' => 6, 'fondo' => 'img/mundos/espacio.svg', 'icono' => 'img/mundos/iconos/espacio.svg'],
+        'pradera' => ['nombre' => 'Pradera', 'cat' => 9, 'fondo' => 'img/mundos/pradera.svg', 'icono' => 'img/mundos/iconos/pradera.svg'],
+        'aula' => ['nombre' => 'Aula', 'cat' => 5, 'fondo' => 'img/mundos/aula.svg', 'icono' => 'img/mundos/iconos/aula.svg'],
+        'montana' => ['nombre' => 'Montaña', 'cat' => 11, 'fondo' => 'img/mundos/montana.svg', 'icono' => 'img/mundos/iconos/montana.svg'],
     ];
 
     /**
@@ -113,7 +115,7 @@ class CatalogoJuegos
                 'slug' => 'sopa_letras', 'id' => 'sopa', 'corto' => 'Sopa', 'titulo' => 'Sopa de letras',
                 'descripcion' => 'Encuentra en la sopa de letras las palabras de cada categoría antes de que se acabe el tiempo.',
                 'fondo' => 'juegos/juegos/sopa_letras/images/fondo.webp', 'ilustracion' => 'juegos/images/sopa.png', 'ancha' => false,
-                'niveles' => $dosNiveles,
+                'niveles' => ['Principiante', 'Intermedio', 'Experto'],
                 'ranking' => ['modos' => [['juego' => 'Sopa de letras', 'etiqueta' => 'Sopa de letras']], 'categorias' => self::CATEGORIAS_GENERALES],
             ],
             [

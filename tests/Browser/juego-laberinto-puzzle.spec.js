@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 /**
  * Piel «Explora vivo» por dentro de los juegos `laberinto` y `puzzle` (fase 2 del marco de juegos).
  * CSS: css/ev/piel-juego-laberinto.css y piel-juego-puzzle.css · JS: juegos/juegos/laberinto/js/ev-laberinto.js y
- * juegos/juegos/puzzle/ev-puzzle.js · Vistas: resources/views/juegos/juego/{laberinto,puzzle}.blade.php.
+ * juegos/juegos/puzzle/js/pz-*.js (rompecabezas en Phaser; sus pruebas propias están en juego-puzzle.spec.js) · Vistas: resources/views/juegos/juego/{laberinto,puzzle}.blade.php.
  *
  * Qué se comprueba, por juego: el HUD propio (temporizador, puntaje, pausa/ayuda…) dentro de #hud-stats con los ids originales
  * visibles; un solo <h1> (el del HUD); los modales de categoría y nivel se pueden recorrer hasta empezar partida; el juego cabe
@@ -35,15 +35,15 @@ const JUEGOS = {
         listo: async (/** @type {import('@playwright/test').Page} */ page) => { await page.waitForFunction(() => /** @type {any} */ (window).LabDebug?.vista); },
     },
     puzzle: {
-        url: '/juegos/juegos/puzzle/',
+        url: '/juegos/juegos/puzzle/?pz-prueba=1',
         titulo: 'Rompecabezas',
         hud: ['#tiempo', '#btn_ayuda', '#btn_reiniciar'],
         modalCategoria: '#myModal2',
         modalNivel: '#myModal',
         categoria: '#categorias .contenedor_categoria',
         nivel: '#nivel1',
-        lienzo: ['#puzzle-board', '#pieces-container'],
-        listo: async (/** @type {import('@playwright/test').Page} */ page) => { await expect(page.locator('.puzzle-piece')).toHaveCount(16); },
+        lienzo: ['#pz-lienzo canvas'],
+        listo: async (/** @type {import('@playwright/test').Page} */ page) => { await page.waitForFunction(() => /** @type {any} */ (window).PzDebug?.vista); },
     },
 };
 
@@ -261,15 +261,8 @@ for (const [slug, j] of Object.entries(JUEGOS)) {
                 expect(await page.evaluate(() => /** @type {any} */ (window).LabDebug.vista.reducido)).toBe(true);
                 expect(await page.locator('.contenedor_pregunta').evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThan(0.02);
             } else {
-                // Se pasa el ratón por el centro de una pieza (las sueltas se solapan: se mide la que quede encima en ese punto).
-                const caja = await page.locator('.puzzle-piece').first().boundingBox();
-                if (!caja) throw new Error('sin caja para la pieza');
-                await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
-                const transform = await page.evaluate(([x, y]) => {
-                    const el = document.elementFromPoint(x, y)?.closest('.puzzle-piece');
-                    return el ? getComputedStyle(el).transform : 'sin pieza';
-                }, [caja.x + caja.width / 2, caja.y + caja.height / 2]);
-                expect(transform).toBe('none');
+                // La escena se crea sin destellos, rebotes ni confeti.
+                expect(await page.evaluate(() => /** @type {any} */ (window).PzDebug.vista.reducido)).toBe(true);
             }
         });
     });
@@ -341,99 +334,4 @@ test('laberinto: una partida llega al final y abre el diálogo de guardado (sin 
     await expect(page.locator('#perdio_gano')).toBeVisible();
     await expect(page.locator('#modal_guardar_resultado')).toBeVisible({ timeout: 15_000 });
     await expect(page.locator('#modal_guardar_resultado')).toContainText('Partida terminada');
-});
-
-test('puzzle: se arma un rompecabezas arrastrando las 16 piezas, el HUD marca el tiempo y se abre el diálogo final', async ({ page }) => {
-    test.setTimeout(90_000);
-    await preparar(page);
-    await page.goto(JUEGOS.puzzle.url);
-    await empezar(page, JUEGOS.puzzle);
-    await expect(page.locator('#tiempo')).not.toHaveText('00:00', { timeout: 4000 });
-
-    // Las piezas parten formando la imagen y se esparcen con una animación: hasta que acaba no se pueden coger.
-    await expect(page.locator('#pieces-container')).not.toHaveClass(/pz-animando/, { timeout: 8000 });
-    const n = await page.locator('.puzzle-piece').count();
-    expect(n).toBe(16);
-    for (let i = 0; i < n; i++) {
-        const pieza = page.locator('.puzzle-piece').nth(i);
-        const id = await pieza.getAttribute('data-correct-id');
-        // Las piezas se esparcen por toda la zona de juego y pueden taparse un poco: se busca un punto de ESTA pieza que quede a la vista.
-        await pieza.scrollIntoViewIfNeeded();
-        const punto = await pieza.evaluate((el) => {
-            const r = el.getBoundingClientRect();
-            for (let fy = 0.5; fy <= 0.96; fy += 0.1) {
-                for (let fx = 0.5; fx <= 0.96; fx += 0.1) {
-                    const x = r.left + r.width * fx, y = r.top + r.height * fy;
-                    if (document.elementFromPoint(x, y) === el) return { x, y };
-                }
-            }
-            for (let fy = 0.04; fy < 0.5; fy += 0.1) {
-                for (let fx = 0.04; fx < 0.5; fx += 0.1) {
-                    const x = r.left + r.width * fx, y = r.top + r.height * fy;
-                    if (document.elementFromPoint(x, y) === el) return { x, y };
-                }
-            }
-            // Totalmente tapada por otras (16 piezas grandes en una mesa pequeña): se trae al frente, como haría la persona al moverlas.
-            el.style.zIndex = '9999';
-            return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-        });
-        const s = await page.locator(`.puzzle-slot[data-id="${id}"]`).boundingBox();
-        if (!punto || !s) throw new Error(`sin punto visible o sin casilla para la pieza ${id}`);
-        await page.mouse.move(punto.x, punto.y);
-        await page.mouse.down();
-        await page.mouse.move(s.x + s.width / 2, s.y + s.height / 2, { steps: 6 });
-        await page.mouse.up();
-    }
-    await expect(page.locator('#puzzle-board .puzzle-piece')).toHaveCount(16);
-    await expect(page.locator('#modal_guardar_resultado')).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('#modal_guardar_resultado')).toContainText('Partida terminada');
-});
-
-test('puzzle: las piezas siguen cuadrando con el tablero tras cambiar el tamaño de la ventana', async ({ page }) => {
-    await page.setViewportSize({ width: 1366, height: 768 });
-    await preparar(page);
-    await page.goto(JUEGOS.puzzle.url);
-    await empezar(page, JUEGOS.puzzle);
-
-    /** Ancho de una casilla y de una pieza (px): deben coincidir (rejilla = tablero / 4). */
-    const medidas = () => page.evaluate(() => {
-        const casilla = /** @type {Element} */ (document.querySelector('.puzzle-slot')).getBoundingClientRect();
-        const pieza = /** @type {Element} */ (document.querySelector('.puzzle-piece')).getBoundingClientRect();
-        const tablero = /** @type {Element} */ (document.getElementById('puzzle-board')).getBoundingClientRect();
-        return { casilla: casilla.width, pieza: pieza.width, tablero: tablero.width };
-    });
-    const a = await medidas();
-    expect(Math.abs(a.casilla - a.pieza)).toBeLessThan(1.5);
-    expect(Math.abs(a.tablero - a.casilla * 4)).toBeLessThan(2);
-
-    await page.setViewportSize({ width: 900, height: 560 });
-    await page.waitForTimeout(500);
-    const b = await medidas();
-    expect(b.tablero).toBeLessThan(a.tablero); // la ventana es más pequeña: el tablero encoge
-    expect(Math.abs(b.casilla - b.pieza)).toBeLessThan(1.5);
-    expect(Math.abs(b.tablero - b.casilla * 4)).toBeLessThan(2);
-});
-
-test('puzzle: los iconos Font Awesome de «Ayuda» y «Reiniciar» usan la fuente de iconos (no cuadros vacíos)', async ({ page }) => {
-    await preparar(page);
-    await page.goto(JUEGOS.puzzle.url);
-    await empezar(page, JUEGOS.puzzle);
-
-    // El `::before` del <i> hereda la `font-family`: una regla genérica del HUD la pisaba con la tipografía del sistema.
-    for (const sel of ['#btn_ayuda i', '#btn_reiniciar i']) {
-        const familia = await page.locator(sel).evaluate((el) => getComputedStyle(el, '::before').fontFamily);
-        expect(familia, `font-family de ${sel}::before`).toContain('Font Awesome');
-    }
-    // La fuente de iconos está realmente cargada (si no, el glifo también sale como cuadro).
-    await page.evaluate(() => document.fonts.load('900 1em "Font Awesome 6 Free"'));
-    expect(await page.evaluate(() => document.fonts.check('900 1em "Font Awesome 6 Free"'))).toBe(true);
-});
-
-test('puzzle: el «volver» propio (#btn_salir) sigue existiendo, oculto, y lleva a /juegos', async ({ page }) => {
-    await preparar(page);
-    await page.goto(JUEGOS.puzzle.url);
-    await expect(page.locator('#btn_salir')).toHaveCount(1);
-    await expect(page.locator('#btn_salir')).toBeHidden();
-    await page.locator('#btn_salir').evaluate((boton) => /** @type {HTMLElement} */ (boton).click());
-    await expect(page).toHaveURL(/\/juegos$/);
 });

@@ -1,9 +1,10 @@
 {{--
     Portada del sitio unificado (`/`): el logo de Explora, el mapa en el centro y dos enlaces que llevan a las dos mitades de
-    la aplicación, sobre una de dos escenas vivas que `PortadaController` elige al azar en cada carga (`$escena`):
+    la aplicación, sobre una de cinco escenas vivas que `PortadaController` elige al azar en cada carga (`$escena`):
       - `minimalista`  paisaje colombiano con letreros de madera (`partials/portada-minimalista`).
       - `isla`         el mapa como isla en el mar y las opciones como islitas con faro (`partials/portada-isla`).
-    Los dos enlaces son los mismos en ambas:
+      - `desierto`, `llanos`, `amazonia`  regiones de Colombia con letreros de su tema (`partials/portada-region`).
+    Los dos enlaces son los mismos en todas:
       - «Explora»       → `/explora`  el mapa interactivo de Colombia (antes vivía en `/`).
       - «Administrador» → `/admin`    el panel de administración de contenidos.
     Es una página estática y sin sesión (ver `PortadaController` y `routes/web.php`). Usa el layout `base` (sin Bootstrap ni

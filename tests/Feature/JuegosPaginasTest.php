@@ -46,10 +46,10 @@ class JuegosPaginasTest extends TestCase
         return [
             'laberinto' => ['laberinto', 'Laberinto Espacial', ['lab-juego', 'btn-disparar', 'timer_text', 'pregunta_text', 'opciones_container', 'categorias_container', 'miModal', 'miModal2'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'banderas-color' => ['banderas-color', 'La Bandera de Colombia', ['contenedor_juego1', 'contenedor_juego2', 'contenedor_bandera', 'boton_validar', 'pregunta_adivina'], 'vendor/jquery/jquery-3.7.1.min.js', false],
-            'puzzle' => ['puzzle', 'Rompecabezas Interactivo', ['puzzle-board', 'pieces-container', 'btn_ayuda', 'btn_reiniciar', 'myModal', 'myModal2', 'categorias'], 'vendor/jquery/jquery-3.7.1.min.js', false],
-            'sopa_letras' => ['sopa_letras', 'Sopa de letras', ['principal', 'pal', 'contador', 'nivelModal', 'final'], 'vendor/jquery/jquery-3.7.1.min.js', true],
+            'puzzle' => ['puzzle', 'Rompecabezas Interactivo', ['pz-lienzo', 'message', 'tiempo', 'btn_ayuda', 'btn_reiniciar', 'myModal', 'myModal2', 'categorias'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'sopa_letras' => ['sopa_letras', 'Sopa de letras', ['principal', 'pal', 'contador', 'categoriaModal', 'nivelModal'], 'vendor/jquery/jquery-3.7.1.min.js', true],
             'juego_ahorcado' => ['juego_ahorcado', 'Adivina la Palabra', ['principal', 'categoria', 'numero', 'image6', 'imagen_final'], 'vendor/jquery/jquery-3.7.1.min.js', false],
-            'arrastra' => ['arrastra', 'Arrastra y Suelta', ['categoryModal', 'categoriesGrid', 'gameArea', 'optionsContainer', 'checkAnswers'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'arrastra' => ['arrastra', 'Arrastra y Suelta', ['categoryModal', 'categoriesGrid', 'nivelModal', 'ub-lienzo', 'ub-mensaje', 'contador', 'resetGame', 'checkAnswers'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'completa' => ['completa', 'Completa la Oración', ['seccion-categorias', 'categorias-container', 'opciones-container', 'btn-siguiente', 'puntuacion'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'parejas' => ['parejas', 'Parejas', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-tablero', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'ordena' => ['ordena', 'Ordena la historia', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-tablero', 'np-comprobar', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
@@ -230,10 +230,10 @@ class JuegosPaginasTest extends TestCase
         $esperados = [
             'laberinto/js/lab-juego.js' => ['laberinto'],
             'banderas-color/script.js' => ['Pinta la bandera', 'Adivina la bandera'],
-            'puzzle/script.js' => ['Rompecabezas'],
+            'puzzle/js/pz-juego.js' => ['Rompecabezas'],
             'sopa_letras/juego.js' => ['Sopa de letras'],
             'juego_ahorcado/ahorcado.js' => ['Ahorcado'],
-            'arrastra/game.js' => ['Arrastra y suelta'],
+            'arrastra/js/ub-juego.js' => ['Arrastra y suelta'],
             'completa/script.js' => ['Completa la oración'],
         ];
         foreach ($esperados as $archivo => $nombres) {
