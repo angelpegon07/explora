@@ -15,7 +15,7 @@ const JUEGOS = [
     { slug: 'laberinto', titulo: 'Navega y aprende', niveles: ['Principiante', 'Experto'] },
     { slug: 'banderas-color', titulo: 'Conoce las banderas', niveles: ['Normal'] },
     { slug: 'puzzle', titulo: 'Rompecabezas', niveles: ['Principiante', 'Intermedio', 'Experto'] },
-    { slug: 'sopa_letras', titulo: 'Sopa de letras', niveles: ['Principiante', 'Experto'] },
+    { slug: 'sopa_letras', titulo: 'Sopa de letras', niveles: ['Principiante', 'Intermedio', 'Experto'] },
     { slug: 'arrastra', titulo: 'Ubica los puntos', niveles: ['Principiante', 'Experto'] },
     { slug: 'juego_ahorcado', titulo: 'Adivina la palabra', niveles: ['Principiante', 'Experto'] },
     { slug: 'completa', titulo: 'Completa la oración', niveles: ['Principiante', 'Experto'] },
@@ -83,7 +83,8 @@ test('filtro por nivel: selección única, aria-pressed, anuncio en role=status 
     };
     await comprobar('Principiante', 9, 'Se destacan 9 de 10 juegos con nivel Principiante.');
     await expect(page.locator('.jv-grid__item[data-id="banderas"]')).toHaveClass(/is-dim/);
-    await comprobar('Intermedio', 1, 'Se destacan 1 de 10 juegos con nivel Intermedio.');
+    // Intermedio: Rompecabezas, Sopa de letras, Parejas, Ordena la historia y Clasifica al vuelo.
+    await comprobar('Intermedio', 5, 'Se destacan 5 de 10 juegos con nivel Intermedio.');
     await expect(page.locator('.jv-grid__item[data-id="puzzle"]')).not.toHaveClass(/is-dim/);
     await comprobar('Experto', 9, 'Se destacan 9 de 10 juegos con nivel Experto.');
     await comprobar('Normal', 1, 'Se destacan 1 de 10 juegos con nivel Normal.');

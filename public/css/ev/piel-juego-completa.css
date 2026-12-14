@@ -1,337 +1,592 @@
 /* ==========================================================================
-   EXPLORA VIVO · public/css/ev/piel-juego-completa.css  (juego «Completa la oración», fase 2)
+   EXPLORA VIVO · public/css/ev/piel-juego-completa.css  («Completa la oración», juego `completa`, «Atrapa y construye» 2026-12-14)
    ---------------------------------------------------------------------------
    PROPÓSITO
-     Piel «Explora vivo» del INTERIOR del juego `completa` (el marco —HUD, fondo «mundo», diálogos— es de piel-juego.css).
-     Traduce al juego el lenguaje de la maqueta docs/mockups/explora-vivo/juego.css: preparación con tarjetas `jv-choice`
-     (categoría y nivel), tarjeta de pregunta `jv-q` con hueco `jv-blank`, opciones `jv-opt`, puntos de avance `jv-pips`,
-     mensaje `jv-feedback`, y en el HUD el contador, el puntaje (`jv-score`) y el reloj (`jv-timer`).
-     El marcado lo escriben resources/views/juegos/juego/completa.blade.php, script.js (tarjetas) y piel.js (HUD,
-     puntos y accesibilidad); los nombres de clase de la lógica (.opcion, .espacio-arrastrable, .correcta, .incorrecta,
-     .opcion-arrastrada, .contador-cambio, .oculto) se conservan y aquí se les da el aspecto.
+     Piel de la página del juego, con el patrón de Adivina la palabra: barra con progreso, puntos, racha (con multiplicador)
+     y aviso; CONSTRUCCIÓN del mundo (js/cm-obra.js) y TABLERO hechos con el marco del mundo; la oración en el papel del
+     mundo con su hueco; el CARRIL por el que cruzan las opciones como objetos del mundo (js/cm-carril.js); comodines;
+     ventanas de tema y nivel vestidas con el marco y papel clavado, y cursores de chincheta.
+
+   VARIABLES QUE PONE cm-juego.js EN <body> (cambian con el mundo)
+     --cm-marco        url(data:image/png…) del marco del mundo (UbTableros.marco, 480 × 480, hueco transparente)
+     --cm-marco-corte  grosor del marco en px de esa imagen (border-image-slice)
+     --cm-tablero      color del fondo del tablero (paleta().fondo)
+     --cm-acento       color de acento del mundo (paleta().acento)
+     --jv-hud-h        alto real del HUD
+   En el hueco: --cm-hueco-ch (largo de la opción más larga, en caracteres) para que no cambie de ancho al llenarse.
 
    ÁMBITO Y CASCADA
-     Se carga DESPUÉS de bootstrap-5.3, de styles.css y de estilo-pagina.css del juego, y antes de piel-juego.css (que es
-     la última del layout). Todo cuelga de `body.jv-game main.jv-stage[data-juego="completa"]` (la parte del HUD, que vive
-     FUERA de <main>, de `body.jv-game[data-slug="completa"] #hud-stats`). `.jv-stage` en el selector sube un punto la
-     especificidad para ganar a las reglas de piel-juego.css §3 sin `!important`. Sin `!important` salvo donde se comenta.
-
-   QUÉ NO HACER
-     · No usar unidades `vh`/`dvh` para alturas fijas: el escenario ya mide `100dvh − --jv-hud-h` (min-height) y el
-       contenido crece; nada se recorta ni se esconde.
-     · Movimiento solo con transform/opacity y todo se detiene con prefers-reduced-motion (§8).
-     · Un solo punto de corte «móvil/escritorio»: 719 px abajo y 720 px arriba; los ajustes de tarjetas usan 520 px.
+     Prefijo `M` = `body.jv-game main.jv-stage[data-juego="completa"]`; las ventanas de Bootstrap cuelgan de <body>: se acotan
+     con `body.jv-game[data-slug="completa"]`. El mundo se lee de body[data-world] (sin él, el de la playa).
+     Movimiento solo con transform/opacity; con prefers-reduced-motion se quita (§11; los objetos ya no se mueven: cm-carril.js).
 
    Índice
-    0. Escenario y base tipográfica
-    1. Preparación: paneles, cabeceras, tarjetas jv-choice (categoría y nivel)
-    2. Tarjeta de pregunta jv-q, puntos jv-pips y frase con hueco
-    3. Opciones jv-opt (clase .opcion de la lógica) y estados
-    4. Mensaje jv-feedback y botones de la partida
-    5. Resultados
-    6. HUD del marco: contador, puntaje y reloj
-    7. Foco visible
-    8. Movimiento reducido
+    0. Tipografía
+    1. Barra del juego
+    2. Escenario y rejilla
+    3. Marco del mundo
+    4. Construcción y estrellas
+    5. Tablero: tema, papel con la oración y hueco
+    5b. Papel y carril de cada mundo
+    5c. Objetos que cruzan (uno por mundo) y sus estados
+    6. Comodines
+    7. Palabra que vuela al hueco
+    8. Ventanas de tema y nivel
+    9. Cursores
+   10. Foco visible
+   11. Movimiento reducido
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   0. Escenario y base tipográfica
+   0. Tipografía
    -------------------------------------------------------------------------- */
-/* piel-juego.css §3 lo centra en columna con overflow:hidden; aquí el contenido manda y la página se desplaza si no cabe. */
-body.jv-game main.jv-stage[data-juego="completa"] {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  overflow: visible;
-  font-family: var(--ev-font-body);
-  color: var(--ev-text);
-  -webkit-text-stroke: 0;
-  text-shadow: none;
-}
-body.jv-game main[data-juego="completa"] .cmp-escena {
-  width: 100%;
-  max-width: 920px;
-  margin-inline: auto;
-  padding: var(--ev-space-5) var(--ev-gutter, 16px);
-}
-body.jv-game main[data-juego="completa"] .seccion { width: 100%; text-align: left; }
-body.jv-game main[data-juego="completa"] :is(h2, p) { margin: 0; color: inherit; font-family: inherit; -webkit-text-stroke: 0; text-shadow: none; }
-body.jv-game main[data-juego="completa"] h2 { font: 600 clamp(1.5rem, 1.1rem + 1.6vw, 2rem)/1.2 var(--ev-font-display); color: var(--ev-text); text-transform: none; letter-spacing: 0; }
-/* script.js alterna esta clase para cambiar de sección */
-body.jv-game main[data-juego="completa"] .oculto { display: none !important; /* !important: igual que styles.css; ningún estilo debe volver a mostrarla */ }
+:where(body.jv-game[data-slug="completa"]) * { font-family: var(--ev-font-body); }
 
 /* --------------------------------------------------------------------------
-   1. Preparación (categorías, niveles y resultados comparten panel)
+   1. Barra del juego (sale del servidor en #hud-stats)
    -------------------------------------------------------------------------- */
-body.jv-game main[data-juego="completa"] .jv-prep__panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--ev-space-5);
-  padding: clamp(18px, 3vw, 32px);
-  animation: ev-pop-in var(--ev-dur-slow) var(--ev-spring) both;
+body.jv-game #hud-stats.cm-hud-stats { flex-wrap: wrap; align-items: center; gap: var(--ev-space-2) var(--ev-space-5); }
+body.jv-game #hud-stats :is(.cm-progreso, .cm-puntos) { display: flex; align-items: center; gap: var(--ev-space-2); flex: none; font: 700 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); }
+body.jv-game #hud-stats :is(.cm-progreso, .cm-puntos) .ev-icon { width: 24px; height: 24px; }
+body.jv-game #hud-stats .cm-puntos .ev-icon { fill: var(--ev-accent); stroke: var(--ev-accent-edge); }
+/* Antes de empezar la partida (#cm-progreso vacío) no se ve el progreso */
+body.jv-game #hud-stats .cm-progreso:has(#cm-progreso:empty) { display: none; }
+/* Racha: llama gris; encendida (naranja, late) desde 2 seguidas, con el multiplicador del próximo acierto */
+body.jv-game #hud-stats .cm-racha { display: flex; align-items: center; gap: 4px; flex: none; font: 700 1.125rem/1 var(--ev-font-display); color: var(--ev-text-soft); }
+body.jv-game #hud-stats .cm-racha .ev-icon { width: 24px; height: 24px; fill: #9aa3b5; stroke: none; transition: fill var(--ev-dur-base); }
+body.jv-game #hud-stats .cm-racha.is-on { color: var(--ev-text); }
+body.jv-game #hud-stats .cm-racha.is-on .ev-icon { fill: #ff8a3d; animation: cm-latir 1.2s ease-in-out infinite; }
+body.jv-game #hud-stats .cm-multi:not(:empty) { margin-left: 4px; padding: 2px 8px; border-radius: 999px; background: #ff8a3d; color: #fff; font-size: 0.9375rem; }
+body.jv-game #hud-stats :is(#cm-progreso, #cm-puntos, #cm-racha) { font: inherit; color: inherit; text-shadow: none; -webkit-text-stroke: 0; }
+/* Aviso «+20» / «¡Fallo!» / «¡Otra vez!»: ancho reservado para que la barra no salte */
+body.jv-game #hud-stats #cm-aviso { display: inline-block; min-width: 6ch; font: 700 1.125rem/1 var(--ev-font-display); opacity: 0; transform: scale(0.6); transition: opacity var(--ev-dur-fast), transform var(--ev-dur-fast) var(--ev-spring); }
+body.jv-game #hud-stats #cm-aviso:is(.is-bien, .is-mal, .is-vuelta) { opacity: 1; transform: none; }
+body.jv-game #hud-stats #cm-aviso.is-bien { color: var(--ev-success-bright, #3ecf6e); }
+body.jv-game #hud-stats #cm-aviso.is-mal { color: var(--ev-danger-bright, #ff6b6b); }
+body.jv-game #hud-stats #cm-aviso.is-vuelta { color: var(--ev-accent-text, #b7791f); }
+@keyframes cm-latir { 50% { transform: scale(1.18); } }
+
+/* --------------------------------------------------------------------------
+   2. Escenario y rejilla (centrados en el alto y el ancho que quedan bajo el HUD)
+   Apaisado (PC y tableta horizontal): la construcción a la izquierda; a la derecha el tablero (oración y carril) y, debajo,
+   los comodines. Vertical: una sola columna. El juego no se ve hasta empezar la partida.
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="completa"] { justify-content: flex-start; overflow-x: hidden; overflow-y: auto; }
+body.jv-game main.jv-stage[data-juego="completa"] #cm-principal[hidden] { display: none; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-juego { position: relative; width: 100%; margin-block: auto; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  grid-template-areas: "escena tablero" "escena comodines";
+  align-content: center;
+  align-items: center;
+  gap: var(--ev-space-4) var(--ev-space-5);
+  width: min(1280px, 100%);
+  margin: 0 auto;
+  padding: var(--ev-space-4) var(--ev-gutter, 16px);
 }
-body.jv-game main[data-juego="completa"] .jv-prep__head h2 { margin-top: var(--ev-space-1); }
-body.jv-game main[data-juego="completa"] .jv-prep__head .ev-soft { margin-top: var(--ev-space-1); max-width: 56ch; }
-body.jv-game main[data-juego="completa"] .jv-prep__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ev-space-3) var(--ev-space-6); }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-escena { grid-area: escena; align-self: center; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-tablero { grid-area: tablero; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-comodines { grid-area: comodines; }
+@media (max-aspect-ratio: 1 / 1) {
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "escena" "tablero" "comodines"; }
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-escena { width: min(100%, 520px); justify-self: center; }
+}
 
-body.jv-game main[data-juego="completa"] .jv-choices { display: grid; gap: var(--ev-space-3); margin: 0; }
-body.jv-game main[data-juego="completa"] .jv-choices--cat { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
-body.jv-game main[data-juego="completa"] .jv-choices--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* --------------------------------------------------------------------------
+   3. Marco del mundo: el de Ubica como border-image (los lados se repiten; las esquinas con adornos no se deforman)
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-marco {
+  --_t: clamp(20px, 2.4vw, 30px);
+  position: relative;
+  min-width: 0;
+  border: var(--_t) solid #6b4a2b;
+  border-image: var(--cm-marco, none) var(--cm-marco-corte, 29) / var(--_t) round;
+  border-radius: 16px;
+  background: var(--cm-tablero, #3a2a1a);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45), inset 0 0 14px rgba(0, 0, 0, 0.6);
+}
 
-/* La tarjeta es un <button> (teclado y lector de pantalla gratis): se anula el aspecto de botón de Bootstrap */
-body.jv-game main[data-juego="completa"] .jv-choice {
+/* --------------------------------------------------------------------------
+   4. Construcción (cm-obra.js): un SVG de 400 × 300; piezas invisibles hasta jugarse; estrellas al final
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obra-caja { aspect-ratio: 4 / 3; max-height: calc(100dvh - var(--jv-hud-h, 64px) - 110px); margin-inline: auto; overflow: hidden; border-radius: 8px; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obra-svg { display: block; width: 100%; height: 100%; }
+.cm-obra-svg .cm-p { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.cm-obra-svg .cm-p.is-puesta { opacity: 1; animation: cm-caer 0.6s var(--ev-spring, cubic-bezier(0.34, 1.56, 0.64, 1)); }
+.cm-obra-svg .cm-p.is-hueco { opacity: 1; }
+.cm-obra-svg .cm-p.is-hueco * { fill: rgba(255, 255, 255, 0.22); stroke: #fff; stroke-width: 2; stroke-dasharray: 5 4; }
+.cm-obra-svg .cm-p.is-quieta { animation: none; }
+.cm-obra-svg[data-fin] { animation: cm-celebrar 0.9s ease-in-out 2; transform-origin: 50% 100%; }
+@keyframes cm-caer { 0% { opacity: 0; transform: translateY(-60px) scale(0.9); } 60% { opacity: 1; transform: translateY(4px) scale(1.04, 0.96); } 100% { transform: none; } }
+@keyframes cm-celebrar { 50% { transform: scale(1.03); } }
+/* Estrellas al terminar, sobre la construcción */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-estrellas {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(20, 14, 6, 0.55);
+  translate: -50% 0;
+}
+body.jv-game main.jv-stage[data-juego="completa"] .cm-estrellas[hidden] { display: none; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-estrella { width: 48px; height: 48px; fill: #6d6558; stroke: #2a1d10; stroke-width: 1; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-estrella.is-ganada { fill: #ffd23f; stroke: #a8740a; animation: cm-estrella 0.6s var(--ev-spring) both; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-estrella.is-ganada:nth-child(2) { animation-delay: 0.25s; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-estrella.is-ganada:nth-child(3) { animation-delay: 0.5s; }
+@keyframes cm-estrella { 0% { transform: scale(0) rotate(-40deg); } 100% { transform: none; } }
+
+/* --------------------------------------------------------------------------
+   5. Tablero: tema (rótulo de papel), papel con la oración y su hueco, carril y ayuda
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-tablero { display: flex; flex-direction: column; gap: var(--ev-space-3); padding: var(--ev-space-4); }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-cat {
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 16px 6px 22px;
+  border-radius: 6px;
+  background: #fffaf0;
+  box-shadow: inset 8px 0 0 var(--cm-acento, #c0392b), 0 3px 6px rgba(0, 0, 0, 0.35);
+  font: 600 1.125rem/1.25 var(--ev-font-display);
+  color: #2a1d10;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  transform: rotate(-0.8deg);
+}
+body.jv-game main.jv-stage[data-juego="completa"] .cm-cat #cm-categoria { font: inherit; color: inherit; }
+/* El papel del mundo con la oración */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-papel {
+  padding: var(--ev-space-4) var(--ev-space-5);
+  border-radius: var(--cm-papel-radio, 6px);
+  background: var(--cm-papel, #f8ecd0);
+  box-shadow: var(--cm-papel-sombra, 3px 6px 0 rgba(0, 0, 0, 0.16), 0 10px 18px rgba(0, 0, 0, 0.35));
+  color: var(--cm-tinta, #3b2a10);
+  transition: box-shadow var(--ev-dur-base);
+}
+body.jv-game main.jv-stage[data-juego="completa"] .cm-papel.is-bien { box-shadow: 0 0 0 4px #3ecf6e, 0 0 22px rgba(62, 207, 110, 0.8); }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-papel.is-mal { animation: cm-sacudir 0.4s ease-in-out; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-oracion { margin: 0; font: 600 clamp(1.25rem, 1.9vw, 1.75rem)/1.45 var(--ev-font-display); color: inherit; text-shadow: none; -webkit-text-stroke: 0; }
+/* Hueco: ancho de la opción más larga; resalta cuando se le acerca una palabra arrastrada */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-hueco {
+  display: inline-block;
+  min-width: calc(var(--cm-hueco-ch, 8) * 0.6em);
+  min-height: 1.3em;
+  margin: 0 0.25em;
+  padding: 0 0.3em;
+  border-bottom: 4px dashed currentColor;
+  border-radius: 6px 6px 0 0;
+  vertical-align: bottom;
+  text-align: center;
+  transition: background-color var(--ev-dur-fast);
+}
+body.jv-game main.jv-stage[data-juego="completa"] .cm-hueco.is-encima { background: rgba(255, 210, 63, 0.45); }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-hueco.is-pista { opacity: 0.65; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-hueco.is-bien { border-bottom-style: solid; color: var(--cm-bien, #1f7a3d); animation: cm-pop 0.45s var(--ev-spring); }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-hueco.is-solucion { border-bottom-style: solid; color: var(--cm-mal, #b3261e); }
+@keyframes cm-pop { 0% { transform: scale(0.6); } 100% { transform: none; } }
+@keyframes cm-sacudir { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+/* Carril: el trozo de mundo por el que cruzan las opciones (el aspecto, en §5b) */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-carril {
+  position: relative;
+  z-index: 1;
+  height: clamp(220px, 36vh, 320px);
+  /* recorta con clip-path (y no con overflow) para poder abrirlo solo hacia arriba mientras se arrastra (.con-arrastre) */
+  clip-path: inset(0 round 10px);
+  isolation: isolate;
+  border-radius: 10px;
+  background: var(--cm-carril, #7fd0ee);
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.35);
+  touch-action: none;
+}
+/* Arrastrando: el objeto sale del carril por arriba y pasa POR ENCIMA de la oración (antes quedaba recortado detrás) */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-carril.con-arrastre { z-index: 6; clip-path: inset(-100vh 0 0 0 round 10px); }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-ayuda { margin: 0; font-size: var(--ev-fs-caption); color: #f6ecd8; text-align: center; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-ayuda kbd { padding: 0 5px; border-radius: 4px; background: #fffaf0; color: #2a1d10; font-size: 0.85em; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); }
+
+/* --------------------------------------------------------------------------
+   5b. Papel y carril de cada mundo
+     --cm-papel / --cm-tinta / --cm-papel-radio / --cm-papel-sombra   el papel de la oración
+     --cm-bien / --cm-mal   color de la palabra en el hueco (legible sobre ese papel)
+     --cm-carril            el fondo del carril
+   -------------------------------------------------------------------------- */
+body.jv-game[data-slug="completa"] {
+  /* playa (por defecto): pergamino salido de la botella; el carril es el mar con sus olas */
+  --cm-papel: radial-gradient(ellipse at 30% 20%, #fffaf0, #f3e2bd 75%);
+  --cm-tinta: #4a3418;
+  --cm-carril: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23bfe9fb'/%3E%3Cstop offset='1' stop-color='%23e9f8ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='m' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2356b9e2'/%3E%3Cstop offset='0.55' stop-color='%232f97c9'/%3E%3Cstop offset='1' stop-color='%231f7db0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='300' fill='url(%23m)'/%3E%3Crect width='600' height='46' fill='url(%23c)'/%3E%3Cg fill='%23fff' opacity='0.9'%3E%3Cellipse cx='90' cy='24' rx='21.0' ry='7.699999999999999'/%3E%3Cellipse cx='79.5' cy='20.5' rx='10.5' ry='7.699999999999999'/%3E%3Cellipse cx='97.0' cy='17.0' rx='12.6' ry='9.799999999999999'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='0.9'%3E%3Cellipse cx='470' cy='18' rx='18.0' ry='6.6'/%3E%3Cellipse cx='461.0' cy='15.0' rx='9.0' ry='6.6'/%3E%3Cellipse cx='476.0' cy='12.0' rx='10.799999999999999' ry='8.4'/%3E%3C/g%3E%3Cpath d='M300 20q4.199999999999999 -4.199999999999999 8.399999999999999 0q4.199999999999999 -4.199999999999999 8.399999999999999 0' fill='none' stroke='%234a4a5a' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M380 47q40-26 90 0z' fill='%236aa58e'/%3E%3Cpath d='M150 44h28l-5 4h-18z' fill='%238a5a2b'/%3E%3Cpath d='M163 44V24l12 19z' fill='%23fff'/%3E%3Crect y='45' width='600' height='4' fill='%23e9f8ff' opacity='.7'/%3E%3Cpath d='M-20 80q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0' fill='none' stroke='%23fff' stroke-opacity='0.35' stroke-width='2.5'/%3E%3Cpath d='M-20 125q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0' fill='none' stroke='%23fff' stroke-opacity='0.25' stroke-width='2'/%3E%3Cpath d='M-20 170q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0' fill='none' stroke='%23bfeaff' stroke-opacity='0.3' stroke-width='2.5'/%3E%3Cpath d='M-20 215q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0q15 -6 30 0t30 0' fill='none' stroke='%23fff' stroke-opacity='0.2' stroke-width='2'/%3E%3Cpath d='M-20 255q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0q15 -8 30 0t30 0' fill='none' stroke='%23bfeaff' stroke-opacity='0.25' stroke-width='2.5'/%3E%3Cg fill='%23fff' opacity='.55'%3E%3Crect x='60' y='95' width='14' height='2' rx='1'/%3E%3Crect x='240' y='150' width='18' height='2' rx='1'/%3E%3Crect x='420' y='105' width='12' height='2' rx='1'/%3E%3Crect x='520' y='190' width='16' height='2' rx='1'/%3E%3Crect x='120' y='230' width='12' height='2' rx='1'/%3E%3C/g%3E%3Cg fill='%23155f88' opacity='.45'%3E%3Cpath d='M330 200q14-8 28 0-14 8-28 0zm28 0 8-6v12z'/%3E%3Cpath d='M90 160q10-6 20 0-10 6-20 0zm20 0 6-4v8z'/%3E%3C/g%3E%3Cpath d='M0 286q60-10 120 0t120 0 120 0 120 0 120 0V300H0z' fill='%23f3d79a'/%3E%3Cpath d='M0 286q60-10 120 0t120 0 120 0 120 0 120 0' fill='none' stroke='%23fff' stroke-width='3' opacity='.8'/%3E%3C/svg%3E") center / cover no-repeat, #2f97c9;
+}
+body.jv-game[data-slug="completa"][data-world="espacio"] {
+  /* la pantalla de la nave; el carril es el espacio con estrellas */
+  --cm-papel: linear-gradient(180deg, #13223d, #0b1628);
+  --cm-tinta: #9ffcf6;
+  --cm-papel-radio: 12px;
+  --cm-papel-sombra: inset 0 0 0 2px #18c7c2, 0 0 18px rgba(24, 199, 194, 0.45);
+  --cm-bien: #7dffa6;
+  --cm-mal: #ff8a80;
+  --cm-carril: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23070b1d'/%3E%3Cstop offset='1' stop-color='%231f1846'/%3E%3C/linearGradient%3E%3CradialGradient id='n1'%3E%3Cstop offset='0' stop-color='%238a4fd6' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%238a4fd6' stop-opacity='0'/%3E%3C/radialGradient%3E%3CradialGradient id='n2'%3E%3Cstop offset='0' stop-color='%232fb4d6' stop-opacity='.35'/%3E%3Cstop offset='1' stop-color='%232fb4d6' stop-opacity='0'/%3E%3C/radialGradient%3E%3ClinearGradient id='p' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f29e5b'/%3E%3Cstop offset='1' stop-color='%23a8452e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='300' fill='url(%23c)'/%3E%3Cellipse cx='150' cy='110' rx='190' ry='90' fill='url(%23n1)'/%3E%3Cellipse cx='450' cy='200' rx='170' ry='80' fill='url(%23n2)'/%3E%3Cg fill='%23fff'%3E%3Ccircle cx='30' cy='30' r='1.4'/%3E%3Ccircle cx='80' cy='120' r='1'/%3E%3Ccircle cx='140' cy='60' r='1.6'/%3E%3Ccircle cx='210' cy='20' r='1'/%3E%3Ccircle cx='260' cy='140' r='1.2'/%3E%3Ccircle cx='320' cy='70' r='1.5'/%3E%3Ccircle cx='380' cy='30' r='1'/%3E%3Ccircle cx='430' cy='120' r='1.3'/%3E%3Ccircle cx='500' cy='50' r='1.6'/%3E%3Ccircle cx='560' cy='140' r='1'/%3E%3Ccircle cx='590' cy='20' r='1.2'/%3E%3Ccircle cx='40' cy='220' r='1.2'/%3E%3Ccircle cx='120' cy='270' r='1'/%3E%3Ccircle cx='200' cy='200' r='1.4'/%3E%3Ccircle cx='290' cy='250' r='1'/%3E%3Ccircle cx='360' cy='190' r='1.2'/%3E%3Ccircle cx='470' cy='260' r='1.1'/%3E%3Ccircle cx='540' cy='220' r='1.3'/%3E%3Ccircle cx='15' cy='160' r='1'/%3E%3Ccircle cx='250' cy='95' r='0.9'/%3E%3Ccircle cx='410' cy='240' r='0.9'/%3E%3Ccircle cx='170' cy='165' r='0.9'/%3E%3Ccircle cx='525' cy='95' r='0.8'/%3E%3Ccircle cx='345' cy='280' r='0.9'/%3E%3C/g%3E%3Cg stroke='%23fff' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M140 54v12m-6-6h12'/%3E%3Cpath d='M500 44v12m-6-6h12'/%3E%3Cpath d='M200 194v12m-6-6h12'/%3E%3C/g%3E%3Ccircle cx='560' cy='330' r='110' fill='url(%23p)'/%3E%3Cpath d='M455 300q50-30 210-20' stroke='%23c96a3d' stroke-width='6' fill='none' opacity='.6'/%3E%3Ccircle cx='560' cy='330' r='110' fill='none' stroke='%23ffd0a8' stroke-width='3' opacity='.5'/%3E%3Ccircle cx='70' cy='80' r='12' fill='%23cfd3e0'/%3E%3Ccircle cx='66' cy='76' r='3' fill='%23aeb3c4'/%3E%3Ccircle cx='74' cy='86' r='2' fill='%23aeb3c4'/%3E%3Cg fill='%235d5870'%3E%3Ccircle cx='300' cy='40' r='3'/%3E%3Ccircle cx='312' cy='46' r='2'/%3E%3Ccircle cx='380' cy='280' r='3'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat, #0b1024;
+}
+body.jv-game[data-slug="completa"][data-world="montana"] {
+  /* cartel de madera; el carril es la ladera por la que ruedan las piedras */
+  --cm-papel: repeating-linear-gradient(0deg, rgba(90, 52, 24, 0.12) 0 2px, transparent 2px 14px), linear-gradient(180deg, #d9a66b, #b98049);
+  --cm-tinta: #2a1708;
+  --cm-papel-radio: 8px;
+  --cm-bien: #14532d;
+  --cm-mal: #7f1d1d;
+  --cm-carril: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23a6d6f2'/%3E%3Cstop offset='1' stop-color='%23e7f5fc'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2386c36a'/%3E%3Cstop offset='1' stop-color='%235a9744'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='300' fill='url(%23c)'/%3E%3Cg fill='%23fff' opacity='0.9'%3E%3Cellipse cx='110' cy='40' rx='24.0' ry='8.8'/%3E%3Cellipse cx='98.0' cy='36.0' rx='12.0' ry='8.8'/%3E%3Cellipse cx='118.0' cy='32.0' rx='14.4' ry='11.200000000000001'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='0.9'%3E%3Cellipse cx='470' cy='30' rx='18.0' ry='6.6'/%3E%3Cellipse cx='461.0' cy='27.0' rx='9.0' ry='6.6'/%3E%3Cellipse cx='476.0' cy='24.0' rx='10.799999999999999' ry='8.4'/%3E%3C/g%3E%3Cpath d='M290 40q6 -6 12 0q6 -6 12 0' fill='none' stroke='%234a4a5a' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M318 52q4.199999999999999 -4.199999999999999 8.399999999999999 0q4.199999999999999 -4.199999999999999 8.399999999999999 0' fill='none' stroke='%234a4a5a' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M-10 170 80 70l60 60 90-90 100 110 80-70 90 80 60-40 50 50v100H-10z' fill='%23b8c8d8'/%3E%3Cpath d='M230 40l-26 32 14-6 12 10 12-9 16 6z' fill='%23fff'/%3E%3Cpath d='M80 70l-20 26 11-4 9 8 9-7 11 4z' fill='%23fff'/%3E%3Cpath d='M410 80l-20 22 10-4 10 8 9-6 11 4z' fill='%23fff'/%3E%3Cpath d='M-10 200 120 120l90 70 110-80 130 100 80-50 90 60v100H-10z' fill='%238ea4b6'/%3E%3Cg%3E%3Cpath d='M20 212l12.8 0-12.8-40-12.8 40z' fill='%233f6e3c'/%3E%3Cpath d='M48 212l16.64 0-16.64-52-16.64 52z' fill='%234a7d45'/%3E%3Cpath d='M78 212l12.16 0-12.16-38-12.16 38z' fill='%233f6e3c'/%3E%3Cpath d='M520 212l14.72 0-14.72-46-14.72 46z' fill='%234a7d45'/%3E%3Cpath d='M552 212l17.92 0-17.92-56-17.92 56z' fill='%233f6e3c'/%3E%3Cpath d='M585 212l12.8 0-12.8-40-12.8 40z' fill='%234a7d45'/%3E%3Cpath d='M250 212l9.6 0-9.6-30-9.6 30z' fill='%234a7d45'/%3E%3Cpath d='M275 212l12.16 0-12.16-38-12.16 38z' fill='%233f6e3c'/%3E%3C/g%3E%3Cpath d='M0 210q150-30 300-10t300-20V300H0z' fill='url(%23g)'/%3E%3Cpath d='M0 250q150-20 300-6t300-14V300H0z' fill='%238f8a7a' opacity='.35'/%3E%3Cg fill='%239aa199'%3E%3Cellipse cx='90' cy='262' rx='18' ry='9'/%3E%3Cellipse cx='420' cy='272' rx='14' ry='7'/%3E%3Cellipse cx='520' cy='250' rx='10' ry='6'/%3E%3Cellipse cx='240' cy='285' rx='12' ry='6'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='160' cy='240' r='3'/%3E%3Ccircle cx='360' cy='232' r='3'/%3E%3Ccircle cx='560' cy='280' r='3'/%3E%3C/g%3E%3Cg fill='%23ffcf3f'%3E%3Ccircle cx='180' cy='252' r='3'/%3E%3Ccircle cx='330' cy='270' r='3'/%3E%3Ccircle cx='40' cy='280' r='3'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat, #8ea4b6;
+}
+body.jv-game[data-slug="completa"][data-world="pradera"] {
+  /* nota clara; el carril es el cielo de la pradera con nubes */
+  --cm-papel: linear-gradient(180deg, #fffdf2, #f6efd6);
+  --cm-tinta: #2d3b1a;
+  --cm-carril: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2393d2ff'/%3E%3Cstop offset='1' stop-color='%23e6f7ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%238fd16a'/%3E%3Cstop offset='1' stop-color='%235fa83d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='300' fill='url(%23c)'/%3E%3Ccircle cx='520' cy='50' r='40' fill='%23fff5b8' opacity='.5'/%3E%3Ccircle cx='520' cy='50' r='26' fill='%23ffd84d'/%3E%3Cg fill='%23fff' opacity='0.9'%3E%3Cellipse cx='100' cy='50' rx='30' ry='11'/%3E%3Cellipse cx='85' cy='45' rx='15' ry='11'/%3E%3Cellipse cx='110' cy='40' rx='18' ry='14'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='0.9'%3E%3Cellipse cx='320' cy='35' rx='24.0' ry='8.8'/%3E%3Cellipse cx='308.0' cy='31.0' rx='12.0' ry='8.8'/%3E%3Cellipse cx='328.0' cy='27.0' rx='14.4' ry='11.200000000000001'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='0.8'%3E%3Cellipse cx='230' cy='110' rx='18.0' ry='6.6'/%3E%3Cellipse cx='221.0' cy='107.0' rx='9.0' ry='6.6'/%3E%3Cellipse cx='236.0' cy='104.0' rx='10.799999999999999' ry='8.4'/%3E%3C/g%3E%3Cpath d='M400 70q4.199999999999999 -4.199999999999999 8.399999999999999 0q4.199999999999999 -4.199999999999999 8.399999999999999 0' fill='none' stroke='%234a4a5a' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M0 205q100-50 220-15t200-20 180 10v120H0z' fill='%23b5e08f'/%3E%3Cpath d='M470 200v-26' stroke='%237a4a24' stroke-width='6'/%3E%3Cg fill='%234e9d3b'%3E%3Ccircle cx='470' cy='166' r='20'/%3E%3Ccircle cx='456' cy='178' r='13'/%3E%3Ccircle cx='484' cy='178' r='13'/%3E%3C/g%3E%3Cpath d='M90 210v-18' stroke='%237a4a24' stroke-width='5'/%3E%3Cg fill='%235aaa45'%3E%3Ccircle cx='90' cy='186' r='14'/%3E%3Ccircle cx='80' cy='194' r='9'/%3E%3Ccircle cx='100' cy='194' r='9'/%3E%3C/g%3E%3Cpath d='M0 235q150-30 300-6t300-14V300H0z' fill='url(%23g)'/%3E%3Cg stroke='%23a07a4f' stroke-width='3'%3E%3Cpath d='M330 262v-22'/%3E%3Cpath d='M360 262v-22'/%3E%3Cpath d='M390 262v-22'/%3E%3Cpath d='M420 262v-22'/%3E%3Cpath d='M450 262v-22'/%3E%3Cpath d='M480 262v-22'/%3E%3Cpath d='M510 262v-22'/%3E%3Cpath d='M540 262v-22'/%3E%3Cpath d='M570 262v-22'/%3E%3Cpath d='M325 246h280m-280 10h280' stroke-width='2.5'/%3E%3C/g%3E%3Cg stroke='%234f9a34' stroke-width='2' fill='none' stroke-linecap='round'%3E%3Cpath d='M30 296q2-12-3-18m5 18q2-12 8-16'/%3E%3Cpath d='M150 296q2-12-3-18m5 18q2-12 8-16'/%3E%3Cpath d='M260 296q2-12-3-18m5 18q2-12 8-16'/%3E%3Cpath d='M380 296q2-12-3-18m5 18q2-12 8-16'/%3E%3Cpath d='M520 296q2-12-3-18m5 18q2-12 8-16'/%3E%3C/g%3E%3Cg fill='%23ff8fb1'%3E%3Ccircle cx='60' cy='268' r='4'/%3E%3Ccircle cx='210' cy='282' r='4'/%3E%3Ccircle cx='450' cy='290' r='4'/%3E%3C/g%3E%3Cg fill='%23ffe14d'%3E%3Ccircle cx='120' cy='284' r='3.5'/%3E%3Ccircle cx='300' cy='270' r='3.5'/%3E%3Ccircle cx='560' cy='276' r='3.5'/%3E%3C/g%3E%3Cg fill='%23b98cff'%3E%3Ccircle cx='350' cy='290' r='3.5'/%3E%3Ccircle cx='20' cy='290' r='3'/%3E%3C/g%3E%3Cg fill='%23ff9f43'%3E%3Cpath d='M180 150q-8-8-10 0t10 0zm0 0q8-8 10 0t-10 0z'/%3E%3C/g%3E%3Cg fill='%235ab4ff'%3E%3Cpath d='M410 130q-7-7-9 0t9 0zm0 0q7-7 9 0t-9 0z'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat, #a9dcff;
+}
+body.jv-game[data-slug="completa"][data-world="aula"] {
+  /* pizarra con tiza; el carril es la pared del salón */
+  --cm-papel: radial-gradient(ellipse at 30% 20%, #3d7259, #2a5240 80%);
+  --cm-tinta: #f4f4ee;
+  --cm-papel-radio: 4px;
+  --cm-papel-sombra: inset 0 0 0 8px #8a5a2b, 0 10px 18px rgba(0, 0, 0, 0.35);
+  --cm-bien: #b9f6ca;
+  --cm-mal: #ffab91;
+  --cm-carril: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='w' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f8ecd8'/%3E%3Cstop offset='1' stop-color='%23efdcbd'/%3E%3C/linearGradient%3E%3ClinearGradient id='v' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%238fd0f5'/%3E%3Cstop offset='1' stop-color='%23d9f2ff'/%3E%3C/linearGradient%3E%3ClinearGradient id='f' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23cfa274'/%3E%3Cstop offset='1' stop-color='%23b4855a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='300' fill='url(%23w)'/%3E%3Cpath d='M0 12q75 14 150 0t150 0 150 0 150 0' fill='none' stroke='%238a6a4a' stroke-width='1.5'/%3E%3Cpath d='M8 12h14l-7 16z' fill='%23e8413a'/%3E%3Cpath d='M38 15h14l-7 16z' fill='%233a86e8'/%3E%3Cpath d='M68 12h14l-7 16z' fill='%23ffd23f'/%3E%3Cpath d='M98 15h14l-7 16z' fill='%234fb35f'/%3E%3Cpath d='M128 12h14l-7 16z' fill='%23b98cff'/%3E%3Cpath d='M158 15h14l-7 16z' fill='%23ff9f43'/%3E%3Cpath d='M188 12h14l-7 16z' fill='%23e8413a'/%3E%3Cpath d='M218 15h14l-7 16z' fill='%233a86e8'/%3E%3Cpath d='M248 12h14l-7 16z' fill='%23ffd23f'/%3E%3Cpath d='M278 15h14l-7 16z' fill='%234fb35f'/%3E%3Cpath d='M308 12h14l-7 16z' fill='%23b98cff'/%3E%3Cpath d='M338 15h14l-7 16z' fill='%23ff9f43'/%3E%3Cpath d='M368 12h14l-7 16z' fill='%23e8413a'/%3E%3Cpath d='M398 15h14l-7 16z' fill='%233a86e8'/%3E%3Cpath d='M428 12h14l-7 16z' fill='%23ffd23f'/%3E%3Cpath d='M458 15h14l-7 16z' fill='%234fb35f'/%3E%3Cpath d='M488 12h14l-7 16z' fill='%23b98cff'/%3E%3Cpath d='M518 15h14l-7 16z' fill='%23ff9f43'/%3E%3Cpath d='M548 12h14l-7 16z' fill='%23e8413a'/%3E%3Cpath d='M578 15h14l-7 16z' fill='%233a86e8'/%3E%3Crect x='30' y='50' width='90' height='120' rx='3' fill='%23fff'/%3E%3Crect x='36' y='56' width='78' height='108' fill='url(%23v)'/%3E%3Cg fill='%23fff' opacity='0.9'%3E%3Cellipse cx='75' cy='95' rx='18.0' ry='6.6'/%3E%3Cellipse cx='66.0' cy='92.0' rx='9.0' ry='6.6'/%3E%3Cellipse cx='81.0' cy='89.0' rx='10.799999999999999' ry='8.4'/%3E%3C/g%3E%3Cpath d='M75 56v108M36 110h78' stroke='%23fff' stroke-width='5'/%3E%3Crect x='170' y='60' width='260' height='120' rx='4' fill='%238a5a2b'/%3E%3Crect x='178' y='68' width='244' height='104' fill='%232f5d46'/%3E%3Cpath d='M200 95h80m-80 22h120m-120 22h60' stroke='%23f4f4ee' stroke-width='3' stroke-linecap='round' opacity='.85'/%3E%3Cpath d='M350 92l24 24m0-24-24 24' stroke='%23ffe066' stroke-width='3'/%3E%3Crect x='240' y='172' width='120' height='6' fill='%23a0693a'/%3E%3Crect x='470' y='60' width='100' height='90' rx='3' fill='%23c99a62'/%3E%3Crect x='478' y='68' width='84' height='74' fill='%23e2b984'/%3E%3Crect x='486' y='76' width='30' height='24' fill='%23fff' transform='rotate(-5 501 88)'/%3E%3Crect x='524' y='80' width='30' height='28' fill='%23ffe58a' transform='rotate(4 539 94)'/%3E%3Crect x='490' y='108' width='34' height='26' fill='%23bfe3ff' transform='rotate(3 507 121)'/%3E%3Cg fill='%23e8413a'%3E%3Ccircle cx='501' cy='78' r='2.5'/%3E%3Ccircle cx='539' cy='82' r='2.5'/%3E%3Ccircle cx='507' cy='110' r='2.5'/%3E%3C/g%3E%3Crect y='200' width='600' height='40' fill='%23e3c79f'/%3E%3Crect y='198' width='600' height='5' fill='%23cfae80'/%3E%3Crect y='240' width='600' height='60' fill='url(%23f)'/%3E%3Cpath d='M0 262h600M0 284h600' stroke='%23a4774c' stroke-width='2'/%3E%3Cpath d='M80 240v22m150 0v22m160-44v22m110 0v22M30 284v16m250-16v16m200-16v16' stroke='%23a4774c' stroke-width='1.6'/%3E%3C/svg%3E") center / cover no-repeat, #f4e6cf;
+}
+body.jv-game[data-slug="completa"][data-world="desierto"] {
+  /* pergamino de arena; el carril son las dunas */
+  --cm-papel: radial-gradient(ellipse at 30% 20%, #fbecc9, #eed29c 80%);
+  --cm-tinta: #4a2c12;
+  --cm-carril: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 300' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='c' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffb877'/%3E%3Cstop offset='0.6' stop-color='%23ffd9a3'/%3E%3Cstop offset='1' stop-color='%23fff0d0'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2cf8f'/%3E%3Cstop offset='1' stop-color='%23dcaa62'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='600' height='300' fill='url(%23c)'/%3E%3Ccircle cx='470' cy='70' r='46' fill='%23fff1c4' opacity='.5'/%3E%3Ccircle cx='470' cy='70' r='30' fill='%23ffb347'/%3E%3Cpath d='M160 50q6 -6 12 0q6 -6 12 0' fill='none' stroke='%236a4a3a' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M195 38q4.199999999999999 -4.199999999999999 8.399999999999999 0q4.199999999999999 -4.199999999999999 8.399999999999999 0' fill='none' stroke='%236a4a3a' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M300 175v-70h26l8-12h60l8 12h20v70z' fill='%23d68e55'/%3E%3Cpath d='M396 175v-82h8l8 12h22v70z' fill='%23bf7a44'/%3E%3Cpath d='M440 175v-46h12l5-9h36l5 9h18v46z' fill='%23c98450'/%3E%3Cpath d='M0 175v-58h40l6-10h28l6 10h12v58z' fill='%23cf8a52'/%3E%3Cpath d='M310 130h100m-94 16h88m46 4h50' stroke='%23b56e3a' stroke-width='2' opacity='.55'/%3E%3Cpath d='M0 180q120-40 240-10t200-20 160 10v140H0z' fill='%23e9b872'/%3E%3Cpath d='M0 215q150-30 300-6t300-14V300H0z' fill='url(%23s)'/%3E%3Cg stroke='%23c9944f' stroke-width='1.8' fill='none'%3E%3Cpath d='M60 260l14-8 8 6 14-7'/%3E%3Cpath d='M260 280l10-6 8 4 12-6'/%3E%3Cpath d='M450 255l12-7 10 5'/%3E%3C/g%3E%3Cg stroke='%233f8f3c' stroke-linecap='round' fill='none'%3E%3Cpath d='M120 232v-70' stroke-width='11'/%3E%3Cpath d='M120 200h-14v-20' stroke-width='7'/%3E%3Cpath d='M120 188h13v-22' stroke-width='7'/%3E%3Cpath d='M560 240v-56' stroke-width='9'/%3E%3Cpath d='M560 214h11v-16' stroke-width='6'/%3E%3C/g%3E%3Cg stroke='%235bb054' stroke-width='2' fill='none' opacity='.7'%3E%3Cpath d='M118 228v-62'/%3E%3Cpath d='M558 236v-48'/%3E%3C/g%3E%3Cg fill='%23a39b8e'%3E%3Cellipse cx='220' cy='250' rx='14' ry='7'/%3E%3Cellipse cx='400' cy='278' rx='10' ry='5'/%3E%3C/g%3E%3Cg fill='%23f6efe2'%3E%3Cellipse cx='330' cy='262' rx='8' ry='6'/%3E%3Crect x='326' y='265' width='8' height='4' rx='1'/%3E%3C/g%3E%3Cg fill='%236b4a3a'%3E%3Ccircle cx='327' cy='261' r='1.6'/%3E%3Ccircle cx='333' cy='261' r='1.6'/%3E%3C/g%3E%3Cg stroke='%238a5a2b' stroke-width='3'%3E%3Cpath d='M20 290v-26m26 26v-24m26 24v-26'/%3E%3Cpath d='M14 272h64' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E") center / cover no-repeat, #f3c985;
+}
+
+/* --------------------------------------------------------------------------
+   5c. Objetos que cruzan (cm-carril.js mueve el <button class="cm-obj"> con transform; el contenido se balancea aparte)
+     playa: botella con mensaje · espacio: nave con su llama · montaña: roca redonda que rueda
+     pradera: hoja que se mece · aula: avión de papel · desierto: planta rodadora del viejo oeste
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obj {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  font: 700 clamp(1rem, 1.4vw, 1.25rem)/1.1 var(--ev-font-display);
+  color: #2a1d10;
+  white-space: nowrap;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+}
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obj__txt { position: relative; display: block; padding: 4px 10px; border-radius: 6px; animation: cm-flotar 2.4s ease-in-out infinite; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obj:nth-child(2n) .cm-obj__txt { animation-delay: -1.2s; }
+@keyframes cm-flotar { 50% { transform: translateY(-5px) rotate(-2deg); } }
+
+/* playa (y sin mundo): botella de vidrio con corcho y una etiqueta de papel con la palabra */
+/* (el relleno, el fondo y la forma van aquí y no en la regla base: así cada mundo los cambia con su propio selector) */
+body.jv-game[data-slug="completa"] main.jv-stage .cm-obj {
+  padding: 10px 22px;
+  border-radius: 22px 40px 40px 22px;
+  background: linear-gradient(180deg, rgba(214, 250, 236, 0.92), rgba(98, 184, 160, 0.92));
+  box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.6), inset 0 -6px 0 rgba(30, 110, 90, 0.35), 0 6px 10px rgba(0, 0, 0, 0.3);
+}
+body.jv-game[data-slug="completa"] main.jv-stage .cm-obj::after { content: ""; position: absolute; right: -11px; top: 50%; width: 14px; height: 18px; margin-top: -9px; border-radius: 3px 6px 6px 3px; background: #a46b3a; box-shadow: inset -3px 0 0 #7d4e26; }
+body.jv-game[data-slug="completa"] main.jv-stage .cm-obj .cm-obj__txt { background: #fff8e1; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2); }
+
+/* espacio: nave espacial con la cabina (la palabra) delante, alerones rojos y la llama del motor detrás (vuela a la izquierda) */
+body.jv-game[data-slug="completa"][data-world="espacio"] main.jv-stage .cm-obj { padding: 14px 40px 14px 30px; border-radius: 0; background: none; box-shadow: none; color: #0f2340; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45)); }
+body.jv-game[data-slug="completa"][data-world="espacio"] main.jv-stage .cm-obj::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M160 12 L182 0 L194 0 L186 16 Z M160 48 L182 60 L194 60 L186 44 Z' fill='%23e2463d'/%3E%3Cpath d='M3 30 Q22 8 66 8 L186 12 Q196 30 186 48 L66 52 Q22 52 3 30 Z' fill='%23dfe6f0'/%3E%3Cpath d='M3 30 Q22 52 66 52 L186 48 Q193 40 194 32 Z' fill='%23a9b6c8'/%3E%3Crect x='150' y='12' width='9' height='36' fill='%23e2463d'/%3E%3Crect x='186' y='20' width='10' height='20' rx='3' fill='%235c6678'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+body.jv-game[data-slug="completa"][data-world="espacio"] main.jv-stage .cm-obj::after { right: auto; left: 97%; top: 32%; width: 42px; height: 36%; margin-top: 0; z-index: -2; border-radius: 0 50% 50% 0; background: linear-gradient(90deg, #fff3b0, #ffb13b 40%, rgba(255, 80, 40, 0)); box-shadow: 0 0 12px rgba(255, 170, 60, 0.8); animation: cm-llama 0.18s ease-in-out infinite alternate; transform-origin: left center; }
+body.jv-game[data-slug="completa"][data-world="espacio"] main.jv-stage .cm-obj .cm-obj__txt { background: linear-gradient(180deg, #d9f3ff, #8fd3f5); border-radius: 999px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 0 0 2px #5c6678; }
+@keyframes cm-llama { to { transform: scaleX(0.7); } }
+
+/* montaña: roca redonda que rueda (la textura gira; la palabra va quieta encima) */
+body.jv-game[data-slug="completa"][data-world="montana"] main.jv-stage .cm-obj { padding: 30px 14px; border-radius: 999px; background: none; box-shadow: none; color: #fff; }
+/* la roca es un círculo (alto del botón × 1,25) centrado detrás de la palabra: así rueda de verdad, sin parecer un disco */
+body.jv-game[data-slug="completa"][data-world="montana"] main.jv-stage .cm-obj::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  height: 125%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 28% 30%, rgba(0, 0, 0, 0.18) 0 5%, transparent 6%), radial-gradient(circle at 70% 62%, rgba(0, 0, 0, 0.16) 0 7%, transparent 8%), radial-gradient(circle at 42% 78%, rgba(255, 255, 255, 0.25) 0 4%, transparent 5%), radial-gradient(circle at 76% 26%, rgba(0, 0, 0, 0.12) 0 4%, transparent 5%), radial-gradient(circle at 35% 30%, #b4b8ae, #7b8075 60%, #5d6258);
+  box-shadow: inset -6px -8px 0 rgba(0, 0, 0, 0.22), inset 5px 5px 0 rgba(255, 255, 255, 0.18), 0 8px 8px rgba(0, 0, 0, 0.35);
+  animation: cm-rodar-roca 2.2s linear infinite;
+}
+body.jv-game[data-slug="completa"][data-world="montana"] main.jv-stage .cm-obj::after { display: none; }
+body.jv-game[data-slug="completa"][data-world="montana"] main.jv-stage .cm-obj .cm-obj__txt { background: none; box-shadow: none; text-shadow: 0 0 3px #2f332b, 0 2px 3px rgba(0, 0, 0, 0.8), 0 0 8px rgba(0, 0, 0, 0.5); animation-name: cm-botar; animation-duration: 1.1s; }
+@keyframes cm-rodar-roca { to { transform: rotate(-360deg); } }
+@keyframes cm-botar { 0%, 100% { transform: none; } 45% { transform: translateY(-6px); } }
+
+/* pradera: hoja verde con su nervio y su tallito, que se mece mientras el viento la lleva (punta a la derecha) */
+body.jv-game[data-slug="completa"][data-world="pradera"] main.jv-stage .cm-obj { padding: 22px 44px 22px 36px; border-radius: 0; background: none; box-shadow: none; color: #fff; filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.28)); }
+body.jv-game[data-slug="completa"][data-world="pradera"] main.jv-stage .cm-obj::before { content: ""; position: absolute; inset: 0; z-index: -1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cpath d='M0 31 L14 31' stroke='%236b4a22' stroke-width='3'/%3E%3Cpath d='M12 31 Q70 -6 198 30 Q70 66 12 31 Z' fill='%235cad3c'/%3E%3Cpath d='M12 31 Q70 66 198 30 Q120 40 12 31 Z' fill='%23478f2c'/%3E%3Cpath d='M14 31 Q100 28 192 30' stroke='%23d6efb4' stroke-width='2' fill='none'/%3E%3Cpath d='M60 30 L80 14 M100 29 L122 13 M140 30 L158 18 M60 31 L80 46 M100 31 L122 47 M140 31 L158 42' stroke='%23bfe39a' stroke-width='1.5' fill='none' stroke-opacity='.8'/%3E%3C/svg%3E") center / 100% 100% no-repeat; animation: cm-mecer 1.8s ease-in-out infinite; }
+body.jv-game[data-slug="completa"][data-world="pradera"] main.jv-stage .cm-obj:nth-child(2n)::before { animation-delay: -0.9s; filter: hue-rotate(-28deg) saturate(1.2); }
+body.jv-game[data-slug="completa"][data-world="pradera"] main.jv-stage .cm-obj::after { display: none; }
+body.jv-game[data-slug="completa"][data-world="pradera"] main.jv-stage .cm-obj .cm-obj__txt { background: none; box-shadow: none; text-shadow: 0 0 3px #24510f, 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 8px rgba(20, 60, 5, 0.8); animation-name: cm-mecer; animation-duration: 1.8s; }
+@keyframes cm-mecer { 0%, 100% { transform: rotate(-4deg) translateY(2px); } 50% { transform: rotate(4deg) translateY(-4px); } }
+
+/* aula: avión de papel (punta a la derecha: vuela de izquierda a derecha) */
+body.jv-game[data-slug="completa"][data-world="aula"] main.jv-stage .cm-obj {
+  padding: 12px 40px 12px 26px;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #23365a;
+}
+/* el papel con forma de avión va en ::before (con clip-path), así los brillos de acierto y fallo del botón no se recortan */
+body.jv-game[data-slug="completa"][data-world="aula"] main.jv-stage .cm-obj::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(172deg, #ffffff 52%, #dfe5ee 52%);
+  clip-path: polygon(0 0, 82% 6%, 100% 50%, 82% 94%, 0 100%, 10% 50%);
+}
+body.jv-game[data-slug="completa"][data-world="aula"] main.jv-stage .cm-obj::after { display: none; }
+body.jv-game[data-slug="completa"][data-world="aula"] main.jv-stage .cm-obj .cm-obj__txt { background: none; box-shadow: none; }
+
+/* desierto: planta rodadora del viejo oeste (una maraña de ramas secas que rueda y bota; la palabra va en su etiqueta) */
+body.jv-game[data-slug="completa"][data-world="desierto"] main.jv-stage .cm-obj { padding: 24px 16px; border-radius: 999px; background: none; box-shadow: none; }
+body.jv-game[data-slug="completa"][data-world="desierto"] main.jv-stage .cm-obj::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: auto;
+  height: 150%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cg stroke='%238a5a26' stroke-width='3'%3E%3Ccircle cx='50' cy='50' r='44'/%3E%3Cellipse cx='50' cy='50' rx='44' ry='18' transform='rotate%2828 50 50%29'/%3E%3Cellipse cx='50' cy='50' rx='44' ry='22' transform='rotate%28-48 50 50%29'/%3E%3Cellipse cx='50' cy='50' rx='16' ry='43' transform='rotate%2812 50 50%29'/%3E%3C/g%3E%3Cg stroke='%23c4924f' stroke-width='2.4'%3E%3Cpath d='M12 42 Q48 6 88 56 M16 70 Q50 28 84 22 M28 88 Q38 48 72 12 M10 56 Q52 70 90 38 M40 94 Q60 60 92 64 M20 24 Q44 52 30 82'/%3E%3Ccircle cx='50' cy='50' r='30'/%3E%3Ccircle cx='44' cy='56' r='16'/%3E%3C/g%3E%3Cg stroke='%236e4419' stroke-width='1.6'%3E%3Cpath d='M6 50 L-2 47 M94 50 L102 54 M50 6 L48 -2 M50 94 L53 102 M18 18 L12 12 M82 82 L88 88 M82 18 L88 12 M18 82 L12 88'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 6px 4px rgba(90, 50, 10, 0.35));
+  animation: cm-rodar 1.1s linear infinite;
+}
+/* el polvo que levanta al rodar */
+body.jv-game[data-slug="completa"][data-world="desierto"] main.jv-stage .cm-obj::after { right: auto; left: 50%; top: auto; bottom: -26%; width: 120%; height: 22%; margin: 0; z-index: -2; translate: -50% 0; border-radius: 50%; background: radial-gradient(ellipse, rgba(214, 170, 110, 0.65), transparent 70%); box-shadow: none; }
+body.jv-game[data-slug="completa"][data-world="desierto"] main.jv-stage .cm-obj .cm-obj__txt { background: rgba(255, 246, 224, 0.95); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); animation-name: cm-botar; animation-duration: 0.55s; }
+@keyframes cm-rodar { to { transform: rotate(360deg); } }
+
+/* Estados: arrastrando (más grande, por encima), atrapada bien / mal, quitada (comodín), y las demás tras responder */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obj.is-arrastrando { z-index: 5; scale: 1.1; cursor: grabbing; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obj.is-bien { z-index: 4; scale: 1.12; filter: drop-shadow(0 0 10px #3ecf6e) drop-shadow(0 0 4px #3ecf6e); }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obj.is-mal { filter: drop-shadow(0 0 8px #ff5252) grayscale(0.3); }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obj.is-mal .cm-obj__txt { animation: cm-sacudir 0.4s ease-in-out; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obj:disabled:not(.is-bien, .is-mal) { opacity: 0.4; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obj.is-fuera { visibility: hidden; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obj.is-quitado { opacity: 0; scale: 0.5; transition: opacity 0.4s, scale 0.4s; pointer-events: none; }
+@media (hover: hover) {
+  /* Sin cambiar de tamaño ni de sitio: el objeto avanza bajo el puntero y crecer lo hacía brincar (entraba y salía del hover) */
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-obj:not(:disabled):hover { filter: brightness(1.12) drop-shadow(0 0 6px rgba(255, 236, 150, 0.95)); }
+}
+
+/* --------------------------------------------------------------------------
+   6. Comodines: fichas redondas; gastado = apagado y tachado
+   -------------------------------------------------------------------------- */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-comodines { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--ev-space-3); }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-comodin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 6px 18px 6px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: #fffaf0;
+  box-shadow: inset 0 -4px 0 var(--cm-acento, #c0392b), 0 4px 8px rgba(0, 0, 0, 0.35);
+  font: 700 1rem/1 var(--ev-font-display);
+  color: #2a1d10;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  transition: transform var(--ev-dur-fast) var(--ev-spring), opacity var(--ev-dur-base);
+}
+body.jv-game main.jv-stage[data-juego="completa"] .cm-comodin__ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--cm-acento, #c0392b); color: #fff; font: 700 1.125rem/1 var(--ev-font-display); }
+body.jv-game main.jv-stage[data-juego="completa"] svg.cm-comodin__ic { padding: 7px; fill: none; stroke: #fff; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-comodin__genio { width: 34px; height: 34px; object-fit: contain; }
+@media (hover: hover) {
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-comodin:not(:disabled):hover { filter: brightness(1.08); box-shadow: inset 0 -4px 0 var(--cm-acento, #c0392b), 0 0 0 3px var(--cm-acento, #c0392b), 0 4px 8px rgba(0, 0, 0, 0.35); }
+}
+body.jv-game main.jv-stage[data-juego="completa"] .cm-comodin:disabled { opacity: 0.6; }
+body.jv-game main.jv-stage[data-juego="completa"] .cm-comodin.is-gastado { opacity: 0.4; filter: grayscale(1); text-decoration: line-through; }
+
+/* --------------------------------------------------------------------------
+   7. Palabra que vuela del objeto al hueco (cm-juego.js la crea en <body> y la quita al llegar)
+   -------------------------------------------------------------------------- */
+.cm-vuela {
+  position: fixed;
+  z-index: 2000;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: #fff8e1;
+  box-shadow: 0 0 0 3px #3ecf6e, 0 8px 18px rgba(0, 0, 0, 0.35);
+  font: 700 1.375rem/1.1 var(--ev-font-display, sans-serif);
+  color: #1f4a12;
+  white-space: nowrap;
+  pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+/* --------------------------------------------------------------------------
+   8. Ventanas de tema (#cmTemaModal) y nivel (#cmNivelModal): el marco del mundo y papel clavado (como en Adivina)
+   Bajo el HUD (Bootstrap las pone en 1050/1055 y taparían «volver al portal»).
+   -------------------------------------------------------------------------- */
+body.jv-game[data-slug="completa"] .modal { --bs-modal-zindex: calc(var(--ev-z-sticky) - 1); top: var(--jv-hud-h, 64px); height: calc(100% - var(--jv-hud-h, 64px)); }
+body.jv-game[data-slug="completa"] .modal-backdrop { --bs-backdrop-zindex: calc(var(--ev-z-sticky) - 2); top: var(--jv-hud-h, 64px); height: calc(100vh - var(--jv-hud-h, 64px)); }
+body.jv-game[data-slug="completa"] .cm-modal .modal-content {
+  --_t: clamp(22px, 3vw, 34px);
+  overflow: hidden;
+  border: var(--_t) solid #6b4a2b;
+  border-image: var(--cm-marco, none) var(--cm-marco-corte, 29) / var(--_t) round;
+  border-radius: 18px;
+  background: var(--cm-tablero, #c89b62);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), inset 0 0 14px rgba(0, 0, 0, 0.6);
+  color: #2a1d10;
+}
+body.jv-game[data-slug="completa"] .cm-modal .modal-body { padding: clamp(12px, 2vw, 22px); }
+body.jv-game[data-slug="completa"] .cm-modal :is(.ev-eyebrow, .modal-title) {
   position: relative;
   display: block;
-  width: 100%;
+  width: fit-content;
+  max-width: 100%;
   margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
+  padding: 4px 16px 4px 22px;
+  background: #fffaf0;
+  color: #2a1d10;
+  box-shadow: inset 8px 0 0 var(--cm-acento, #c0392b), 0 3px 6px rgba(0, 0, 0, 0.35);
   text-align: left;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
 }
-body.jv-game main[data-juego="completa"] .jv-choice__box {
+body.jv-game[data-slug="completa"] .cm-modal .ev-eyebrow { padding-block: 3px 0; border-radius: 6px 6px 0 0; font: 700 var(--ev-fs-caption)/1.4 var(--ev-font-body); color: #5a4128; }
+body.jv-game[data-slug="completa"] .cm-modal .modal-title { margin-bottom: var(--ev-space-4); padding-bottom: 6px; border-radius: 0 6px 6px 6px; font: 600 var(--ev-fs-h3)/1.2 var(--ev-font-display); transform: rotate(-0.6deg); transform-origin: left top; }
+/* Temas: 4 por fila en apaisado (7 temas: 4 + 3); en vertical, 2 */
+body.jv-game[data-slug="completa"] .cm-temas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-4); }
+@media (min-aspect-ratio: 1 / 1) {
+  body.jv-game[data-slug="completa"] .cm-temas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+body.jv-game[data-slug="completa"] .cm-modal .jv-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-4); }
+body.jv-game[data-slug="completa"] .cm-modal .jv-choice {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  min-height: 84px;
-  height: 100%;
-  padding: var(--ev-space-3) var(--ev-space-4);
-  border: 2px solid var(--ev-border-strong);
-  border-radius: var(--ev-radius-lg);
-  background: var(--ev-surface);
-  box-shadow: 0 3px 0 var(--ev-border);
-  transition: transform var(--ev-dur-base) var(--ev-spring);
-}
-@media (hover: hover) {
-  body.jv-game main[data-juego="completa"] .jv-choice:hover .jv-choice__box { transform: translateY(-3px); }
-}
-body.jv-game main[data-juego="completa"] .jv-choice:active .jv-choice__box { transform: translateY(1px) scale(0.98); }
-body.jv-game main[data-juego="completa"] .jv-choice__name { font: 600 1.125rem/1.2 var(--ev-font-display); color: var(--ev-text); }
-body.jv-game main[data-juego="completa"] .jv-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: var(--ev-text-soft); }
-body.jv-game main[data-juego="completa"] .jv-choice__stars { display: flex; gap: 2px; margin-bottom: 2px; color: var(--ev-accent-text); }
-body.jv-game main[data-juego="completa"] .jv-choice__stars .ev-icon { width: 18px; height: 18px; }
-/* Categorías: color propio (tokens de categoría 1..11, rotación decidida por script.js en data-cat) + filete superior */
-body.jv-game main[data-juego="completa"] .jv-choice--cat .jv-choice__box { border-top: 6px solid var(--_strong, var(--ev-border-strong)); background: var(--_soft, var(--ev-surface)); }
-body.jv-game main[data-juego="completa"] .jv-choice--cat :is(.jv-choice__name, .jv-choice__desc) { color: var(--_text, var(--ev-text)); }
-body.jv-game main[data-juego="completa"] .jv-choice[data-cat="1"]  { --_soft: var(--ev-cat-1-soft);  --_strong: var(--ev-cat-1-strong);  --_text: var(--ev-cat-1-text); }
-body.jv-game main[data-juego="completa"] .jv-choice[data-cat="2"]  { --_soft: var(--ev-cat-2-soft);  --_strong: var(--ev-cat-2-strong);  --_text: var(--ev-cat-2-text); }
-body.jv-game main[data-juego="completa"] .jv-choice[data-cat="3"]  { --_soft: var(--ev-cat-3-soft);  --_strong: var(--ev-cat-3-strong);  --_text: var(--ev-cat-3-text); }
-body.jv-game main[data-juego="completa"] .jv-choice[data-cat="4"]  { --_soft: var(--ev-cat-4-soft);  --_strong: var(--ev-cat-4-strong);  --_text: var(--ev-cat-4-text); }
-body.jv-game main[data-juego="completa"] .jv-choice[data-cat="5"]  { --_soft: var(--ev-cat-5-soft);  --_strong: var(--ev-cat-5-strong);  --_text: var(--ev-cat-5-text); }
-body.jv-game main[data-juego="completa"] .jv-choice[data-cat="6"]  { --_soft: var(--ev-cat-6-soft);  --_strong: var(--ev-cat-6-strong);  --_text: var(--ev-cat-6-text); }
-body.jv-game main[data-juego="completa"] .jv-choice[data-cat="7"]  { --_soft: var(--ev-cat-7-soft);  --_strong: var(--ev-cat-7-strong);  --_text: var(--ev-cat-7-text); }
-body.jv-game main[data-juego="completa"] .jv-choice[data-cat="8"]  { --_soft: var(--ev-cat-8-soft);  --_strong: var(--ev-cat-8-strong);  --_text: var(--ev-cat-8-text); }
-body.jv-game main[data-juego="completa"] .jv-choice[data-cat="9"]  { --_soft: var(--ev-cat-9-soft);  --_strong: var(--ev-cat-9-strong);  --_text: var(--ev-cat-9-text); }
-body.jv-game main[data-juego="completa"] .jv-choice[data-cat="10"] { --_soft: var(--ev-cat-10-soft); --_strong: var(--ev-cat-10-strong); --_text: var(--ev-cat-10-text); }
-body.jv-game main[data-juego="completa"] .jv-choice[data-cat="11"] { --_soft: var(--ev-cat-11-soft); --_strong: var(--ev-cat-11-strong); --_text: var(--ev-cat-11-text); }
-@media (max-width: 519px) {
-  body.jv-game main[data-juego="completa"] .jv-choices--cat,
-  body.jv-game main[data-juego="completa"] .jv-choices--2 { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* --------------------------------------------------------------------------
-   2. Tarjeta de pregunta, puntos de avance y frase con hueco
-   -------------------------------------------------------------------------- */
-body.jv-game main[data-juego="completa"] .jv-q {
-  max-width: 860px;
-  margin-inline: auto;
-  padding: clamp(18px, 3vw, 30px);
-  border-top: 6px solid var(--jv-accent);
-  animation: ev-pop-in var(--ev-dur-slow) var(--ev-spring) both;
-}
-body.jv-game main[data-juego="completa"] .jv-q__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ev-space-2) var(--ev-space-4); }
-body.jv-game main[data-juego="completa"] .jv-q__count { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-bold); letter-spacing: 0.1em; text-transform: uppercase; color: var(--ev-text-soft); }
-body.jv-game main[data-juego="completa"] .jv-pips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-body.jv-game main[data-juego="completa"] .jv-pip { width: 18px; height: 18px; border: 2px solid var(--ev-border-strong); border-radius: 50%; background: var(--ev-surface); }
-body.jv-game main[data-juego="completa"] .jv-pip.is-current { border-color: var(--jv-accent); box-shadow: 0 0 0 3px var(--jv-accent-soft); }
-body.jv-game main[data-juego="completa"] .jv-pip.is-ok { border-color: var(--ev-success); background: var(--ev-success); }
-body.jv-game main[data-juego="completa"] .jv-pip.is-bad { border-color: var(--ev-danger); background: var(--ev-danger); }
-
-/* Frase: el <p id="pregunta-actual"> recibe el HTML de la oración con el hueco `<span class="espacio-arrastrable">` */
-body.jv-game main[data-juego="completa"] .pregunta-container { margin: var(--ev-space-5) 0 var(--ev-space-6); }
-body.jv-game main[data-juego="completa"] .jv-q__sentence { font: 600 clamp(1.375rem, 1rem + 1.9vw, 2.125rem)/1.55 var(--ev-font-display); color: var(--ev-text); text-wrap: balance; overflow-wrap: anywhere; }
-/* Hueco (jv-blank): también es la zona de soltar del arrastre, así que mide ≥ 44 px de alto */
-body.jv-game main[data-juego="completa"] .espacio-arrastrable {
-  position: relative;
-  display: inline-block;
-  min-width: 9ch;
-  max-width: 100%;
-  min-height: 1.45em;
-  margin: 0 2px;
-  padding: 0 var(--ev-space-2);
-  border-bottom: 5px solid var(--jv-accent);
-  border-radius: 6px 6px 0 0;
-  background: var(--jv-accent-soft);
+  align-items: stretch;
+  gap: var(--ev-space-2);
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  padding: 18px var(--ev-space-3) var(--ev-space-3);
+  border: 0;
+  border-radius: 6px;
+  background: #fffaf0;
+  box-shadow: inset 0 10px 0 var(--cm-acento, #c0392b), 3px 6px 0 rgba(0, 0, 0, 0.18), 0 10px 18px rgba(0, 0, 0, 0.35);
+  color: #2a1d10;
   text-align: center;
-  line-height: 1.25;
-  vertical-align: bottom;
-}
-body.jv-game main[data-juego="completa"] .espacio-arrastrable.correcta { color: var(--ev-success-text); border-bottom-color: var(--ev-success-bright); background: var(--ev-success-soft); animation: ev-pop-in var(--ev-dur-slow) var(--ev-spring) both; }
-body.jv-game main[data-juego="completa"] .espacio-arrastrable.incorrecta { color: var(--ev-danger-text); border-bottom-color: var(--ev-danger-bright); background: var(--ev-danger-soft); }
-/* Respuesta colocada en el hueco (la crea soltarOpcion): solo texto, sin marco propio */
-body.jv-game main[data-juego="completa"] .opcion-arrastrada { display: inline; padding: 0; margin: 0; background: none; font: inherit; color: inherit; }
-/* Cuenta atrás de 2 s antes de pasar a la siguiente pregunta (la crea iniciarTemporizadorCambio como hijo del hueco).
-   Antes iba a caballo sobre la esquina superior derecha del hueco (top/right negativos); ahora queda DENTRO del hueco,
-   centrada en vertical y pegada a su borde derecho. El hueco reserva ese espacio a la derecha mientras el contador existe,
-   para que la insignia no pise la respuesta colocada. */
-body.jv-game main[data-juego="completa"] .espacio-arrastrable:has(.contador-cambio) { padding-right: calc(28px + var(--ev-space-2) * 2); }
-body.jv-game main[data-juego="completa"] .contador-cambio {
-  position: absolute;
-  top: calc(50% - 2.5px); /* 2,5 px = mitad del borde inferior de 5 px: centra respecto al fondo visible del hueco */
-  right: var(--ev-space-2);
-  transform: translateY(-50%);
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
-  font: 700 0.875rem/1 var(--ev-font-display);
-  animation: none;
-}
-
-/* --------------------------------------------------------------------------
-   3. Opciones (.opcion de la lógica = jv-opt de la maqueta). Letra A–D y marca de estado con contadores/pseudo-elementos:
-      el texto (textContent) sigue siendo SOLO la respuesta, que es lo que compara script.js.
-   -------------------------------------------------------------------------- */
-body.jv-game main[data-juego="completa"] .opciones-container { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-3); margin: 0; counter-reset: cmp-opcion; }
-body.jv-game main[data-juego="completa"] .opcion {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  align-items: center;
-  gap: var(--ev-space-3);
-  min-height: 68px;
-  padding: var(--ev-space-2) var(--ev-space-4);
-  border: 2px solid var(--ev-border-strong);
-  border-radius: var(--ev-radius-lg);
-  background: var(--ev-surface);
-  color: var(--ev-text);
-  font: 600 clamp(1.0625rem, 0.95rem + 0.5vw, 1.3125rem)/1.2 var(--ev-font-display);
-  text-align: left;
-  box-shadow: 0 4px 0 var(--ev-border);
-  cursor: grab;
-  user-select: none;
-  -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
-  transition: transform var(--ev-dur-base) var(--ev-spring);
-  counter-increment: cmp-opcion;
-  overflow-wrap: anywhere;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  transition: transform var(--ev-dur-base) var(--ev-spring), box-shadow var(--ev-dur-base);
 }
-/* Letra de la opción (A, B, C, D) */
-body.jv-game main[data-juego="completa"] .opcion::before {
-  content: counter(cmp-opcion, upper-alpha);
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 2px solid var(--jv-accent);
-  border-radius: 10px;
-  background: var(--jv-accent-soft);
-  color: var(--jv-accent-text);
-  font: 700 1rem/1 var(--ev-font-display);
-}
-/* Marca de estado a la derecha (✓ / ✕), oculta hasta responder. Empuja al margen derecho con margin-left:auto. */
-body.jv-game main[data-juego="completa"] .opcion::after {
+body.jv-game[data-slug="completa"] .cm-modal .jv-choice:nth-child(odd) { transform: rotate(-1deg); }
+body.jv-game[data-slug="completa"] .cm-modal .jv-choice:nth-child(even) { transform: rotate(1.2deg); }
+body.jv-game[data-slug="completa"] .cm-modal .jv-choice::before {
   content: "";
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  margin-left: auto;
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: -10px;
   border-radius: 50%;
-  font: 700 1.125rem/1 var(--ev-font-body);
-  opacity: 0;
-  transform: scale(0.3);
-  transition: opacity var(--ev-dur-base) var(--ev-ease-out), transform var(--ev-dur-slow) var(--ev-spring);
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.8) 0 12%, rgba(255, 255, 255, 0) 40%), color-mix(in srgb, var(--cm-acento, #c0392b), #000 15%);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45), 2px 4px 4px rgba(0, 0, 0, 0.45);
 }
+body.jv-game[data-slug="completa"] .cm-tema__img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: calc((100dvh - var(--jv-hud-h, 64px) - 420px) / 2);
+  min-height: 90px;
+  object-fit: contain;
+  border-radius: 4px;
+  background: #efe3c8;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+body.jv-game[data-slug="completa"] .cm-modal .jv-choice__box { display: grid; gap: 4px; justify-items: center; }
+body.jv-game[data-slug="completa"] .cm-modal .jv-choice__name { font: 600 1.125rem/1.2 var(--ev-font-display); color: #2a1d10; overflow-wrap: anywhere; }
+body.jv-game[data-slug="completa"] .cm-modal [data-nivel] .jv-choice__name { font-size: 1.375rem; }
+body.jv-game[data-slug="completa"] .cm-modal .jv-choice__stars { display: flex; justify-content: center; gap: 2px; color: #b7791f; }
+body.jv-game[data-slug="completa"] .cm-modal .jv-choice__stars .ev-icon { width: 22px; height: 22px; fill: currentColor; }
+body.jv-game[data-slug="completa"] .cm-modal .jv-choice__desc { font-size: var(--ev-fs-caption); font-weight: var(--ev-fw-medium); color: #5a4128; }
 @media (hover: hover) {
-  body.jv-game main[data-juego="completa"] .opcion[draggable="true"]:hover { transform: translateY(-3px); }
+  body.jv-game[data-slug="completa"] .cm-modal .jv-choice:hover { filter: brightness(1.05); box-shadow: inset 0 10px 0 var(--cm-acento, #c0392b), 5px 10px 0 rgba(0, 0, 0, 0.16), 0 16px 24px rgba(0, 0, 0, 0.4); }
 }
-body.jv-game main[data-juego="completa"] .opcion[draggable="true"]:active { transform: translateY(2px) scale(0.985); }
-/* Mientras se arrastra: la opción de origen se atenúa (script.js deja la clase hasta que se responde) */
-body.jv-game main[data-juego="completa"] .opcion.arrastrando[draggable="true"] { opacity: 0.55; }
-/* Ya respondida: no se arrastra ni se elige */
-body.jv-game main[data-juego="completa"] .opcion[draggable="false"] { cursor: default; }
-body.jv-game main[data-juego="completa"] .opcion.correcta { border-color: var(--ev-success); background: var(--ev-success-soft); box-shadow: 0 4px 0 var(--ev-success-edge); animation: cmp-pop 460ms var(--ev-spring); }
-body.jv-game main[data-juego="completa"] .opcion.correcta::after { content: "\2713"; opacity: 1; transform: scale(1); background: var(--ev-success); color: var(--ev-on-success); }
-body.jv-game main[data-juego="completa"] .opcion.is-wrong { border-color: var(--ev-danger); background: var(--ev-danger-soft); box-shadow: 0 4px 0 var(--ev-danger-edge); animation: cmp-shake 440ms var(--ev-ease-out); }
-body.jv-game main[data-juego="completa"] .opcion.is-wrong::after { content: "\2715"; opacity: 1; transform: scale(1); background: var(--ev-danger); color: var(--ev-on-danger); }
-@keyframes cmp-pop { 0% { transform: scale(1); } 45% { transform: scale(1.04); } 100% { transform: scale(1); } }
-@keyframes cmp-shake { 0%, 100% { transform: translateX(0); } 18% { transform: translateX(-9px); } 36% { transform: translateX(8px); } 54% { transform: translateX(-5px); } 72% { transform: translateX(3px); } }
-@media (max-width: 519px) {
-  body.jv-game main[data-juego="completa"] .opciones-container { grid-template-columns: minmax(0, 1fr); }
+body.jv-game[data-slug="completa"] .cm-modal .jv-choice:active { transform: rotate(0deg) translateY(1px) scale(0.98); }
+
+/* Pantallas bajas (PC 1366 × 768, tableta horizontal): todo más apretado */
+@media (max-height: 820px) and (min-aspect-ratio: 1 / 1) {
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-grid { gap: var(--ev-space-3) var(--ev-space-4); padding-block: var(--ev-space-3); }
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-tablero { gap: var(--ev-space-2); padding: var(--ev-space-3); }
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-papel { padding: var(--ev-space-3) var(--ev-space-4); }
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-carril { height: clamp(200px, 34vh, 280px); }
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-comodin { min-height: 44px; }
+}
+/* Pantallas grandes: todo crece un poco */
+@media (min-width: 1600px) and (min-height: 950px) {
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-grid { width: min(1640px, 100%); }
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-obj { font-size: 1.5rem; }
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-carril { height: clamp(300px, 36vh, 420px); }
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-oracion { font-size: 2rem; }
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-comodin { font-size: 1.1875rem; min-height: 56px; }
 }
 
 /* --------------------------------------------------------------------------
-   4. Mensaje y botones de la partida
+   9. Cursores: la chincheta del color del mundo (la de Ubica) sobre lo que se pulsa; mano sobre lo que se atrapa
    -------------------------------------------------------------------------- */
-body.jv-game main[data-juego="completa"] .jv-feedback { display: flex; align-items: center; gap: var(--ev-space-4); min-height: 56px; margin-top: var(--ev-space-4); }
-body.jv-game main[data-juego="completa"] .jv-feedback__msg { flex: 1; min-width: 0; font-weight: var(--ev-fw-bold); font-size: 1.0625rem; line-height: 1.35; color: var(--ev-text-soft); }
-body.jv-game main[data-juego="completa"] .jv-feedback__msg.is-ok { color: var(--ev-success-text); }
-body.jv-game main[data-juego="completa"] .jv-feedback__msg.is-bad { color: var(--ev-danger-text); }
-body.jv-game main[data-juego="completa"] .jv-q__hint { margin-top: var(--ev-space-2); color: var(--ev-text-muted); font-size: var(--ev-fs-caption); }
-@media (hover: none) { body.jv-game main[data-juego="completa"] .jv-q__hint { display: none; } }
-body.jv-game main[data-juego="completa"] kbd { display: inline-block; min-width: 1.6em; padding: 1px 6px; border: 1px solid var(--ev-border-strong); border-radius: 6px; background: var(--ev-surface-2); color: var(--ev-text); font: 700 0.75rem/1.5 var(--ev-font-body); text-align: center; }
-/* Reiniciar / Salir (.game-header: script.js solo le alterna `oculto`) */
-body.jv-game main[data-juego="completa"] .game-header { display: flex; flex-wrap: wrap; gap: var(--ev-space-2); margin-top: var(--ev-space-3); padding-top: var(--ev-space-3); border-top: 1px solid var(--ev-border); }
-/* Los botones .ev-btn miden ≥ 44 px y no heredan el estilo de <button> de Bootstrap */
-body.jv-game main[data-juego="completa"] .ev-btn { min-height: var(--ev-tap); text-decoration: none; }
-/* Los ids de la lógica (#btn-volver, #btn-actualizar…) ya no llevan imagen de fondo: styles.css la quitó, esto lo asegura */
-body.jv-game main[data-juego="completa"] :is(#btn-volver, #btn-actualizar, #btn-reiniciar, #btn-volver-final) { background-image: none; }
+@media not (forced-colors: active) {
+  body.jv-game[data-slug="completa"] { --cm-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-playa.svg") 3 29, pointer; }
+  body.jv-game[data-slug="completa"][data-world="aula"] { --cm-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-aula.svg") 3 29, pointer; }
+  body.jv-game[data-slug="completa"][data-world="montana"] { --cm-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-montana.svg") 3 29, pointer; }
+  body.jv-game[data-slug="completa"][data-world="desierto"] { --cm-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-desierto.svg") 3 29, pointer; }
+  body.jv-game[data-slug="completa"][data-world="espacio"] { --cm-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-espacio.svg") 3 29, pointer; }
+  body.jv-game[data-slug="completa"][data-world="pradera"] { --cm-cursor: url("../../juegos/juegos/arrastra/cursores/chincheta-pradera.svg") 3 29, pointer; }
+  body.jv-game main.jv-stage[data-juego="completa"] :is(button:not(:disabled):not(.cm-obj), a[href]),
+  body.jv-game[data-slug="completa"] .cm-modal .jv-choice { cursor: var(--cm-cursor); }
+  body.jv-game main.jv-stage[data-juego="completa"] .cm-obj:not(:disabled) { cursor: grab; }
+}
 
 /* --------------------------------------------------------------------------
-   5. Resultados
+   10. Foco visible (anillo de tres capas del sistema)
    -------------------------------------------------------------------------- */
-body.jv-game main[data-juego="completa"] .cmp-resultados { align-items: center; text-align: center; }
-body.jv-game main[data-juego="completa"] .cmp-resultado-texto { max-width: 36ch; font: 600 1.25rem/1.4 var(--ev-font-display); color: var(--ev-text); text-wrap: balance; }
-body.jv-game main[data-juego="completa"] .cmp-resultados .jv-prep__actions { justify-content: center; }
-
-/* --------------------------------------------------------------------------
-   6. HUD del marco (#hud-stats, FUERA de <main>): contador de pregunta, puntaje y reloj
-   -------------------------------------------------------------------------- */
-body.jv-game[data-slug="completa"] #hud-stats[hidden] { display: none; /* el flex de piel-juego.css ganaría al atributo `hidden` */ }
-body.jv-game[data-slug="completa"] #hud-stats { justify-content: space-between; gap: var(--ev-space-3) var(--ev-space-5); flex-wrap: wrap; }
-body.jv-game[data-slug="completa"] #hud-stats .jv-hudtxt { margin: 0; font: 700 0.875rem/1.2 var(--ev-font-display); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ev-text-soft); white-space: nowrap; }
-body.jv-game[data-slug="completa"] #hud-stats .jv-hudtxt .ev-num { color: var(--ev-text); font-size: 1.125rem; }
-body.jv-game[data-slug="completa"] #hud-stats .jv-score { display: flex; align-items: center; gap: 6px; flex: none; margin: 0; font: 700 1.375rem/1 var(--ev-font-display); color: var(--ev-text); }
-body.jv-game[data-slug="completa"] #hud-stats .jv-score__lbl { font-size: 0.875rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ev-text-soft); }
-body.jv-game[data-slug="completa"] #hud-stats .jv-star-ic { width: 24px; height: 24px; fill: var(--ev-accent); stroke: var(--ev-accent-edge); stroke-width: 2; stroke-linejoin: round; }
-body.jv-game[data-slug="completa"] #hud-stats .jv-timer { display: flex; align-items: center; gap: var(--ev-space-2); flex: none; color: var(--ev-text-soft); }
-body.jv-game[data-slug="completa"] #hud-stats .jv-timer__txt { min-width: 2.7ch; font: 600 1.25rem/1 var(--ev-font-display); color: var(--ev-text); text-align: right; }
-
-/* --------------------------------------------------------------------------
-   7. Foco visible (el mismo anillo de tres capas del marco; el outline transparente lo mantiene en alto contraste)
-   -------------------------------------------------------------------------- */
-body.jv-game main[data-juego="completa"] :is(.opcion, .ev-btn):focus-visible,
-body.jv-game main[data-juego="completa"] .jv-choice:focus-visible .jv-choice__box {
+body.jv-game main.jv-stage[data-juego="completa"] :is(button, [role="button"]):focus-visible,
+body.jv-game[data-slug="completa"] .cm-modal .jv-choice:focus-visible {
   outline: 3px solid transparent;
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
 }
-body.jv-game main[data-juego="completa"] .jv-choice:focus { outline: none; }
+/* Los objetos tienen formas propias (clip-path en el aula): el foco va por contorno, que no se recorta */
+body.jv-game main.jv-stage[data-juego="completa"] .cm-obj:focus-visible { outline: 3px solid var(--ev-focus, #ffd23f); outline-offset: 3px; }
 
 /* --------------------------------------------------------------------------
-   8. Movimiento reducido
+   11. Movimiento reducido: sin animaciones ni transiciones (los objetos, además, quedan quietos: cm-carril.js)
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  body.jv-game main[data-juego="completa"] :is(.jv-prep__panel, .jv-q, .opcion, .espacio-arrastrable) { animation: none; }
-  body.jv-game main[data-juego="completa"] :is(.jv-choice__box, .opcion, .opcion::after) { transition: none; }
-  body.jv-game main[data-juego="completa"] :is(.jv-choice:hover .jv-choice__box, .jv-choice:active .jv-choice__box, .opcion:hover, .opcion:active) { transform: none; }
-}
-
-/* HUD en móvil: una sola fila (el rótulo «Puntaje» se queda para lectores de pantalla; el icono de estrella basta a la vista) */
-@media (max-width: 559px) {
-  body.jv-game[data-slug="completa"] #hud-stats { flex-wrap: nowrap; gap: var(--ev-space-3); }
-  body.jv-game[data-slug="completa"] #hud-stats .jv-score__lbl { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  body.jv-game[data-slug="completa"] #hud-stats .jv-hudtxt { font-size: 0.75rem; }
+  .cm-obra-svg, .cm-obra-svg .cm-p, .cm-vuela,
+  body.jv-game main.jv-stage[data-juego="completa"] :is(.cm-obj, .cm-obj__txt, .cm-hueco, .cm-papel, .cm-estrella, .cm-comodin),
+  body.jv-game #hud-stats :is(#cm-aviso, .cm-racha .ev-icon),
+  body.jv-game[data-slug="completa"] .cm-modal .jv-choice { animation: none !important; /* !important: vence a las animaciones por estado */ transition: none !important; /* idem */ }
+  body.jv-game[data-slug="completa"] main.jv-stage .cm-obj::before,
+  body.jv-game[data-slug="completa"] main.jv-stage .cm-obj::after { animation: none !important; /* vence a las reglas de cada mundo, más específicas */ }
+  body.jv-game[data-slug="completa"] .cm-modal .jv-choice:is(:hover, :active) { transform: none; }
 }

@@ -4,7 +4,7 @@
    PROPÓSITO
      Aplica el lenguaje «Explora vivo» (vidrio ev-glass, tarjetas jv-choice, botones ev-btn, tokens --ev-*) al interior de
      `sopa_letras`: temporizador en el HUD del marco, tres paneles (palabras · tablero · opciones), casillas del tablero con
-     estados claros, intro de Genio que ya NO tapa el HUD, pantalla de victoria, modal de nivel (Bootstrap 5.3) y selección de
+     estados claros, pantalla de victoria, modal de nivel (Bootstrap 5.3) y selección de
      categoría y avisos de SweetAlert2. La lógica (juego.js, wordfind*.js) no cambia; los ids y clases que usan sus scripts y
      las pruebas se conservan.
 
@@ -18,8 +18,6 @@
 
    QUÉ NO HACER
      · No cargar base.css. No usar `:-webkit-…` de una sola `:` fuera de `:is()`.
-     · No fijar `left` en `.overlay`: lo animan los @keyframes moverDerecha/moverIzquierda (los dos @keyframes de la nube se
-       redefinen aquí con el mismo nombre para hacerla responsiva; vale el último declarado).
      · Movimiento solo con transform/opacity y respetando prefers-reduced-motion (§8). Un solo punto de corte: 1099/1100 px.
 
    Índice
@@ -27,7 +25,7 @@
     1. Piezas del HUD (temporizador jv-timer)
     2. Escenario y rejilla de paneles
     3. Palabras · bandeja · opciones, con el material del mundo
-    4. Intro de Genio (overlay bajo el HUD)
+    4. Antes de la partida
     5. Diálogos de tema y nivel, vestidos con el mundo
     6. Foco visible
     7. SweetAlert2: avisos de fin de partida
@@ -220,67 +218,9 @@ body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-opciones .ev-btn { widt
 }
 
 /* --------------------------------------------------------------------------
-   4. Intro de Genio (la pantalla de victoria propia ya no existe: se usa la ventana común)
-   El overlay original (fixed, z-index 1000, a pantalla completa) tapaba el HUD y dejaba «Omitir» encima de él. Ahora empieza
-   justo bajo el HUD y su z-index (90) queda por debajo de --ev-z-sticky (100): volver, mundo, tema y pantalla completa
-   siguen siendo pulsables durante la intro. #fondo_blanco (velo blanco del fundido) hace lo mismo y no captura el puntero.
+   4. Antes de la partida (desde 2026-12-14 no hay intro de Genio: el juego abre directamente la ventana de temas)
    -------------------------------------------------------------------------- */
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .overlay {
-  top: var(--jv-hud-h, 64px);
-  height: calc(100vh - var(--jv-hud-h, 64px));
-  height: calc(100dvh - var(--jv-hud-h, 64px));
-  z-index: 90;
-  background-size: auto 92%;
-  background-position: 4% 100%;
-}
-body.jv-game main.jv-stage[data-juego="sopa_letras"] #fondo_blanco {
-  position: fixed;
-  inset: var(--jv-hud-h, 64px) 0 0 0;
-  z-index: 80;
-  background: var(--ev-glass-bg);
-  pointer-events: none;
-}
-/* Nube de diálogo: proporción original (558×456), a lo sumo 608 px de alto y siempre dentro del overlay */
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .nube {
-  left: auto;
-  right: 3%;
-  bottom: -110%;
-  width: auto;
-  height: min(608px, 90%);
-  aspect-ratio: 558 / 456;
-  max-width: 94%;
-  z-index: 1;
-}
-body.jv-game main.jv-stage[data-juego="sopa_letras"] #bienvenida {
-  width: 64%;
-  margin: 0;
-  padding: 0;
-  font-size: clamp(0.8125rem, 1.45vw, 1.25rem) !important; /* !important: style.css lo fija con !important */
-  font-weight: 600;
-  line-height: 1.45;
-  text-align: center;
-  -webkit-text-stroke: 0;
-  text-shadow: none;
-}
-@keyframes moverArriba {
-  from { bottom: -110%; opacity: 0; }
-  to { bottom: 4%; opacity: 1; }
-}
-@keyframes moverabajo {
-  from { bottom: 4%; opacity: 1; }
-  to { bottom: -110%; opacity: 0; }
-}
-/* «Omitir»: esquina superior izquierda del overlay (el original lo ponía en línea con 30 px y color negro).
-   Se alinea con el contenedor del HUD (mismo borde izquierdo que el botón «volver»): el contenedor mide como máximo
-   --ev-container, va centrado y tiene --ev-gutter de relleno, de ahí el cálculo. Antes quedaba pegado al borde (x≈12). */
-body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-omitir {
-  position: absolute;
-  top: var(--ev-space-3);
-  left: calc(max(0px, (100% - var(--ev-container)) / 2) + var(--ev-gutter));
-  z-index: 5;
-}
-
-/* Antes de crear la partida (tras el Genio, con #juego aún vacío) el marcado mostraba una fila de paneles colapsada: «Palabras» sin
+/* Antes de crear la partida (con #juego aún vacío) el marcado mostraba una fila de paneles colapsada: «Palabras» sin
    palabras, un punto diminuto (el tablero vacío) y las opciones. No se ve nada hasta que wordfindgame.js dibuja el tablero en #juego
    (:empty = sin hijos ni texto). display:none no afecta a la lógica: sigue pudiendo escribir en #juego y #Palabras. */
 body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-grid:has(#juego:empty) { display: none; }

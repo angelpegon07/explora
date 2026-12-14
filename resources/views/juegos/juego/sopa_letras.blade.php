@@ -56,18 +56,6 @@
 @endsection
 
 @section('juego')
-  {{-- Intro de Genio. Empieza DEBAJO del HUD (piel-juego-sopa.css): el HUD sigue usable y «Omitir» queda a mano. --}}
-  <div style="display: none" class="overlay">
-    <div class="nube">
-      <p class="borde2" id="bienvenida"></p>
-    </div>
-    <div class="sl-omitir">
-      <button type="button" onclick="cerrar_anuncio()" id="btnomitir" class="ev-btn ev-btn--accent">Omitir
-        <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></button>
-    </div>
-  </div>
-
-  <div style="display: none" id="fondo_blanco"></div>
 
   <div id="principal" class="sl-juego">
     <div class="sl-grid">

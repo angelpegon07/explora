@@ -1,70 +1,566 @@
 /* ==========================================================================
-   EXPLORA VIVO · public/css/ev/piel-juego-ordena.css  («Ordena la historia»: la lista de tarjetas)
-   Lo común (escenario, preparación, HUD, resultados, foco) está en piel-juego-nuevos.css. Aquí solo la lista.
-   Movimiento: solo transform/opacity; se detiene con prefers-reduced-motion.
-   ========================================================================== */
-body.jv-game main[data-juego="ordena"] .np-contexto { margin: 0 0 var(--ev-space-2); color: var(--ev-text-soft); }
-body.jv-game main[data-juego="ordena"] .od-consigna { margin: 0 0 var(--ev-space-4); font: 600 1.125rem/1.3 var(--ev-font-display); }
-body.jv-game main[data-juego="ordena"] .np-estado { min-height: 1.5em; margin: var(--ev-space-3) 0 0; font-weight: var(--ev-fw-bold); color: var(--ev-text-soft); }
-body.jv-game main[data-juego="ordena"] .np-estado.is-ok { color: var(--ev-success-text); }
-body.jv-game main[data-juego="ordena"] .np-estado.is-bad { color: var(--ev-danger-text); }
-body.jv-game main[data-juego="ordena"] .np-pista { margin-top: var(--ev-space-2); color: var(--ev-text-muted); }
-body.jv-game main[data-juego="ordena"] .od-acciones { align-items: center; }
+   EXPLORA VIVO · public/css/ev/piel-juego-ordena.css  («Ordena la historia»: «Línea del tiempo viva», 2026-12-14)
+   ---------------------------------------------------------------------------
+   Lo común (escenario, preparación, HUD, resultados, foco) está en piel-juego-nuevos.css. Aquí: el marco de madera del mundo,
+   la cuerda con las tarjetas colgadas con pinzas, el volteo que muestra el dato, corazones, pista, tren, confeti y las
+   pantallas previas con la misma mesa (como Parejas).
 
-body.jv-game main[data-juego="ordena"] .od-extremo { margin: 0 0 var(--ev-space-1); font: 700 0.8125rem/1.2 var(--ev-font-display); letter-spacing: 0.03em; text-transform: uppercase; color: var(--ev-text-soft); }
-body.jv-game main[data-juego="ordena"] .od-extremo--abajo { margin: var(--ev-space-1) 0 0; }
-body.jv-game main[data-juego="ordena"] .od-lista { display: grid; gap: var(--ev-space-2); }
-body.jv-game main[data-juego="ordena"] .od-item {
-  display: flex;
+   Variables que pone juego.js en <body>: --od-marco, --od-marco-corte (marco del mundo, UbTableros.marco), --od-tablero y
+   --od-acento (UbTableros.paleta). En cada tarjeta: --i (posición). En el confeti: --x, --dx, --r, --t, --d.
+   Estados de una tarjeta (li.od-item): is-volteada (muestra el dato), is-ok, is-bad, is-sacude, is-pista, is-solucion,
+   is-luz (el tren pasó), is-arrastrando.
+
+   Disposición: en fila sobre una cuerda horizontal; por debajo de 760 px, en columna con la cuerda vertical (juego.js lo
+   detecta por flex-direction para arrastrar en el eje correcto). Pasar el ratón no mueve nada.
+   Movimiento: transform/opacity/filter (y las propiedades sueltas rotate/scale/translate para no pisar el volteo).
+   Con prefers-reduced-motion no hay volteo animado, sacudidas, tren ni confeti (§10).
+
+   Índice: 1 Escena y marco · 2 Cabeza y corazones · 3 Vía y cuerda · 4 Tarjetas · 5 Estados · 6 Botones y pie
+           · 7 Tren y confeti · 8 Columna en pantallas estrechas · 9 Pantallas previas y resultados · 10 Movimiento reducido
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Escena y marco del mundo
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="ordena"] .np-escena:has(> #seccion-juego:not(.oculto)) { max-width: 1240px; padding-block: var(--ev-space-3); }
+body.jv-game main[data-juego="ordena"] #seccion-juego { position: relative; }
+body.jv-game main[data-juego="ordena"] .od-marco {
+  --_t: clamp(18px, 2vw, 28px);
+  position: relative;
+  min-width: 0;
+  padding: clamp(12px, 1.4vw, 20px);
+  border: var(--_t) solid #6b4a2b;
+  border-image: var(--od-marco, none) var(--od-marco-corte, 29) / var(--_t) round;
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, 0.1), transparent 60%),
+    var(--od-tablero, #2a1d12);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(0, 0, 0, 0.55);
+  color: #fff8e6;
+}
+body.jv-game main[data-juego="ordena"] .od-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   2. Cabeza: contexto, corazones y consigna
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="ordena"] .od-cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--ev-space-3); margin-bottom: var(--ev-space-2); }
+body.jv-game main[data-juego="ordena"] .np-contexto {
+  display: inline-block;
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: #fff8e6;
+  color: #5a3417;
+  font: 700 0.8125rem/1.4 var(--ev-font-display);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+body.jv-game main[data-juego="ordena"] .od-corazones { display: flex; gap: 6px; margin: 0; }
+body.jv-game main[data-juego="ordena"] .od-corazon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fff8e6;
+  color: #e5484d;
+  font: 700 1.2rem/1 var(--ev-font-display);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  transition: color 0.3s ease, filter 0.3s ease;
+}
+body.jv-game main[data-juego="ordena"] .od-corazon.is-roto { color: #b9a58a; filter: grayscale(1); animation: od-roto 0.5s ease-out; }
+@keyframes od-roto { 0% { scale: 1.35; rotate: -12deg; } 60% { rotate: 10deg; } 100% { scale: 1; rotate: 0deg; } }
+body.jv-game main[data-juego="ordena"] .od-consigna {
+  margin: 0 0 var(--ev-space-3);
+  font: 700 clamp(1.05rem, 1.5vw, 1.3rem)/1.3 var(--ev-font-display);
+  color: #fff8e6;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   3. Vía: extremos arriba a los lados, flecha del tiempo entre ellos y la cuerda debajo
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="ordena"] .od-via {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--ev-space-3);
-  min-height: 56px;
-  padding: var(--ev-space-2) var(--ev-space-3);
-  border: 2px solid var(--ev-border-strong);
-  border-radius: var(--ev-radius-lg);
-  background: var(--ev-surface);
-  box-shadow: 0 3px 0 var(--ev-border);
-  transition: border-color var(--ev-dur-base) var(--ev-ease-out), box-shadow var(--ev-dur-base) var(--ev-ease-out);
+  column-gap: var(--ev-space-3);
+  padding: var(--ev-space-2) var(--ev-space-2) var(--ev-space-3);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.14);
+  overflow: hidden;
+}
+/* Flecha del tiempo / de la medida entre los dos extremos */
+body.jv-game main[data-juego="ordena"] .od-via::before {
+  content: "";
+  grid-area: 1 / 2;
+  height: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, rgba(255, 248, 230, 0.55) 0 12px, transparent 12px 20px);
+}
+/* Fondo según la categoría: montaña que baja (alturas), ondas (ríos), edificios (ciudades) */
+body.jv-game main[data-juego="ordena"] .od-via::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 55%;
+  opacity: 0.16;
+  pointer-events: none;
+  background: var(--_deco, none) bottom / 100% 100% no-repeat;
+}
+body.jv-game main[data-juego="ordena"] .od-via:is([data-icono="montana"], [data-icono="altitud"]) {
+  --_deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V2l8 6 6-4 10 9 8-3 12 10 10-2 14 7 10-1 22 5v1z' fill='%23fff'/%3E%3C/svg%3E");
+}
+body.jv-game main[data-juego="ordena"] .od-via[data-icono="rio"] {
+  --_deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 12q12-8 25 0t25 0 25 0 25 0V30H0z' fill='%23fff'/%3E%3C/svg%3E");
+}
+body.jv-game main[data-juego="ordena"] .od-via[data-icono="ciudad"] {
+  --_deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 30' preserveAspectRatio='none'%3E%3Cpath d='M0 30V4h9v6h5V0h8v14h6V8h7v10h6V12h6v8h5v-4h6v8h5v-2h6v6h6v-3h6v5h5v-2h7v6z' fill='%23fff'/%3E%3C/svg%3E");
+}
+body.jv-game main[data-juego="ordena"] .od-extremo {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 8px;
+  background: #fff8e6;
+  color: #5a3417;
+  font: 800 0.8125rem/1.2 var(--ev-font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #b98d55;
+}
+body.jv-game main[data-juego="ordena"] .od-extremo--arriba { grid-area: 1 / 1; }
+body.jv-game main[data-juego="ordena"] .od-extremo--abajo { grid-area: 1 / 3; }
+body.jv-game main[data-juego="ordena"] .od-extremo--arriba::before { content: "◀ " / ""; color: var(--od-acento, #f2a91c); }
+body.jv-game main[data-juego="ordena"] .od-extremo--abajo::after { content: " ▶" / ""; color: var(--od-acento, #f2a91c); }
+
+/* La cuerda */
+body.jv-game main[data-juego="ordena"] .od-cuerda {
+  position: relative;
+  z-index: 1;
+  grid-area: 2 / 1 / 3 / 4;
+  display: flex;
+  justify-content: center;
+  gap: clamp(8px, 1.1vw, 16px);
+  margin-top: var(--ev-space-2);
+  padding: 0 var(--ev-space-2);
+}
+body.jv-game main[data-juego="ordena"] .od-cuerda::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: -16px;
+  right: -16px;
+  height: 5px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(-60deg, #c99a5b 0 5px, #8a5a2b 5px 8px);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   4. Tarjetas colgadas: pinza, cara que gira (frente de papel / dorso con el dato) y sus botones
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="ordena"] .od-item {
+  --_h: clamp(150px, 24vh, 190px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 190px;
+  padding-top: 24px;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-body.jv-game main[data-juego="ordena"] .od-item.is-ok { border-color: var(--ev-success); background: var(--ev-success-soft); box-shadow: 0 3px 0 var(--ev-success-edge); }
-body.jv-game main[data-juego="ordena"] .od-item.is-bad { border-color: var(--ev-danger); background: var(--ev-danger-soft); box-shadow: 0 3px 0 var(--ev-danger-edge); }
-body.jv-game main[data-juego="ordena"] .od-item.is-arrastrando { cursor: grabbing; box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25); position: relative; z-index: 3; border-color: var(--ev-focus); }
-body.jv-game main[data-juego="ordena"] .od-item__asa { flex: none; align-self: stretch; display: grid; place-items: center; width: 36px; margin: calc(var(--ev-space-2) * -1) 0 calc(var(--ev-space-2) * -1) calc(var(--ev-space-3) * -1); font-size: 1.25rem; line-height: 1; color: var(--ev-text-muted); cursor: grab; touch-action: none; user-select: none; }
-body.jv-game main[data-juego="ordena"] .od-item.is-arrastrando .od-item__asa { cursor: grabbing; }
-body.jv-game main[data-juego="ordena"] .od-item__pos { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ev-surface-2); font: 700 0.9rem/1 var(--ev-font-display); color: var(--ev-text); }
-body.jv-game main[data-juego="ordena"] .od-item__cuerpo { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--ev-space-3); }
-body.jv-game main[data-juego="ordena"] .od-item__texto { font: 600 1rem/1.25 var(--ev-font-display); color: var(--ev-text); overflow-wrap: anywhere; }
-body.jv-game main[data-juego="ordena"] .od-item__valor { font-weight: var(--ev-fw-bold); color: var(--ev-success-text); }
-body.jv-game main[data-juego="ordena"] .od-item__botones { flex: none; display: flex; gap: var(--ev-space-1); }
+body.jv-game main[data-juego="ordena"] .od-item.is-arrastrando { z-index: 3; cursor: grabbing; }
+body.jv-game main[data-juego="ordena"] .od-item__pinza {
+  position: absolute;
+  z-index: 2;
+  top: 2px;
+  left: 50%;
+  width: 14px;
+  height: 34px;
+  margin-left: -7px;
+  border-radius: 4px 4px 3px 3px;
+  background:
+    linear-gradient(90deg, transparent 6px, rgba(0, 0, 0, 0.25) 6px 8px, transparent 8px),
+    linear-gradient(180deg, #e9c58b, #c48c4c);
+  box-shadow: 0 2px 2px rgba(0, 0, 0, 0.35);
+  cursor: grab;
+  touch-action: none;
+}
+body.jv-game main[data-juego="ordena"] .od-item__pinza::after {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: -2px;
+  right: -2px;
+  height: 5px;
+  border-radius: 2px;
+  background: #9aa3ad;
+}
+body.jv-game main[data-juego="ordena"] .od-item__cara {
+  position: relative;
+  display: block;
+  height: var(--_h);
+  transform-style: preserve-3d;
+  transform-origin: 50% 0;
+  transition: transform 0.55s cubic-bezier(0.3, 1.3, 0.5, 1);
+  rotate: -1.5deg;
+}
+body.jv-game main[data-juego="ordena"] .od-item:nth-child(2n) .od-item__cara { rotate: 1.5deg; }
+body.jv-game main[data-juego="ordena"] .od-item.is-volteada .od-item__cara { transform: rotateY(180deg); }
+body.jv-game main[data-juego="ordena"] :is(.od-item__frente, .od-item__dorso) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  border: 2px solid #d9b98a;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 5px 0 #b98d55, 0 10px 16px rgba(0, 0, 0, 0.35);
+  transition: filter 0.2s ease;
+}
+body.jv-game main[data-juego="ordena"] .od-item__frente {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  padding: 8px 8px 10px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 17px, rgba(160, 120, 70, 0.08) 17px 18px),
+    linear-gradient(180deg, #fffdf6, #f6e9cc);
+}
+body.jv-game main[data-juego="ordena"] .od-item__pos {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--od-acento, #f2a91c);
+  color: #3b2410;
+  font: 800 0.85rem/1 var(--ev-font-display);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+body.jv-game main[data-juego="ordena"] .od-item__icono { justify-self: end; font-size: 1.25rem; line-height: 1; }
+body.jv-game main[data-juego="ordena"] .od-item__texto {
+  grid-column: 1 / -1;
+  align-self: center;
+  justify-self: center;
+  text-align: center;
+  font: 700 clamp(0.8rem, 1.05vw, 1rem)/1.22 var(--ev-font-display);
+  color: #3b2410;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+body.jv-game main[data-juego="ordena"] .od-cuerda[data-n="8"] .od-item__texto { font-size: clamp(0.76rem, 0.95vw, 0.92rem); }
+body.jv-game main[data-juego="ordena"] .od-item__dorso {
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px;
+  transform: rotateY(180deg);
+  background: linear-gradient(180deg, #fffdf6, #efe0bd);
+  text-align: center;
+}
+body.jv-game main[data-juego="ordena"] .od-item__valor { font: 800 clamp(1.15rem, 1.9vw, 1.6rem)/1.05 var(--ev-font-display); color: #3b2410; overflow-wrap: anywhere; }
+body.jv-game main[data-juego="ordena"] .od-item__nombre { font: 600 0.75rem/1.2 var(--ev-font-display); color: #7a4f26; overflow-wrap: break-word; hyphens: auto; }
+body.jv-game main[data-juego="ordena"] .od-item__sello {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font: 800 1rem/1 var(--ev-font-display);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+@media (hover: hover) {
+  /* El brillo va en cada cara, NUNCA en .od-item__cara: un `filter` en el contenedor con preserve-3d aplana el giro y la cara
+     oculta se ve (el texto salía al revés en las tarjetas volteadas). */
+  body.jv-game main[data-juego="ordena"] .od-item:hover :is(.od-item__frente, .od-item__dorso) { filter: brightness(1.05) drop-shadow(0 0 5px color-mix(in srgb, var(--od-acento, #f2a91c) 70%, transparent)); }
+}
+
+/* --------------------------------------------------------------------------
+   5. Estados: bien (verde, sello ✓), mal (rojo, ✗, sacudida), pista (💡), solución y luz del tren
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="ordena"] .od-item.is-ok :is(.od-item__frente, .od-item__dorso) { border-color: #2fa35a; box-shadow: 0 5px 0 #1f7a41, 0 10px 16px rgba(0, 0, 0, 0.35); }
+body.jv-game main[data-juego="ordena"] .od-item.is-ok .od-item__dorso { background: linear-gradient(180deg, #f3fff6, #c9f0d5); }
+body.jv-game main[data-juego="ordena"] .od-item.is-ok .od-item__sello { display: grid; background: #2fa35a; }
+body.jv-game main[data-juego="ordena"] .od-item.is-ok .od-item__sello::before { content: "✓"; }
+body.jv-game main[data-juego="ordena"] .od-item.is-pista .od-item__sello { background: #e0a21b; }
+body.jv-game main[data-juego="ordena"] .od-item.is-pista .od-item__sello::before { content: "💡"; font-size: 0.85rem; }
+body.jv-game main[data-juego="ordena"] .od-item.is-bad :is(.od-item__frente, .od-item__dorso) { border-color: #e5484d; box-shadow: 0 5px 0 #a8292d, 0 10px 16px rgba(0, 0, 0, 0.35); }
+body.jv-game main[data-juego="ordena"] .od-item.is-bad .od-item__dorso { background: linear-gradient(180deg, #fff5f4, #f9cdc8); }
+body.jv-game main[data-juego="ordena"] .od-item.is-bad .od-item__sello { display: grid; background: #e5484d; }
+body.jv-game main[data-juego="ordena"] .od-item.is-bad .od-item__sello::before { content: "✗"; }
+body.jv-game main[data-juego="ordena"] .od-item.is-sacude .od-item__cara { animation: od-sacude 0.5s ease-in-out 0.25s; }
+@keyframes od-sacude { 20%, 60% { translate: -7px 0; } 40%, 80% { translate: 7px 0; } }
+body.jv-game main[data-juego="ordena"] .od-item.is-solucion :is(.od-item__frente, .od-item__dorso) { border-color: var(--od-acento, #f2a91c); }
+body.jv-game main[data-juego="ordena"] .od-item.is-luz .od-item__cara { animation: od-luz 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+body.jv-game main[data-juego="ordena"] .od-item.is-luz .od-item__dorso {
+  background: linear-gradient(180deg, #fffbe0, #ffe48a);
+  box-shadow: 0 5px 0 #1f7a41, 0 0 0 4px rgba(255, 230, 120, 0.85), 0 0 26px 6px rgba(255, 214, 80, 0.75);
+}
+@keyframes od-luz { 0% { scale: 1; } 40% { scale: 1.1; } 100% { scale: 1; } }
+
+/* --------------------------------------------------------------------------
+   6. Botones de cada tarjeta, mensaje, acciones y fuente
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="ordena"] .od-item__botones { display: flex; justify-content: center; gap: 6px; }
 body.jv-game main[data-juego="ordena"] .od-btn {
   display: grid;
   place-items: center;
-  width: var(--ev-tap);
-  height: var(--ev-tap);
+  width: 40px;
+  height: 40px;
   margin: 0;
   padding: 0;
-  border: 2px solid var(--ev-border-strong);
-  border-radius: var(--ev-radius-md, 12px);
-  background: var(--ev-surface-2);
-  color: var(--ev-text);
+  border: 2px solid #d9b98a;
+  border-radius: 10px;
+  background: #fff8e6;
+  color: #5a3417;
   font: inherit;
   font-size: 0.9rem;
+  box-shadow: 0 3px 0 #b98d55;
   cursor: pointer;
 }
-body.jv-game main[data-juego="ordena"] .od-btn[aria-disabled="true"] { opacity: 0.4; cursor: default; }
-body.jv-game main[data-juego="ordena"] .od-btn:focus-visible,
-body.jv-game main[data-juego="ordena"] .ev-btn:focus-visible {
+body.jv-game main[data-juego="ordena"] .od-btn[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+@media (hover: hover) {
+  body.jv-game main[data-juego="ordena"] .od-btn:not([aria-disabled="true"]):hover { background: #fff; border-color: var(--od-acento, #f2a91c); }
+}
+body.jv-game main[data-juego="ordena"] :is(.od-btn, .ev-btn):focus-visible {
   outline: 3px solid transparent;
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
 }
-@media (max-width: 519px) {
-  body.jv-game main[data-juego="ordena"] .od-item { gap: var(--ev-space-2); padding-inline: var(--ev-space-2); }
-  body.jv-game main[data-juego="ordena"] .od-item__asa { width: 32px; margin-left: calc(var(--ev-space-2) * -1); }
+body.jv-game main[data-juego="ordena"] .np-estado {
+  min-height: 1.5em;
+  margin: var(--ev-space-3) 0 0;
+  font-weight: var(--ev-fw-bold);
+  color: #fff8e6;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
+body.jv-game main[data-juego="ordena"] .np-estado.is-ok { color: #b8f5c9; }
+body.jv-game main[data-juego="ordena"] .np-estado.is-bad { color: #ffd0c9; }
+body.jv-game main[data-juego="ordena"] .od-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ev-space-3); margin-top: var(--ev-space-3); }
+body.jv-game main[data-juego="ordena"] .od-comprobar { order: -1; }
+body.jv-game main[data-juego="ordena"] .od-pista small { font-weight: 600; opacity: 0.8; }
+body.jv-game main[data-juego="ordena"] .od-pista__quedan {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  background: var(--od-acento, #f2a91c);
+  color: #3b2410;
+  font-size: 0.8em;
+}
+body.jv-game main[data-juego="ordena"] :is(.od-comprobar, .od-pista):disabled { opacity: 0.55; cursor: default; }
+body.jv-game main[data-juego="ordena"] :is(.np-pista, .od-fuente) { margin: var(--ev-space-2) 0 0; color: #f3e2bf; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+body.jv-game main[data-juego="ordena"] .od-fuente { font-size: 0.75rem; opacity: 0.85; }
+body.jv-game main[data-juego="ordena"] .od-fuente:empty { display: none; }
+
+/* --------------------------------------------------------------------------
+   7. Tren (recorre la cuerda al ganar) y confeti
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="ordena"] .od-tren {
+  position: absolute;
+  z-index: 4;
+  left: 0;
+  bottom: 8px;
+  font-size: 2.4rem;
+  line-height: 1;
+  transform: translateX(-170px);
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.4));
+  pointer-events: none;
+}
+/* El tren: locomotora y dos vagones en SVG (plantilla #od-tren-tpl), con humo que sale de la chimenea */
+body.jv-game main[data-juego="ordena"] .od-tren__dibujo { display: block; width: 190px; height: 70px; overflow: visible; }
+body.jv-game main[data-juego="ordena"] .od-tren__humo { transform-box: fill-box; transform-origin: center; animation: od-humo 1s ease-out infinite; }
+@keyframes od-humo { 0% { opacity: 0.8; transform: translate(0, 0) scale(0.6); } 100% { opacity: 0; transform: translate(-10px, -12px) scale(1.6); } }
+body.jv-game main[data-juego="ordena"] .od-via.is-final { padding-bottom: 82px; transition: padding 0.3s ease; }
+body.jv-game main[data-juego="ordena"] .od-via.is-final::after { opacity: 0.3; }
+body.jv-game main[data-juego="ordena"] .od-capa { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+body.jv-game main[data-juego="ordena"] .od-confeti {
+  position: absolute;
+  top: -16px;
+  left: var(--x);
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: od-confeti var(--t, 2s) cubic-bezier(0.25, 0.6, 0.4, 1) var(--d, 0s) forwards;
+}
+@keyframes od-confeti {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+  100% { opacity: 0; transform: translate(var(--dx), 110%) rotate(var(--r)); top: 100%; }
+}
+
+/* --------------------------------------------------------------------------
+   8. Pantallas estrechas (menos de 760 px): la cuerda baja en vertical y las tarjetas van en columna
+   -------------------------------------------------------------------------- */
+@media (max-width: 759px) {
+  body.jv-game main[data-juego="ordena"] .od-via { grid-template-columns: minmax(0, 1fr); row-gap: var(--ev-space-2); }
+  body.jv-game main[data-juego="ordena"] .od-via::before { display: none; }
+  body.jv-game main[data-juego="ordena"] .od-extremo { justify-self: start; }
+  body.jv-game main[data-juego="ordena"] .od-extremo--arriba { grid-area: 1 / 1; }
+  body.jv-game main[data-juego="ordena"] .od-cuerda { grid-area: 2 / 1; flex-direction: column; margin-top: 0; padding: 0; }
+  body.jv-game main[data-juego="ordena"] .od-extremo--abajo { grid-area: 3 / 1; }
+  body.jv-game main[data-juego="ordena"] .od-extremo--arriba::before { content: "▲ " / ""; }
+  body.jv-game main[data-juego="ordena"] .od-extremo--abajo::after { content: " ▼" / ""; }
+  body.jv-game main[data-juego="ordena"] .od-cuerda::before { top: -12px; bottom: -12px; left: 13px; right: auto; width: 5px; height: auto; }
+  body.jv-game main[data-juego="ordena"] .od-item { --_h: 66px; flex-direction: row; align-items: center; max-width: none; padding: 0 0 0 32px; }
+  body.jv-game main[data-juego="ordena"] .od-item__pinza { top: 50%; left: 8px; margin: -17px 0 0; }
+  body.jv-game main[data-juego="ordena"] .od-item__cara { flex: 1; min-width: 0; rotate: 0deg; transform-origin: 0 50%; }
+  body.jv-game main[data-juego="ordena"] .od-item:nth-child(2n) .od-item__cara { rotate: 0deg; }
+  body.jv-game main[data-juego="ordena"] .od-item.is-volteada .od-item__cara { transform: rotateX(180deg); }
+  body.jv-game main[data-juego="ordena"] .od-item__dorso { transform: rotateX(180deg); grid-auto-flow: column; gap: var(--ev-space-2); }
+  body.jv-game main[data-juego="ordena"] .od-item__frente { grid-template-rows: minmax(0, 1fr); grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 6px; }
+  body.jv-game main[data-juego="ordena"] .od-item__texto { grid-column: auto; justify-self: start; text-align: left; font-size: 0.9rem; }
+  body.jv-game main[data-juego="ordena"] .od-item__valor { font-size: 1.1rem; }
+  body.jv-game main[data-juego="ordena"] .od-item__botones { flex: none; }
+  body.jv-game main[data-juego="ordena"] .od-btn { width: var(--ev-tap); height: var(--ev-tap); }
+}
+
+/* --------------------------------------------------------------------------
+   9. Pantallas previas (categoría y nivel) y resultados: la misma mesa del mundo que la partida (como Parejas)
+      Cada categoría lleva a la izquierda una tarjeta colgada en miniatura con su icono.
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="ordena"] .jv-prep__panel {
+  --_t: clamp(18px, 2vw, 28px);
+  max-width: 1180px;
+  margin-inline: auto;
+  border: var(--_t) solid #6b4a2b;
+  border-image: var(--od-marco, none) var(--od-marco-corte, 29) / var(--_t) round;
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 90% at 50% 30%, rgba(255, 255, 255, 0.1), transparent 60%),
+    var(--od-tablero, #2a1d12);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #fff8e6;
+}
+body.jv-game main[data-juego="ordena"] .jv-prep__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ev-space-2); }
+body.jv-game main[data-juego="ordena"] .jv-prep__head .ev-eyebrow {
+  padding: 2px 12px;
+  border-radius: 6px 6px 0 0;
+  background: #fff8e6;
+  color: #7a4f26;
+  margin-bottom: calc(-1 * var(--ev-space-2));
+}
+body.jv-game main[data-juego="ordena"] .jv-prep__head h2,
+body.jv-game main[data-juego="ordena"] .np-resultados h2 {
+  margin: 0;
+  padding: 4px 16px 6px;
+  border-left: 6px solid var(--od-acento, #f2a91c);
+  border-radius: 0 8px 8px 8px;
+  background: #fff8e6;
+  color: #3b2410;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+body.jv-game main[data-juego="ordena"] .np-resultados h2 { border-radius: 8px; }
+body.jv-game main[data-juego="ordena"] .jv-prep__head .ev-soft { color: #fff3d6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+/* Categorías en filas de 4 (2 en tableta vertical, 1 en móvil): cada una es una tarjeta colgada de un trozo de cuerda */
+body.jv-game main[data-juego="ordena"] .jv-choices--cat { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ev-space-4); }
+@media (max-width: 899px) {
+  body.jv-game main[data-juego="ordena"] .jv-choices--cat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+body.jv-game main[data-juego="ordena"] #niveles-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+body.jv-game main[data-juego="ordena"] .jv-choice__box,
+body.jv-game main[data-juego="ordena"] .jv-choice--cat .jv-choice__box {
+  justify-content: center;
+  min-height: 92px;
+  border: 2px solid #d9b98a;
+  border-top: 2px solid #d9b98a;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 17px, rgba(160, 120, 70, 0.08) 17px 18px),
+    linear-gradient(180deg, #fffdf6, #f6e9cc);
+  box-shadow: 0 5px 0 #b98d55, 0 10px 18px rgba(0, 0, 0, 0.35);
+  transition: filter 0.2s ease, box-shadow 0.2s ease;
+}
+body.jv-game main[data-juego="ordena"] .jv-choice:hover .jv-choice__box,
+body.jv-game main[data-juego="ordena"] .jv-choice:active .jv-choice__box { transform: none; }
+@media (hover: hover) {
+  body.jv-game main[data-juego="ordena"] .jv-choice:hover .jv-choice__box {
+    filter: brightness(1.04);
+    box-shadow: 0 5px 0 #b98d55, 0 0 0 4px color-mix(in srgb, var(--od-acento, #f2a91c) 70%, transparent), 0 10px 18px rgba(0, 0, 0, 0.35);
+  }
+}
+body.jv-game main[data-juego="ordena"] .jv-choice :is(.jv-choice__name, .jv-choice__desc),
+body.jv-game main[data-juego="ordena"] .jv-choice--cat :is(.jv-choice__name, .jv-choice__desc) { color: #3b2410; }
+body.jv-game main[data-juego="ordena"] .jv-choice__desc { color: #7a4f26; }
+body.jv-game main[data-juego="ordena"] .jv-choice__stars { color: #e0a21b; }
+body.jv-game main[data-juego="ordena"] .jv-choice:focus-visible .jv-choice__box {
+  box-shadow: 0 5px 0 #b98d55, 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+/* Tarjeta colgada en miniatura arriba: un trozo de cuerda (::before) y la tarjeta con el icono de la categoría (::after) */
+body.jv-game main[data-juego="ordena"] .jv-choice--cat .jv-choice__box {
+  align-items: center;
+  justify-content: flex-start;
+  padding: 90px var(--ev-space-3) var(--ev-space-3);
+  text-align: center;
+}
+body.jv-game main[data-juego="ordena"] .jv-choice--cat .jv-choice__name { font-size: 1.05rem; }
+body.jv-game main[data-juego="ordena"] .jv-choice--cat .jv-choice__box::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 14px;
+  right: 14px;
+  height: 4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(-60deg, #c99a5b 0 4px, #8a5a2b 4px 6px);
+}
+body.jv-game main[data-juego="ordena"] .jv-choice--cat .jv-choice__box::after {
+  content: "📜" / "";
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 56px;
+  border: 2px solid #d9b98a;
+  border-top: 6px solid #c48c4c;
+  border-radius: 6px 6px 8px 8px;
+  background: linear-gradient(180deg, #fffdf6, #f3e2bf);
+  box-shadow: 0 3px 0 #b98d55;
+  font-size: 1.5rem;
+  line-height: 1;
+  transform: translateX(-50%) rotate(-5deg);
+}
+body.jv-game main[data-juego="ordena"] .jv-choice--cat:nth-child(2n) .jv-choice__box::after { transform: translateX(-50%) rotate(5deg); }
+body.jv-game main[data-juego="ordena"] .jv-choice--cat[data-cat="2"] .jv-choice__box::after { content: "🏛️" / ""; }
+body.jv-game main[data-juego="ordena"] .jv-choice--cat[data-cat="3"] .jv-choice__box::after { content: "🗺️" / ""; }
+body.jv-game main[data-juego="ordena"] .jv-choice--cat[data-cat="4"] .jv-choice__box::after { content: "🏔️" / ""; }
+body.jv-game main[data-juego="ordena"] .jv-choice--cat[data-cat="5"] .jv-choice__box::after { content: "🌊" / ""; }
+body.jv-game main[data-juego="ordena"] .jv-choice--cat[data-cat="6"] .jv-choice__box::after { content: "⛰️" / ""; }
+body.jv-game main[data-juego="ordena"] .jv-choice--cat[data-cat="7"] .jv-choice__box::after { content: "🏙️" / ""; }
+body.jv-game main[data-juego="ordena"] .jv-choice--cat[data-cat="8"] .jv-choice__box::after { content: "👥" / ""; }
+body.jv-game main[data-juego="ordena"] .np-resultado-texto { color: #fff8e6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+@media (max-width: 519px) {
+  body.jv-game main[data-juego="ordena"] :is(.jv-choices--cat, #niveles-container) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --------------------------------------------------------------------------
+   10. Movimiento reducido: sin volteo animado, sacudidas, latidos ni confeti (el tren no se crea: juego.js)
+   -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  body.jv-game main[data-juego="ordena"] .od-item { transition: none; }
+  body.jv-game main[data-juego="ordena"] :is(.od-item__cara, .od-corazon, .od-via, .jv-prep__panel) { transition: none; animation: none; }
+  body.jv-game main[data-juego="ordena"] .od-item.is-sacude .od-item__cara,
+  body.jv-game main[data-juego="ordena"] .od-item.is-luz .od-item__cara,
+  body.jv-game main[data-juego="ordena"] .od-corazon.is-roto { animation: none; }
+  body.jv-game main[data-juego="ordena"] .od-confeti { display: none; }
 }

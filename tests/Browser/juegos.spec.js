@@ -75,7 +75,9 @@ const CIERRES = [
 ];
 
 for (const caso of CIERRES) {
-    // Comprueba que cerrar el diálogo no deja la pantalla bloqueada (ni <dialog> abierto, ni restos de Bootstrap) y devuelve el foco.
+    // La ventana final no tiene botón «Cerrar» (2026-12-14: solo se sale con «Jugar de nuevo» o «Volver al portal»). Cuando el
+    // código la cierra (cerrar_modal_guardar_resultado), no deja la pantalla bloqueada (ni <dialog> abierto, ni restos de
+    // Bootstrap) y devuelve el foco.
     test(`cerrar el diálogo no deja restos y devuelve el foco: ${caso.nombre}`, async ({ page }) => {
         await page.goto(caso.url);
         const fondosAntes = await page.locator('.modal-backdrop').count();
@@ -85,7 +87,9 @@ for (const caso of CIERRES) {
         }, caso.args);
         const modal = page.locator('#modal_guardar_resultado');
         await expect(modal).toBeVisible();
-        await modal.getByRole('button', { name: /cerrar/i }).click();
+        await expect(modal.getByRole('button', { name: /cerrar/i })).toHaveCount(0);
+        // @ts-ignore función global de terminar_juego.js
+        await page.evaluate(() => cerrar_modal_guardar_resultado());
         await expect(modal).toHaveCount(0);
         await expect(page.locator('dialog[open]')).toHaveCount(0);
         // Ningún resto del modal de Bootstrap del diálogo: solo quedan los fondos de los modales PROPIOS del juego (banderas abre

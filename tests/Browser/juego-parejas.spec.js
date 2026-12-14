@@ -14,11 +14,15 @@ test.beforeEach(async ({ page }) => {
     await page.route('**/api/v1/ranking*', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '[]' }));
 });
 
-/** Elige categoría (por nombre) y nivel y espera el tablero. */
-async function empezar(page, categoria = 'Departamentos y capitales', nivel = 'Principiante') {
+/**
+ * Elige categoría (por nombre) y nivel y espera el tablero. Con `jugar` (por defecto) espera también a que acabe la fase
+ * de memorizar (las cartas se ven 5 s y se voltean: data-fase="juego"); sin él, solo a que estén las cartas.
+ */
+async function empezar(page, categoria = 'Departamentos y capitales', nivel = 'Principiante', jugar = true) {
     await page.getByRole('button', { name: new RegExp(categoria) }).click();
     await page.getByRole('button', { name: new RegExp(nivel) }).click();
     await expect(page.locator('#np-tablero .pj-carta').first()).toBeVisible();
+    if (jugar) { await expect(page.locator('#np-tablero[data-fase="juego"]')).toHaveCount(1, { timeout: 12000 }); }
 }
 
 /** Textos de TODAS las tarjetas (están en el DOM aunque estén boca abajo). */
@@ -52,7 +56,8 @@ test('recorrido completo guarda el resultado con juego «Parejas»', async ({ pa
     await page.goto(URL);
     await empezar(page);
     await resolver(page);
-    await expect(page.locator('#seccion-resultados')).toBeVisible();
+    await expect(page.locator('#modal_guardar_resultado')).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('#seccion-resultados')).toBeHidden();
     await expect(page.locator('#np-resultado-texto')).toContainText('6 parejas');
     await expect(page.locator('#modal_guardar_resultado')).toBeVisible({ timeout: 5000 });
     await page.locator('.jv-paso--celebra').click();
@@ -66,12 +71,15 @@ test('recorrido completo guarda el resultado con juego «Parejas»', async ({ pa
     expect(cuerpo.puntaje).toBe(60);
 });
 
-test('Principiante muestra 12 tarjetas y Experto 20', async ({ page }) => {
+test('Principiante muestra 12 tarjetas, Intermedio 16 y Experto 20', async ({ page }) => {
     await page.goto(URL);
-    await empezar(page, 'Departamentos y capitales', 'Principiante');
+    await empezar(page, 'Departamentos y capitales', 'Principiante', false);
     await expect(page.locator('#np-tablero .pj-carta')).toHaveCount(12);
     await page.locator('#np-reiniciar').click();
-    await empezar(page, 'Ciudades y departamentos', 'Experto');
+    await empezar(page, 'Ciudades y departamentos', 'Intermedio', false);
+    await expect(page.locator('#np-tablero .pj-carta')).toHaveCount(16);
+    await page.locator('#np-reiniciar').click();
+    await empezar(page, 'Ciudades y departamentos', 'Experto', false);
     await expect(page.locator('#np-tablero .pj-carta')).toHaveCount(20);
 });
 
@@ -79,7 +87,7 @@ test('dos partidas seguidas con el mismo nivel y categoría no repiten parejas n
     await page.goto(URL);
     const vistos = [];
     for (let i = 0; i < 4; i++) {
-        await empezar(page);
+        await empezar(page, undefined, undefined, false);
         const t = await textos(page);
         vistos.push(t);
         await page.locator('#np-reiniciar').click();
@@ -94,10 +102,10 @@ test('dos partidas seguidas con el mismo nivel y categoría no repiten parejas n
 
 test('la memoria de azar sobrevive a recargar la página', async ({ page }) => {
     await page.goto(URL);
-    await empezar(page);
+    await empezar(page, undefined, undefined, false);
     const antes = await textos(page);
     await page.reload();
-    await empezar(page);
+    await empezar(page, undefined, undefined, false);
     const despues = await textos(page);
     expect(despues.filter((x) => antes.includes(x))).toEqual([]);
 });
@@ -140,7 +148,7 @@ test('se juega con teclado y se anuncia en aria-live', async ({ page }) => {
 test('un único h1, HUD con puntaje y reloj, y sin desborde a 375 px', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
     await page.goto(URL);
-    await empezar(page, 'Ciudades y departamentos', 'Experto');
+    await empezar(page, 'Ciudades y departamentos', 'Experto', false);
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('#hud-stats')).toBeVisible();
     await expect(page.locator('#np-reloj')).toBeVisible();
@@ -155,4 +163,29 @@ test('movimiento reducido: la tarjeta abierta muestra su texto sin giro', async 
     await c.click();
     await expect(c.locator('.pj-carta__texto')).toBeVisible();
     expect(await c.locator('.pj-carta__cara').evaluate((e) => getComputedStyle(e).transform)).toBe('none');
+});
+
+test('al empezar se ven todas las cartas 5 segundos, no se pueden abrir y luego se voltean', async ({ page }) => {
+    await page.goto(URL);
+    await empezar(page, 'Departamentos y capitales', 'Principiante', false);
+    const tablero = page.locator('#np-tablero');
+    const abiertas = page.locator('#np-tablero .pj-carta[aria-pressed="true"]');
+    await expect(tablero).toHaveAttribute('data-fase', 'memoriza');
+    await expect(abiertas).toHaveCount(12, { timeout: 3000 });
+    await expect(page.locator('#np-estado')).toContainText('Memoriza');
+    await page.locator('#np-tablero .pj-carta').first().click(); // bloqueada: no cuenta como jugada
+    await expect(page.locator('#np-puntaje')).toHaveText('0');
+    await expect(tablero).toHaveAttribute('data-fase', 'juego', { timeout: 9000 });
+    await expect(abiertas).toHaveCount(0);
+    await expect(page.locator('#np-estado')).toContainText('A jugar');
+});
+
+test('las categorías de croquis dibujan la silueta del departamento', async ({ page }) => {
+    await page.goto(URL);
+    await empezar(page, 'Departamentos y su croquis', 'Principiante', false);
+    await expect(page.locator('#np-tablero .pj-carta--croquis')).toHaveCount(6);
+    await expect(page.locator('#np-tablero .pj-croquis path').first()).toBeAttached();
+    await page.locator('#np-reiniciar').click();
+    await empezar(page, 'Capitales y su croquis', 'Principiante', false);
+    await expect(page.locator('#np-tablero .pj-carta--croquis')).toHaveCount(6);
 });

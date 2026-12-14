@@ -13,7 +13,10 @@
  *   barajar(lista, azar?)                              -> copia barajada
  *   elegir(banco, n, azar?)                            -> n elementos distintos al azar
  *   elegirSinRepetir(clave, banco, n, idDe, opciones?) -> n elementos, evitando los de la partida anterior
- *      opciones: { almacen?: Storage, azar?: () => number }
+ *      opciones: { almacen?: Storage, azar?: () => number, compatible?: (a, b) => boolean }
+ *      `compatible` (2026-12-14, Ordena la historia): dos elementos elegidos deben serlo entre sí (p. ej. que sus datos no
+ *      empaten ni estén casi iguales). Se elige de forma voraz en orden aleatorio, prefiriendo lo fresco, y se reintenta;
+ *      si ningún intento alcanza `n`, se devuelve el mejor (el banco debe permitir `n` compatibles).
  * =============================================================================
  */
 (function (raiz, fabrica) {
@@ -57,6 +60,26 @@
     }
 
     /**
+     * Elección voraz con restricción: recorre los frescos barajados y luego los repetidos (los menos recientes primero) y
+     * toma cada uno que sea compatible con todos los ya tomados. Hasta 60 intentos; se queda con el primero que llega a `n`
+     * o, si ninguno llega, con el más largo. Devuelve el resultado barajado.
+     */
+    function elegirCompatibles(frescos, repetidos, n, compatible, azar, recientes, idDe) {
+        var mejor = [];
+        for (var intento = 0; intento < 60 && mejor.length < n; intento++) {
+            var resto = barajar(repetidos, azar).sort(function (a, b) { return (recientes[idDe(a)] || 0) - (recientes[idDe(b)] || 0); });
+            var orden = barajar(frescos, azar).concat(resto);
+            var tomados = [];
+            for (var i = 0; i < orden.length && tomados.length < n; i++) {
+                var c = orden[i];
+                if (tomados.every(function (t) { return compatible(t, c); })) { tomados.push(c); }
+            }
+            if (tomados.length > mejor.length) { mejor = tomados; }
+        }
+        return barajar(mejor, azar);
+    }
+
+    /**
      * El historial es una lista de ids, el más reciente AL FINAL. «Última partida» = los últimos `n` ids.
      */
     function elegirSinRepetir(clave, banco, n, idDe, opciones) {
@@ -70,7 +93,9 @@
 
         var frescos = banco.filter(function (x) { return ultimos.indexOf(idDe(x)) === -1; });
         var elegidos;
-        if (frescos.length >= n) {
+        if (typeof op.compatible === 'function') {
+            elegidos = elegirCompatibles(frescos, banco.filter(function (x) { return frescos.indexOf(x) === -1; }), n, op.compatible, azar, recientes, idDe);
+        } else if (frescos.length >= n) {
             elegidos = elegir(frescos, n, azar);
         } else {
             // Todos los frescos + los repetidos MENOS recientes (los nunca vistos cuentan como los más antiguos).

@@ -99,8 +99,8 @@ class CatalogoJuegosTest extends TestCase
             'laberinto' => "$base/laberinto/js/lab-partida.js",
             'puzzle' => "$base/puzzle/js/pz-partida.js",
             'sopa_letras' => "$base/sopa_letras/juego.js",
-            'juego_ahorcado' => "$base/juego_ahorcado/ahorcado.js",
-            'completa' => "$base/completa/script.js",
+            'juego_ahorcado' => "$base/juego_ahorcado/js/ah-partida.js",
+            'completa' => "$base/completa/js/cm-partida.js",
             'arrastra' => "$base/arrastra/js/ub-partida.js",
             'banderas-color' => "$base/banderas-color/script.js",
         ];

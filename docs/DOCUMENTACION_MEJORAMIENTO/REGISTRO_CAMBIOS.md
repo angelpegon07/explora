@@ -649,3 +649,330 @@ Diseño y reparto de archivos: `docs/superpowers/specs/2026-12-10-laberinto-desd
 - **Pruebas ajustadas:** las del fondo vivo de puzzle, sopa, ubica y laberinto comprueban que no hay figuras viejas; la de banderas, que el fondo es el SVG del mundo; la de carga lenta del laberinto, el fondo `img/mundos/espacio.svg`.
 - **Selector de mundo (2):** nombres a 20 px en negrita (Nunito 900; el `<span>` hereda el peso, porque algunas hojas de juego lo fijaban) y botón «Cerrar» (X) arriba a la derecha en lugar de «Listo» abajo. `marco-juego.spec.js` cierra con «Cerrar» y espera `img/mundos/espacio.svg`.
 - **Sin parpadeo entre tema y nivel:** al cerrar la ventana de tema el velo oscuro de Bootstrap se apagaba y el paisaje asomaba hasta que la de nivel lo encendía otra vez. `marco-juego.js` añade `EVJuego.cambiarVentana(deId, aId, abrir, cerrar)`: deja una copia del velo mientras dura el cambio y abre la nueva al cerrarse la vieja. Lo usan ubica (`ub-juego.js`), sopa (`juego.js`), puzzle (`pz-juego.js`) y laberinto (`lab-juego.js`). Medido cuadro a cuadro en los cuatro: el velo no baja en ningún momento.
+
+## Adivina la palabra: «Rescate» (2026-12-14)
+
+- **Rescate en lugar del ahorcado:** `juego_ahorcado/js/ah-rescate.js` dibuja en SVG una escena distinta en cada mundo que empeora un paso por fallo (6, como los intentos): en playa una ola derrumba el castillo de arena, en espacio el cohete pierde combustible, en montaña la escaladora resbala y saltan los clavos, en pradera el globo se desinfla, en el aula el borrador borra el dibujo de tiza y en el desierto la cantimplora se vacía. Al adivinar se celebra (el cohete despega, el globo sube, aparece el oasis…) y al perder se ve el final triste. Las animaciones van en CSS y se quitan con movimiento reducido; el SVG dice cómo va el rescate al lector de pantalla.
+- **Tablero y fichas del mundo:** la palabra va en un tablero con el marco del mundo (el de Ubica, `UbTableros.marco`) y fichas por letra que se voltean al acertar; la pista de Genio es una nota amarilla clavada; el teclado son fichas (verde al acertar, roja y tachada al fallar, temblor al repetir) y también se juega con el teclado físico. El fondo vivo reacciona a aciertos, fallos y al final de cada palabra; cursor de chincheta del mundo.
+- **Flujo:** ventanas de tema y nivel de Bootstrap vestidas con el marco (antes eran avisos de SweetAlert2), sin parpadeo entre una y otra (`EVJuego.cambiarVentana`). La barra sale del servidor con «Palabra N de 10», intentos, racha (la llama se enciende desde 2 seguidas) y el aviso «¡Bien!»/«¡Fallo!». Nuevo botón «Descubrir una letra»: destapa una letra a cambio de un intento (no con el último). Al acabar cada palabra, un cartel («¡Rescate logrado!» o la solución) y paso automático a la siguiente. Al final, la ventana común (`guardar_resultado`): mismo contrato de siempre (modo «Ahorcado», puntaje = palabras adivinadas, niveles Principiante y Experto).
+- **Código separado y probado:** reglas sin DOM en `js/ah-partida.js` (pruebas en `tests/Unit/js/ah-partida.test.mjs`), rescate en `js/ah-rescate.js` y la página en `js/ah-juego.js` (con `?ah-prueba=1` expone `AhDebug`). Nueva prueba de navegador `tests/Browser/juego-adivina.spec.js`; ajustadas `juego-arrastra-sopa-ahorcado.spec.js`, `JuegosPaginasTest`, `CatalogoJuegosTest` y `JuegosRutasTest`.
+- **Quitado:** `ahorcado.js`, `hud-ev.js` del juego, la carpeta `img/` (ahorcado_0…6, fichas, menú, categoría y demás imágenes), la pantalla `#final` propia y el error heredado `btnInicio is not defined`. `estilo-ahoracado.css` conserva solo la intro de Genio; `piel-juego-ahorcado.css` se reescribió.
+- **Sin intro de Genio en Sopa de letras y Adivina la palabra:** se quitó la presentación del búho (overlay con su imagen, nube de diálogo, «Omitir» y el velo #fondo_blanco): tras la pantalla completa se abre directamente la ventana de temas. Se borró su marcado de las dos vistas, su código (`maquina2`, `cerrar_anuncio`, la clave `ev-sopa-saludo` de la sopa) y sus estilos (`sopa_letras/style.css`, `estilo-ahoracado.css`, `piel-juego-sopa.css` y `piel-juego-ahorcado.css`). La nota con la pista conserva su pequeño Genio pensando. Pruebas ajustadas: en lugar de la intro comprueban que la ventana de tema se abre sola y que no queda nada de la intro.
+- **Adivina la palabra, disposición y fichas por mundo:** el juego se centra en el alto disponible (antes quedaba pegado arriba): la escena a la izquierda y, a la derecha, el tablero, el teclado y los botones. El teclado va en una bandeja con filas ordenadas (A–I, J–Q con la Ñ, R–Z y los números aparte, más pequeños). Las fichas del teclado y las letras destapadas de la palabra son del material de cada mundo: arena (playa), metal con neón (espacio), piedra (montaña), madera clara (pradera), barro cocido (desierto) y cubos de colores (aula). Tamaños propios para tableta y para pantallas grandes. Se quitó el «Volver» de abajo (repetía la flecha de volver de la barra superior); quedan «Descubrir una letra» y «Saltar».
+- **Adivina la palabra, teclas con forma de cada mundo:** conchas de vieira con su charnela (playa), planetas redondos con anillo de neón (espacio), piedras irregulares en tres formas alternas (montaña), hojas gorditas verticales con nervio y tallito (pradera), minicactus de una sola rama (desierto) y cubos de letras de colores (aula). Variables `--ah-k-radio`, `--ah-k-fondo` y `--ah-k-sombra` en `piel-juego-ahorcado.css` §5b; acierto y fallo conservan la forma. Las fichas de la palabra quedan rectas para leerse bien.
+
+## Completa la oración: «Atrapa y construye» (2026-12-14)
+
+- **Atrapa la palabra:** las cuatro opciones ya no son botones A–D: cruzan la escena como objetos del mundo (botellas con mensaje en la playa, naves espaciales con su llama en el espacio, rocas redondas que ruedan en la montaña, hojas que se mecen en la pradera, aviones de papel en el aula y plantas rodadoras del viejo oeste, con su polvo, en el desierto), en carriles y con salidas escalonadas, hacia la derecha o hacia la izquierda según el mundo (`js/cm-carril.js`). Se atrapan con un clic, arrastrándolas al hueco de la oración (al arrastrar, el objeto sale del carril y pasa por encima de la oración: el carril recorta con `clip-path` y lo abre hacia arriba con `.con-arrastre`) o con las teclas 1–4. En Principiante, si se escapan todas, vuelven a pasar; en Experto van más rápido y a la segunda pasada la oración se pierde. Con movimiento reducido quedan quietas y nunca se escapan.
+- **Construye algo:** cada acierto pone una pieza de una construcción del mundo (castillo de arena, cohete, cabaña, molino, salón de clase u oasis, 10 piezas en SVG: `js/cm-obra.js`); un fallo deja la silueta punteada de su pieza. Al final, de 0 a 3 estrellas sobre lo construido (3 desde el 90 % de aciertos, 2 desde el 70 %, 1 desde el 40 %) y la ventana final común.
+- **Racha y comodines:** la racha multiplica los puntos (×2 desde 3 aciertos seguidos, ×3 desde 5; la barra muestra la llama y el multiplicador del próximo acierto). Tres comodines, uno de cada por partida: «Quitar dos» (dos opciones equivocadas), «Primera letra» (Genio la escribe en el hueco) y «Más tiempo» (la oración en curso va más despacio, sin saltos). La palabra atrapada vuela al hueco y la oración brilla, en lugar de la cuenta atrás de 2 segundos.
+- **Aspecto:** la oración va en un papel del mundo (pergamino, pantalla de la nave, cartel de madera, nota, pizarra con tiza, pergamino de arena) dentro de un tablero con el marco de Ubica; ventanas de tema (con el mapa de cada tema) y nivel con ese marco, como en Adivina la palabra. Sin «Salir» ni «Reiniciar» propios: volver está en la barra.
+- **Resultado:** se guarda con el modo de siempre, «Completa la oración»; el puntaje son los puntos con la racha (antes, 10 por acierto con un máximo de 100; ahora el máximo es 240), la categoría es el nombre del tema y el logro la parte acertada.
+- **Código y pruebas:** reglas sin DOM en `js/cm-partida.js` (19 pruebas en `tests/Unit/js/cm-partida.test.mjs`), la página en `js/cm-juego.js` (con `?cm-prueba=1` expone `window.CmDebug`), piel reescrita en `css/ev/piel-juego-completa.css`. Se borraron `script.js`, `piel.js`, `styles.css` e `images/`; se conserva `fuente/` (la usa Adivina la palabra). Pruebas de navegador nuevas en `tests/Browser/juego-completa.spec.js` (17); la parte de «completa» salió de `juego-completa-banderas.spec.js`; ajustadas `marco-juego.spec.js` (las pruebas que necesitaban una página sin ventanas abiertas pasan a «parejas», porque completa abre ya su ventana de temas) y las pruebas PHP (ids, archivos propios, niveles, nombre del juego y enlaces «volver»: de 14 a 10).
+
+## Ventana final sin cierre, objetos quietos al pasar el ratón y escenas más detalladas (2026-12-14)
+
+- **Ventana final común (`juegos/js/terminar_juego.js`), en todos los juegos:** ya no se puede cerrar. Se quitó el botón «Cerrar» (y su regla en `terminar_juego.css`), y se frenan Esc y el «cancel» del navegador (también la tecla, porque Chrome cierra a la segunda pulsación aunque se cancele el «cancel»). Solo se sale con «Jugar de nuevo» o «Volver al portal». `cerrar_modal_guardar_resultado()` sigue existiendo para cerrarla por código.
+- **Banderas:** el repaso de las banderas salía al cerrar esa ventana; ahora va antes. Su botón «Ver mi puntaje» abre la ventana final; el «Salir» del repaso desaparece (enlaces «volver» a /juegos: de 10 a 9).
+- **Completa la oración:** al pasar el ratón, los objetos crecían un 8 % y, como siguen avanzando, entraban y salían del «hover» y brincaban. Ahora solo brillan; tampoco se levantan los comodines ni las tarjetas de tema.
+- **Escenas de las construcciones (`js/cm-obra.js`):** fondos con degradados y más detalle:
+  - playa: palmera, isla, velero, gaviotas, espuma, conchas y estrella de mar;
+  - espacio: nebulosas, la Tierra, un cometa y suelo con cráteres;
+  - montaña: dos cordilleras nevadas, pinos, cerca, flores y camino a la cabaña;
+  - pradera: colinas, árboles (uno con manzanas), cerca, flores y mariposas;
+  - aula: banderines, ventana, cartel del abecedario, zócalo, piso de tablas y alfombra;
+  - desierto: mesetas del viejo oeste, saguaros, buitres, grietas, calavera y una rodadora.
+- **Carril de Completa la oración (`--cm-carril` de cada mundo en `piel-juego-completa.css`):** la franja por donde pasan los objetos es ahora una escena en SVG (dentro de la CSS, con `cover`) en lugar de un degradado:
+  - playa: mar con olas, destellos, peces, isla y velero;
+  - espacio: nebulosas, estrellas, una luna y un planeta grande asomando;
+  - montaña: dos cordilleras nevadas, pinos, pradera con piedras y flores;
+  - pradera: sol, nubes, colinas, árboles, cerca, flores y mariposas;
+  - aula: banderines, ventana, pizarra, tablero de corcho con notas y piso;
+  - desierto: mesetas del viejo oeste, sol bajo, dunas, saguaros, grietas, calavera y cerca.
+  La ventana final común la usan los diez juegos (los tres nuevos, a través de `ev-partida.js`), así que no se puede cerrar en ninguno.
+- **Pruebas:** `marco-juego.spec.js` comprueba que la ventana no se cierra (sin «Cerrar», Esc dos veces, clic fuera); en `juego-completa-banderas.spec.js` el resultado se guarda tras pulsar «Ver mi puntaje»; `JuegosRutasTest` cuenta 9 enlaces «volver».
+
+## Barra superior de los juegos a todo el ancho (2026-12-14)
+
+- **`css/ev/piel-juego.css` §2, en los diez juegos, desde 900 px:** la barra ya no se limita a `--ev-container` (1200 px), que dejaba mucho espacio vacío a los lados en PC.
+  - El título y el botón de volver van al borde izquierdo y los botones, al derecho, con un margen de `clamp(16px, 2.5vw, 40px)`.
+  - La columna central mide 1,7 veces una lateral y nunca menos que su contenido (`minmax(min-content, 1.7fr)`). Sigue centrada en la pantalla.
+- **Estadísticas:** van en una bandeja redondeada, repartidas a lo ancho (`space-evenly`), con un tono del texto que sirve en tema claro y oscuro.
+- **Avisos vacíos:** «¡Fallo!», «+20» y el contador antes de empezar salen del reparto mientras están vacíos. Siguen en el árbol de accesibilidad.
+- **Entre 900 y 1199 px:** el botón «Mundo» muestra solo su icono y la bandeja usa menos separación, para que quepa el marcador del laberinto.
+
+## Portadas animadas de los siete primeros juegos (2026-12-14)
+
+- **Siete portadas nuevas en `public/juegos/images/portadas/<id>.svg`:** navega, banderas, puzzle, sopa, ubica, ahorcado y completa.
+  - Cada una lleva dentro el fondo animado del mundo de su juego (`img/mundos/<mundo>.svg`) y, encima, las piezas del juego en su mismo estilo: marcos de madera con veta y clavos, fichas con relieve y tablero de piedra.
+  - El movimiento es CSS dentro del propio SVG. Las clases y animaciones propias llevan el prefijo `p` para no chocar con las del mundo. Todo se queda quieto con `prefers-reduced-motion`.
+  - «Ubica los puntos» usa el mapa ilustrado del juego (`arrastra/img/colombia.webp`), reducido a 360 px y embebido.
+- **Qué se mueve en cada una:**
+  - Navega y aprende: la nave recorre el laberinto hasta el portal.
+  - Conoce las banderas: el pincel pinta la franja roja.
+  - Rompecabezas: la pieza encaja en el cuadro.
+  - Sopa de letras: se resaltan las palabras y la lupa recorre el tablero.
+  - Ubica los puntos: la chincheta de «Leticia» vuela a su sitio.
+  - Adivina la palabra: la ola se acerca al castillo y aparecen las letras que faltan.
+  - Completa la oración: las rodaderas con palabras cruzan el carril.
+- **`app/Support/CatalogoJuegos.php`:** el `fondo` de esos siete juegos es ahora su portada y la `ilustracion` es `null`, porque la portada ocupa la tarjeta entera. Laberinto deja de usar `escena`.
+- **Imágenes anteriores sin cambios:** `juegos/images/navega.webp`, `pinta.png`, `arma.png`, `sopa.png`, `drag.png`, `cruci.png` y `completa.png` siguen en el repositorio. El portal ya no las usa.
+- **`tests/Browser/juegos.spec.js`:** la prueba «cerrar el diálogo no deja restos…» ya no busca un botón «Cerrar», que se quitó al hacer la ventana final imposible de cerrar. Comprueba que el botón no existe y cierra con `cerrar_modal_guardar_resultado()`.
+
+## Parejas: «Mesa con mapa vivo» (2026-12-14)
+
+- **Mesa del mundo:** el tablero y el mapa van en el marco de madera del mundo (`UbTableros.marco`, el de Ubica), con el paño del color del mundo. Cambian al momento si se elige otro mundo.
+- **Cartas:** dorso propio de cada mundo (flor en pradera, concha en playa, planeta en espacio, montaña, lápiz en aula y cactus en desierto), frente de papel con el tipo («Departamento», «Capital», «Ciudad») y giro 3D.
+  - Al empezar se reparten desde el centro del tablero, una tras otra.
+  - Al acertar laten, sueltan chispas, toman el color de la pareja y llevan un sello con su número.
+  - Al fallar se sacuden y se ponen rojas.
+  - Desde la segunda pareja seguida aparece «¡Racha ×n!».
+- **Mapa vivo (`public/juegos/juegos/parejas/mapa.svg`, nuevo):** mapa de Colombia con un trazo por departamento (`data-depto`).
+  - Los departamentos de la partida aparecen punteados.
+  - Cada pareja hallada vuela desde las cartas hasta su departamento, que se ilumina con el color de la pareja, una marca numerada y una etiqueta pasajera. Bogotá se ilumina junto con Cundinamarca.
+  - Con la última pareja, el mapa celebra: los departamentos laten en el orden en que se hallaron y aparece «¡Mapa completo!». Después se abren los resultados.
+  - El mapa es `role="img"` y su nombre dice qué departamentos están iluminados. Si `mapa.svg` no carga, el juego sigue sin el panel.
+- **`datos.json`:** cada pareja lleva `depto`, el identificador del departamento que ilumina.
+- **Fondo y sonido:** el fondo vivo (`LabFondo`) reacciona a aciertos, fallos y al final; suenan `ok` y `over`.
+- **Medidas:** tablero y mapa caben juntos sin desplazar la página en PC (1366×800, 1280×720) y tableta (1024×768). En tableta vertical (768×1024) el mapa va debajo del tablero.
+- **Sin cambios:** reglas y puntaje (10 por pareja, −2 por fallo; 6 o 10 parejas), los identificadores que usan las pruebas y el movimiento reducido (sin reparto, vuelos, chispas ni latidos; la carta cambia de cara sin girar).
+- **Archivos:** `resources/views/juegos/juego/parejas.blade.php`, `public/juegos/juegos/parejas/juego.js`, `public/juegos/juegos/parejas/mapa.svg`, `public/juegos/juegos/parejas/datos.json` y `public/css/ev/piel-juego-parejas.css`.
+- **Pantallas de categoría, nivel y resultados:** dejan el panel de vidrio común y usan la misma mesa que la partida: marco del mundo, paño del mundo y título en una etiqueta de papel. Las opciones son cartas de papel con relieve. Las de categoría llevan una pareja en miniatura: el dorso del mundo y una carta con una chincheta del mapa. Pasar el ratón ilumina la opción sin moverla. Las variables de color y emblema de cada mundo (`--_d1`, `--_d2`, `--_emblema`) pasan de `.pj-carta__dorso` a `main` para que las usen estas pantallas.
+- **Portada nueva `public/juegos/images/portadas/parejas.svg`:** del mismo estilo que las otras siete, sobre el fondo animado de pradera.
+  - A la izquierda, la mesa con las cartas del mundo; a la derecha, el mapa de Colombia en pergamino.
+  - En la animación se voltean Cali y Valle del Cauca, sueltan chispas, aparece «¡Racha ×2!» y la ficha «Valle · Cali» vuela al mapa, donde el Valle se ilumina.
+  - Con `prefers-reduced-motion` la portada queda quieta.
+  - En `app/Support/CatalogoJuegos.php`, el `fondo` de Parejas es ahora esta portada y su `ilustracion` es `null`. La imagen anterior, `juegos/images/parejas.svg`, sigue en el repositorio, aunque el portal ya no la usa.
+
+## Parejas: categorías con croquis y nivel Intermedio (2026-12-14)
+
+- **Dos categorías nuevas en `public/juegos/juegos/parejas/datos.json`:**
+  - «Departamentos y su croquis»: une el nombre del departamento con su croquis. Tiene 30 parejas.
+  - «Capitales y su croquis»: une la capital con el croquis de su departamento. Tiene 30 parejas.
+  - Cada pareja lleva `croquis: "b"`: ese lado se dibuja como silueta. Su texto («Croquis de X») cumple las reglas del banco, pero no se muestra.
+  - San Andrés y Providencia queda fuera: sus dos islas, tan separadas, darían un croquis ilegible.
+- **El croquis (`juego.js`):**
+  - Se dibuja con el trazo del propio departamento en `mapa.svg`, encuadrado a su tamaño.
+  - El grosor del borde va en proporción al departamento, para que los pequeños, como Quindío, no se emborronen.
+  - Al acertar toma el color de la pareja, igual que el mapa.
+  - Las cajas se miden al cargar, con el mapa dibujado fuera de la vista.
+  - La carta con croquis se anuncia como «Croquis de un departamento» para no dar la respuesta. Los mensajes dicen «X con su croquis» o «X y ese croquis no van juntos».
+  - Si `mapa.svg` no carga, estas dos categorías no se ofrecen.
+- **Nivel Intermedio en todas las categorías:** 8 parejas (16 cartas en 4 × 4). Los niveles quedan así:
+  - Principiante: 6 parejas, una estrella.
+  - Intermedio: 8 parejas, dos estrellas.
+  - Experto: 10 parejas, tres estrellas.
+  - La pantalla de nivel muestra las tres opciones en una fila.
+- **Pantalla de categorías:** la carta de la miniatura de las categorías nuevas muestra un croquis en lugar de la chincheta.
+- **Nombres largos en las cartas:** las palabras largas («Bucaramanga») se parten con guion (`hyphens: auto`) y no en cualquier letra.
+- **`app/Support/CatalogoJuegos.php`:** Parejas tiene ahora los niveles Principiante, Intermedio y Experto, y el ranking incluye las dos categorías nuevas.
+- **`tests/Feature/BancosJuegosNuevosTest.php`:** comprueba también las dos categorías nuevas, con un mínimo de 24 parejas cada una.
+
+## Parejas: las cartas se ven 5 segundos al empezar (2026-12-14)
+
+- **Fase de memorizar (`juego.js`, `memorizar()`):** en las cuatro categorías y en los tres niveles, al terminar el reparto todas las cartas se giran boca arriba, una tras otra.
+  - Durante 5 segundos (`MS_MEMORIZAR`) se ven todas y aparece la insignia «Memoriza» con una cuenta atrás y una barra que se vacía (`#pj-memoriza`).
+  - Después las cartas se voltean y el aviso dice «¡A jugar! Encuentra las N parejas».
+  - Mientras dura la fase, las cartas no se pueden abrir y el puntero es de espera.
+  - El tablero lleva `data-fase="memoriza"` y después `data-fase="juego"`.
+  - Con movimiento reducido la fase es igual, pero sin giro ni barra animada.
+  - «Elegir otra categoría» la cancela.
+  - El reloj de la partida corre desde el principio, como antes.
+- **Accesibilidad:** el aviso «Memoriza las cartas: se voltean en 5 segundos» se anuncia en `#np-estado`. Durante la fase, las cartas están abiertas y el lector de pantalla puede leerlas.
+- **`tests/Browser/juego-parejas.spec.js`:**
+  - `empezar()` espera a `data-fase="juego"` antes de jugar. Las pruebas que solo cuentan o leen cartas no esperan.
+  - Pruebas nuevas: la fase de memorizar (cartas abiertas y bloqueadas, y luego volteadas) y las categorías de croquis.
+  - La prueba de cantidad de cartas incluye Intermedio (16).
+
+## Ventana final: campo del nombre descuadrado en los juegos nuevos (2026-12-14)
+
+- **Fallo:** en Parejas, Ordena la historia y Clasifica al vuelo, el campo «Tu nombre» del formulario de guardar medía 70 px de alto, frente a los 50 px del selector «Grado», y quedaba descuadrado.
+- **Causa:** el layout de los juegos no carga `base.css`. Los demás juegos reciben `box-sizing: border-box` del reinicio de estilos de Bootstrap. Estos tres no cargan Bootstrap, y su `border-box` (`piel-juego-nuevos.css`) solo se aplica dentro de `<main>`; el diálogo final está fuera.
+- **Arreglo (`public/juegos/css/terminar_juego.css`):** el diálogo `#modal_guardar_resultado` y todo su contenido llevan su propio `box-sizing: border-box`. Ahora nombre y grado miden 50 px en todos los juegos.
+
+## Juegos nuevos: el aviso de pantalla completa sale antes que la elección de categoría (2026-12-14)
+
+- **Fallo:** en Parejas, Ordena la historia y Clasifica al vuelo se veía primero la sección «Selecciona una categoría», vacía mientras cargaban los datos. Después se ocultaba para el aviso de pantalla completa y, al cerrarlo, volvía a aparecer. En los otros siete juegos el aviso sale primero.
+- **Arreglo:**
+  - `resources/views/juegos/partials/partida-nueva.blade.php`: `#seccion-categorias` viene oculta en el marcado.
+  - `public/juegos/js/ev-partida.js`: pide el aviso de pantalla completa en cuanto carga el guion, sin esperar a los datos del juego. `iniciar()` muestra las categorías al responder, y si la persona ya respondió, al llegar los datos. Si `pantalla_completa.js` no estuviera cargado antes, `iniciar()` lo pide como hasta ahora.
+- **Resultado:** el aviso sale hacia los 0,1–0,3 s de cargar, como en los demás juegos, y al cerrarlo aparece la categoría una sola vez.
+
+## Ordena la historia: «Línea del tiempo viva», 7 categorías y tres niveles (2026-12-14)
+
+Pedido: cuatro categorías nuevas; al menos 20 tarjetas por categoría; 4, 6 y 8 al azar por nivel (Principiante, Intermedio y Experto); «Fundación de ciudades» pasa a «Creación de departamentos»; más hechos en la historia; y que parezca un juego de verdad.
+
+- **Datos** (`public/juegos/juegos/ordena/datos.json`, generado con un guion): 7 categorías.
+  - Historia de Colombia: 37 hechos.
+  - Creación de departamentos: 32, por año de creación.
+  - Departamentos por tamaño: 31.
+  - Picos y volcanes por altura: 21.
+  - Ríos por longitud: 20.
+  - Capitales por altitud: 32.
+  - Ciudades por población: 24, del censo DANE 2018.
+  - Campos nuevos por categoría:
+    - `formato`: anio, m, km, km2 o hab; dice cómo se escribe el dato al voltear la tarjeta.
+    - `separacion`: diferencia mínima entre dos tarjetas de una partida. Así no salen empates (como los ocho departamentos de 1886) ni datos casi iguales.
+    - `icono`.
+    - `fuente`: aparece al pie del juego.
+  - «Fundación de ciudades» desaparece.
+- **Azar** (`public/juegos/js/ev-azar.js`): `elegirSinRepetir` acepta la opción `compatible(a, b)`.
+  - Elige de forma voraz, con hasta 60 intentos, y prefiere lo que no salió en la partida anterior.
+  - Pruebas nuevas en `tests/Unit/js/ev-azar.test.mjs`.
+- **Juego** (`ordena/juego.js`, reescrito; vista `ordena.blade.php`; piel `css/ev/piel-juego-ordena.css`):
+  - La partida va en el marco de madera del mundo (UbTableros) con el fondo vivo (LabFondo), como Parejas.
+  - Las tarjetas cuelgan con pinzas de una cuerda horizontal. Por debajo de 760 px la cuerda va en vertical.
+  - Se mueven con los botones ◀ ▶, con las flechas o arrastrando la tarjeta. Con el dedo se arrastra la pinza.
+  - Al pulsar «Comprobar», las tarjetas se voltean una tras otra:
+    - Las bien puestas muestran su dato con un sello ✓ y se quedan así.
+    - Las mal puestas se sacuden en rojo y vuelven a su cara.
+  - Hay 3 corazones; cada comprobación fallida rompe uno.
+  - Hay 1 pista por partida: cuelga una tarjeta en su sitio con su dato y cuesta 5 puntos.
+  - Al ganar, un tren recorre la cuerda iluminando cada tarjeta, cae confeti y suena la victoria.
+  - Al perder, las tarjetas se cuelgan solas en el orden correcto antes de los resultados.
+  - Mover una tarjeta solo quita la marca de las que cambiaron de sitio.
+  - Con movimiento reducido no hay volteo animado, sacudidas, tren ni confeti.
+  - Las pantallas de categoría, nivel y resultados usan la mesa del mundo; cada categoría lleva su icono en una tarjeta colgada.
+- **Catálogo** (`CatalogoJuegos.php`): niveles Principiante, Intermedio y Experto, las 7 categorías en el ranking y la descripción nueva.
+- **Pruebas**:
+  - `BancosJuegosNuevosTest::test_ordena_banco`: 7 categorías con sus mínimos, campos nuevos y que caben al menos 11 tarjetas respetando la separación.
+  - `tests/Browser/juego-ordena.spec.js`: 18 pruebas. El arrastre es en el eje X y las pruebas nuevas cubren sin empates, volteo, pista y cuerda vertical.
+- **Verificado**:
+  - Ordena: 18/18.
+  - Pantalla completa y marco: 55/55.
+  - Páginas, recursos, Parejas y Clasifica: 62/63 (falla Laberinto por la intermitencia de carga conocida).
+  - PHP: 94 pasan y 2 fallan porque MySQL está apagado.
+  - Unitarias JS: todas pasan.
+  - Revisado a 1366 × 800 y 1024 × 768.
+
+### Ordena: octava categoría, categorías en filas de 4 y portada animada (2026-12-14)
+
+- **Categoría nueva**: «Departamentos por población», con 32 departamentos según el censo del DANE de 2018 (Bogotá no entra porque es Distrito Capital).
+  - `separacion` de 60 000 habitantes; icono 👥.
+  - Se añadió a `datos.json`, al ranking del catálogo y a `BancosJuegosNuevosTest`.
+- **Pantalla de categorías** (`piel-juego-ordena.css` §9): las 8 categorías van en 2 filas de 4.
+  - Cada opción es una tarjeta colgada de un trozo de cuerda, con el icono arriba y el nombre centrado.
+  - En pantallas de menos de 900 px van 2 por fila, y 1 por fila en las de menos de 520 px.
+  - El panel se ensancha hasta 1180 px.
+- **Portada** `public/juegos/images/portadas/ordena.svg` (34 KB), hecha con el generador `portadas/hacer-ordena.py` del espacio de trabajo y los ayudantes de `hacer2.py`:
+  - Escena: el mundo Aula y un tablero de madera con la cuerda, «Más antiguo» / «Más reciente» y 3 corazones.
+  - Animación de 9 s:
+    1. El cursor arrastra «Batalla de Boyacá» a su sitio mientras «Grito de Independencia» se aparta.
+    2. Las 5 tarjetas se voltean una tras otra con su año (1538, 1810, 1819, 1991, 2016) y un sello ✓.
+    3. Un tren recorre la vía (recortado al tablero) e ilumina cada tarjeta al pasar.
+    4. Cae confeti y todo vuelve al principio.
+  - Se queda quieta con `prefers-reduced-motion`.
+  - En `CatalogoJuegos.php`, la ficha de Ordena usa `'fondo' => 'juegos/images/portadas/ordena.svg', 'ilustracion' => null`. El comentario de la clase ya menciona la portada y el nivel Intermedio de Ordena.
+  - La ilustración antigua `juegos/images/ordena.svg` se conserva, pero ya no se usa.
+- **Verificado**:
+  - Ordena + pantalla completa: 24/24.
+  - PHP (bancos, catálogo, páginas y accesibilidad): 92/92.
+  - Categorías revisadas a 1366 × 800 y 1024 × 768; tarjeta del portal revisada.
+- Se quitó el texto bajo «Selecciona una categoría» en Ordena, a petición. `partida-nueva.blade.php` ya no pinta el párrafo cuando `intro` está vacío.
+- El tren del final de Ordena iba de espaldas porque el emoji 🚂 mira a la izquierda. Ahora es el mismo tren de la portada: un SVG con locomotora roja, dos vagones y humo, guardado en la plantilla `#od-tren-tpl` de `ordena.blade.php` y clonado por `juego.js`. Avanza mirando hacia la derecha, y cada tarjeta se ilumina cuando pasa el frente de la locomotora.
+- En Ordena, al pasar el ratón por una tarjeta volteada (bien colocada) su nombre salía al revés. El brillo del hover era un `filter` sobre `.od-item__cara` (el contenedor con `preserve-3d`), lo que aplana el giro 3D y deja ver la cara oculta. Ahora el brillo va en `.od-item__frente` y `.od-item__dorso`.
+
+## Juegos nuevos: sin el panel «¡Juego terminado!» antes de la ventana del ranking (2026-12-14)
+
+- **Revisión**: solo Parejas, Ordena la historia y Clasifica al vuelo (los que usan `ev-partida.js`) mostraban, al terminar, un panel «¡Juego terminado!» con «Jugar de nuevo» y «Volver». Medio segundo después se abría encima la ventana final (`terminar_juego.js`), que ya tiene «Jugar de nuevo» y «Volver al portal». Los otros siete juegos van directo a esa ventana; Banderas tiene antes un repaso con «Ver mi puntaje», no un «Jugar de nuevo».
+- **Cambio** (`public/juegos/js/ev-partida.js`, `terminar`):
+  - Si la ventana final está disponible, ya no se muestra el panel ni se limpia el tablero.
+  - La partida terminada queda de fondo, por ejemplo con las tarjetas iluminadas o el mapa completo.
+  - La ventana se abre a los 0,5 s.
+  - El panel `#seccion-resultados` queda solo de reserva, por si `terminar_juego.js` no cargara.
+  - `cancelar()` anula una ventana pendiente de abrirse.
+- **Pruebas**:
+  - En Parejas, Ordena y Clasifica se esperan la ventana final y el panel oculto. En Clasifica, «Jugar de nuevo» es ahora el de la ventana, que recarga la página.
+  - Resultado: 98 pasan; falla «invitado guarda un resultado» porque MySQL está apagado.
+
+## Clasifica al vuelo: «Lluvia del mundo», 6 categorías y 3 niveles (2026-12-14)
+
+- **Banco** (`public/juegos/juegos/clasifica/datos.json`, generado con un guion de Python):
+  - 6 categorías: Fauna y flora, Cultura y lugares, Comidas y frutas, Fiestas y ritmos, Animales por grupo y Pisos térmicos.
+  - Cada una tiene 5 grupos y 30 tarjetas por nivel (90 por categoría, 540 en total).
+  - Formato nuevo: `{icono, consigna, grupos[{nombre, icono, nota?}], niveles{Principiante, Intermedio, Experto: [{id, texto, grupo}]}}`.
+  - Grupos: las 5 regiones naturales en las cuatro primeras; Mamífero, Ave, Reptil, Anfibio y Pez; y Cálido, Templado, Frío, Páramo y Nieve, con la altura como nota.
+  - Cultura y lugares quedó solo con lugares, pueblos y artesanías. Las comidas pasaron a «Comidas y frutas» y los ritmos a «Fiestas y ritmos», para no repetir tarjetas.
+- **Mecánica** (`juego.js`, reescrito):
+  - Cae un objeto del mundo y se lanza a su recipiente:
+    - Espacio: meteorito → planeta.
+    - Playa: coco → cofre.
+    - Pradera: hoja → canasta.
+    - Montaña: copo → cabaña.
+    - Aula: avión de papel → caja.
+    - Desierto: cactus → vasija.
+  - Se responde con clic, con las teclas 1–5 o arrastrando la tarjeta. Si se suelta fuera de un recipiente, sigue cayendo.
+  - La tarjeta vuela al recipiente, que rebota y muestra los puntos (+10, +15 o +20).
+  - Racha: 10 puntos por acierto; 15 desde el 3.º seguido; 20 desde el 6.º.
+  - Escudo: se gana cada 5 aciertos seguidos y salva una vida.
+  - Reloj lento: una vez por partida, 3 tarjetas caen ×1,6 más despacio.
+  - Un error ilumina el recipiente correcto.
+  - Confeti si se clasifican todas.
+  - Niveles: Principiante 3 recipientes y 12 tarjetas; Intermedio 4 y 16; Experto 5 y 20. Cada nivel usa su propio banco.
+  - Al cambiar de mundo a mitad de partida se cambian el objeto y los nombres.
+  - Con movimiento reducido la tarjeta no cae ni vuela.
+- **Vista y piel** (`clasifica.blade.php`, `piel-juego-clasifica.css`, reescrita):
+  - Marco de madera del mundo (UbTableros) y fondo vivo (LabFondo).
+  - Cielo y suelo de cada mundo; recipientes dibujados con CSS según el mundo.
+  - Insignias de racha y escudo, botón «Reloj lento».
+  - Categorías en 3 columnas, cada una con su icono.
+  - Se quitó el texto de introducción.
+- **Catálogo**: descripción nueva, niveles Principiante, Intermedio y Experto, y ranking con las 6 categorías.
+- **Pruebas**:
+  - `BancosJuegosNuevosTest::test_clasifica_banco`: 6 categorías, 30 por nivel, mínimo 4 por grupo y que alcancen aunque salgan los grupos más pequeños.
+  - `juego-clasifica.spec.js`: 20 pruebas (racha, escudo, reloj lento, arrastre, mundo, niveles…).
+  - `portal-juegos.spec.js`: Sopa de letras tiene Intermedio y hay 5 juegos con Intermedio.
+
+## Portada animada de Clasifica al vuelo (2026-12-14)
+
+- `public/juegos/images/portadas/clasifica.svg` (nueva, 30 KB), hecha con el guion `hacer-clasifica.py` de las portadas y sus mismos ayudantes.
+- Escena: mundo Espacio, tablero de madera con cielo estrellado y tres planetas (Andina, Caribe, Amazonía) con su tecla.
+- Ciclo de 9 s:
+  - Cae un meteorito con «Oso de anteojos»; el cursor pulsa el planeta Andina; la tarjeta vuela dentro, el planeta rebota y sale «+10».
+  - Cae «Flamenco rosado»; el cursor la arrastra al planeta Caribe; sale «+10» y la insignia «🔥 Racha 2».
+  - Confeti; luego todo vuelve a empezar.
+- Quieta con movimiento reducido.
+- Catálogo: `fondo` apunta a la portada y `ilustracion` queda en null. Ya tienen portada animada los diez juegos.
+
+## Selector de mundos: se cierra al elegir (2026-12-14)
+
+- `public/js/ev/marco-juego.js`: al pulsar un mundo en el diálogo «Mundo», se aplica, se guarda y el diálogo se cierra solo, con su animación (`EV.closeDialog`). El foco vuelve al botón «Mundo».
+- La X sigue cerrando sin cambiar de mundo.
+- Pruebas: `marco-juego.spec.js` comprueba el cierre al elegir. En `juego-laberinto-fiabilidad.spec.js` se quitó el Escape que cerraba el diálogo tras elegir.
+
+## Clasifica al vuelo: escenas detalladas por mundo (2026-12-14)
+
+- `public/juegos/juegos/clasifica/escenas/<mundo>.svg` (6 archivos nuevos, de 2 a 18 KB), hechos con un guion de Python.
+  - Usan viewBox 1000×500 con `xMidYMax slice`, así el suelo siempre queda abajo, donde se apoyan los recipientes.
+  - Tienen animaciones suaves que se quedan quietas con movimiento reducido.
+- Contenido de cada escena:
+
+  | Mundo | Qué tiene |
+  |---|---|
+  | Espacio | Nebulosas, 150 estrellas (algunas titilan), planeta con anillo, luna, estación espacial, cometa y suelo lunar con cráteres y rocas |
+  | Playa | Sol, nubes que pasan, gaviotas, mar con olas que se mueven, barco de vela, isla con palmera, arena con conchas, estrella de mar, cangrejo y una palmera grande |
+  | Pradera | Sol, nubes, dos capas de colinas, árboles, valla de madera, hierba, 40 flores y mariposas que revolotean |
+  | Montaña | Dos cordilleras con cumbres nevadas, pinos, suelo de nieve y copos que caen |
+  | Aula | Pizarra con dibujos de tiza (2 + 3 = 5, vocales, sol, casa, estrella, flecha, «¡Clasifica!») y repisa de madera con tizas y borrador |
+  | Desierto | Sol, mesetas rojizas, dos capas de dunas, cactus con flor, rocas, ondas en la arena y un matorral que rueda |
+
+- `piel-juego-clasifica.css`: cada mundo pone su escena como fondo de `.cl-escena`, con un color de reserva mientras carga. Ya no hacen falta los degradados ni la franja de suelo de antes.
+- `juego.js`: si se cambia de mundo antes de la primera respuesta, el mensaje del comienzo («Lanza cada … a su …») se rehace con el objeto y el recipiente del mundo nuevo; antes seguía nombrando los del mundo anterior.
+- `juego-clasifica.spec.js` lo comprueba.
+
+## Clasifica al vuelo: lo que cae tiene la forma del objeto del mundo (2026-12-14)
+
+- `piel-juego-clasifica.css`: la tarjeta que cae ya no es una franja blanca; toma la forma y la textura del objeto del mundo y se ajusta al ancho de su texto.
+
+  | Mundo | Forma de la tarjeta |
+  |---|---|
+  | Espacio | Meteorito de roca con cráteres, brillo naranja y estela de fuego |
+  | Playa | Coco con fibras, sus tres «ojos» y una hojita de palmera |
+  | Pradera | Hoja verde con nervios y tallo |
+  | Montaña | Bola de nieve con un montoncito de nieve encima y destellos |
+  | Aula | Avión de papel de hoja de cuaderno (renglones, margen rojo y punta) |
+  | Desierto | Cactus con espinas, brazo y flor rosada |
+
+- Cada objeto se mece a su ritmo (la hoja más, el cactus menos) con la propiedad `rotate`, que no choca con el `transform` con el que `juego.js` lo hace caer. Deja de mecerse mientras se arrastra y con movimiento reducido.
+- El acierto y el error se marcan con un halo verde o rojo, sin borrar la forma.
+- `juego-clasifica.spec.js`: la prueba de tres partidas seguidas tiene ahora 180 s de límite; tarda unos 90 s y en la tanda completa se pasaba del límite anterior.

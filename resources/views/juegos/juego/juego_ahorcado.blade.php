@@ -1,18 +1,22 @@
 {{--
     Juego «juego_ahorcado» (Fase 13): migración de public/juegos/juegos/juego_ahorcado/index.html (se eliminó) a Blade.
-    Ahorcado. Sin <meta viewport> en el original: se conserva así (sección `sin_viewport`). Palabras en pistas.json.
+    «Adivina la palabra». Sin <meta viewport> en el original: se conserva así (sección `sin_viewport`). Palabras en pistas.json.
+
+    «Rescate» (2026-12-14), siguiendo el patrón de Sopa, Ubica y Rompecabezas:
+      · En lugar del ahorcado, una escena de RESCATE distinta en cada mundo (js/ah-rescate.js): cada fallo la empeora un paso.
+      · La palabra va en un TABLERO con el marco del mundo (el de Ubica, arrastra/js/ub-tableros.js) y fichas por letra; la pista
+        de Genio es una nota clavada; el teclado son fichas del mundo (acierto, fallo, usada) y también se juega con el teclado físico.
+      · Varias palabras por partida («Palabra N de M»), racha en la barra y el botón «Descubrir una letra» (cuesta un intento).
+      · Ventanas de tema y nivel de Bootstrap vestidas con el marco (sin parpadeo al pasar de una a otra: EVJuego.cambiarVentana).
+      · Sin intro de Genio (el búho): tras la pantalla completa se abre directamente la ventana de tema.
+      · Al terminar, la ventana final común (guardar_resultado; modo «Ahorcado», sin cambios en el contrato).
+    Reglas sin DOM en js/ah-partida.js; la página en js/ah-juego.js. Ya no se cargan ahorcado.js ni hud-ev.js (se borraron),
+    ni existen #final, las imágenes ahorcado_0…6.png ni las fichas de imagen. Piel: css/ev/piel-juego-ahorcado.css.
 
     URL canónica: /juegos/juegos/juego_ahorcado/ (CON barra final). Casi todo lo que carga el juego en ejecución (JSON, sonidos, imágenes
     por JS, url() de CSS) es RELATIVO a la URL de la página, por eso JuegoController redirige la forma sin barra.
-    Los recursos del HTML pasan por asset() (URL absolutas). El orden de CSS y JS es el del original (cascada y
-    dependencias: jQuery antes de explora-api.js y este antes de terminar_juego.js). Sin datos del servidor y sin salida sin escapar.
-    El <style> inline se extrajo a estilo-pagina.css, enlazado en la MISMA posición del <head> (misma cascada).
-    Marco «Explora vivo» (fase 1): el layout envuelve @yield('juego') en <main id="contenido-principal"> y añade el HUD, el fondo «mundo» y los diálogos
-    comunes (ver layouts/juego.blade.php). Por eso aquí ya NO van `role="main"` ni `id="contenido-principal"` (los pondría duplicados) ni estilos en <body>:
-    el diseño que antes iba en el <body> inline vive ahora en css/ev/piel-juego.css bajo `main.jv-stage[data-juego="<slug>"]`.
-    Piel «Explora vivo» por dentro (fase 2): css/ev/piel-juego-ahorcado.css + juegos/juego_ahorcado/hud-ev.js. Marcado reordenado (dibujo, palabra,
-    teclado y acciones en paneles de vidrio; intro bajo el HUD); se conservan todos los ids y los onclick que usan ahorcado.js y las pruebas.
-    Los títulos propios pasaron a h2/p (el único h1 es el del HUD del marco); se quitó la imagen decorativa del tablero de fichas.
+    Marco «Explora vivo»: el layout envuelve @yield('juego') en <main id="contenido-principal"> y añade el HUD, el fondo «mundo» y los
+    diálogos comunes (ver layouts/juego.blade.php). El único h1 es el del HUD del marco.
 --}}
 @extends('layouts.juego')
 
@@ -32,17 +36,13 @@
         @include('juegos.partials.pantalla-css')
         @include('juegos.partials.terminar-css')
         <link rel="stylesheet" href="{{ asset_v('juegos/juegos/juego_ahorcado/estilo-pagina.css') }}">
-        {{-- Piel «Explora vivo» del juego por dentro (fase 2). Después de los css del juego; piel-juego.css (marco) la sigue desde el layout. --}}
+        {{-- Piel «Explora vivo» del juego por dentro. Después de los css del juego; piel-juego.css (marco) la sigue desde el layout. --}}
         <link rel="stylesheet" href="{{ asset_v('css/ev/piel-juego-ahorcado.css') }}">
 @endpush
 
-@section('juego')
-  {{--
-      HUD propio (fase 2): progreso (#numero), intentos (#intentos) y aviso Bien!/Fallo! (#acierto) nacen aquí y
-      public/juegos/juegos/juego_ahorcado/hud-ev.js los MUEVE al hueco #hud-stats del marco conservando sus ids (ahorcado.js los
-      actualiza). El puntaje se calcula al final y no se muestra en el HUD.
-  --}}
-  <div data-hud-pieza hidden>
+{{-- Barra del juego, ya dentro de #hud-stats desde el servidor: progreso, intentos, racha y aviso de acierto o fallo. --}}
+@section('hud_clase', 'ah-hud-stats')
+@section('hud')
     <div class="jv-score ah-progreso">
       <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-star"/></svg>
       <span class="ev-num" id="numero"></span>
@@ -52,62 +52,88 @@
       <span class="ev-sr-only">Intentos restantes:</span>
       <span class="ev-num" id="intentos">6</span>
     </div>
+    <div class="ah-racha" id="ah-racha">
+      <svg class="ev-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3-1-3 0-6 1-9.5z"/></svg>
+      <span class="ev-sr-only">Racha de palabras seguidas:</span>
+      <span class="ev-num" id="racha">0</span>
+    </div>
     <span id="acierto" role="status"></span>
+@endsection
+
+@section('juego')
+  <div id="principal" class="ah-juego" hidden>
+    <div class="ah-grid">
+      {{-- Rescate del mundo: ah-rescate.js pinta aquí el <svg role="img"> y lo cambia con cada fallo. --}}
+      <section class="ah-escena ah-marco" aria-label="Rescate">
+        <div id="ah-rescate" class="ah-rescate-caja"></div>
+      </section>
+
+      <section class="ah-tablero ah-marco" aria-labelledby="ah-tablero-t">
+        <h2 class="ah-cat" id="ah-tablero-t">Tema: <span id="categoria"></span></h2>
+        {{-- Nota clavada con la pista de Genio --}}
+        <div class="ah-nota">
+          <img class="ah-nota__genio" src="{{ asset('juegos/juegos/assets/images/pensando.webp') }}" alt="">
+          <p id="pista_palabra" class="ah-pista"></p>
+        </div>
+        {{-- Fichas de la palabra (ah-juego.js); el nombre accesible dice lo que se ve («C, _, S, A»). --}}
+        <div class="ah-palabra" id="palabra" role="img"></div>
+        <p class="ah-aviso" id="ah-aviso" aria-hidden="true"></p>
+      </section>
+
+      <section class="ah-teclado" aria-label="Letras y números">
+        <div id="abcdario"></div>
+      </section>
+
+      <div class="ah-acciones" role="group" aria-label="Opciones del juego">
+        <button type="button" class="ev-btn ev-btn--primary" id="ah-descubrir">
+          <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg> Descubrir una letra</button>
+        <button type="button" class="ev-btn ev-btn--accent" id="reset">
+          <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg> Saltar</button>
+      </div>
+    </div>
+    {{-- Lo que pasa en cada jugada, para el lector de pantalla --}}
+    <p id="ah-mensaje" class="visually-hidden" aria-live="polite"></p>
   </div>
 
-  {{-- Intro de Genio. Empieza DEBAJO del HUD (piel-juego-ahorcado.css): el HUD sigue usable y «Omitir» queda a mano. --}}
-  <div style="display: none" class="overlay">
-    <div class="nube">
-      <p class="borde2" id="bienvenida"></p>
-    </div>
-    <div class="ah-omitir">
-      <button type="button" onclick="cerrar_anuncio()" id="btnomitir" class="ev-btn ev-btn--accent">Omitir
-        <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></button>
-    </div>
-  </div>
-
-  <div style="display: none" id="fondo_blanco"></div>
-
-  {{-- Pantalla final: ahorcado.js la muestra con display:flex y opacity:1 (por eso esos dos van en línea). --}}
-  <div style="display: none; opacity: 0;" id="final" class="final">
-    <div class="ah-final ev-glass ev-glass--strong">
-      <img src="{{ asset('juegos/juegos/assets/images/victoria.webp') }}" alt="" id="imagen_final" class="ah-final__img">
-      <h2 class="ah-final__t" id="texto_final"></h2>
-      <p class="ah-final__q">¿Quieres jugar nuevamente?</p>
-      <div class="ah-final__acc">
-        <button type="button" onclick="window.location.reload(1)" class="ev-btn ev-btn--success">Sí, jugar</button>
-        <button type="button" onclick="location.href='/juegos'" class="ev-btn ev-btn--secondary">No, salir</button>
+  <!-- Ventana de tema: las tarjetas (<button>) las pinta ah-juego.js dentro de #ah-temas. -->
+  <div class="modal fade ah-modal" id="ahTemaModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="ahTemaModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-body">
+          <p class="ev-eyebrow">Paso 1 de 2</p>
+          <h2 class="modal-title" id="ahTemaModalLabel">Selecciona un tema</h2>
+          <div class="ah-temas" id="ah-temas"></div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="principal" class="main-container ah-juego">
-    <div class="ah-grid">
-      {{-- Dibujo: se muestra una sola imagen a la vez (ahorcado.js cambia su display en línea según los intentos). --}}
-      <section class="ah-dibujo" aria-label="Dibujo del ahorcado">
-        <img src="{{ asset('juegos/juegos/juego_ahorcado/img/ahorcado_6.png') }}" alt="" id="image6" style="display: block">
-        <img src="{{ asset('juegos/juegos/juego_ahorcado/img/ahorcado_5.png') }}" alt="" id="image5" style="display: none">
-        <img src="{{ asset('juegos/juegos/juego_ahorcado/img/ahorcado_4.png') }}" alt="" id="image4" style="display: none">
-        <img src="{{ asset('juegos/juegos/juego_ahorcado/img/ahorcado_3.png') }}" alt="" id="image3" style="display: none">
-        <img src="{{ asset('juegos/juegos/juego_ahorcado/img/ahorcado_2.png') }}" alt="" id="image2" style="display: none">
-        <img src="{{ asset('juegos/juegos/juego_ahorcado/img/ahorcado_1.png') }}" alt="" id="image1" style="display: none">
-        <img src="{{ asset('juegos/juegos/juego_ahorcado/img/ahorcado_0.png') }}" alt="" id="image0" style="display: none">
-      </section>
-
-      <section class="ah-centro ev-glass ev-glass--strong" aria-label="Palabra por adivinar">
-        <h2 class="subtitulo ah-cat">Adivina la palabra «<span id="categoria"></span>»</h2>
-        <p id="pista_palabra" class="ah-pista"></p>
-        <p class="palabra" id="palabra" aria-live="polite" aria-atomic="true"></p>
-      </section>
-
-      <section class="ah-teclado ev-glass" aria-label="Letras y números">
-        <div class="flex-row" id="abcdario">
+  <!-- Ventana de nivel: data-nivel = 1 (Principiante) o 2 (Experto), como en pistas.json (nivel_1 / nivel_2). -->
+  <div class="modal fade ah-modal" id="ahNivelModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="ahNivelModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-body">
+          <p class="ev-eyebrow">Paso 2 de 2</p>
+          <h2 class="modal-title" id="ahNivelModalLabel">Selecciona un nivel</h2>
+          <div class="jv-choices">
+            <button type="button" class="nivel-container jv-choice" data-nivel="1" aria-label="Nivel Principiante: 10 palabras, 6 intentos por palabra">
+              <span class="jv-choice__box">
+                <span class="jv-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
+                <span class="jv-choice__name">Principiante</span>
+                <span class="jv-choice__desc">10 palabras · 6 intentos por palabra</span>
+              </span>
+            </button>
+            <button type="button" class="nivel-container jv-choice" data-nivel="2" aria-label="Nivel Experto: palabras y nombres más largos, 6 intentos por palabra">
+              <span class="jv-choice__box">
+                <span class="jv-choice__stars" aria-hidden="true"><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg><svg class="ev-icon ev-icon--sm"><use href="#i-star"/></svg></span>
+                <span class="jv-choice__name">Experto</span>
+                <span class="jv-choice__desc">Palabras más largas · 6 intentos</span>
+              </span>
+            </button>
+          </div>
         </div>
-      </section>
-
-      <div class="ah-acciones" role="group" aria-label="Opciones del juego">
-        <button type="button" class="ev-btn ev-btn--accent" onclick="inicio()" id="reset"><svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg> Saltar</button>
-        <button type="button" class="ev-btn ev-btn--secondary" onclick="location.href='/juegos'" id="pista"><svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-back"/></svg> Volver</button>
       </div>
     </div>
   </div>
@@ -116,7 +142,10 @@
 @push('pie')
         @include('juegos.partials.terminar-js')
         @include('juegos.partials.pantalla-js')
-        <script src="{{ asset_v('juegos/juegos/juego_ahorcado/ahorcado.js') }}"></script>
-        {{-- Después de ahorcado.js: mueve #numero/#intentos/#acierto al HUD del marco y marca acierto/fallo en las letras. --}}
-        <script src="{{ asset_v('juegos/juegos/juego_ahorcado/hud-ev.js') }}"></script>
+        {{-- Fondo vivo (el de la nave), marco del mundo (el de Ubica), reglas, rescate y, al final, lo que los une con la página. --}}
+        <script src="{{ asset_v('juegos/juegos/laberinto/js/lab-fondo.js') }}"></script>
+        <script src="{{ asset_v('juegos/juegos/arrastra/js/ub-tableros.js') }}"></script>
+        <script src="{{ asset_v('juegos/juegos/juego_ahorcado/js/ah-partida.js') }}"></script>
+        <script src="{{ asset_v('juegos/juegos/juego_ahorcado/js/ah-rescate.js') }}"></script>
+        <script src="{{ asset_v('juegos/juegos/juego_ahorcado/js/ah-juego.js') }}"></script>
 @endpush

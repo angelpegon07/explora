@@ -12,7 +12,7 @@
 
    LO QUE HACE
      1. Mundos: crea una <img> por paisaje en #mundo-fondo (la del mundo activo primero; el resto, en segundo
-        plano para que el cambio sea instantáneo), cambia `data-world` de <body> (acento de color), guarda la
+        plano para que el cambio sea instantáneo), cambia `data-world` de <body> (acento de color), cierra el diálogo, guarda la
         elección en localStorage['ev-juego-mundo'] y la anuncia en #sr-live.
      2. Pantalla completa: muestra #btn-fs solo si existe la Fullscreen API y mantiene su aria-pressed/aria-label.
      3. Altura del HUD: publica `--jv-hud-h` en <html> (ResizeObserver) para que el escenario reste el HUD.
@@ -122,6 +122,10 @@
       if (!chip) return;
       e.stopPropagation();
       setMundo(chip.getAttribute('data-world'));
+      // Elegir un mundo cierra el diálogo solo (con su animación; el foco vuelve al botón «Mundo»).
+      var dlg = $('#dlg-mundo');
+      if (window.EV && window.EV.closeDialog) window.EV.closeDialog(dlg);
+      else if (dlg && dlg.open && typeof dlg.close === 'function') dlg.close();
     });
   }
 

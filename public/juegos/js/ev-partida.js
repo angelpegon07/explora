@@ -14,7 +14,9 @@
  *   iniciar({ juegoApi, categorias:[{nombre, desc}], niveles:[{nombre, desc, estrellas}], alEmpezar(categoria, nivel), alCancelar?() })
  *   actualizar({ texto?, puntaje? })   refresca el HUD (texto del juego a la izquierda y puntaje)
  *   segundos()                         segundos jugados (el reloj termina al llamar a terminar/cancelar)
- *   terminar(puntaje, mensaje)         cierra la partida: resultados, sonido y guardado del puntaje
+ *   terminar(puntaje, mensaje)         cierra la partida: sonido y ventana final (guardar_resultado: estrellas, Top 5,
+ *                                      «Jugar de nuevo» y «Volver al portal»). El tablero terminado queda de fondo; el panel
+ *                                      #seccion-resultados (2026-12-14) solo sale si esa ventana no está disponible.
  *   cancelar()                         vuelve a elegir categoría sin guardar (reiniciar durante la partida)
  *   categoria() / nivel()              lo elegido
  *
@@ -29,6 +31,13 @@
     var el = {};
 
     function $(id) { return document.getElementById(id); }
+
+    /*
+     * Aviso de pantalla completa: se pide EN CUANTO carga el guion, como en los demás juegos, y no al llegar los datos del
+     * juego (antes la sección de categorías se veía vacía mientras cargaban, se ocultaba para el aviso y volvía a salir).
+     * pantalla_completa.js va antes en todas las vistas; si faltara, iniciar() lo vuelve a intentar. (2026-12-14)
+     */
+    var aviso = typeof global.pantalla_completa === 'function' ? global.pantalla_completa() : null;
 
     function nodo(tag, clase, texto) {
         var e = document.createElement(tag);
@@ -159,6 +168,7 @@
     }
 
     function cancelar() {
+        estado.guardado = null; // si había una ventana final pendiente de abrirse, ya no se abre
         if (cfg.alCancelar) { cfg.alCancelar(); }
         volverAElegir();
     }
@@ -177,20 +187,26 @@
         if (!estado.jugando) { return; } // una sola vez por partida (doble llamada o reinicio en vuelo)
         var seg = segundos();
         pararReloj();
-        if (cfg.alCancelar) { cfg.alCancelar(); }
-        if (el.hud) { el.hud.hidden = true; }
         el.resultado.textContent = mensaje;
-        mostrar('seccion-resultados');
-        var botonVolver = $('np-jugar-de-nuevo');
-        if (botonVolver) { botonVolver.focus(); }
         sonido(puntaje > 0 ? '../sounds/victory.mp3' : '../sounds/game_over.mp3');
+        if (typeof global.guardar_resultado !== 'function') {
+            // Sin la ventana final (terminar_juego.js no cargó): panel propio con «Jugar de nuevo» y «Volver».
+            if (cfg.alCancelar) { cfg.alCancelar(); }
+            if (el.hud) { el.hud.hidden = true; }
+            mostrar('seccion-resultados');
+            var botonVolver = $('np-jugar-de-nuevo');
+            if (botonVolver) { botonVolver.focus(); }
+            return;
+        }
+        // La ventana final ya trae «Jugar de nuevo» y «Volver al portal»: no se muestra el panel de resultados (sobraba).
+        // El tablero terminado se queda de fondo (sin limpiarlo) y la ventana se abre tras una pausa breve.
         var cat = estado.categoria, niv = estado.nivel, token = {};
         estado.guardado = token;
         setTimeout(function () {
-            // Si la persona ya pulsó «Jugar de nuevo», no se abre el diálogo de guardado sobre la partida nueva.
-            if (estado.guardado !== token || typeof global.guardar_resultado !== 'function') { return; }
+            // Si la persona pulsó «Elegir otra categoría» en la pausa, no se abre la ventana sobre la partida nueva.
+            if (estado.guardado !== token) { return; }
             global.guardar_resultado(cfg.juegoApi, puntaje, seg, niv, cat, logro);
-        }, 700);
+        }, 500);
     }
 
     function iniciar(config) {
@@ -202,9 +218,10 @@
         if (el.hud) { el.hud.hidden = true; }
         // Como los demás juegos: primero el aviso de pantalla completa (pantalla_completa.js; no pregunta si ya está en
         // pantalla completa, si el navegador no la soporta o si se marcó «No volver a preguntar») y después las categorías.
-        mostrar(''); // nada a la vista mientras se pregunta
+        mostrar(''); // nada a la vista mientras se pregunta (el marcado ya trae las categorías ocultas)
         var arrancar = function () { pintarCategorias(); mostrar('seccion-categorias'); };
-        if (typeof global.pantalla_completa === 'function') { global.pantalla_completa().then(arrancar, arrancar); } else { arrancar(); }
+        if (!aviso && typeof global.pantalla_completa === 'function') { aviso = global.pantalla_completa(); }
+        if (aviso) { aviso.then(arrancar, arrancar); } else { arrancar(); }
         var r = $('np-reiniciar');
         if (r) { r.addEventListener('click', cancelar); }
         var j = $('np-jugar-de-nuevo');

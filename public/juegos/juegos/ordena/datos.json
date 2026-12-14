@@ -4,11 +4,20 @@
     "mayor_primero": false,
     "arriba": "Más antiguo",
     "abajo": "Más reciente",
+    "formato": "anio",
+    "separacion": 1,
+    "icono": "historia",
+    "fuente": "Años de los hechos más citados en los textos escolares de historia de Colombia.",
     "items": [
       {
         "id": "h-alonso-de-ojeda-llega-a-la-guajira",
         "texto": "Alonso de Ojeda llega a La Guajira",
         "valor": 1499
+      },
+      {
+        "id": "h-se-funda-santa-maria-la-antigua-del-darien",
+        "texto": "Se funda Santa María la Antigua del Darién",
+        "valor": 1510
       },
       {
         "id": "h-se-funda-santa-marta",
@@ -26,9 +35,24 @@
         "valor": 1538
       },
       {
+        "id": "h-se-crea-la-real-audiencia-de-santafe",
+        "texto": "Se crea la Real Audiencia de Santafé",
+        "valor": 1549
+      },
+      {
+        "id": "h-se-funda-el-colegio-mayor-del-rosario",
+        "texto": "Se funda el Colegio Mayor del Rosario",
+        "valor": 1653
+      },
+      {
         "id": "h-se-crea-el-virreinato-de-la-nueva-granada",
         "texto": "Se crea el Virreinato de la Nueva Granada",
         "valor": 1717
+      },
+      {
+        "id": "h-expulsion-de-los-jesuitas",
+        "texto": "Expulsión de los jesuitas",
+        "valor": 1767
       },
       {
         "id": "h-rebelion-de-los-comuneros",
@@ -36,9 +60,24 @@
         "valor": 1781
       },
       {
+        "id": "h-comienza-la-expedicion-botanica",
+        "texto": "Comienza la Expedición Botánica",
+        "valor": 1783
+      },
+      {
         "id": "h-grito-de-independencia-del-20-de-julio",
         "texto": "Grito de Independencia del 20 de julio",
         "valor": 1810
+      },
+      {
+        "id": "h-fusilan-al-sabio-francisco-jose-de-caldas",
+        "texto": "Fusilan al sabio Francisco José de Caldas",
+        "valor": 1816
+      },
+      {
+        "id": "h-fusilan-a-policarpa-salavarrieta",
+        "texto": "Fusilan a Policarpa Salavarrieta",
+        "valor": 1817
       },
       {
         "id": "h-batalla-de-boyaca",
@@ -54,6 +93,11 @@
         "id": "h-muere-simon-bolivar",
         "texto": "Muere Simón Bolívar",
         "valor": 1830
+      },
+      {
+        "id": "h-se-abole-la-esclavitud",
+        "texto": "Se abole la esclavitud",
+        "valor": 1851
       },
       {
         "id": "h-constitucion-de-rionegro",
@@ -76,9 +120,24 @@
         "valor": 1903
       },
       {
+        "id": "h-masacre-de-las-bananeras",
+        "texto": "Masacre de las bananeras",
+        "valor": 1928
+      },
+      {
+        "id": "h-comienza-la-guerra-con-el-peru",
+        "texto": "Comienza la guerra con el Perú",
+        "valor": 1932
+      },
+      {
         "id": "h-asesinato-de-jorge-eliecer-gaitan",
         "texto": "Asesinato de Jorge Eliécer Gaitán",
         "valor": 1948
+      },
+      {
+        "id": "h-golpe-de-estado-de-rojas-pinilla",
+        "texto": "Golpe de Estado de Rojas Pinilla",
+        "valor": 1953
       },
       {
         "id": "h-llega-la-television-a-colombia",
@@ -91,9 +150,44 @@
         "valor": 1957
       },
       {
+        "id": "h-termina-el-frente-nacional",
+        "texto": "Termina el Frente Nacional",
+        "valor": 1974
+      },
+      {
+        "id": "h-garcia-marquez-gana-el-premio-nobel",
+        "texto": "García Márquez gana el Premio Nobel",
+        "valor": 1982
+      },
+      {
+        "id": "h-tragedia-de-armero",
+        "texto": "Tragedia de Armero",
+        "valor": 1985
+      },
+      {
         "id": "h-nueva-constitucion-politica",
         "texto": "Nueva Constitución Política",
         "valor": 1991
+      },
+      {
+        "id": "h-colombia-le-gana-5-a-0-a-argentina",
+        "texto": "Colombia le gana 5 a 0 a Argentina",
+        "valor": 1993
+      },
+      {
+        "id": "h-se-inaugura-el-metro-de-medellin",
+        "texto": "Se inaugura el Metro de Medellín",
+        "valor": 1995
+      },
+      {
+        "id": "h-empieza-a-rodar-transmilenio",
+        "texto": "Empieza a rodar TransMilenio",
+        "valor": 2000
+      },
+      {
+        "id": "h-james-rodriguez-goleador-del-mundial",
+        "texto": "James Rodríguez, goleador del Mundial",
+        "valor": 2014
       },
       {
         "id": "h-acuerdo-de-paz-con-las-farc",
@@ -102,91 +196,175 @@
       }
     ]
   },
-  "Fundación de ciudades": {
-    "instruccion": "Ordena las ciudades de la más antigua a la más reciente, según su año de fundación.",
+  "Creación de departamentos": {
+    "instruccion": "Ordena los departamentos del creado primero al creado más recientemente.",
     "mayor_primero": false,
-    "arriba": "Fundada primero",
-    "abajo": "Fundada después",
+    "arriba": "Creado primero",
+    "abajo": "Creado después",
+    "formato": "anio",
+    "separacion": 1,
+    "icono": "departamento",
+    "fuente": "Año de creación de cada departamento (Constitución de 1886, leyes posteriores y Constitución de 1991). En una partida no salen dos del mismo año.",
     "items": [
       {
-        "id": "f-santa-marta",
-        "texto": "Santa Marta",
-        "valor": 1525
+        "id": "c-antioquia",
+        "texto": "Antioquia",
+        "valor": 1886
       },
       {
-        "id": "f-cartagena-de-indias",
-        "texto": "Cartagena de Indias",
-        "valor": 1533
+        "id": "c-bolivar",
+        "texto": "Bolívar",
+        "valor": 1886
       },
       {
-        "id": "f-cali",
-        "texto": "Cali",
-        "valor": 1536
+        "id": "c-boyaca",
+        "texto": "Boyacá",
+        "valor": 1886
       },
       {
-        "id": "f-popayan",
-        "texto": "Popayán",
-        "valor": 1537
+        "id": "c-cauca",
+        "texto": "Cauca",
+        "valor": 1886
       },
       {
-        "id": "f-bogota",
-        "texto": "Bogotá",
-        "valor": 1538
+        "id": "c-cundinamarca",
+        "texto": "Cundinamarca",
+        "valor": 1886
       },
       {
-        "id": "f-tunja",
-        "texto": "Tunja",
-        "valor": 1539
+        "id": "c-magdalena",
+        "texto": "Magdalena",
+        "valor": 1886
       },
       {
-        "id": "f-riohacha",
-        "texto": "Riohacha",
-        "valor": 1545
+        "id": "c-santander",
+        "texto": "Santander",
+        "valor": 1886
       },
       {
-        "id": "f-ibague",
-        "texto": "Ibagué",
-        "valor": 1550
+        "id": "c-tolima",
+        "texto": "Tolima",
+        "valor": 1886
       },
       {
-        "id": "f-medellin",
-        "texto": "Medellín",
-        "valor": 1616
+        "id": "c-narino",
+        "texto": "Nariño",
+        "valor": 1904
       },
       {
-        "id": "f-bucaramanga",
-        "texto": "Bucaramanga",
-        "valor": 1622
+        "id": "c-atlantico",
+        "texto": "Atlántico",
+        "valor": 1905
       },
       {
-        "id": "f-cucuta",
-        "texto": "Cúcuta",
-        "valor": 1733
+        "id": "c-caldas",
+        "texto": "Caldas",
+        "valor": 1905
       },
       {
-        "id": "f-villavicencio",
-        "texto": "Villavicencio",
-        "valor": 1840
+        "id": "c-huila",
+        "texto": "Huila",
+        "valor": 1905
       },
       {
-        "id": "f-manizales",
-        "texto": "Manizales",
-        "valor": 1849
+        "id": "c-norte-de-santander",
+        "texto": "Norte de Santander",
+        "valor": 1910
       },
       {
-        "id": "f-pereira",
-        "texto": "Pereira",
-        "valor": 1863
+        "id": "c-valle-del-cauca",
+        "texto": "Valle del Cauca",
+        "valor": 1910
       },
       {
-        "id": "f-leticia",
-        "texto": "Leticia",
-        "valor": 1867
+        "id": "c-choco",
+        "texto": "Chocó",
+        "valor": 1947
       },
       {
-        "id": "f-armenia",
-        "texto": "Armenia",
-        "valor": 1889
+        "id": "c-cordoba",
+        "texto": "Córdoba",
+        "valor": 1951
+      },
+      {
+        "id": "c-meta",
+        "texto": "Meta",
+        "valor": 1959
+      },
+      {
+        "id": "c-la-guajira",
+        "texto": "La Guajira",
+        "valor": 1965
+      },
+      {
+        "id": "c-quindio",
+        "texto": "Quindío",
+        "valor": 1966
+      },
+      {
+        "id": "c-risaralda",
+        "texto": "Risaralda",
+        "valor": 1966
+      },
+      {
+        "id": "c-sucre",
+        "texto": "Sucre",
+        "valor": 1966
+      },
+      {
+        "id": "c-cesar",
+        "texto": "Cesar",
+        "valor": 1967
+      },
+      {
+        "id": "c-caqueta",
+        "texto": "Caquetá",
+        "valor": 1981
+      },
+      {
+        "id": "c-amazonas",
+        "texto": "Amazonas",
+        "valor": 1991
+      },
+      {
+        "id": "c-arauca",
+        "texto": "Arauca",
+        "valor": 1991
+      },
+      {
+        "id": "c-casanare",
+        "texto": "Casanare",
+        "valor": 1991
+      },
+      {
+        "id": "c-guainia",
+        "texto": "Guainía",
+        "valor": 1991
+      },
+      {
+        "id": "c-guaviare",
+        "texto": "Guaviare",
+        "valor": 1991
+      },
+      {
+        "id": "c-putumayo",
+        "texto": "Putumayo",
+        "valor": 1991
+      },
+      {
+        "id": "c-san-andres-y-providencia",
+        "texto": "San Andrés y Providencia",
+        "valor": 1991
+      },
+      {
+        "id": "c-vaupes",
+        "texto": "Vaupés",
+        "valor": 1991
+      },
+      {
+        "id": "c-vichada",
+        "texto": "Vichada",
+        "valor": 1991
       }
     ]
   },
@@ -195,6 +373,10 @@
     "mayor_primero": true,
     "arriba": "Más grande",
     "abajo": "Más pequeño",
+    "formato": "km2",
+    "separacion": 1500,
+    "icono": "mapa",
+    "fuente": "Superficie según el IGAC. En una partida no salen dos con menos de 1500 km² de diferencia.",
     "items": [
       {
         "id": "d-amazonas",
@@ -212,6 +394,11 @@
         "valor": 88965
       },
       {
+        "id": "d-meta",
+        "texto": "Meta",
+        "valor": 85635
+      },
+      {
         "id": "d-guainia",
         "texto": "Guainía",
         "valor": 72238
@@ -222,6 +409,11 @@
         "valor": 63612
       },
       {
+        "id": "d-vaupes",
+        "texto": "Vaupés",
+        "valor": 54135
+      },
+      {
         "id": "d-guaviare",
         "texto": "Guaviare",
         "valor": 53460
@@ -230,6 +422,11 @@
         "id": "d-choco",
         "texto": "Chocó",
         "valor": 46530
+      },
+      {
+        "id": "d-casanare",
+        "texto": "Casanare",
+        "valor": 44640
       },
       {
         "id": "d-narino",
@@ -247,9 +444,54 @@
         "valor": 29308
       },
       {
+        "id": "d-bolivar",
+        "texto": "Bolívar",
+        "valor": 25978
+      },
+      {
         "id": "d-cordoba",
         "texto": "Córdoba",
         "valor": 25020
+      },
+      {
+        "id": "d-putumayo",
+        "texto": "Putumayo",
+        "valor": 24885
+      },
+      {
+        "id": "d-cundinamarca",
+        "texto": "Cundinamarca",
+        "valor": 24210
+      },
+      {
+        "id": "d-arauca",
+        "texto": "Arauca",
+        "valor": 23818
+      },
+      {
+        "id": "d-tolima",
+        "texto": "Tolima",
+        "valor": 23562
+      },
+      {
+        "id": "d-boyaca",
+        "texto": "Boyacá",
+        "valor": 23189
+      },
+      {
+        "id": "d-cesar",
+        "texto": "Cesar",
+        "valor": 22905
+      },
+      {
+        "id": "d-valle-del-cauca",
+        "texto": "Valle del Cauca",
+        "valor": 22140
+      },
+      {
+        "id": "d-norte-de-santander",
+        "texto": "Norte de Santander",
+        "valor": 21658
       },
       {
         "id": "d-la-guajira",
@@ -290,6 +532,711 @@
         "id": "d-san-andres-y-providencia",
         "texto": "San Andrés y Providencia",
         "valor": 52
+      }
+    ]
+  },
+  "Picos y volcanes por altura": {
+    "instruccion": "Ordena los picos y volcanes del más alto al más bajo (metros sobre el nivel del mar).",
+    "mayor_primero": true,
+    "arriba": "Más alto",
+    "abajo": "Más bajo",
+    "formato": "m",
+    "separacion": 60,
+    "icono": "montana",
+    "fuente": "Alturas más citadas; pueden variar unos metros según la fuente. En una partida no salen dos con menos de 60 m de diferencia.",
+    "items": [
+      {
+        "id": "p-pico-cristobal-colon",
+        "texto": "Pico Cristóbal Colón",
+        "valor": 5730
+      },
+      {
+        "id": "p-nevado-del-huila",
+        "texto": "Nevado del Huila",
+        "valor": 5364
+      },
+      {
+        "id": "p-ritacuba-blanco-el-cocuy",
+        "texto": "Ritacuba Blanco (El Cocuy)",
+        "valor": 5330
+      },
+      {
+        "id": "p-nevado-del-ruiz",
+        "texto": "Nevado del Ruiz",
+        "valor": 5321
+      },
+      {
+        "id": "p-nevado-del-tolima",
+        "texto": "Nevado del Tolima",
+        "valor": 5276
+      },
+      {
+        "id": "p-nevado-de-santa-isabel",
+        "texto": "Nevado de Santa Isabel",
+        "valor": 4965
+      },
+      {
+        "id": "p-volcan-cumbal",
+        "texto": "Volcán Cumbal",
+        "valor": 4764
+      },
+      {
+        "id": "p-volcan-chiles",
+        "texto": "Volcán Chiles",
+        "valor": 4748
+      },
+      {
+        "id": "p-volcan-purace",
+        "texto": "Volcán Puracé",
+        "valor": 4646
+      },
+      {
+        "id": "p-volcan-sotara",
+        "texto": "Volcán Sotará",
+        "valor": 4580
+      },
+      {
+        "id": "p-volcan-galeras",
+        "texto": "Volcán Galeras",
+        "valor": 4276
+      },
+      {
+        "id": "p-volcan-dona-juana",
+        "texto": "Volcán Doña Juana",
+        "valor": 4150
+      },
+      {
+        "id": "p-volcan-azufral",
+        "texto": "Volcán Azufral",
+        "valor": 4070
+      },
+      {
+        "id": "p-volcan-cerro-bravo",
+        "texto": "Volcán Cerro Bravo",
+        "valor": 4000
+      },
+      {
+        "id": "p-cerro-de-guadalupe-bogota",
+        "texto": "Cerro de Guadalupe (Bogotá)",
+        "valor": 3317
+      },
+      {
+        "id": "p-cerro-de-monserrate-bogota",
+        "texto": "Cerro de Monserrate (Bogotá)",
+        "valor": 3152
+      },
+      {
+        "id": "p-volcan-cerro-machin",
+        "texto": "Volcán Cerro Machín",
+        "valor": 2750
+      },
+      {
+        "id": "p-piedra-del-penol-guatape",
+        "texto": "Piedra del Peñol (Guatapé)",
+        "valor": 2135
+      },
+      {
+        "id": "p-cerro-de-las-tres-cruces-cali",
+        "texto": "Cerro de las Tres Cruces (Cali)",
+        "valor": 1480
+      },
+      {
+        "id": "p-cerro-de-la-popa-cartagena",
+        "texto": "Cerro de La Popa (Cartagena)",
+        "valor": 150
+      },
+      {
+        "id": "p-volcan-de-lodo-el-totumo",
+        "texto": "Volcán de lodo El Totumo",
+        "valor": 15
+      }
+    ]
+  },
+  "Ríos por longitud": {
+    "instruccion": "Ordena los ríos del más largo al más corto (longitud total del río).",
+    "mayor_primero": true,
+    "arriba": "Más largo",
+    "abajo": "Más corto",
+    "formato": "km",
+    "separacion": 80,
+    "icono": "rio",
+    "fuente": "Longitudes totales más citadas; varían según la fuente. En una partida no salen dos con menos de 80 km de diferencia.",
+    "items": [
+      {
+        "id": "r-amazonas",
+        "texto": "Amazonas",
+        "valor": 7062
+      },
+      {
+        "id": "r-caqueta",
+        "texto": "Caquetá",
+        "valor": 2280
+      },
+      {
+        "id": "r-orinoco",
+        "texto": "Orinoco",
+        "valor": 2140
+      },
+      {
+        "id": "r-putumayo",
+        "texto": "Putumayo",
+        "valor": 1813
+      },
+      {
+        "id": "r-magdalena",
+        "texto": "Magdalena",
+        "valor": 1528
+      },
+      {
+        "id": "r-guaviare",
+        "texto": "Guaviare",
+        "valor": 1497
+      },
+      {
+        "id": "r-cauca",
+        "texto": "Cauca",
+        "valor": 1350
+      },
+      {
+        "id": "r-inirida",
+        "texto": "Inírida",
+        "valor": 1300
+      },
+      {
+        "id": "r-arauca",
+        "texto": "Arauca",
+        "valor": 1050
+      },
+      {
+        "id": "r-meta",
+        "texto": "Meta",
+        "valor": 1000
+      },
+      {
+        "id": "r-atrato",
+        "texto": "Atrato",
+        "valor": 750
+      },
+      {
+        "id": "r-patia",
+        "texto": "Patía",
+        "valor": 450
+      },
+      {
+        "id": "r-sinu",
+        "texto": "Sinú",
+        "valor": 415
+      },
+      {
+        "id": "r-bogota",
+        "texto": "Bogotá",
+        "valor": 380
+      },
+      {
+        "id": "r-san-jorge",
+        "texto": "San Jorge",
+        "valor": 368
+      },
+      {
+        "id": "r-mira",
+        "texto": "Mira",
+        "valor": 328
+      },
+      {
+        "id": "r-zulia",
+        "texto": "Zulia",
+        "valor": 310
+      },
+      {
+        "id": "r-cesar",
+        "texto": "Cesar",
+        "valor": 280
+      },
+      {
+        "id": "r-rancheria",
+        "texto": "Ranchería",
+        "valor": 248
+      },
+      {
+        "id": "r-saldana",
+        "texto": "Saldaña",
+        "valor": 205
+      }
+    ]
+  },
+  "Capitales por altitud": {
+    "instruccion": "Ordena las capitales de la más alta a la más baja (metros sobre el nivel del mar).",
+    "mayor_primero": true,
+    "arriba": "Más alta",
+    "abajo": "Más baja",
+    "formato": "m",
+    "separacion": 60,
+    "icono": "altitud",
+    "fuente": "Altitud de cada capital sobre el nivel del mar. En una partida no salen dos con menos de 60 m de diferencia.",
+    "items": [
+      {
+        "id": "a-tunja",
+        "texto": "Tunja",
+        "valor": 2782
+      },
+      {
+        "id": "a-bogota",
+        "texto": "Bogotá",
+        "valor": 2625
+      },
+      {
+        "id": "a-pasto",
+        "texto": "Pasto",
+        "valor": 2527
+      },
+      {
+        "id": "a-manizales",
+        "texto": "Manizales",
+        "valor": 2150
+      },
+      {
+        "id": "a-popayan",
+        "texto": "Popayán",
+        "valor": 1760
+      },
+      {
+        "id": "a-medellin",
+        "texto": "Medellín",
+        "valor": 1495
+      },
+      {
+        "id": "a-armenia",
+        "texto": "Armenia",
+        "valor": 1483
+      },
+      {
+        "id": "a-pereira",
+        "texto": "Pereira",
+        "valor": 1411
+      },
+      {
+        "id": "a-ibague",
+        "texto": "Ibagué",
+        "valor": 1285
+      },
+      {
+        "id": "a-cali",
+        "texto": "Cali",
+        "valor": 1018
+      },
+      {
+        "id": "a-bucaramanga",
+        "texto": "Bucaramanga",
+        "valor": 959
+      },
+      {
+        "id": "a-mocoa",
+        "texto": "Mocoa",
+        "valor": 604
+      },
+      {
+        "id": "a-villavicencio",
+        "texto": "Villavicencio",
+        "valor": 467
+      },
+      {
+        "id": "a-neiva",
+        "texto": "Neiva",
+        "valor": 442
+      },
+      {
+        "id": "a-yopal",
+        "texto": "Yopal",
+        "valor": 350
+      },
+      {
+        "id": "a-cucuta",
+        "texto": "Cúcuta",
+        "valor": 320
+      },
+      {
+        "id": "a-florencia",
+        "texto": "Florencia",
+        "valor": 242
+      },
+      {
+        "id": "a-sincelejo",
+        "texto": "Sincelejo",
+        "valor": 213
+      },
+      {
+        "id": "a-mitu",
+        "texto": "Mitú",
+        "valor": 180
+      },
+      {
+        "id": "a-san-jose-del-guaviare",
+        "texto": "San José del Guaviare",
+        "valor": 175
+      },
+      {
+        "id": "a-valledupar",
+        "texto": "Valledupar",
+        "valor": 168
+      },
+      {
+        "id": "a-arauca",
+        "texto": "Arauca",
+        "valor": 125
+      },
+      {
+        "id": "a-leticia",
+        "texto": "Leticia",
+        "valor": 96
+      },
+      {
+        "id": "a-inirida",
+        "texto": "Inírida",
+        "valor": 95
+      },
+      {
+        "id": "a-puerto-carreno",
+        "texto": "Puerto Carreño",
+        "valor": 51
+      },
+      {
+        "id": "a-quibdo",
+        "texto": "Quibdó",
+        "valor": 43
+      },
+      {
+        "id": "a-monteria",
+        "texto": "Montería",
+        "valor": 18
+      },
+      {
+        "id": "a-barranquilla",
+        "texto": "Barranquilla",
+        "valor": 18
+      },
+      {
+        "id": "a-cartagena",
+        "texto": "Cartagena",
+        "valor": 2
+      },
+      {
+        "id": "a-santa-marta",
+        "texto": "Santa Marta",
+        "valor": 2
+      },
+      {
+        "id": "a-riohacha",
+        "texto": "Riohacha",
+        "valor": 2
+      },
+      {
+        "id": "a-san-andres",
+        "texto": "San Andrés",
+        "valor": 1
+      }
+    ]
+  },
+  "Ciudades por población": {
+    "instruccion": "Ordena las ciudades de la más poblada a la menos poblada.",
+    "mayor_primero": true,
+    "arriba": "Más poblada",
+    "abajo": "Menos poblada",
+    "formato": "hab",
+    "separacion": 40000,
+    "icono": "ciudad",
+    "fuente": "Población del censo del DANE de 2018. En una partida no salen dos con menos de 40 000 habitantes de diferencia.",
+    "items": [
+      {
+        "id": "o-bogota",
+        "texto": "Bogotá",
+        "valor": 7181469
+      },
+      {
+        "id": "o-medellin",
+        "texto": "Medellín",
+        "valor": 2427129
+      },
+      {
+        "id": "o-cali",
+        "texto": "Cali",
+        "valor": 2227642
+      },
+      {
+        "id": "o-barranquilla",
+        "texto": "Barranquilla",
+        "valor": 1206319
+      },
+      {
+        "id": "o-cartagena",
+        "texto": "Cartagena",
+        "valor": 973045
+      },
+      {
+        "id": "o-cucuta",
+        "texto": "Cúcuta",
+        "valor": 711715
+      },
+      {
+        "id": "o-soacha",
+        "texto": "Soacha",
+        "valor": 660179
+      },
+      {
+        "id": "o-bucaramanga",
+        "texto": "Bucaramanga",
+        "valor": 570752
+      },
+      {
+        "id": "o-ibague",
+        "texto": "Ibagué",
+        "valor": 541101
+      },
+      {
+        "id": "o-valledupar",
+        "texto": "Valledupar",
+        "valor": 532956
+      },
+      {
+        "id": "o-villavicencio",
+        "texto": "Villavicencio",
+        "valor": 531275
+      },
+      {
+        "id": "o-bello",
+        "texto": "Bello",
+        "valor": 522264
+      },
+      {
+        "id": "o-santa-marta",
+        "texto": "Santa Marta",
+        "valor": 499192
+      },
+      {
+        "id": "o-monteria",
+        "texto": "Montería",
+        "valor": 490935
+      },
+      {
+        "id": "o-pereira",
+        "texto": "Pereira",
+        "valor": 477027
+      },
+      {
+        "id": "o-manizales",
+        "texto": "Manizales",
+        "valor": 434403
+      },
+      {
+        "id": "o-pasto",
+        "texto": "Pasto",
+        "valor": 392930
+      },
+      {
+        "id": "o-palmira",
+        "texto": "Palmira",
+        "valor": 349294
+      },
+      {
+        "id": "o-neiva",
+        "texto": "Neiva",
+        "valor": 347501
+      },
+      {
+        "id": "o-popayan",
+        "texto": "Popayán",
+        "valor": 318059
+      },
+      {
+        "id": "o-armenia",
+        "texto": "Armenia",
+        "valor": 295208
+      },
+      {
+        "id": "o-sincelejo",
+        "texto": "Sincelejo",
+        "valor": 277773
+      },
+      {
+        "id": "o-riohacha",
+        "texto": "Riohacha",
+        "valor": 188014
+      },
+      {
+        "id": "o-tunja",
+        "texto": "Tunja",
+        "valor": 172548
+      }
+    ]
+  },
+  "Departamentos por población": {
+    "instruccion": "Ordena los departamentos del más poblado al menos poblado.",
+    "mayor_primero": true,
+    "arriba": "Más poblado",
+    "abajo": "Menos poblado",
+    "formato": "hab",
+    "separacion": 60000,
+    "icono": "poblacion",
+    "fuente": "Población del censo del DANE de 2018 (sin Bogotá, que es Distrito Capital). En una partida no salen dos con menos de 60 000 habitantes de diferencia.",
+    "items": [
+      {
+        "id": "q-antioquia",
+        "texto": "Antioquia",
+        "valor": 5974788
+      },
+      {
+        "id": "q-valle-del-cauca",
+        "texto": "Valle del Cauca",
+        "valor": 4475886
+      },
+      {
+        "id": "q-cundinamarca",
+        "texto": "Cundinamarca",
+        "valor": 2919060
+      },
+      {
+        "id": "q-atlantico",
+        "texto": "Atlántico",
+        "valor": 2342265
+      },
+      {
+        "id": "q-santander",
+        "texto": "Santander",
+        "valor": 2184837
+      },
+      {
+        "id": "q-bolivar",
+        "texto": "Bolívar",
+        "valor": 2070110
+      },
+      {
+        "id": "q-cordoba",
+        "texto": "Córdoba",
+        "valor": 1784783
+      },
+      {
+        "id": "q-norte-de-santander",
+        "texto": "Norte de Santander",
+        "valor": 1491689
+      },
+      {
+        "id": "q-cauca",
+        "texto": "Cauca",
+        "valor": 1464488
+      },
+      {
+        "id": "q-magdalena",
+        "texto": "Magdalena",
+        "valor": 1341746
+      },
+      {
+        "id": "q-narino",
+        "texto": "Nariño",
+        "valor": 1335521
+      },
+      {
+        "id": "q-tolima",
+        "texto": "Tolima",
+        "valor": 1330187
+      },
+      {
+        "id": "q-boyaca",
+        "texto": "Boyacá",
+        "valor": 1217376
+      },
+      {
+        "id": "q-cesar",
+        "texto": "Cesar",
+        "valor": 1200574
+      },
+      {
+        "id": "q-huila",
+        "texto": "Huila",
+        "valor": 1100386
+      },
+      {
+        "id": "q-meta",
+        "texto": "Meta",
+        "valor": 1039722
+      },
+      {
+        "id": "q-caldas",
+        "texto": "Caldas",
+        "valor": 998255
+      },
+      {
+        "id": "q-risaralda",
+        "texto": "Risaralda",
+        "valor": 943401
+      },
+      {
+        "id": "q-sucre",
+        "texto": "Sucre",
+        "valor": 904863
+      },
+      {
+        "id": "q-la-guajira",
+        "texto": "La Guajira",
+        "valor": 880560
+      },
+      {
+        "id": "q-quindio",
+        "texto": "Quindío",
+        "valor": 539904
+      },
+      {
+        "id": "q-choco",
+        "texto": "Chocó",
+        "valor": 534826
+      },
+      {
+        "id": "q-casanare",
+        "texto": "Casanare",
+        "valor": 420504
+      },
+      {
+        "id": "q-caqueta",
+        "texto": "Caquetá",
+        "valor": 401489
+      },
+      {
+        "id": "q-putumayo",
+        "texto": "Putumayo",
+        "valor": 348182
+      },
+      {
+        "id": "q-arauca",
+        "texto": "Arauca",
+        "valor": 262174
+      },
+      {
+        "id": "q-vichada",
+        "texto": "Vichada",
+        "valor": 107808
+      },
+      {
+        "id": "q-guaviare",
+        "texto": "Guaviare",
+        "valor": 82767
+      },
+      {
+        "id": "q-amazonas",
+        "texto": "Amazonas",
+        "valor": 76589
+      },
+      {
+        "id": "q-san-andres-y-providencia",
+        "texto": "San Andrés y Providencia",
+        "valor": 61280
+      },
+      {
+        "id": "q-guainia",
+        "texto": "Guainía",
+        "valor": 48114
+      },
+      {
+        "id": "q-vaupes",
+        "texto": "Vaupés",
+        "valor": 40797
       }
     ]
   }

@@ -5,103 +5,17 @@
  * (`datos.json`, `../assets/…`) resuelven contra la URL de la página, /juegos/juegos/sopa_letras/. El nombre del juego
  * enviado a /api/resultados («Sopa de letras») sigue escrito aquí.
  *
- * 2026-12-12 (sopa «vestida»): Genio saluda con una frase solo la primera vez en este navegador (`ev-sopa-saludo`); las
- * categorías van en el diálogo #categoriaModal (antes un SweetAlert); al completar la sopa (evento `sl:completa` de
+ * 2026-12-12 (sopa «vestida»): las categorías van en el diálogo #categoriaModal (antes un SweetAlert); al completar la sopa (evento `sl:completa` de
  * wordfindgame.js) se deja ver la ola y se abre la ventana común; ya no hay pantalla #final propia. Con ?sl-prueba=1 expone
  * window.SlDebug para las pruebas de navegador.
+ * 2026-12-14: se quitó la intro de Genio (el búho con su nube); el juego empieza en la ventana de temas.
  */
 var words = [];
 var gamePuzzle;
 $(document).ready(function () {
-
-  var SALUDO = 'ev-sopa-saludo';
-  var saludado = false;
-  try { saludado = !!localStorage.getItem(SALUDO); } catch (e) { /* sin storage: saluda siempre */ }
-
-  pantalla_completa('#422612', '#8a5025', 'none').then(function (result) {
-    if (saludado) {
-      cerrardo = true;   // sin saludo: directo a las categorías
-      elegir();
-    } else {
-      iniciar_animacion();
-    }
-  });
-
-
-  function iniciar_animacion() {
-    // Se marca al saludar de verdad (no al cargar): quien se va antes de verlo lo verá la próxima vez.
-    try { localStorage.setItem(SALUDO, '1'); } catch (e) { /* sin storage */ }
-    setTimeout(() => {
-      $('#principal').fadeToggle(1000);
-      $('#fondo_blanco').fadeToggle(3000);
-      setTimeout(() => {
-        const divAnimado = document.querySelector('.overlay');
-        divAnimado.style.animationName = 'moverDerecha';
-        divAnimado.style.animationDirection = 'normal';
-        divAnimado.style.display = 'block';
-        setTimeout(() => {
-          const divAnimado2 = document.querySelector('.nube');
-          divAnimado2.style.animationName = 'moverArriba';
-          divAnimado2.style.animationDirection = 'normal';
-          divAnimado2.style.display = 'block';
-          setTimeout(() => {
-            divAnimado.style.backgroundImage = "url(../assets/images/normal2.webp)"
-            maquina2("bienvenida", '¡Hola! Soy Genio. <br> Elige un tema y busca las palabras escondidas.', 45, 1);
-          }, 3000)
-        }, 2000)
-      })
-    }, 200)
-  }
+  // Sin intro de Genio (2026-12-14): tras la pantalla completa se abre directamente la ventana de temas.
+  pantalla_completa('#422612', '#8a5025', 'none').then(elegir, elegir);
 });
-
-function maquina2(contenedor, texto, intervalo, n) {
-  var i = 0,
-    // Creamos el timer
-    timer = setInterval(function () {
-      if (i < texto.length) {
-        // Si NO hemos llegado al final del texto..
-        // Vamos añadiendo letra por letra y la _ al final.
-        $("#" + contenedor).html(texto.substr(0, i++) + "_");
-      } else {
-        // En caso contrario..
-        // Salimos del Timer y quitamos la barra baja (_)
-        clearInterval(timer);
-        $("#" + contenedor).html(texto);
-        if (!cerrardo) {
-          document.querySelector('#btnomitir').style.display = "none";
-          setTimeout(() => {
-            cerrar_anuncio();
-          }, 3000)
-        }
-        // Auto invocamos la rutina n veces (0 para infinito)
-        if (--n != 0) {
-          setTimeout(function () {
-            maquina2(contenedor, texto, intervalo, n);
-          }, 3600);
-        }
-      }
-    }, intervalo);
-}
-
-let cerrardo = false;
-function cerrar_anuncio() {
-  if (!cerrardo) {
-    cerrardo = true;
-    const divAnimado2 = document.querySelector('.nube');
-    divAnimado2.style.animationName = 'moverabajo';
-    const divAnimado = document.querySelector('.overlay');
-    divAnimado.style.backgroundImage = "url(../assets/images/normal1.webp)";
-    $('#fondo_blanco').fadeToggle(3000);
-    setTimeout(function () {
-      divAnimado.style.animationName = 'moverIzquierda';
-      divAnimado.style.animationDirection = 'normal';
-      setTimeout(() => {
-        $('#principal').fadeToggle(1000);
-        elegir();
-      }, 2000)
-    }, 2000);
-  }
-}
 
 var categorias = [];
 

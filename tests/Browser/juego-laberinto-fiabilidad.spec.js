@@ -107,8 +107,7 @@ test('laberinto: el material cambia al elegir otro mundo en plena partida, que q
         expect(await lab(page, 'return P.estado;')).toBe('pausa');
         await page.locator(`#dlg-mundo .ev-chip[data-world="${mundo}"]`).click();
         await expect.poll(() => lab(page, 'return D.vista.mundo;')).toBe(mundo);
-        await page.keyboard.press('Escape');
-        await expect(page.locator('#dlg-mundo')).toBeHidden();
+        await expect(page.locator('#dlg-mundo')).toBeHidden(); // elegir un mundo cierra el diálogo solo
     }
     expect(await lab(page, 'return P.mapa.join();')).toBe(antes); // mismo laberinto, otro material
 });

@@ -111,20 +111,21 @@
     function terminar() {
         raiz.clearInterval(partida.cronometro); raiz.clearInterval(partida.reloj);
         partida.bloqueada = true;
-        if (partida.tipo === 'pinta') { guardar_resultado('Pinta la bandera', partida.correctas, partida.segundos, 'Normal', 'Categoría Única', partida.correctas / TOTAL); }
-        else { guardar_resultado('Adivina la bandera', partida.correctas, partida.segundos, 'Normal', 'Categoría Única', partida.correctas / TOTAL); }
         var gano = partida.correctas >= MINIMO;
-        // El repaso sale al CERRAR la ventana de estrellas y Top 5 (antes se abría debajo, tapado por ella).
-        var final = id('modal_guardar_resultado');
-        function repasar() { resumen(gano ? '¡Felicidades!' : '¡Casi!', 'Acertaste ' + partida.correctas + ' de ' + TOTAL + ' banderas.'); }
-        if (final) { final.addEventListener('close', repasar); } else { repasar(); }
+        // Primero el repaso de las banderas y, al pulsar «Ver mi puntaje», la ventana final de estrellas y Top 5
+        // (esa ventana ya no se puede cerrar: solo sale con «Jugar de nuevo» o «Volver al portal»).
+        resumen(gano ? '¡Felicidades!' : '¡Casi!', 'Acertaste ' + partida.correctas + ' de ' + TOTAL + ' banderas.', function () {
+            var nombre = partida.tipo === 'pinta' ? 'Pinta la bandera' : 'Adivina la bandera';
+            guardar_resultado(nombre, partida.correctas, partida.segundos, 'Normal', 'Categoría Única', partida.correctas / TOTAL);
+        });
         raiz.setTimeout(function () {
             sonido.archivo(gano ? '../sounds/victory.mp3' : '../sounds/game_over.mp3');
             fondo.reaccionar(gano ? 'victoria' : 'derrota');
         }, 350);
     }
     /** Repaso final: las diez banderas con su nombre y un visto o una equis. */
-    function resumen(titulo, texto) {
+    /** Repaso final de las banderas (acertadas y falladas); `despues` se llama al pulsar «Ver mi puntaje». */
+    function resumen(titulo, texto, despues) {
         var caja = crear('div'), lista = crear('ol', 'bnd-repaso');
         partida.hechas.forEach(function (h) {
             var li = crear('li', h.bien ? 'is-bien' : 'is-mal');
@@ -135,8 +136,8 @@
         caja.append(crear('p', 'bnd-repaso__texto', texto), lista);
         Swal.fire({
             title: titulo, html: caja, customClass: { popup: 'bnd-final' }, allowOutsideClick: false, allowEscapeKey: false,
-            confirmButtonText: 'Jugar de nuevo', showCancelButton: true, cancelButtonText: 'Salir'
-        }).then(function (r) { if (r.isConfirmed) { raiz.location.reload(); } else { raiz.location.href = '/juegos'; } });
+            confirmButtonText: 'Ver mi puntaje'
+        }).then(function () { despues(); });
     }
 
     /* ---------------------------------------------- Pinta la bandera ---------------------------------------------- */

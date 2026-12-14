@@ -71,3 +71,27 @@ test('claves distintas no se mezclan', () => {
     const b = EvAzar.elegirSinRepetir('b', banco(4), 4, id, { almacen: al }).map(id);
     assert.equal(a.length + b.length, 8);
 });
+
+test('elegirSinRepetir con «compatible»: nunca junta dos incompatibles y evita repetir la partida anterior', () => {
+    const al = almacen();
+    // Valores 0..19; compatibles si se diferencian en 3 o más: caben 7 como máximo (0, 3, 6, …, 18).
+    const b = Array.from({ length: 20 }, (_, i) => ({ id: 'v' + i, valor: i }));
+    const compatible = (x, y) => Math.abs(x.valor - y.valor) >= 3;
+    let antes = null;
+    for (let k = 0; k < 40; k++) {
+        const r = EvAzar.elegirSinRepetir('c', b, 4, id, { almacen: al, compatible });
+        assert.equal(r.length, 4);
+        for (const x of r) for (const y of r) if (x !== y) assert.ok(compatible(x, y), `${x.valor} y ${y.valor} juntos`);
+        if (antes) assert.equal(r.filter((x) => antes.includes(x.id)).length, 0, 'repite la partida anterior');
+        antes = r.map(id);
+    }
+});
+
+test('elegirSinRepetir con «compatible» y empates: nunca dos del mismo valor', () => {
+    const b = [1886, 1886, 1886, 1904, 1905, 1905, 1910, 1947, 1951, 1959, 1965, 1966, 1966, 1967, 1981, 1991, 1991]
+        .map((v, i) => ({ id: 'd' + i, valor: v }));
+    for (let k = 0; k < 40; k++) {
+        const r = EvAzar.elegirSinRepetir('e', b, 8, id, { almacen: almacen(), compatible: (x, y) => x.valor !== y.valor });
+        assert.equal(new Set(r.map((x) => x.valor)).size, 8);
+    }
+});

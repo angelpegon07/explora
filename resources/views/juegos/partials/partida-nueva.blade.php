@@ -3,15 +3,18 @@
     Las pinta y las alterna public/juegos/js/ev-partida.js (clase `oculto`); la piel es css/ev/piel-juego-nuevos.css.
     Cada vista añade, junto a este parcial, su propia sección #seccion-juego (con `oculto`).
 
-    Variables: $intro (texto bajo «Selecciona una categoría»), $introNivel (texto bajo «Selecciona un nivel»).
+    Variables: $intro (texto bajo «Selecciona una categoría»; vacío = sin texto), $introNivel (texto bajo «Selecciona un nivel»).
     Sin salida sin escapar y sin datos del servidor: todo es texto estático.
 --}}
-<section id="seccion-categorias" class="seccion jv-prep" aria-labelledby="np-titulo-categorias">
+{{-- Oculta al cargar: ev-partida.js la muestra tras el aviso de pantalla completa (si no, se veía vacía y luego volvía a salir). --}}
+<section id="seccion-categorias" class="seccion jv-prep oculto" aria-labelledby="np-titulo-categorias">
     <div class="jv-prep__panel ev-glass ev-glass--strong">
         <header class="jv-prep__head">
             <p class="ev-eyebrow">Prepárate</p>
             <h2 id="np-titulo-categorias">Selecciona una categoría</h2>
-            <p class="ev-soft">{{ $intro }}</p>
+            @if (($intro ?? '') !== '')
+                <p class="ev-soft">{{ $intro }}</p>
+            @endif
         </header>
         <div id="categorias-container" class="jv-choices jv-choices--cat" role="group" aria-labelledby="np-titulo-categorias"></div>
         <div class="jv-prep__actions">

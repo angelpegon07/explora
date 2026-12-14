@@ -55,7 +55,6 @@ body[data-world="pradera"] #modal_guardar_resultado { --final-reserva: #b98a30; 
 /* Un <dialog> cerrado no se muestra aunque alguna hoja del juego toque su `display` */
 #modal_guardar_resultado:not([open]) { display: none; }
 #modal_guardar_resultado [hidden] { display: none !important; }
-#modal_guardar_resultado #btn_cerrar_resultado { position: absolute; z-index: 3; top: var(--ev-space-2); right: var(--ev-space-2); }
 #modal_guardar_resultado[data-paso="guarda"] { width: min(960px, calc(100vw - 2 * var(--ev-space-4))); }
 #modal_guardar_resultado[data-paso="celebra"] { cursor: pointer; /* un toque adelanta el cambio de paso */ }
 /* Los títulos reciben el foco al cambiar de paso: no son controles, sin anillo */
@@ -135,6 +134,10 @@ body[data-world="pradera"] #modal_guardar_resultado { --final-reserva: #b98a30; 
 #modal_guardar_resultado .jv-ficha .jv-final__puesto { text-wrap: balance; }
 #modal_guardar_resultado .ev-field { margin: 0; }
 #modal_guardar_resultado .ev-label { margin: 0; color: var(--ev-text); }
+/* Caja de bordes propia (2026-12-14): los juegos con Bootstrap la heredaban de su reboot, pero Parejas, Ordena y Clasifica no
+   cargan Bootstrap y su `border-box` va acotado a <main>, y este diálogo está fuera. Sin esto, el campo del nombre sumaba
+   relleno y borde a sus 50 px (70 px de alto) y se descuadraba con el selector de grado. */
+#modal_guardar_resultado, #modal_guardar_resultado :is(*, *::before, *::after) { box-sizing: border-box; }
 #modal_guardar_resultado :is(.ev-input, .ev-select select) { width: 100%; min-height: 50px; font-size: 1.0625rem; }
 #modal_guardar_resultado .ev-input.is-invalid,
 #modal_guardar_resultado .ev-select select.is-invalid { border-color: var(--ev-danger); }

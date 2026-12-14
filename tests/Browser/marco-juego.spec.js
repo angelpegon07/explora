@@ -31,6 +31,8 @@ const JUEGOS = [
 const ERRORES_HEREDADOS = ['panzoom.on is not a function', '$.widget is not a function'];
 
 const COMPLETA = '/juegos/juegos/completa/';
+// Juego que no abre ninguna ventana al cargar (completa abre ya su ventana de temas, con su fondo y su foco atrapado).
+const SIN_VENTANA = '/juegos/juegos/parejas/';
 
 /** Resultado de ejemplo de una partida: [juego, puntaje, segundos, nivel, categoría]. */
 const PARTIDA = ['Completa la oración', 30, 95, 'Principiante', 'Mapa Político de Colombia'];
@@ -69,7 +71,7 @@ async function interceptarApi(page, opciones = {}) {
 
 /** Abre el diálogo final desde la página (como hace cada juego al terminar). */
 async function abrirFinal(page, args = PARTIDA) {
-    await page.goto(COMPLETA);
+    await page.goto(SIN_VENTANA);
     await page.evaluate((a) => {
         // @ts-ignore función global de terminar_juego.js
         guardar_resultado(...a);
@@ -132,8 +134,9 @@ for (const { slug, titulo, mundo } of JUEGOS) {
 async function mostrarEstadisticas(page, slug) {
     await page.goto(`/juegos/juegos/${slug}/`);
     if (slug === 'completa') {
-        await page.locator('.btn-categoria').first().click();
-        await page.locator('.btn-nivel').first().click();
+        // ventanas de Bootstrap: se espera a que cada tarjeta esté visible (fundido) antes de pulsarla
+        await page.locator('#cmTemaModal .jv-choice').first().click({ timeout: 15000 });
+        await page.locator('#cmNivelModal [data-nivel="nivel1"]').click({ timeout: 15000 });
     } else if (['parejas', 'ordena', 'clasifica'].includes(slug)) {
         await page.locator('#categorias-container .jv-choice').first().click(); // juegos nuevos: categoría y nivel (ev-partida.js)
         await page.locator('#niveles-container .jv-choice').first().click();
@@ -222,30 +225,39 @@ test('tema claro/oscuro: el alternador cambia data-theme, se recuerda y el HUD c
 });
 
 test('diálogo «Mundo»: cambia data-world, el fondo y el subtítulo; se anuncia y persiste entre visitas y juegos', async ({ page }) => {
-    await page.goto(COMPLETA);
-    await expect(page.locator('body')).toHaveAttribute('data-world', 'desierto');
+    await page.goto(SIN_VENTANA);
+    await expect(page.locator('body')).toHaveAttribute('data-world', 'pradera');
 
     await page.locator('#btn-mundo').click();
     const dialogo = page.locator('#dlg-mundo');
     await expect(dialogo).toBeVisible();
     await expect(dialogo).toHaveAttribute('aria-describedby', 'mundo-desc');
     await expect(dialogo.locator('[data-world]')).toHaveCount(6);
-    await expect(dialogo.locator('[data-world="desierto"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(dialogo.locator('[data-world="pradera"]')).toHaveAttribute('aria-pressed', 'true');
 
     await dialogo.getByRole('button', { name: 'Espacio' }).click();
     await expect(page.locator('body')).toHaveAttribute('data-world', 'espacio');
     await expect(dialogo.locator('[data-world="espacio"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(dialogo.locator('[data-world="desierto"]')).toHaveAttribute('aria-pressed', 'false');
+    await expect(dialogo.locator('[data-world="pradera"]')).toHaveAttribute('aria-pressed', 'false');
     await expect(page.locator('#sr-live')).toHaveText('Mundo Espacio');
     await expect(page.locator('#hud-sub')).toHaveText('Mundo Espacio');
     await expect(page.locator('#mundo-fondo img.is-on')).toHaveAttribute('src', /img\/mundos\/espacio\.svg$/);
     expect(await page.evaluate(() => localStorage.getItem('ev-juego-mundo'))).toBe('espacio');
 
-    // Sigue siendo una selección única: pulsar otra vez el activo no lo deja sin mundo.
+    // Elegir un mundo cierra el diálogo solo y el foco vuelve al botón «Mundo».
+    await expect(dialogo).toBeHidden();
+    await expect(page.locator('#btn-mundo')).toBeFocused();
+
+    // Sigue siendo una selección única: pulsar otra vez el activo no lo deja sin mundo (y también cierra).
+    await page.locator('#btn-mundo').click();
+    await expect(dialogo).toBeVisible();
     await dialogo.getByRole('button', { name: 'Espacio' }).click();
     await expect(page.locator('body')).toHaveAttribute('data-world', 'espacio');
+    await expect(dialogo).toBeHidden();
 
-    // Se cierra con la X de arriba a la derecha y el foco vuelve al botón «Mundo» (visible).
+    // Sin elegir, se cierra con la X de arriba a la derecha y el foco vuelve al botón «Mundo» (visible).
+    await page.locator('#btn-mundo').click();
+    await expect(dialogo).toBeVisible();
     await dialogo.getByRole('button', { name: 'Cerrar' }).click();
     await expect(dialogo).toBeHidden();
     await expect(page.locator('#btn-mundo')).toBeFocused();
@@ -475,35 +487,36 @@ test.describe('diálogo final «¡Partida terminada!» (API interceptada)', () =
         });
     }
 
-    test('cerrar (botón y Esc): el diálogo sale del DOM sin dejar restos y el foco vuelve a un elemento visible', async ({ page }) => {
+    test('no se puede cerrar: sin «Cerrar», ni con Esc (dos veces) ni con un clic fuera; solo «Jugar de nuevo» o «Volver al portal»', async ({ page }) => {
         await interceptarApi(page);
-        for (const via of ['boton', 'esc']) {
-            await abrirFinal(page);
-            const dialogo = page.locator('#modal_guardar_resultado');
-            if (via === 'boton') await dialogo.getByRole('button', { name: 'Cerrar' }).click();
-            else await page.keyboard.press('Escape');
-            await expect(dialogo).toHaveCount(0);
-            await expect(page.locator('dialog[open]')).toHaveCount(0);
-            await expect(page.locator('.modal-backdrop')).toHaveCount(0);
-            const foco = await page.evaluate(() => {
-                const a = document.activeElement;
-                return { visible: !!a && a !== document.body && a.getClientRects().length > 0, id: a ? a.id : '' };
-            });
-            expect(foco.visible, via).toBe(true);
-            expect(foco.id, via).toBe('contenido-principal');
-        }
+        await abrirFinal(page);
+        const dialogo = page.locator('#modal_guardar_resultado');
+        await expect(dialogo.getByRole('button', { name: 'Cerrar' })).toHaveCount(0);
+        await expect(page.locator('#btn_cerrar_resultado')).toHaveCount(0);
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        await expect(dialogo).toBeVisible();
+        await page.mouse.click(5, 5);   // fuera de la ventana (sobre el fondo oscuro)
+        await page.keyboard.press('Escape');
+        await expect(dialogo).toBeVisible();
+        await expect(page.locator('dialog#modal_guardar_resultado[open]')).toHaveCount(1);
+        // Las dos únicas salidas siguen en el pie.
+        await expect(dialogo.locator('#btn_volver_portal')).toBeVisible();
+        await expect(dialogo.locator('#btn_jugar_de_nuevo')).toBeVisible();
     });
 
     test('«Volver al portal» enlaza a /juegos y «Jugar de nuevo» recarga la página', async ({ page }) => {
         await interceptarApi(page);
         await abrirFinal(page);
         await page.locator('.jv-paso--celebra').click();
-        await expect(page.getByRole('link', { name: 'Volver al portal', exact: true })).toHaveAttribute('href', '/juegos');
+        // (dentro del diálogo: la página de fondo tiene su propio «Volver al portal»)
+        await expect(page.locator('#modal_guardar_resultado').getByRole('link', { name: 'Volver al portal', exact: true })).toHaveAttribute('href', '/juegos');
+        const titulo = await page.locator('header#hud h1').textContent();
         const recarga = page.waitForEvent('load');
         await page.getByRole('button', { name: 'Jugar de nuevo' }).click();
         await recarga;
         await expect(page.locator('#modal_guardar_resultado')).toHaveCount(0);
-        await expect(page.locator('header#hud h1')).toHaveText('Completa la oración');
+        await expect(page.locator('header#hud h1')).toHaveText(titulo ?? '');
     });
 
     test('Top 5 vacío o con error se explica con texto y a 375 px el diálogo cabe sin desbordar', async ({ page }) => {

@@ -12,7 +12,9 @@ namespace App\Support;
  *  - `corto`         etiqueta breve para la pestaña del ranking (los siete títulos largos no caben en una fila).
  *  - `titulo`        nombre que ve la persona (puede diferir del texto que el juego envía a la API).
  *  - `descripcion`   frase de la tarjeta, ajustada a lo que el juego hace de verdad.
- *  - `fondo`         imagen de fondo de la tarjeta (ruta bajo `public/`).
+ *  - `fondo`         imagen de fondo de la tarjeta (ruta bajo `public/`). Los diez juegos usan una PORTADA
+ *                    animada a tarjeta completa (juegos/images/portadas/<id>.svg, 2026-12-14): el fondo de su mundo
+ *                    (img/mundos/) con las piezas del juego encima; CSS dentro del SVG, quieta con prefers-reduced-motion.
  *  - `ilustracion`   ilustración centrada sobre el fondo (ruta bajo `public/`) o null; `ancha` indica que es apaisada.
  *  - `escena`       (opcional) la ilustración es una animación a tarjeta completa con fondo transparente (el astronauta de «Navega y aprende»).
  *  - `alt`           texto alternativo de la ilustración. Es '' a propósito: el título de la tarjeta ya nombra el juego,
@@ -28,10 +30,13 @@ namespace App\Support;
  *  - puzzle (script.js `seleccionar_nivel`): Principiante, Intermedio, Experto.
  *  - sopa_letras (juego.js `selectNivel`): Principiante, Intermedio, Experto (10, 7 y 5 minutos).
  *  - arrastra (js/ub-partida.js `NIVELES`): Principiante, Experto.
- *  - juego_ahorcado (ahorcado.js `seleccionarNivel`): Principiante, Experto.
- *  - completa (script.js `seleccionarNivel`): Principiante, Experto.
+ *  - juego_ahorcado (js/ah-partida.js `NIVELES`): Principiante, Experto.
+ *  - completa (js/cm-partida.js NIVELES): Principiante, Experto.
  *  - banderas-color (script.js): sin niveles; guarda siempre «Normal».
- * Por tanto solo «Puzzle» y «Sopa de letras» tienen «Intermedio» y solo banderas «Normal»; el resto: Principiante y Experto.
+ * Por tanto solo «Puzzle», «Sopa de letras», «Parejas» (juego.js `PAREJAS`: 6, 8 y 10 parejas), «Ordena la historia»
+ * (juego.js `TARJETAS`: 4, 6 y 8 tarjetas) y «Clasifica al vuelo» (juego.js `NIVELES`: 3, 4 y 5 recipientes; los tres
+ * 2026-12-14) tienen «Intermedio»
+ * y solo banderas «Normal»; el resto: Principiante y Experto.
  *
  * Las categorías están copiadas de los JSON/JS de cada juego (el valor es el `nombre` que el juego envía a la API);
  * `CatalogoJuegosTest` las compara con esos archivos para detectar desajustes.
@@ -84,14 +89,14 @@ class CatalogoJuegos
             [
                 'slug' => 'laberinto', 'id' => 'navega', 'corto' => 'Navega', 'titulo' => 'Navega y aprende',
                 'descripcion' => 'Guía tu nave por el laberinto espacial y responde las preguntas para llegar a cada estación.',
-                'fondo' => 'juegos/juegos/laberinto/css/fondo.webp', 'ilustracion' => 'juegos/images/navega.webp', 'ancha' => false, 'escena' => true,
+                'fondo' => 'juegos/images/portadas/navega.svg', 'ilustracion' => null, 'ancha' => false,
                 'niveles' => $dosNiveles,
                 'ranking' => ['modos' => [['juego' => 'laberinto', 'etiqueta' => 'Navega y aprende']], 'categorias' => self::CATEGORIAS_GENERALES],
             ],
             [
                 'slug' => 'banderas-color', 'id' => 'banderas', 'corto' => 'Banderas', 'titulo' => 'Conoce las banderas',
                 'descripcion' => 'Pinta las banderas de los departamentos de Colombia o adivina a cuál pertenece cada una.',
-                'fondo' => 'juegos/juegos/banderas-color/assets/fondo.png', 'ilustracion' => 'juegos/images/pinta.png', 'ancha' => false,
+                'fondo' => 'juegos/images/portadas/banderas.svg', 'ilustracion' => null, 'ancha' => false,
                 'niveles' => [self::NIVEL_NORMAL],
                 'ranking' => [
                     'modos' => [
@@ -104,7 +109,7 @@ class CatalogoJuegos
             [
                 'slug' => 'puzzle', 'id' => 'puzzle', 'corto' => 'Rompecabezas', 'titulo' => 'Rompecabezas',
                 'descripcion' => 'Elige una categoría y arma el rompecabezas pieza por pieza.',
-                'fondo' => 'juegos/juegos/puzzle/img/fondo.png', 'ilustracion' => 'juegos/images/arma.png', 'ancha' => false,
+                'fondo' => 'juegos/images/portadas/puzzle.svg', 'ilustracion' => null, 'ancha' => false,
                 'niveles' => ['Principiante', 'Intermedio', 'Experto'],
                 'ranking' => [
                     'modos' => [['juego' => 'Rompecabezas', 'etiqueta' => 'Rompecabezas']],
@@ -114,14 +119,14 @@ class CatalogoJuegos
             [
                 'slug' => 'sopa_letras', 'id' => 'sopa', 'corto' => 'Sopa', 'titulo' => 'Sopa de letras',
                 'descripcion' => 'Encuentra en la sopa de letras las palabras de cada categoría antes de que se acabe el tiempo.',
-                'fondo' => 'juegos/juegos/sopa_letras/images/fondo.webp', 'ilustracion' => 'juegos/images/sopa.png', 'ancha' => false,
+                'fondo' => 'juegos/images/portadas/sopa.svg', 'ilustracion' => null, 'ancha' => false,
                 'niveles' => ['Principiante', 'Intermedio', 'Experto'],
                 'ranking' => ['modos' => [['juego' => 'Sopa de letras', 'etiqueta' => 'Sopa de letras']], 'categorias' => self::CATEGORIAS_GENERALES],
             ],
             [
                 'slug' => 'arrastra', 'id' => 'ubica', 'corto' => 'Ubica', 'titulo' => 'Ubica los puntos',
                 'descripcion' => 'Arrastra cada lugar hasta su sitio exacto en el mapa de Colombia.',
-                'fondo' => 'juegos/juegos/arrastra/img/fondo.png', 'ilustracion' => 'juegos/images/drag.png', 'ancha' => false,
+                'fondo' => 'juegos/images/portadas/ubica.svg', 'ilustracion' => null, 'ancha' => false,
                 'niveles' => $dosNiveles,
                 'ranking' => [
                     'modos' => [['juego' => 'Arrastra y suelta', 'etiqueta' => 'Ubica los puntos']],
@@ -131,37 +136,38 @@ class CatalogoJuegos
             [
                 'slug' => 'juego_ahorcado', 'id' => 'ahorcado', 'corto' => 'Palabra', 'titulo' => 'Adivina la palabra',
                 'descripcion' => 'Sigue las pistas y descubre la palabra letra a letra antes de agotar tus intentos.',
-                'fondo' => 'juegos/juegos/juego_ahorcado/fondo.webp', 'ilustracion' => 'juegos/images/cruci.png', 'ancha' => true,
+                'fondo' => 'juegos/images/portadas/ahorcado.svg', 'ilustracion' => null, 'ancha' => false,
                 'niveles' => $dosNiveles,
                 'ranking' => ['modos' => [['juego' => 'Ahorcado', 'etiqueta' => 'Adivina la palabra']], 'categorias' => self::CATEGORIAS_GENERALES],
             ],
             [
                 'slug' => 'completa', 'id' => 'completa', 'corto' => 'Completa', 'titulo' => 'Completa la oración',
                 'descripcion' => 'Completa cada oración sobre Colombia con la palabra correcta.',
-                'fondo' => 'juegos/juegos/completa/fondo.webp', 'ilustracion' => 'juegos/images/completa.png', 'ancha' => false,
+                'fondo' => 'juegos/images/portadas/completa.svg', 'ilustracion' => null, 'ancha' => false,
                 'niveles' => $dosNiveles,
                 'ranking' => ['modos' => [['juego' => 'Completa la oración', 'etiqueta' => 'Completa la oración']], 'categorias' => self::CATEGORIAS_GENERALES],
             ],
             [
                 'slug' => 'parejas', 'id' => 'parejas', 'corto' => 'Parejas', 'titulo' => 'Parejas',
                 'descripcion' => 'Voltea las tarjetas y encuentra cada departamento con su capital o cada ciudad con su departamento.',
-                'fondo' => 'juegos/juegos/arrastra/img/fondo.png', 'ilustracion' => 'juegos/images/parejas.svg', 'ancha' => false,
-                'niveles' => $dosNiveles,
-                'ranking' => ['modos' => [['juego' => 'Parejas', 'etiqueta' => 'Parejas']], 'categorias' => ['Departamentos y capitales', 'Ciudades y departamentos']],
+                'fondo' => 'juegos/images/portadas/parejas.svg', 'ilustracion' => null, 'ancha' => false,
+                'niveles' => ['Principiante', 'Intermedio', 'Experto'],
+                'ranking' => ['modos' => [['juego' => 'Parejas', 'etiqueta' => 'Parejas']], 'categorias' => ['Departamentos y capitales', 'Ciudades y departamentos', 'Departamentos y su croquis', 'Capitales y su croquis']],
             ],
             [
                 'slug' => 'ordena', 'id' => 'ordena', 'corto' => 'Ordena', 'titulo' => 'Ordena la historia',
-                'descripcion' => 'Ordena hechos, ciudades y departamentos en su orden correcto: del más antiguo al más reciente o del más grande al más pequeño.',
-                'fondo' => 'juegos/juegos/puzzle/img/fondo.png', 'ilustracion' => 'juegos/images/ordena.svg', 'ancha' => false,
-                'niveles' => $dosNiveles,
-                'ranking' => ['modos' => [['juego' => 'Ordena la historia', 'etiqueta' => 'Ordena la historia']], 'categorias' => ['Historia de Colombia', 'Fundación de ciudades', 'Departamentos por tamaño']],
+                'descripcion' => 'Cuelga las tarjetas en la cuerda en su orden: hechos de la historia, departamentos, picos, ríos, capitales y ciudades.',
+                'fondo' => 'juegos/images/portadas/ordena.svg', 'ilustracion' => null, 'ancha' => false,
+                // juego.js `TARJETAS`: 4, 6 y 8 tarjetas (2026-12-14).
+                'niveles' => ['Principiante', 'Intermedio', 'Experto'],
+                'ranking' => ['modos' => [['juego' => 'Ordena la historia', 'etiqueta' => 'Ordena la historia']], 'categorias' => ['Historia de Colombia', 'Creación de departamentos', 'Departamentos por tamaño', 'Picos y volcanes por altura', 'Ríos por longitud', 'Capitales por altitud', 'Ciudades por población', 'Departamentos por población']],
             ],
             [
                 'slug' => 'clasifica', 'id' => 'clasifica', 'corto' => 'Clasifica', 'titulo' => 'Clasifica al vuelo',
-                'descripcion' => 'Atrapa cada tarjeta que cae y envíala a su región natural: Andina, Caribe, Pacífica, Orinoquía o Amazonía.',
-                'fondo' => 'juegos/juegos/completa/fondo.webp', 'ilustracion' => 'juegos/images/clasifica.svg', 'ancha' => false,
-                'niveles' => $dosNiveles,
-                'ranking' => ['modos' => [['juego' => 'Clasifica al vuelo', 'etiqueta' => 'Clasifica al vuelo']], 'categorias' => ['Fauna y flora', 'Cultura y lugares']],
+                'descripcion' => 'Lanza cada tarjeta que cae a su recipiente antes de que toque el suelo: regiones, comidas, fiestas, animales y pisos térmicos.',
+                'fondo' => 'juegos/images/portadas/clasifica.svg', 'ilustracion' => null, 'ancha' => false,
+                'niveles' => ['Principiante', 'Intermedio', 'Experto'],
+                'ranking' => ['modos' => [['juego' => 'Clasifica al vuelo', 'etiqueta' => 'Clasifica al vuelo']], 'categorias' => ['Fauna y flora', 'Cultura y lugares', 'Comidas y frutas', 'Fiestas y ritmos', 'Animales por grupo', 'Pisos térmicos']],
             ],
         ];
 

@@ -27,12 +27,11 @@ test('sopa: el temporizador ya viene dentro del HUD en el HTML del servidor', as
 });
 
 /**
- * Abre la sopa (saludo ya visto), elige la categoría `n` y el nivel Principiante, y espera a la rejilla.
+ * Abre la sopa, elige la categoría `n` y el nivel Principiante, y espera a la rejilla.
  * @param {import('@playwright/test').Page} page
  * @param {number} [n] índice de la categoría
  */
 async function empezar(page, n = 0) {
-    await page.addInitScript(() => { try { localStorage.setItem('ev-sopa-saludo', '1'); } catch (e) { /* sin storage */ } });
     await page.goto(URL + '?sl-prueba=1');
     await expect(page.locator('#categoriaModal')).toBeVisible({ timeout: 15_000 });
     await page.locator('#categoriaModal .jv-choice--cat').nth(n).click();
@@ -93,15 +92,11 @@ test('sopa: encontrar las 10 abre la ventana común y no existe #final', async (
     await expect(page.locator('#modal_guardar_resultado')).toContainText('Partida terminada');
 });
 
-test('sopa: el saludo de Genio sale la primera vez y no la segunda', async ({ page }) => {
+test('sopa: sin intro de Genio, abre directamente la ventana de temas', async ({ page }) => {
     await preparar(page);
     await page.goto(URL);
-    await expect(page.locator('#bienvenida')).toContainText('Soy Genio', { timeout: 15_000 });
-    await page.locator('#btnomitir').click();
-    await expect(page.locator('#categoriaModal')).toBeVisible({ timeout: 15_000 });
-    await page.reload();
     await expect(page.locator('#categoriaModal')).toBeVisible({ timeout: 8000 });
-    await expect(page.locator('.overlay')).toBeHidden();
+    await expect(page.locator('.overlay, #btnomitir, #bienvenida')).toHaveCount(0);
 });
 
 test('sopa: ya no hay «Crear juego» y «Rendirse» marca las no encontradas sin repetir las encontradas', async ({ page }) => {
@@ -315,7 +310,6 @@ for (const tema of ['light', 'dark']) {
             const c = await contrasteDe(page, sel);
             if (c === null || c < 4.5) flojos.push(`${sel}: ${c === null ? 'sin fondo opaco' : c.toFixed(2)}`);
         };
-        await page.addInitScript(() => { try { localStorage.setItem('ev-sopa-saludo', '1'); } catch (e) { /* sin storage */ } });
         await page.goto(URL + '?sl-prueba=1');
         await expect(page.locator('#categoriaModal')).toBeVisible({ timeout: 15_000 });
         await medir('#categoriaModal .modal-title');
@@ -338,7 +332,6 @@ for (const tema of ['light', 'dark']) {
 
 test('sopa: las tarjetas de categoría y nivel y la bandeja toman el material del mundo', async ({ page }) => {
     await preparar(page);
-    await page.addInitScript(() => { try { localStorage.setItem('ev-sopa-saludo', '1'); } catch (e) { /* sin storage */ } });
     await page.goto(URL);
     await expect(page.locator('#categoriaModal')).toBeVisible({ timeout: 15_000 });
     const fondo = (/** @type {string} */ sel) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).backgroundImage);
@@ -429,7 +422,6 @@ for (const [width, height] of [[1366, 768], [1024, 1366]]) {
     test(`sopa: a ${width}×${height} los 7 temas van en 2 filas de 4 y caben sin desplazarse`, async ({ page }) => {
         await page.setViewportSize({ width, height });
         await preparar(page);
-        await page.addInitScript(() => { try { localStorage.setItem('ev-sopa-saludo', '1'); } catch (e) { /* sin storage */ } });
         await page.goto(URL);
         const tarjetas = page.locator('#categoriaModal .jv-choice--cat');
         await expect(tarjetas).toHaveCount(7, { timeout: 15_000 });
@@ -445,7 +437,6 @@ for (const [width, height] of [[1366, 768], [1024, 1366]]) {
 
 test('sopa: hay 3 niveles e «Intermedio» da 7 minutos y se guarda con su nombre', async ({ page }) => {
     await preparar(page);
-    await page.addInitScript(() => { try { localStorage.setItem('ev-sopa-saludo', '1'); } catch (e) { /* sin storage */ } });
     await page.goto(URL);
     await page.locator('#categoriaModal .jv-choice--cat').first().click({ timeout: 15_000 });
     const niveles = page.locator('#nivelModal .nivel-container');

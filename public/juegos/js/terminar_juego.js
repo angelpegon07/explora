@@ -354,7 +354,7 @@ function construir_dialogo_final(nivel, categoria) {
 
     dialogo.innerHTML =
         '<div class="jv-confeti" aria-hidden="true"></div>' +
-        boton_icono('btn_cerrar_resultado', 'close', 'Cerrar') +
+        // Sin botón «Cerrar»: la partida ya terminó y solo se sale con «Jugar de nuevo» o «Volver al portal» (pie).
         '<div class="ev-dialog__body" id="cuerpo_guardar_resultado">' +
             // Paso 1: celebrar
             '<section class="jv-paso jv-paso--celebra" data-paso="celebra">' +
@@ -440,9 +440,12 @@ function construir_dialogo_final(nivel, categoria) {
  * @returns {void}
  */
 function enlazar_dialogo_final(dialogo) {
-    dialogo.querySelector('#btn_cerrar_resultado').addEventListener('click', cerrar_modal_guardar_resultado);
+    // No se cierra con Esc (ni con el «cancel» del navegador): solo con «Jugar de nuevo» o «Volver al portal».
+    // (Se frena también la tecla, porque Chrome deja cerrar a la segunda pulsación aunque se cancele el «cancel».)
+    dialogo.addEventListener('cancel', function (evento) { evento.preventDefault(); });
+    dialogo.addEventListener('keydown', function (evento) { if (evento.key === 'Escape') { evento.preventDefault(); } });
     dialogo.querySelector('#btn_jugar_de_nuevo').addEventListener('click', function () { window.location.reload(); });
-    // Adelantar las estrellas: un toque en cualquier sitio, Enter o Espacio (salvo sobre «Cerrar»).
+    // Adelantar las estrellas: un toque en cualquier sitio, Enter o Espacio (salvo sobre un botón).
     function adelantar(evento) {
         if (dialogo.getAttribute('data-paso') !== 'celebra' || evento.target.closest('button')) { return; }
         if (evento.type === 'keydown' && evento.key !== 'Enter' && evento.key !== ' ') { return; }
@@ -487,7 +490,7 @@ function enlazar_dialogo_final(dialogo) {
         var elegido = document.getElementById('avatar_' + destino);
         if (elegido) { elegido.focus(); }
     });
-    // Se limpia al cerrar sea cual sea la vía (botón, Esc o cierre por código) y el foco vuelve a un elemento visible.
+    // Se limpia al cerrar (solo por código: cerrar_modal_guardar_resultado) y el foco vuelve a un elemento visible.
     dialogo.addEventListener('close', function () {
         clearTimeout(temporizador_celebra);
         limpiar_modal_guardar(dialogo);
@@ -555,7 +558,8 @@ function guardar_resultado(nombre_juego, preguntas_correctas, contador_juego, ni
 }
 
 /**
- * Cierra el diálogo de guardado. La limpieza (quitarlo del DOM y devolver el foco) la hace su evento «close».
+ * Cierra el diálogo de guardado POR CÓDIGO (el jugador no puede: no hay «Cerrar» ni vale Esc).
+ * La limpieza (quitarlo del DOM y devolver el foco) la hace su evento «close».
  * @returns {void}
  */
 function cerrar_modal_guardar_resultado() {
