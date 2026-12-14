@@ -6,6 +6,7 @@ use App\Contracts\ConsultaCuentas;
 use App\Contracts\IdentidadUsuario;
 use App\Contracts\ProveedorIdentidad;
 use App\Http\Controllers\Controller;
+use App\Support\Listado;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -30,29 +31,35 @@ class UsuariosController extends Controller
         return view('admin.usuarios.index');
     }
 
+    /** Roles que se pueden pedir en el filtro «Tipo de usuario» (en minúsculas; se compara sin distinguir mayúsculas). */
+    public const ROLES_FILTRO = ['root', 'administrador', 'profesor', 'estudiante'];
+
+    /** Claves de orden aceptadas: nombre, usuario (login) y tipo de usuario. */
+    public const ORDENES = ['nombre', 'usuario', 'tipo'];
+
     /**
      * Devuelve una página del listado de cuentas activas en forma de HTML de filas y de enlaces de paginación.
      *
-     * Entrada (JSON o formulario): `page` (entero, por omisión 1) y `search` (texto opcional que se busca en el nombre y en
-     * el usuario).
+     * Entrada (JSON o formulario): `page` (entero, por omisión 1), `search` (texto opcional que se busca en el nombre y en
+     * el usuario), `sort` (`nombre`, `usuario` o `tipo`), `dir` (`asc`/`desc`) y `rol` (uno de {@see self::ROLES_FILTRO}).
+     * Lo que no esté en la lista blanca se ignora (orden por nombre, sin filtro).
      *
      * @param  Request  $request  Petición AJAX del panel.
      * @param  ProveedorIdentidad  $identidades  Origen de las cuentas (pedigital, solo lectura); debe saber listar ({@see ConsultaCuentas}).
-     * @return JsonResponse `{usuarios: '<tr>…', links: '<ul class="pagination">…'}`.
+     * @return JsonResponse Contrato común de los listados ({@see Listado::respuesta()}): `{usuarios: '<tr>…', links, total, desde, hasta, …}`.
      */
     public function lista(Request $request, ProveedorIdentidad $identidades): JsonResponse
     {
-        $pagina = $request->input('page', 1);
-        // Un valor no numérico (o menor que 1) vuelve a la primera página en vez de provocar un error.
-        $pagina = is_numeric($pagina) && (int) $pagina >= 1 ? (int) $pagina : 1;
-
-        $busqueda = $request->input('search');
-        $busqueda = is_string($busqueda) ? trim($busqueda) : '';
+        $pagina = Listado::pagina($request->input('page', 1));
+        $busqueda = Listado::busqueda($request->input('search'));
+        $orden = Listado::orden($request->input('sort'), self::ORDENES, 'nombre');
+        $direccion = Listado::direccion($request->input('dir'));
+        $rol = Listado::filtro(is_string($request->input('rol')) ? mb_strtolower($request->input('rol')) : null, self::ROLES_FILTRO);
 
         // El contrato ProveedorIdentidad solo busca UNA cuenta; el listado es un contrato aparte (ConsultaCuentas).
         abort_unless($identidades instanceof ConsultaCuentas, 501, 'El proveedor de identidad no permite listar cuentas.');
 
-        $cuentas = $identidades->listarActivas($busqueda, (int) config('explorador.usuarios_por_pagina', 10), $pagina);
+        $cuentas = $identidades->listarActivas($busqueda, (int) config('explorador.usuarios_por_pagina', 10), $pagina, $orden, $direccion, $rol);
 
         $filas = '';
         /** @var IdentidadUsuario $cuenta */
@@ -73,9 +80,6 @@ class UsuariosController extends Controller
             $filas = '<tr><td colspan="3" class="text-center text-fade ev-vacio">No hay usuarios que coincidan.</td></tr>';
         }
 
-        return response()->json([
-            'usuarios' => $filas,
-            'links' => $cuentas->links('admin.partials.paginador')->toHtml(),
-        ]);
+        return response()->json(Listado::respuesta($cuentas, 'usuarios', $filas, $orden, $direccion));
     }
 }

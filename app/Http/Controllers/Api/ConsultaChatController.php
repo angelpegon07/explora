@@ -9,9 +9,8 @@ use Illuminate\Http\JsonResponse;
 
 /**
  * Chat de la portada (POST /api/v1/chat): clasifica la pregunta con reglas en PHP y responde con el contenido de la
- * ficha. Toda la lógica vive en {@see ConsultaChat}. Si las reglas no hallan lugar, un Ollama local (opcional,
- * `CHAT_OLLAMA`) interpreta la frase. Con un lugar de las fichas, el texto sale de la ficha; sin lugar, el niño
- * ve la frase corta del modelo. `historial` trae los turnos anteriores para las continuaciones.
+ * ficha. Toda la lógica vive en {@see ConsultaChat} (solo reglas en PHP). `historial` se acepta por compatibilidad con
+ * el cliente, pero no se usa: las continuaciones se resuelven con `departamento`.
  */
 class ConsultaChatController extends Controller
 {
@@ -26,8 +25,7 @@ class ConsultaChatController extends Controller
         return response()->json(
             ConsultaChat::responder(
                 (string) $datos['consulta'],
-                $datos['departamento'] ?? null,
-                $datos['historial'] ?? []
+                $datos['departamento'] ?? null
             ),
             200,
             [],

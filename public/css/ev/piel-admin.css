@@ -65,6 +65,7 @@
    17. Paginador genérico y tablas en pantallas estrechas
    18. Gestionar departamentos/regiones: listado, buscador, anchos de columna y acciones de fila
    19. Asistente jQuery Steps (pasos verticales, botones Anterior/Siguiente/Finalizar)
+   19b. Guardado explícito del asistente: botón Guardar, estado, avisos, indicador global y punto de pendiente
    20. Pestañas nav-justified / nav-bordered y listas internas del asistente
    21. Formularios del gestor: validación, casillas, chips .input-group-addon, CKEditor
    22. Tarjetas de preguntas y modal de preguntas (modal-xl)
@@ -212,34 +213,14 @@ body.ev-admin .main-header .navbar {
   backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
 }
 
-/* Logo: el <a.logo> se centra en vertical y, en modo oscuro, el PNG (texto oscuro) se apoya en una pastilla clara
-   discreta SOLO alrededor de la imagen (no una banda de ancho completo). Altura fija para que la pastilla no
-   herede el line-height de 80 px de la plantilla. */
+/* Marca compacta (isotipo + nombre): sin logo grande ni pastilla clara en modo oscuro. */
 body.ev-admin .main-header .logo { display: flex; align-items: center; line-height: 1; }
-body.ev-admin .main-header .logo .logo-lg,
-body.ev-admin .main-header .logo .logo-mini { line-height: 1; }
-/* Logo doble: la plantilla solo alterna isotipo (.logo-mini) y logo grande (.logo-lg) con `.sidebar-mini.sidebar-collapse`,
-   y este <body> NO lleva .sidebar-mini; por eso se veían los dos a la vez a cualquier ancho. Se muestra solo el logo
-   grande y, con el menú colapsado (body.sidebar-collapse, que pone template.js), solo el isotipo. */
-body.ev-admin .main-header .logo .logo-mini { display: none; }
-body.ev-admin.sidebar-collapse .main-header .logo .logo-mini { display: block; }
-body.ev-admin.sidebar-collapse .main-header .logo .logo-lg { display: none; }
-body.ev-admin .main-header .logo .logo-lg img { width: auto; height: 44px; }
-body.ev-admin .main-header .logo .logo-mini img { width: auto; height: 36px; }
-:root[data-theme="dark"] body.ev-admin .main-header .logo img {
-  background: #fff;
-  border-radius: var(--ev-radius-pill);
-  padding: 4px 12px;
-  box-sizing: content-box;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body.ev-admin .main-header .logo img {
-    background: #fff;
-    border-radius: var(--ev-radius-pill);
-    padding: 4px 12px;
-    box-sizing: content-box;
-  }
-}
+body.ev-admin .main-header .ev-marca { gap: var(--ev-space-3); padding-left: var(--ev-space-4); color: var(--ev-text); text-decoration: none; }
+body.ev-admin .main-header .ev-marca img { width: 40px; height: 40px; object-fit: contain; }
+body.ev-admin .main-header .ev-marca__texto { display: flex; flex-direction: column; gap: 2px; }
+body.ev-admin .main-header .ev-marca__texto strong { font-family: var(--ev-font-display); font-size: 1.25rem; line-height: 1; color: var(--ev-text); }
+body.ev-admin .main-header .ev-marca__texto small { font-size: var(--ev-fs-caption); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ev-text-muted); }
+body.ev-admin.sidebar-collapse .main-header .ev-marca__texto { display: none; }
 
 /* Controles de la píldora centrados en vertical (la plantilla los deja pegados arriba con altura 80 px). */
 body.ev-admin .main-header .navbar { display: flex; align-items: center; }
@@ -853,25 +834,7 @@ body.ev-admin .badge.bg-primary-light { background-color: var(--ev-primary-soft)
 body.ev-admin .badge-danger-light { background-color: var(--ev-danger-soft) !important; color: var(--ev-danger-text) !important; }
 body.ev-admin .badge-success-light { background-color: var(--ev-success-soft) !important; color: var(--ev-success-text) !important; }
 
-/* Paginación (el tablero la rellena con la respuesta del servidor) */
-body.ev-admin .pagination .page-link {
-  min-width: var(--ev-tap);
-  min-height: var(--ev-tap);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 2px;
-  background-color: var(--ev-surface);
-  color: var(--ev-text);
-  border: 1px solid var(--ev-border);
-  border-radius: var(--ev-radius-pill);
-}
-body.ev-admin .pagination .page-item.active .page-link {
-  background-color: var(--ev-primary);
-  border-color: var(--ev-primary-edge);
-  color: var(--ev-on-primary);
-}
-body.ev-admin .pagination .page-item.disabled .page-link { color: var(--ev-text-muted); opacity: .6; }
+/* Paginación: ver la sección 17 (paginador genérico de todos los listados del panel). */
 
 /* Pestañas y menús desplegables de Bootstrap */
 body.ev-admin .nav-tabs { border-bottom-color: var(--ev-border); }
@@ -978,13 +941,13 @@ body.ev-admin .ev-buscador .form-control:focus + .input-group-text { border-colo
 body.ev-admin .ev-buscador input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 
 /* Tabla: borde y radio de tarjeta; el contenedor recorta las esquinas. */
-body.ev-admin .ev-tabla-usuarios {
+body.ev-admin .ev-tabla-listado {
   border: 1px solid var(--ev-border);
   border-radius: var(--ev-radius-md);
   background-color: var(--ev-surface);
 }
-body.ev-admin .ev-tabla-usuarios .table { margin-bottom: 0; }
-body.ev-admin .ev-tabla-usuarios .table thead th {
+body.ev-admin .ev-tabla-listado .table { margin-bottom: 0; }
+body.ev-admin .ev-tabla-listado .table thead th {
   padding: var(--ev-space-3) var(--ev-space-4);
   font-size: var(--ev-fs-caption);
   font-weight: 600;
@@ -993,12 +956,12 @@ body.ev-admin .ev-tabla-usuarios .table thead th {
   white-space: nowrap;
   border-bottom: 1px solid var(--ev-border);
 }
-body.ev-admin .ev-tabla-usuarios .table tbody td {
+body.ev-admin .ev-tabla-listado .table tbody td {
   padding: var(--ev-space-3) var(--ev-space-4);
   vertical-align: middle;
   border-bottom-color: var(--ev-border);
 }
-body.ev-admin .ev-tabla-usuarios .table tbody tr:last-child td { border-bottom: 0; }
+body.ev-admin .ev-tabla-listado .table tbody tr:last-child td { border-bottom: 0; }
 
 /* Insignia de rol: píldora con fondo suave y texto del mismo matiz (contraste de los tokens *-text sobre *-soft). */
 body.ev-admin .ev-rol {
@@ -1038,8 +1001,17 @@ body.ev-admin .pagination {
   padding: 0;
 }
 body.ev-admin .pagination .page-link {
+  min-width: var(--ev-tap);
+  min-height: var(--ev-tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin: 0;
   padding: 0 var(--ev-space-4);
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-pill);
   font-weight: 700;
   line-height: 1;
   transition: background-color var(--ev-dur-fast) var(--ev-ease-out), color var(--ev-dur-fast) var(--ev-ease-out);
@@ -1053,14 +1025,21 @@ body.ev-admin .pagination .page-link {
 }
 body.ev-admin .pagination .page-item.disabled .page-link {
   background-color: var(--ev-surface-2);
+  color: var(--ev-text-muted);
+  opacity: .6;
   cursor: not-allowed;
 }
-body.ev-admin .pagination .page-item.active .page-link { box-shadow: var(--ev-shadow-sm); }
+body.ev-admin .pagination .page-item.active .page-link {
+  background-color: var(--ev-primary);
+  border-color: var(--ev-primary-edge);
+  color: var(--ev-on-primary);
+  box-shadow: var(--ev-shadow-sm);
+}
 
 /* Pantallas ≤ 640 px: la tabla se desplaza dentro de su contenedor y las columnas no se aplastan. */
 @media (max-width: 640px) {
   body.ev-admin .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  body.ev-admin .ev-tabla-usuarios .table { min-width: 480px; }
+  body.ev-admin .ev-tabla-listado .table { min-width: 480px; }
   body.ev-admin .ev-buscador { max-width: none; }
   body.ev-admin .pagination .page-link { padding: 0 var(--ev-space-3); }
 }
@@ -1084,9 +1063,10 @@ body.ev-admin .text-gray-600 { color: var(--ev-text-soft) !important; }   /* !im
 body.ev-admin th.ev-col-10 { width: 10%; }
 body.ev-admin th.ev-col-15 { width: 15%; }
 body.ev-admin th.ev-col-20 { width: 20%; }
+body.ev-admin th.ev-col-25 { width: 25%; }
 body.ev-admin th.ev-col-35 { width: 35%; }
 body.ev-admin th.ev-col-40 { width: 40%; }
-body.ev-admin th.ev-col-60 { width: 60%; }
+body.ev-admin th.ev-col-50 { width: 50%; }
 body.ev-admin th.ev-col-85 { width: 85%; }
 
 /* Cabeceras y celdas de las tablas del gestor: mismo tono compacto que la tabla de usuarios (sección 16). */
@@ -1117,7 +1097,7 @@ body.ev-admin #listadoPreguntas .card-header .btn { margin-right: var(--ev-space
 /* Barra de herramientas del listado: buscador (campo + lupa) y «Nuevo registro» en una fila.
    `.pull-right` es una clase de Bootstrap 3 que aquí no existe (no flota nada): se normaliza para que no haya sorpresas. */
 body.ev-admin .pull-right { float: none; }
-body.ev-admin #listado .box-controls { width: 100%; margin: 0 0 var(--ev-space-4); }
+body.ev-admin #listado .box-controls:not(.ev-buscador) { width: 100%; margin: 0 0 var(--ev-space-4); }
 body.ev-admin #listado .box-controls .box-header-actions { width: 100%; margin: 0; justify-content: flex-start; }
 body.ev-admin #listado .box-controls .input-group { flex-wrap: nowrap; align-items: stretch; max-width: 640px; }
 body.ev-admin #listado .box-controls .form-control {
@@ -1475,6 +1455,138 @@ body.ev-admin .wizard-content .wizard > .actions > ul > li.disabled > a[href="#p
 /* Cajas anidadas del formulario (título + «Volver a listado» dentro de la caja principal): sin doble sombra. */
 body.ev-admin #formulario .box .box { box-shadow: none; }
 
+/* --------------------------------------------------------------------------
+   19b. Guardado explícito del asistente de departamentos
+   (resources/views/admin/departamentos/gestionar.blade.php, «Guardado EXPLÍCITO del asistente»):
+   barra «Guardar + estado + avisos» al inicio de cada paso, indicador global «Cambios sin guardar» en la
+   cabecera del formulario y punto de «pendiente de guardar» en los pasos. Todo con tokens --ev-*, así que
+   claro y oscuro salen solos. El estado nunca depende solo del color: lleva siempre su texto.
+   -------------------------------------------------------------------------- */
+/* Grupo de la cabecera: indicador + «Volver a listado». */
+body.ev-admin #formulario .ev-cabecera-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ev-space-3);
+}
+
+/* Indicador global. Es una región aria-live siempre presente: vacía se colapsa del todo (sin relleno ni borde ni punto). */
+body.ev-admin .ev-indicador-cambios {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  min-height: var(--ev-tap);
+  padding: 0 var(--ev-space-4);
+  border: 2px solid var(--ev-accent-text);
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-accent-soft);
+  color: var(--ev-accent-text);   /* 5.91:1 claro / 7.31:1 oscuro (tokens.css) */
+  font-weight: 700;
+  font-size: var(--ev-fs-small);
+}
+body.ev-admin .ev-indicador-cambios:empty { width: 0; min-height: 0; padding: 0; border: 0; overflow: hidden; }
+body.ev-admin .ev-indicador-cambios:not(:empty)::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ev-accent-text);
+}
+
+/* Barra de la sección: botón Guardar + estado, y debajo los avisos. */
+body.ev-admin .tab-wizard .ev-barra-guardado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-2);
+  margin-bottom: var(--ev-space-4);
+  padding-bottom: var(--ev-space-3);
+  border-bottom: 1px solid var(--ev-border);
+}
+body.ev-admin .tab-wizard .ev-barra-guardado__fila {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ev-space-3);
+}
+/* El botón hereda la píldora de 44 px de la sección 7; solo se atenúa mientras guarda. */
+body.ev-admin .tab-wizard .ev-guardar-seccion:disabled { opacity: .7; cursor: progress; }
+
+/* Estado de la sección (píldora con texto). */
+body.ev-admin .tab-wizard .ev-estado-seccion {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--ev-space-3);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-pill);
+  background: transparent;
+  color: var(--ev-text-soft);
+  font-size: var(--ev-fs-small);
+  font-weight: 600;
+}
+body.ev-admin .tab-wizard .ev-estado-seccion[data-estado="sucio"] {
+  border-color: var(--ev-accent-text);
+  background: var(--ev-accent-soft);
+  color: var(--ev-accent-text);
+}
+body.ev-admin .tab-wizard .ev-estado-seccion[data-estado="guardado"] {
+  border-color: var(--ev-success-text);
+  background: var(--ev-success-soft);
+  color: var(--ev-success-text);
+}
+
+/* Avisos junto al botón: éxito (role="status") y error (role="alert"). */
+body.ev-admin .tab-wizard .ev-aviso-seccion {
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border: 1px solid;
+  border-radius: var(--ev-radius-sm);
+  font-size: var(--ev-fs-small);
+  font-weight: 600;
+  line-height: 1.4;
+}
+body.ev-admin .tab-wizard .ev-aviso-seccion[hidden] { display: none; }
+body.ev-admin .tab-wizard .ev-aviso-seccion--ok {
+  border-color: var(--ev-success-text);
+  background: var(--ev-success-soft);
+  color: var(--ev-success-text);
+}
+body.ev-admin .tab-wizard .ev-aviso-seccion--error {
+  border-color: var(--ev-danger-text);
+  background: var(--ev-danger-soft);
+  color: var(--ev-danger-text);
+}
+
+/* Punto de «pendiente de guardar» en el título del paso (la lista de pasos; el h6 del contenido solo lleva el texto accesible). */
+body.ev-admin .wizard-content .wizard > .steps > ul > li.ev-paso-pendiente > a::after {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: auto;
+  border: 2px solid var(--ev-accent-text);
+  border-radius: 50%;
+  background: var(--ev-accent-text);
+}
+/* En el paso actual el fondo es --ev-primary: el punto pasa a amarillo con borde sobre-primario (≥ 3:1). */
+body.ev-admin .wizard-content .wizard > .steps > ul > li.current.ev-paso-pendiente > a::after {
+  border-color: var(--ev-on-primary);
+  background: var(--ev-accent);
+}
+
+/* Texto solo para lectores de pantalla (el punto de arriba es decorativo). */
+body.ev-admin .ev-sr-solo {
+  position: absolute !important;   /* !important: el título del paso lo puede reestilizar la plantilla */
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ==========================================================================
    20. Pestañas nav-justified / nav-bordered y listas internas del asistente
    (Otra información: Bandera/Escudo…; Fauna/Flora). La plantilla pinta el activo con #46bc5c y
@@ -1712,8 +1824,7 @@ body.ev-admin .cke_chrome { overflow: hidden; }
    Cada pregunta es .col-xl-6 > .box > .box-body (h5.box-title + p.text-gray-600) + opciones (.input-group.mb-1 con un
    chip .input-group-addon y casilla deshabilitada) + .box-footer.flexbox con dos .btn-sm.
    ========================================================================== */
-body.ev-admin #regPreguntas,
-body.ev-admin .ev-preguntas { margin: var(--ev-space-4); }
+body.ev-admin #regPreguntas { margin: var(--ev-space-4); }
 body.ev-admin #regPreguntas > [class*="col-"] { margin-bottom: var(--ev-space-4); }
 body.ev-admin #regPreguntas .box { height: 100%; margin-bottom: 0; display: flex; flex-direction: column; }
 body.ev-admin #regPreguntas .box-body { flex: 0 0 auto; padding: var(--ev-space-5) var(--ev-space-5) var(--ev-space-2); }
@@ -1843,3 +1954,334 @@ body.ev-admin .ev-region-fila .ev-region-texto { margin-left: 3px; }
 body.ev-admin .ev-region-fila .ev-region-nombre { font-size: 1.125rem; text-transform: capitalize; color: var(--ev-text); }
 body.ev-admin .ev-region-fila .ev-region-deptos { font-size: var(--ev-fs-small); color: var(--ev-text-muted) !important; }   /* !important: .text-light de Bootstrap es casi blanco y lleva !important */
 body.ev-admin .ev-region-fila a { text-decoration: none; }
+
+/* ==========================================================================
+   25. Listado unificado (.ev-listado): barra de herramientas, filtros, contador, orden y acciones con texto
+   Lo usa el parcial admin/partials/listado.blade.php en departamentos, regiones y usuarios; lo activa
+   public/js/ev/admin-listado.js. Solo escritorio: no se añaden reglas de pantallas estrechas.
+   ========================================================================== */
+
+/* Barra: buscador (crece hasta 420 px), filtros y botón principal en una fila que salta de línea si no cabe. */
+body.ev-admin .ev-listado__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ev-space-3) var(--ev-space-4);
+  margin-bottom: var(--ev-space-3);
+}
+body.ev-admin .ev-listado__campo { flex: 1 1 260px; max-width: 420px; }
+body.ev-admin .ev-listado__campo .box-controls.ev-buscador,
+body.ev-admin .ev-listado__campo .box-controls.ev-buscador .box-header-actions,
+body.ev-admin .ev-listado__campo .box-controls.ev-buscador .input-group { max-width: none; margin: 0; padding: 0; }   /* anula los márgenes de la plantilla: etiqueta y campo quedan a la misma altura que los filtros */
+body.ev-admin .ev-listado__campo .ev-buscador .form-control,
+body.ev-admin .ev-listado__campo .ev-buscador .input-group-text { min-height: var(--ev-tap); }
+body.ev-admin .ev-listado__filtro { display: flex; flex-direction: column; gap: var(--ev-space-1); margin: 0; }
+body.ev-admin .ev-listado__filtro-etiqueta {
+  font-size: var(--ev-fs-caption);
+  font-weight: 700;
+  color: var(--ev-text-soft);
+}
+body.ev-admin .ev-listado__filtro .form-select {
+  min-height: var(--ev-tap);
+  margin: 0;
+  min-width: 170px;
+  border-radius: var(--ev-radius-pill);
+  padding-left: var(--ev-space-4);
+}
+body.ev-admin .ev-listado__nuevo { min-height: var(--ev-tap); margin-left: auto; }
+
+/* Contador «Mostrando 1–10 de 32» y «Limpiar filtros». */
+body.ev-admin .ev-listado__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ev-space-3);
+  min-height: var(--ev-tap);
+  margin-bottom: var(--ev-space-1);
+  font-size: var(--ev-fs-small);
+  color: var(--ev-text-soft);
+}
+body.ev-admin .ev-listado__limpiar {
+  min-height: var(--ev-tap);
+  padding: 0 var(--ev-space-3);
+  background: none;
+  border: 0;
+  color: var(--ev-primary-text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+body.ev-admin .ev-listado__limpiar[hidden] { display: none; }
+body.ev-admin .ev-listado__limpiar:hover { color: var(--ev-primary); }
+
+/* Cabeceras ordenables: el botón ocupa toda la cabecera (≥ 44 px) y la flecha indica el orden vigente. */
+body.ev-admin .ev-ordenar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  min-height: var(--ev-tap);
+  margin: calc(var(--ev-space-3) * -1) 0;   /* no engorda la cabecera: compensa el relleno vertical de la celda */
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+body.ev-admin .ev-ordenar:hover { color: var(--ev-primary-text); }
+body.ev-admin .ev-ordenar__flecha {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  opacity: .25;
+}
+body.ev-admin th[aria-sort="ascending"] .ev-ordenar__flecha { border-top: 0; border-bottom: 5px solid currentColor; opacity: 1; }
+body.ev-admin th[aria-sort="descending"] .ev-ordenar__flecha { opacity: 1; }
+body.ev-admin th[aria-sort="ascending"],
+body.ev-admin th[aria-sort="descending"] { color: var(--ev-primary-text); }
+
+/* Estado de carga: la tabla se atenúa mientras llega la respuesta. */
+body.ev-admin .ev-listado table[aria-busy="true"] tbody { opacity: .55; transition: opacity var(--ev-dur-fast) var(--ev-ease-out); }
+
+/* Error al cargar. */
+body.ev-admin td.ev-error {
+  padding: var(--ev-space-6) var(--ev-space-4);
+  background-color: var(--ev-danger-soft) !important;   /* !important: la raya impar de la sección 8 la teñiría */
+  color: var(--ev-danger-text) !important;
+}
+
+/* Acciones de fila con texto: icono + etiqueta en una píldora de ≥ 44 px (sustituye al círculo solo-icono). */
+body.ev-admin .ev-acciones { display: flex; flex-wrap: nowrap; align-items: center; gap: 0; white-space: nowrap; }
+body.ev-admin .table-action a.ev-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  width: auto;
+  min-height: var(--ev-tap);
+  padding: 0 var(--ev-space-2);
+  border-radius: var(--ev-radius-pill);
+  font-size: var(--ev-fs-small);
+  font-weight: 700;
+  line-height: 1;
+}
+body.ev-admin .table-action a.ev-accion svg { width: 18px; height: 18px; flex: none; }
+body.ev-admin .table-action a.ev-accion--peligro { color: var(--ev-danger-text) !important; }   /* !important: .text-fade de la sección 13 */
+@media (hover: hover) {
+  body.ev-admin .table-action a.ev-accion--peligro:hover {
+    background-color: var(--ev-danger-soft);
+    color: var(--ev-danger-text) !important;
+  }
+}
+/* En pantallas estrechas las acciones vuelven a ser solo icono (con nombre accesible por aria-label/title). */
+@media (max-width: 640px) {
+  body.ev-admin .ev-accion__texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body.ev-admin .table-action a.ev-accion { width: var(--ev-tap); justify-content: center; padding: 0; }
+}
+
+/* ==========================================================================
+   26. Navegación e Inicio por tareas (Fase 7)
+   Grupos del menú lateral, resumen de pendientes, accesos rápidos y vista pública plegable.
+   ========================================================================== */
+body.ev-admin .sidebar-menu > li.ev-menu-grupo {
+  margin: var(--ev-space-4) 26px var(--ev-space-1);
+  font-size: var(--ev-fs-caption);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ev-text-muted);
+}
+body.ev-admin.sidebar-collapse .sidebar-menu > li.ev-menu-grupo { display: none; }
+
+body.ev-admin .ev-inicio { margin-bottom: var(--ev-space-6); }
+body.ev-admin .ev-inicio__titulo { margin: 0 0 var(--ev-space-4); font-size: var(--ev-fs-h3, 1.5rem); }
+body.ev-admin .ev-inicio-pagina { padding: 0 var(--ev-space-4); }
+body.ev-admin .ev-inicio { margin-top: var(--ev-space-2); }
+body.ev-admin .ev-inicio__subtitulo { margin: var(--ev-space-6) 0 var(--ev-space-3); font-size: var(--ev-fs-body); font-weight: 700; color: var(--ev-text-soft); }
+body.ev-admin .ev-inicio__aviso {
+  margin: var(--ev-space-4) 0 0;
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  background-color: var(--ev-surface-2);
+  color: var(--ev-text-soft);
+}
+body.ev-admin .ev-inicio__aviso--ok { background-color: var(--ev-success-soft); border-color: transparent; color: var(--ev-success-text); }
+
+body.ev-admin .ev-resumen,
+body.ev-admin .ev-pendientes,
+body.ev-admin .ev-accesos { list-style: none; margin: 0; padding: 0; }
+body.ev-admin .ev-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--ev-space-3); }
+body.ev-admin .ev-resumen__dato {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-1);
+  padding: var(--ev-space-4) var(--ev-space-5);
+  background-color: var(--ev-surface);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  box-shadow: var(--ev-shadow-sm);
+}
+body.ev-admin .ev-resumen__dato--ok { border-color: var(--ev-success-soft); }
+body.ev-admin .ev-resumen__dato--aviso { border-color: var(--ev-accent); background-color: var(--ev-accent-soft); }
+body.ev-admin .ev-resumen__icono { position: absolute; top: var(--ev-space-4); right: var(--ev-space-4); width: 22px; height: 22px; }
+body.ev-admin .ev-resumen__dato--ok .ev-resumen__icono { color: var(--ev-success-text); }
+body.ev-admin .ev-resumen__dato--aviso .ev-resumen__icono { color: var(--ev-accent-text); }
+body.ev-admin .ev-resumen__cifra { font-family: var(--ev-font-display); font-size: 2.25rem; line-height: 1; color: var(--ev-text); }
+body.ev-admin .ev-resumen__texto { font-size: var(--ev-fs-small); color: var(--ev-text-soft); }
+
+body.ev-admin .ev-pendientes { border: 1px solid var(--ev-border); border-radius: var(--ev-radius-md); overflow: hidden; background-color: var(--ev-surface); }
+body.ev-admin .ev-pendientes__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ev-space-2) var(--ev-space-4);
+  min-height: var(--ev-tap);
+  padding: var(--ev-space-2) var(--ev-space-4);
+  border-bottom: 1px solid var(--ev-border);
+}
+body.ev-admin .ev-pendientes__fila:last-child { border-bottom: 0; }
+body.ev-admin .ev-pendientes__nombre { font-weight: 700; color: var(--ev-primary-text); }
+body.ev-admin .ev-pendientes__motivos { font-size: var(--ev-fs-small); color: var(--ev-text-soft); }
+
+body.ev-admin .ev-accesos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--ev-space-3); }
+body.ev-admin .ev-acceso {
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-4);
+  min-height: 72px;
+  padding: var(--ev-space-3) var(--ev-space-5);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  background-color: var(--ev-surface);
+  box-shadow: var(--ev-shadow-sm);
+  color: var(--ev-text);
+  text-decoration: none;
+}
+body.ev-admin .ev-acceso > svg { flex: none; width: 28px; height: 28px; color: var(--ev-primary-text); }
+body.ev-admin .ev-acceso__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body.ev-admin .ev-acceso__texto strong { font-size: var(--ev-fs-body); color: var(--ev-text); }
+body.ev-admin .ev-acceso__texto small { font-size: var(--ev-fs-small); color: var(--ev-text-soft); }
+@media (hover: hover) {
+  body.ev-admin .ev-acceso:hover { background-color: var(--ev-tint-hover); border-color: var(--ev-primary); }
+}
+
+/* Botón que despliega la vista previa pública. */
+body.ev-admin .ev-plegable {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  min-height: var(--ev-tap);
+  margin-bottom: var(--ev-space-4);
+  padding: 0 var(--ev-space-4);
+  border: 1px dashed var(--ev-border);
+  border-radius: var(--ev-radius-pill);
+  background: none;
+  color: var(--ev-text-soft);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.ev-admin .ev-plegable[aria-expanded="true"] { border-style: solid; color: var(--ev-primary-text); }
+body.ev-admin .ev-plegable svg { width: 18px; height: 18px; }
+body.ev-admin .ev-tabla-listado td.table-action { padding-top: var(--ev-space-1); padding-bottom: var(--ev-space-1); }
+
+/* ==========================================================================
+   27. Avisos (toasts) y diálogo de confirmación — public/js/ev/admin-avisos.js (Fase 8)
+   Sustituyen a SweetAlert 1. Los toasts no bloquean; el diálogo usa <dialog>.showModal() (fondo y foco los gestiona el navegador).
+   ========================================================================== */
+body.ev-admin .ev-toasts {
+  position: fixed;
+  right: var(--ev-space-5);
+  bottom: var(--ev-space-5);
+  z-index: 2000;   /* por encima de los modales de Bootstrap (1055) y del menú lateral */
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-3);
+  width: min(420px, calc(100vw - 2 * var(--ev-space-5)));
+  pointer-events: none;   /* solo los avisos reciben clics */
+}
+body.ev-admin .ev-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ev-space-3);
+  padding: var(--ev-space-3) var(--ev-space-4);
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1px solid var(--ev-border);
+  border-left-width: 6px;
+  border-radius: var(--ev-radius-md);
+  box-shadow: var(--ev-shadow-lg);
+  animation: ev-toast-entrada var(--ev-dur-base) var(--ev-ease-out);
+}
+body.ev-admin .ev-toast--success { border-left-color: var(--ev-success); }
+body.ev-admin .ev-toast--error   { border-left-color: var(--ev-danger); }
+body.ev-admin .ev-toast--warning { border-left-color: var(--ev-accent); }
+body.ev-admin .ev-toast--info    { border-left-color: var(--ev-info); }
+body.ev-admin .ev-toast__icono { flex: none; width: 24px; height: 24px; margin-top: 1px; }
+body.ev-admin .ev-toast--success .ev-toast__icono { color: var(--ev-success-text); }
+body.ev-admin .ev-toast--error .ev-toast__icono   { color: var(--ev-danger-text); }
+body.ev-admin .ev-toast--warning .ev-toast__icono { color: var(--ev-accent-text); }
+body.ev-admin .ev-toast--info .ev-toast__icono    { color: var(--ev-info-text); }
+body.ev-admin .ev-toast__cuerpo { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+body.ev-admin .ev-toast__titulo { font-size: var(--ev-fs-body); }
+body.ev-admin .ev-toast__texto { font-size: var(--ev-fs-small); color: var(--ev-text-soft); }
+body.ev-admin .ev-toast__cerrar {
+  flex: none;
+  width: var(--ev-tap);
+  height: var(--ev-tap);
+  margin: calc(var(--ev-space-2) * -1) calc(var(--ev-space-2) * -1) 0 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ev-text-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+@media (hover: hover) { body.ev-admin .ev-toast__cerrar:hover { background-color: var(--ev-tint-hover); color: var(--ev-text); } }
+@keyframes ev-toast-entrada { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Diálogo de confirmación. */
+.ev-dialogo {
+  width: min(480px, calc(100vw - 2 * var(--ev-space-5)));
+  padding: var(--ev-space-6);
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-lg);
+  box-shadow: var(--ev-shadow-lg);
+}
+.ev-dialogo::backdrop { background-color: rgba(10, 18, 36, .55); }
+.ev-dialogo[open] { animation: ev-toast-entrada var(--ev-dur-base) var(--ev-ease-out); }
+.ev-dialogo__titulo { margin: 0 0 var(--ev-space-3); font-family: var(--ev-font-display); font-size: var(--ev-fs-h3, 1.5rem); line-height: 1.2; overflow-wrap: anywhere; }
+.ev-dialogo__texto { margin: 0 0 var(--ev-space-4); color: var(--ev-text-soft); }
+.ev-dialogo__etiqueta { display: block; margin-bottom: var(--ev-space-2); font-size: var(--ev-fs-small); color: var(--ev-text-soft); }
+.ev-dialogo__etiqueta strong { color: var(--ev-text); overflow-wrap: anywhere; }
+.ev-dialogo__campo { min-height: var(--ev-tap); margin-bottom: var(--ev-space-4); border-radius: var(--ev-radius-pill); padding-left: var(--ev-space-4); }
+.ev-dialogo__acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ev-space-3); margin-top: var(--ev-space-2); }
+.ev-dialogo__cancelar,
+.ev-dialogo__confirmar {
+  min-height: var(--ev-tap);
+  padding: 0 var(--ev-space-5);
+  border-radius: var(--ev-radius-pill);
+  font-weight: 700;
+  border: 1px solid var(--ev-border);
+}
+.ev-dialogo__cancelar { background-color: var(--ev-surface-2); color: var(--ev-text); }
+.ev-dialogo__confirmar { background-color: var(--ev-primary); border-color: var(--ev-primary-edge); color: var(--ev-on-primary); }
+.ev-dialogo--peligro .ev-dialogo__confirmar { background-color: var(--ev-danger); border-color: var(--ev-danger-edge); color: var(--ev-on-danger); }
+.ev-dialogo__confirmar:disabled { opacity: .5; cursor: not-allowed; }
+.ev-dialogo button:focus-visible,
+.ev-dialogo input:focus-visible { outline: 3px solid var(--ev-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  body.ev-admin .ev-toast,
+  .ev-dialogo[open] { animation: none; }
+}

@@ -229,7 +229,7 @@ class ServidorDesarrolloTest extends TestCase
     }
 
     /**
-     * Una ruta desconocida da el 404 HTML de Laravel (no el texto plano del router) y no filtra información interna:
+     * Una ruta desconocida da el 404 HTML de Explora (vista errors.404, no el texto plano del router) y no filtra información interna:
      * ni trazas, ni rutas del sistema, ni la versión del framework.
      */
     public function test_una_ruta_desconocida_da_el_404_de_laravel_sin_filtrar_informacion(): void
@@ -238,7 +238,7 @@ class ServidorDesarrolloTest extends TestCase
             [$codigo, $tipo, $cuerpo] = $this->pedir($ruta);
             $this->assertSame(404, $codigo, $ruta);
             $this->assertStringContainsString('text/html', $tipo, $ruta);
-            $this->assertStringContainsString('Not Found', $cuerpo, $ruta);
+            $this->assertStringContainsString('Página no encontrada', $cuerpo, $ruta);
             foreach (['Stack trace', 'vendor/', 'Illuminate\\', 'NotFoundHttpException', 'APP_KEY', 'laravel/framework'] as $pista) {
                 $this->assertStringNotContainsString($pista, $cuerpo, "La respuesta a $ruta filtra «{$pista}»");
             }

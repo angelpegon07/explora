@@ -7,21 +7,10 @@
 @endphp
 <header class="main-header">
     <div class="d-flex align-items-center logo-box justify-content-start">
-        <!-- Logo -->
-        <a href="{{ route('admin.administracion') }}" class="logo">
-            <!-- logo-->
-            <div class="logo-mini w-40">
-                <span class="light-logo"><img width="50" src="{{ asset('app-assets/images/logo/Isotipo.png') }}"
-                        alt="logo"></span>
-                <span class="dark-logo"><img width="50" src="{{ asset('app-assets/images/logo/Isotipo.png') }}"
-                        alt="logo"></span>
-            </div>
-            <div class="logo-lg">
-                <span class="light-logo"><img width="150" src="{{ asset('app-assets/images/logo/logo-admin.png') }}"
-                        alt="logo"></span>
-                <span class="dark-logo"><img width="150" src="{{ asset('app-assets/images/logo/logo-admin.png') }}"
-                        alt="logo"></span>
-            </div>
+        {{-- Marca compacta: isotipo + nombre, sin el logo grande ni la pastilla clara del modo oscuro. --}}
+        <a href="{{ route('admin.administracion') }}" class="logo ev-marca" aria-label="Explora, panel de administración: ir al Inicio">
+            <img src="{{ asset('app-assets/images/logo/Isotipo.png') }}" alt="" width="40" height="40">
+            <span class="ev-marca__texto"><strong>Explora</strong><small>Panel</small></span>
         </a>
     </div>
     <!-- Header Navbar -->

@@ -145,11 +145,10 @@ paths:
       tags: [Chat]
       summary: Pregunta al chat de la portada
       description: |
-        Responde a cualquier mensaje. La consulta se normaliza (minúsculas y sin tildes) y se interpreta con reglas. Si
-        `CHAT_OLLAMA` está activo y las reglas no hallan lugar, un Ollama local (`qwen3.5:4b` por defecto) clasifica
-        lugar y categoría (el texto sale de la ficha) o, si la frase no nombra ningún lugar de las fichas, contesta con
-        una frase corta a lo que escribió el niño (`ok: true`, `departamento`, `categoria` y `titulo` en null); si no
-        responde, se mantiene la frase de reglas (el contrato no cambia). El lugar puede ser el nombre del departamento, su capital (`list_departamentos.capital`) o el
+        Responde a cualquier mensaje. La consulta se normaliza (minúsculas y sin tildes) y se interpreta con reglas. Es
+        solo de reglas en PHP, sin IA: si la frase no nombra ningún lugar de las fichas, contesta con una frase corta
+        (`ok: true`, `departamento`, `categoria` y `titulo` en null). El campo `historial` se acepta por compatibilidad
+        pero no se usa. El lugar puede ser el nombre del departamento, su capital (`list_departamentos.capital`) o el
         nombre de un sitio, fiesta, personaje, etnia, animal o planta de la ficha (con tolerancia a un error de una
         letra); el nombre del departamento gana sobre la capital y esta sobre un ítem. El tema sale de una palabra
         clave («clima», «comida»…) o de una frase («qué hay», «dónde queda», «qué se come»). Un saludo puede ir delante

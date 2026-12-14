@@ -48,7 +48,7 @@ $rutas = function () {
     });
 
     /*
-    | Chat de la portada: sustituye a mapplic/php/chat.php (sin mysqli). Reglas en PHP y, si no hallan lugar, un Ollama local solo interpreta; lee
+    | Chat de la portada: sustituye a mapplic/php/chat.php (sin mysqli). Solo reglas en PHP; lee
     | lo mismo que la ficha. Sin caché ni CSRF: la respuesta es pequeña y depende del texto libre.
     */
     Route::middleware('throttle:api')->post('chat', ConsultaChatController::class)->name('chat.consulta');

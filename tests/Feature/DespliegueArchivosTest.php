@@ -41,7 +41,7 @@ class DespliegueArchivosTest extends TestCase
     /** Contenido de la guía de despliegue. */
     private function guia(): string
     {
-        $ruta = base_path('DOCUMENTACION_MEJORAMIENTO/GUIA_DESPLIEGUE.md');
+        $ruta = base_path('docs/DOCUMENTACION_MEJORAMIENTO/GUIA_DESPLIEGUE.md');
         $this->assertFileExists($ruta);
 
         return (string) file_get_contents($ruta);

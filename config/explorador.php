@@ -39,4 +39,7 @@ return [
     */
     'usuarios_por_pagina' => 10,
 
+    // Filas por página de los listados de departamentos y regiones del panel (el de usuarios usa `usuarios_por_pagina`).
+    'listado_por_pagina' => 10,
+
 ];

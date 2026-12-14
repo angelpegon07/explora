@@ -71,21 +71,20 @@ class AdminPielTest extends TestCase
     }
 
     /**
-     * Regresión: demo.js cancela todo clic que burbujee hasta un elemento con `data-theme`; como la piel pone
-     * `data-theme` en <html>, el panel debe retirar ese manejador o ningún enlace (menú, «Cerrar sesión») navega.
+     * Regresión: demo.js cancelaba todo clic que burbujeara hasta un elemento con `data-theme`; como la piel pone `data-theme`
+     * en <html>, ningún enlace del panel (menú, «Cerrar sesión») navegaba. El panel ya no carga demo.js ni necesita parches:
+     * arranca con public/js/ev/admin-base.js. La prueba de navegador (panel-navegacion.spec.js) comprueba los clics reales.
      */
-    public function test_el_panel_retira_el_manejador_de_clics_de_demo_js_sobre_html(): void
+    public function test_el_panel_no_carga_demo_js_y_arranca_con_admin_base(): void
     {
         $this->comoAdministrador();
 
         $r = $this->get('/admin/administracion');
 
-        $r->assertSee('jQuery(document.documentElement).off(\'click\')', false);
-        $this->assertLessThan(
-            strpos($r->getContent(), 'off(\'click\')'),
-            strpos($r->getContent(), 'app-assets/js/demo.js'),
-            'El .off() debe ir después de cargar demo.js.'
-        );
+        $this->assertStringNotContainsString('app-assets/js/demo.js', $r->getContent());
+        $this->assertStringNotContainsString("off('click')", $r->getContent());
+        $r->assertSee('js/ev/admin-base.js', false);
+        $this->assertFileExists(public_path('js/ev/admin-base.js'));
     }
 
     public function test_cada_pagina_del_panel_tiene_su_propio_titulo(): void

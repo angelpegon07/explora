@@ -24,7 +24,10 @@ interface ConsultaCuentas
      *                            se tratan como texto literal.
      * @param  int  $porPagina  Filas por página.
      * @param  int  $pagina  Número de página (desde 1).
+     * @param  string  $orden  Columna de orden: `nombre` (por omisión), `usuario` o `tipo`. Cualquier otro valor cae a `nombre`.
+     * @param  string  $direccion  `asc` (por omisión) o `desc`.
+     * @param  string|null  $rol  Filtra por tipo de usuario (sin distinguir mayúsculas); `null` = todos.
      * @return LengthAwarePaginator<int, IdentidadUsuario>
      */
-    public function listarActivas(string $busqueda, int $porPagina, int $pagina): LengthAwarePaginator;
+    public function listarActivas(string $busqueda, int $porPagina, int $pagina, string $orden = 'nombre', string $direccion = 'asc', ?string $rol = null): LengthAwarePaginator;
 }
