@@ -1,0 +1,638 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego-parejas.css  («Parejas»: «Mesa con mapa vivo», 2026-12-14)
+   ---------------------------------------------------------------------------
+   Lo común (escenario, preparación, HUD, resultados, foco) está en piel-juego-nuevos.css. Aquí: la mesa (tablero y mapa en
+   el marco de madera del mundo), las cartas (dorso del mundo, giro 3D, reparto, latido, sacudida), el mapa vivo y los efectos.
+
+   Variables que pone juego.js en <body>:
+     --pj-marco, --pj-marco-corte  marco del mundo (UbTableros.marco) para border-image
+     --pj-tablero, --pj-acento     fondo del tablero y acento del mundo (UbTableros.paleta)
+     --jv-hud-h                    alto real del HUD (para que las cartas quepan sin desplazar la página)
+   En cada carta: --i, --dx, --dy (reparto) y --pj-color (color de la pareja hallada, el mismo que su departamento).
+   En el tablero: --filas (3 o 4). En cada departamento hallado: --pj-color y --k (orden, para la ola final).
+
+   Movimiento: solo transform/opacity/filter. Con prefers-reduced-motion no hay giro (la carta cambia de cara), reparto,
+   latidos, sacudidas ni olas (§9). Pasar el ratón solo ilumina la carta: no la mueve.
+
+   Índice: 1 Escena y mesa · 2 Marco · 3 Tablero · 4 Cartas · 5 Dorso de cada mundo · 6 Mapa · 7 Pie · 8 Efectos · 9 Movimiento reducido
+           · 10 Pantallas previas y resultados con la mesa del mundo · 11 Croquis y tres niveles · 12 Memorizar
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. Escena y mesa: más ancha mientras se juega (tablero + mapa); en pantallas estrechas el mapa va debajo
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="parejas"] .np-escena:has(> #seccion-juego:not(.oculto)) { max-width: 1320px; padding-block: var(--ev-space-3); }
+body.jv-game main[data-juego="parejas"] .pj-mesa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(230px, 25vw, 330px);
+  gap: clamp(12px, 1.6vw, 22px);
+  align-items: stretch;
+}
+body.jv-game main[data-juego="parejas"] .pj-mesa.is-sin-mapa { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 899px) {
+  /* El mapa baja bajo el tablero: las filas del tablero le dejan su sitio (--_mapa-abajo) */
+  body.jv-game main[data-juego="parejas"] .pj-mesa { grid-template-columns: minmax(0, 1fr); --_mapa-abajo: 300px; }
+}
+
+/* --------------------------------------------------------------------------
+   2. Marco del mundo (el de Ubica, como en Completa y Adivina): los lados se repiten, las esquinas no se deforman
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="parejas"] .pj-marco {
+  --_t: clamp(18px, 2vw, 28px);
+  position: relative;
+  min-width: 0;
+  border: var(--_t) solid #6b4a2b;
+  border-image: var(--pj-marco, none) var(--pj-marco-corte, 29) / var(--_t) round;
+  border-radius: 16px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(0, 0, 0, 0.55);
+}
+body.jv-game main[data-juego="parejas"] .pj-zona {
+  padding: clamp(10px, 1.2vw, 16px);
+  /* Paño de la mesa: el fondo del mundo con un brillo suave en el centro */
+  background:
+    radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, 0.1), transparent 60%),
+    var(--pj-tablero, #2a1d12);
+}
+body.jv-game main[data-juego="parejas"] .pj-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ev-space-3);
+  min-height: 30px;
+  margin-bottom: clamp(8px, 1vw, 12px);
+}
+body.jv-game main[data-juego="parejas"] .np-contexto {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: #fff8e6;
+  color: #5a3417;
+  font: 700 0.8125rem/1.4 var(--ev-font-display);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* --------------------------------------------------------------------------
+   3. Tablero: 4 columnas (12 cartas) o 5 (20); el alto de fila se ajusta para que todo quepa bajo el HUD
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="parejas"] .pj-tablero {
+  --_fila: clamp(72px, calc((100dvh - var(--jv-hud-h, 64px) - 268px - var(--_mapa-abajo, 0px)) / var(--filas, 4)), 150px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: var(--_fila);
+  gap: clamp(8px, 1vw, 14px);
+  perspective: 1100px;
+}
+body.jv-game main[data-juego="parejas"] .pj-tablero[data-n="20"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+@media (max-width: 519px) {
+  body.jv-game main[data-juego="parejas"] .pj-tablero { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 84px; gap: var(--ev-space-2); }
+  body.jv-game main[data-juego="parejas"] .pj-tablero[data-n="20"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* --------------------------------------------------------------------------
+   4. Cartas: <button> con una cara que gira (dorso del mundo / frente de papel)
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="parejas"] .pj-carta {
+  --pj-color: #3ecf6e;
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+body.jv-game main[data-juego="parejas"] .pj-carta__cara {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.3, 1.4, 0.5, 1), filter 0.2s ease;
+}
+body.jv-game main[data-juego="parejas"] :is(.pj-carta__dorso, .pj-carta__frente) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+/* Frente: papel crema con el rótulo del tipo y el nombre */
+body.jv-game main[data-juego="parejas"] .pj-carta__frente {
+  transform: rotateY(180deg);
+  grid-template-rows: auto 1fr;
+  padding: 6px 8px 8px;
+  border: 2px solid #d9b98a;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 17px, rgba(160, 120, 70, 0.08) 17px 18px),
+    linear-gradient(180deg, #fffdf6, #f6e9cc);
+  box-shadow: 0 4px 0 #b98d55, 0 8px 14px rgba(0, 0, 0, 0.3);
+  color: #3b2410;
+}
+body.jv-game main[data-juego="parejas"] .pj-carta__tipo {
+  justify-self: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(90, 52, 23, 0.1);
+  color: #7a4f26;
+  font: 700 0.625rem/1.5 var(--ev-font-body);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+body.jv-game main[data-juego="parejas"] .pj-carta__texto {
+  align-self: center;
+  font: 600 clamp(0.8rem, 0.62rem + 0.55vw, 1.08rem)/1.15 var(--ev-font-display);
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: auto; /* palabras largas («Bucaramanga») se parten con guion, no en cualquier letra */
+}
+/* Sello con el número de la pareja (aparece al acertar, del color de su departamento) */
+body.jv-game main[data-juego="parejas"] .pj-carta__sello {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--pj-color);
+  color: #fff;
+  font: 700 0.8125rem/1 var(--ev-font-display);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: scale(0.3);
+  transition: opacity 0.25s ease, transform 0.4s var(--ev-spring);
+}
+
+/* Estados */
+body.jv-game main[data-juego="parejas"] .pj-carta.is-abierta .pj-carta__cara { transform: rotateY(180deg); }
+body.jv-game main[data-juego="parejas"] .pj-carta.is-acierto .pj-carta__frente {
+  border-color: var(--pj-color);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--pj-color) 22%, #fffdf6), #f6e9cc);
+  box-shadow: 0 4px 0 color-mix(in srgb, var(--pj-color) 70%, #5a3417), 0 0 0 3px color-mix(in srgb, var(--pj-color) 35%, transparent), 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+body.jv-game main[data-juego="parejas"] .pj-carta.is-acierto .pj-carta__sello { opacity: 1; transform: scale(1); }
+body.jv-game main[data-juego="parejas"] .pj-carta.is-fallo .pj-carta__frente {
+  border-color: #e05a4a;
+  background: linear-gradient(180deg, #ffe9e4, #f8d2c9);
+  box-shadow: 0 4px 0 #b4442f, 0 8px 14px rgba(0, 0, 0, 0.3);
+}
+body.jv-game main[data-juego="parejas"] .pj-carta:disabled { cursor: default; opacity: 1; }
+/* Pasar el ratón: la carta se ilumina, NO se mueve */
+@media (hover: hover) {
+  body.jv-game main[data-juego="parejas"] .pj-carta:not(.is-abierta):hover .pj-carta__cara { filter: brightness(1.12) drop-shadow(0 0 8px rgba(255, 220, 120, 0.7)); }
+}
+body.jv-game main[data-juego="parejas"] .pj-carta:focus-visible .pj-carta__cara {
+  outline: 3px solid transparent;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+body.jv-game main[data-juego="parejas"] .pj-carta:focus { outline: none; }
+
+/* --------------------------------------------------------------------------
+   5. Dorso: el del mundo (colores y emblema). Borde dorado, brillo y un medallón en el centro.
+      Las variables del mundo (--_d1, --_d2, --_emblema) van en <main> para que también las usen las pantallas previas (§10).
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="parejas"] .pj-carta__dorso {
+  border: 3px solid #f3c95c;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.28), transparent 45%),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 8px, transparent 8px 16px),
+    linear-gradient(160deg, var(--_d1, #2f8f5b), var(--_d2, #1d5e3a));
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.18), 0 4px 0 rgba(0, 0, 0, 0.35), 0 8px 14px rgba(0, 0, 0, 0.3);
+}
+body.jv-game main[data-juego="parejas"] .pj-carta__emblema {
+  width: min(56%, 64px);
+  aspect-ratio: 1;
+  border: 3px solid #f3c95c;
+  border-radius: 50%;
+  background: var(--_emblema) center / 70% no-repeat, radial-gradient(circle, rgba(255, 255, 255, 0.95), #fff1cf);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+body.jv-game[data-world="pradera"] main[data-juego="parejas"] { --_d1: #3f9d4f; --_d2: #1f6431;
+  --_emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23ff8fb1'%3E%3Ccircle cx='20' cy='11' r='7'/%3E%3Ccircle cx='29' cy='19' r='7'/%3E%3Ccircle cx='25' cy='29' r='7'/%3E%3Ccircle cx='14' cy='29' r='7'/%3E%3Ccircle cx='11' cy='19' r='7'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='6' fill='%23ffc531'/%3E%3C/svg%3E"); }
+body.jv-game[data-world="playa"] main[data-juego="parejas"] { --_d1: #2fa3bf; --_d2: #12607a;
+  --_emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 34L5 16a16 14 0 0 1 30 0z' fill='%23ff9f7a'/%3E%3Cpath d='M20 34L9 13M20 34l-4-23M20 34V10M20 34l4-23M20 34l11-21' stroke='%23c8553a' stroke-width='2' fill='none'/%3E%3C/svg%3E"); }
+body.jv-game[data-world="espacio"] main[data-juego="parejas"] { --_d1: #4b3c9e; --_d2: #1a1745;
+  --_emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='10' fill='%23f29e5b'/%3E%3Cellipse cx='20' cy='20' rx='17' ry='5' fill='none' stroke='%236a5acd' stroke-width='3' transform='rotate(-20 20 20)'/%3E%3C/svg%3E"); }
+body.jv-game[data-world="montana"] main[data-juego="parejas"] { --_d1: #5f7d4a; --_d2: #2f4526;
+  --_emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M3 33L16 11l7 11 4-6 10 17z' fill='%236b7f99'/%3E%3Cpath d='M16 11l-4 7 4-2 3 3z' fill='%23fff'/%3E%3C/svg%3E"); }
+body.jv-game[data-world="aula"] main[data-juego="parejas"] { --_d1: #c0462f; --_d2: #7a2618;
+  --_emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M8 30l20-20 4 4-20 20H8z' fill='%23ffc531'/%3E%3Cpath d='M28 10l3-3 4 4-3 3z' fill='%23ff8fb1'/%3E%3Cpath d='M8 30v4h4z' fill='%233b2410'/%3E%3C/svg%3E"); }
+body.jv-game[data-world="desierto"] main[data-juego="parejas"] { --_d1: #d9963f; --_d2: #8c4a1f;
+  --_emblema: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%233f9a55'%3E%3Crect x='16' y='6' width='8' height='30' rx='4'/%3E%3Crect x='7' y='14' width='6' height='12' rx='3'/%3E%3Crect x='27' y='11' width='6' height='12' rx='3'/%3E%3Crect x='8' y='22' width='12' height='5' rx='2.5'/%3E%3Crect x='20' y='19' width='12' height='5' rx='2.5'/%3E%3C/g%3E%3C/svg%3E"); }
+
+/* --------------------------------------------------------------------------
+   6. Mapa vivo: pergamino con los departamentos; los de la partida, punteados; los hallados, de color con marca
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="parejas"] .pj-mapa-zona {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(10px, 1.2vw, 14px);
+  background:
+    radial-gradient(circle at 25% 15%, rgba(255, 255, 255, 0.55), transparent 50%),
+    linear-gradient(160deg, #fbf0d4, #efd9a8);
+  color: #5a3417;
+}
+body.jv-game main[data-juego="parejas"] .pj-mapa-zona[hidden] { display: none; }
+body.jv-game main[data-juego="parejas"] .pj-mapa-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: var(--ev-space-2); }
+body.jv-game main[data-juego="parejas"] .pj-mapa-titulo { margin: 0; font: 700 1rem/1.2 var(--ev-font-display); color: #5a3417; }
+body.jv-game main[data-juego="parejas"] .pj-cuenta {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: #5a3417;
+  color: #fff3c4;
+  font: 700 0.8125rem/1.6 var(--ev-font-display);
+  white-space: nowrap;
+}
+body.jv-game main[data-juego="parejas"] .pj-mapa { position: relative; flex: 1 1 auto; min-height: 0; display: grid; place-items: center; }
+body.jv-game main[data-juego="parejas"] .pj-mapa > svg {
+  width: 100%;
+  height: 100%;
+  max-height: calc(100dvh - var(--jv-hud-h, 64px) - 230px);
+  overflow: visible;
+  filter: drop-shadow(0 3px 2px rgba(90, 52, 23, 0.35));
+}
+@media (max-width: 899px) {
+  body.jv-game main[data-juego="parejas"] .pj-mapa > svg { max-height: 220px; }
+}
+body.jv-game main[data-juego="parejas"] .pj-mapa [data-depto] {
+  fill: #f3e4bd;
+  stroke: #9a7448;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+  transition: fill 0.5s ease;
+}
+body.jv-game main[data-juego="parejas"] .pj-mapa [data-depto].is-pendiente {
+  fill: #e8d3a0;
+  stroke: #7a4f26;
+  stroke-width: 1.1;
+  stroke-dasharray: 3 2;
+}
+body.jv-game main[data-juego="parejas"] .pj-mapa [data-depto].is-hallado {
+  fill: var(--pj-color);
+  stroke: #4a2c12;
+  stroke-width: 1.1;
+  stroke-dasharray: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pj-encender 0.9s var(--ev-spring) both;
+}
+body.jv-game main[data-juego="parejas"] .pj-marca__punto { fill: var(--pj-color); stroke: #fff; stroke-width: 2; }
+body.jv-game main[data-juego="parejas"] .pj-marca__onda { fill: none; stroke: #fff; stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: pj-onda 1.2s ease-out both; }
+body.jv-game main[data-juego="parejas"] .pj-marca__num { fill: #fff; font: 700 8px/1 var(--ev-font-display); text-anchor: middle; paint-order: stroke; stroke: rgba(0, 0, 0, 0.35); stroke-width: 1.5; }
+/* Etiqueta pasajera con la pareja sobre su departamento */
+body.jv-game main[data-juego="parejas"] .pj-etiqueta {
+  position: absolute;
+  z-index: 2;
+  max-width: 92%;
+  padding: 3px 10px;
+  border: 2px solid var(--pj-color);
+  border-radius: 8px;
+  background: #fffdf6;
+  color: #3b2410;
+  font: 700 0.75rem/1.3 var(--ev-font-display);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  transform: translate(-50%, calc(-100% - 12px));
+  animation: pj-etiqueta 2.4s ease both;
+}
+/* Mapa completo: rótulo y ola de latidos por orden de hallazgo */
+body.jv-game main[data-juego="parejas"] .pj-completo {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffd23d, #f2a91c);
+  color: #4a2c12;
+  font: 700 1.05rem/1.2 var(--ev-font-display);
+  white-space: nowrap;
+  box-shadow: 0 4px 0 #b97a12, 0 8px 16px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: translateX(-50%) scale(0.4);
+  pointer-events: none;
+}
+body.jv-game main[data-juego="parejas"] .pj-mapa-zona.is-completo .pj-completo { animation: pj-completo 0.6s var(--ev-spring) 0.4s both; }
+body.jv-game main[data-juego="parejas"] .pj-mapa-zona.is-completo [data-depto].is-hallado { animation: pj-ola 0.7s ease-in-out calc(var(--k, 1) * 0.12s) 2 both; }
+
+/* --------------------------------------------------------------------------
+   7. Pie: mensaje, botón y pista
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="parejas"] .pj-pie {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ev-space-2) var(--ev-space-4);
+  margin-top: var(--ev-space-3);
+  padding: 8px 8px 8px 18px;
+  border-radius: 14px;
+  background: rgba(255, 250, 238, 0.92);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+}
+body.jv-game main[data-juego="parejas"] .np-estado { flex: 1 1 260px; min-height: 1.5em; margin: 0; font-weight: var(--ev-fw-bold); color: #5a3417; }
+body.jv-game main[data-juego="parejas"] .np-estado.is-ok { color: var(--ev-success-text); }
+body.jv-game main[data-juego="parejas"] .np-estado.is-bad { color: var(--ev-danger-text); }
+body.jv-game main[data-juego="parejas"] .np-pista { margin: 0; color: #7a5a3a; }
+@media (max-width: 1099px) { body.jv-game main[data-juego="parejas"] .np-pista { display: none; } }
+@media (hover: none) { body.jv-game main[data-juego="parejas"] .np-pista { display: none; } }
+
+/* Racha: insignia que salta en la cabecera del tablero */
+body.jv-game main[data-juego="parejas"] .pj-racha {
+  margin: 0;
+  padding: 3px 12px 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffb347, #ff7a2f);
+  color: #fff;
+  font: 700 0.875rem/1.4 var(--ev-font-display);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 3px 0 #c2541a;
+  opacity: 0;
+  transform: scale(0.5);
+}
+body.jv-game main[data-juego="parejas"] .pj-racha::before { content: "🔥 "; }
+body.jv-game main[data-juego="parejas"] .pj-racha.is-visible { opacity: 1; transform: none; animation: pj-racha 0.5s var(--ev-spring) both; }
+
+/* --------------------------------------------------------------------------
+   8. Efectos: reparto, latido, sacudida, chispas, ficha que vuela y animaciones del mapa
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="parejas"] .pj-tablero.is-repartiendo .pj-carta {
+  animation: pj-repartir 0.6s cubic-bezier(0.25, 1.25, 0.45, 1) calc(var(--i, 0) * 45ms) both;
+}
+body.jv-game main[data-juego="parejas"] .pj-carta.is-latido { animation: pj-latido 0.55s var(--ev-spring); }
+body.jv-game main[data-juego="parejas"] .pj-carta.is-sacudida { animation: pj-sacudida 0.45s ease-in-out; }
+
+/* La capa de efectos cubre la ventana y no recibe el puntero */
+body.jv-game main[data-juego="parejas"] .pj-capa { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
+body.jv-game main[data-juego="parejas"] .pj-chispa {
+  position: fixed;
+  width: 10px;
+  height: 10px;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: pj-chispa 0.75s ease-out forwards;
+}
+body.jv-game main[data-juego="parejas"] .pj-vuelo {
+  position: fixed;
+  left: 0;
+  top: 0;
+  padding: 6px 14px;
+  border: 3px solid var(--pj-color);
+  border-radius: 12px;
+  background: #fffdf6;
+  color: #3b2410;
+  font: 700 0.9375rem/1.2 var(--ev-font-display);
+  white-space: nowrap;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+  will-change: transform;
+}
+
+@keyframes pj-repartir {
+  0%   { transform: translate(var(--dx, 0), var(--dy, 0)) rotate(-14deg) scale(0.5); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes pj-latido { 0% { transform: scale(1); } 40% { transform: scale(1.1); } 100% { transform: scale(1); } }
+@keyframes pj-sacudida {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px) rotate(-2deg); }
+  40% { transform: translateX(6px) rotate(2deg); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes pj-chispa {
+  from { transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(1.2); opacity: 1; }
+  to   { transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--d)) scale(0.2) rotate(180deg); opacity: 0; }
+}
+@keyframes pj-encender { 0% { transform: scale(1); filter: brightness(1.8); } 45% { transform: scale(1.35); } 100% { transform: scale(1); filter: none; } }
+@keyframes pj-onda { from { transform: scale(0.6); opacity: 1; } to { transform: scale(3.2); opacity: 0; } }
+@keyframes pj-etiqueta { 0% { opacity: 0; transform: translate(-50%, calc(-100% - 2px)); } 12%, 80% { opacity: 1; transform: translate(-50%, calc(-100% - 12px)); } 100% { opacity: 0; transform: translate(-50%, calc(-100% - 18px)); } }
+@keyframes pj-completo { from { opacity: 0; transform: translateX(-50%) scale(0.4); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+@keyframes pj-ola { 0%, 100% { transform: scale(1); filter: none; } 50% { transform: scale(1.25); filter: brightness(1.25); } }
+@keyframes pj-racha { from { opacity: 0; transform: scale(0.4) rotate(-8deg); } to { opacity: 1; transform: none; } }
+
+/* --------------------------------------------------------------------------
+   9. Movimiento reducido: sin giro (la carta cambia de cara), sin reparto, latidos, sacudidas, olas ni chispas
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main[data-juego="parejas"] .pj-carta__cara { transition: none; transform: none; }
+  body.jv-game main[data-juego="parejas"] .pj-carta__frente { transform: none; visibility: hidden; }
+  body.jv-game main[data-juego="parejas"] .pj-carta.is-abierta .pj-carta__cara { transform: none; }
+  body.jv-game main[data-juego="parejas"] .pj-carta.is-abierta .pj-carta__frente { visibility: visible; }
+  body.jv-game main[data-juego="parejas"] .pj-carta.is-abierta .pj-carta__dorso { visibility: hidden; }
+  body.jv-game main[data-juego="parejas"] :is(.pj-carta, .pj-carta.is-latido, .pj-carta.is-sacudida, .pj-tablero.is-repartiendo .pj-carta,
+    .pj-racha.is-visible, .pj-etiqueta, [data-depto].is-hallado, .pj-marca__onda) { animation: none; }
+  body.jv-game main[data-juego="parejas"] .pj-mapa-zona.is-completo :is(.pj-completo, [data-depto].is-hallado) { animation: none; opacity: 1; transform: translateX(-50%); }
+  body.jv-game main[data-juego="parejas"] .pj-mapa-zona.is-completo [data-depto].is-hallado { transform: none; }
+  body.jv-game main[data-juego="parejas"] .pj-carta__sello { transition: none; }
+  body.jv-game main[data-juego="parejas"] .pj-marca__onda { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   10. Pantallas previas (categoría y nivel) y resultados: la misma mesa del mundo que la partida
+       El panel de vidrio común se cambia por el marco de madera y el paño del mundo; el título va en una etiqueta de papel y
+       cada opción es una carta de papel con una pareja en miniatura (dorso del mundo + carta con chincheta del mapa).
+       Pasar el ratón ilumina la opción, no la mueve.
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="parejas"] .jv-prep__panel {
+  --_t: clamp(18px, 2vw, 28px);
+  max-width: 860px;
+  margin-inline: auto;
+  border: var(--_t) solid #6b4a2b;
+  border-image: var(--pj-marco, none) var(--pj-marco-corte, 29) / var(--_t) round;
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 90% at 50% 30%, rgba(255, 255, 255, 0.1), transparent 60%),
+    var(--pj-tablero, #2a1d12);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #fff8e6;
+}
+body.jv-game main[data-juego="parejas"] .jv-prep__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ev-space-2); }
+body.jv-game main[data-juego="parejas"] .jv-prep__head .ev-eyebrow {
+  padding: 2px 12px;
+  border-radius: 6px 6px 0 0;
+  background: #fff8e6;
+  color: #7a4f26;
+  margin-bottom: calc(-1 * var(--ev-space-2));
+}
+body.jv-game main[data-juego="parejas"] .jv-prep__head h2,
+body.jv-game main[data-juego="parejas"] .np-resultados h2 {
+  margin: 0;
+  padding: 4px 16px 6px;
+  border-left: 6px solid var(--pj-acento, #f2a91c);
+  border-radius: 0 8px 8px 8px;
+  background: #fff8e6;
+  color: #3b2410;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+body.jv-game main[data-juego="parejas"] .np-resultados h2 { border-radius: 8px; }
+body.jv-game main[data-juego="parejas"] .jv-prep__head .ev-soft { color: #fff3d6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+
+/* Opciones: cartas de papel con relieve; las de categoría llevan la pareja en miniatura a la izquierda */
+body.jv-game main[data-juego="parejas"] .jv-choices--cat { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--ev-space-4); }
+body.jv-game main[data-juego="parejas"] .jv-choice__box,
+body.jv-game main[data-juego="parejas"] .jv-choice--cat .jv-choice__box {
+  justify-content: center;
+  min-height: 96px;
+  border: 2px solid #d9b98a;
+  border-top: 2px solid #d9b98a;
+  border-radius: 12px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 17px, rgba(160, 120, 70, 0.08) 17px 18px),
+    linear-gradient(180deg, #fffdf6, #f6e9cc);
+  box-shadow: 0 5px 0 #b98d55, 0 10px 18px rgba(0, 0, 0, 0.35);
+  transition: filter 0.2s ease, box-shadow 0.2s ease;
+}
+body.jv-game main[data-juego="parejas"] .jv-choice:hover .jv-choice__box,
+body.jv-game main[data-juego="parejas"] .jv-choice:active .jv-choice__box { transform: none; }
+@media (hover: hover) {
+  body.jv-game main[data-juego="parejas"] .jv-choice:hover .jv-choice__box {
+    filter: brightness(1.04);
+    box-shadow: 0 5px 0 #b98d55, 0 0 0 4px color-mix(in srgb, var(--pj-acento, #f2a91c) 70%, transparent), 0 10px 18px rgba(0, 0, 0, 0.35);
+  }
+}
+body.jv-game main[data-juego="parejas"] .jv-choice :is(.jv-choice__name, .jv-choice__desc),
+body.jv-game main[data-juego="parejas"] .jv-choice--cat :is(.jv-choice__name, .jv-choice__desc) { color: #3b2410; }
+body.jv-game main[data-juego="parejas"] .jv-choice__desc { color: #7a4f26; }
+body.jv-game main[data-juego="parejas"] .jv-choice__stars { color: #e0a21b; }
+
+body.jv-game main[data-juego="parejas"] .jv-choice--cat .jv-choice__box { padding-left: 118px; }
+/* Pareja en miniatura: dorso del mundo (::before) y, encima, una carta de papel con la chincheta del mapa (::after) */
+body.jv-game main[data-juego="parejas"] .jv-choice--cat .jv-choice__box::before,
+body.jv-game main[data-juego="parejas"] .jv-choice--cat .jv-choice__box::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 48px;
+  height: 62px;
+  border-radius: 8px;
+}
+body.jv-game main[data-juego="parejas"] .jv-choice--cat .jv-choice__box::before {
+  left: 16px;
+  border: 2px solid #f3c95c;
+  background:
+    var(--_emblema, none) center / 26px no-repeat,
+    radial-gradient(circle at center, #fff6df 0 15px, #f3c95c 15px 17px, transparent 17px),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0 6px, transparent 6px 12px),
+    linear-gradient(160deg, var(--_d1, #2f8f5b), var(--_d2, #1d5e3a));
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  transform: translateY(-50%) rotate(-9deg);
+}
+body.jv-game main[data-juego="parejas"] .jv-choice--cat .jv-choice__box::after {
+  left: 52px;
+  border: 2px solid #d9b98a;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 31C6 22 2 17 2 11a10 10 0 0 1 20 0c0 6-4 11-10 20z' fill='%23ff8a5b' stroke='%235a3417' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='11' r='4' fill='%23fff'/%3E%3C/svg%3E") center 45% / 22px no-repeat,
+    linear-gradient(180deg, #fffdf6, #f3e2bf);
+  box-shadow: 0 3px 0 #b98d55;
+  transform: translateY(-50%) rotate(7deg);
+}
+/* La segunda categoría lleva la chincheta azul */
+body.jv-game main[data-juego="parejas"] .jv-choice--cat:nth-child(2n) .jv-choice__box::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 32'%3E%3Cpath d='M12 31C6 22 2 17 2 11a10 10 0 0 1 20 0c0 6-4 11-10 20z' fill='%234fb8ff' stroke='%235a3417' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='11' r='4' fill='%23fff'/%3E%3C/svg%3E") center 45% / 22px no-repeat,
+    linear-gradient(180deg, #fffdf6, #f3e2bf);
+}
+body.jv-game main[data-juego="parejas"] .jv-choice:focus-visible .jv-choice__box {
+  box-shadow: 0 5px 0 #b98d55, 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+body.jv-game main[data-juego="parejas"] .np-resultado-texto { color: #fff8e6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+@media (max-width: 519px) {
+  body.jv-game main[data-juego="parejas"] .jv-choices--cat { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main[data-juego="parejas"] .jv-prep__panel { animation: none; }
+}
+
+/* --------------------------------------------------------------------------
+   11. Croquis (categorías «Departamentos y su croquis» y «Capitales y su croquis») y tres niveles
+       El croquis es la silueta del departamento sacada de mapa.svg, encuadrada en la cara de la carta; toma el color de la
+       pareja al acertar. --pj-trazo (en unidades del mapa) lo pone juego.js según el tamaño del departamento.
+   -------------------------------------------------------------------------- */
+/* El croquis ocupa la cara bajo el rótulo «Croquis», sin salirse: caja absoluta dentro del frente */
+body.jv-game main[data-juego="parejas"] .pj-carta__texto--croquis {
+  position: absolute;
+  inset: 26px 10px 8px;
+  display: block;
+  /* Hijo absoluto de la rejilla del frente: sin stretch, align-self:center (de .pj-carta__texto) lo encogería a su contenido */
+  align-self: stretch;
+  justify-self: stretch;
+}
+body.jv-game main[data-juego="parejas"] .pj-croquis { display: block; width: 100%; height: 100%; overflow: visible; }
+body.jv-game main[data-juego="parejas"] .pj-croquis path {
+  fill: #e9c98f;
+  stroke: #5a3417;
+  stroke-width: var(--pj-trazo, 1);
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 0 rgba(90, 52, 23, 0.35));
+  transition: fill 0.4s ease;
+}
+body.jv-game main[data-juego="parejas"] .pj-carta.is-acierto .pj-croquis path { fill: var(--pj-color); }
+body.jv-game main[data-juego="parejas"] .pj-carta.is-fallo .pj-croquis path { fill: #f3a99c; }
+body.jv-game main[data-juego="parejas"] #niveles-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 519px) {
+  body.jv-game main[data-juego="parejas"] #niveles-container { grid-template-columns: minmax(0, 1fr); }
+}
+/* Categorías de croquis (3.ª y 4.ª en datos.json): la carta de la miniatura muestra un croquis en lugar de la chincheta */
+body.jv-game main[data-juego="parejas"] .jv-choice--cat:nth-child(n+3) .jv-choice__box::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'%3E%3Cpath d='M14 3l6 4 5-2 3 6 6 2-2 7 5 5-4 6 2 6-7 2-3 7-6-3-5 3-2-7-6-2 3-6-4-5 4-4-1-7 5-2z' fill='%23e9c98f' stroke='%235a3417' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center 50% / 30px no-repeat,
+    linear-gradient(180deg, #fffdf6, #f3e2bf);
+}
+
+/* --------------------------------------------------------------------------
+   12. Memorizar: al empezar, todas las cartas boca arriba 5 s con cuenta atrás; luego se voltean (juego.js memorizar())
+       El giro de todas las cartas va escalonado por --i (30 ms, MS_GIRO_ESCALON). La insignia lleva una barra que se vacía.
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="parejas"] .pj-tablero.is-girando .pj-carta__cara { transition-delay: calc(var(--i, 0) * 30ms); }
+body.jv-game main[data-juego="parejas"] .pj-tablero[data-fase="memoriza"] .pj-carta { cursor: wait; }
+body.jv-game main[data-juego="parejas"] .pj-memoriza {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 0 auto;
+  padding: 3px 14px 5px;
+  border-radius: 999px;
+  background: #fff8e6;
+  color: #5a3417;
+  font: 700 0.9375rem/1.4 var(--ev-font-display);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+body.jv-game main[data-juego="parejas"] .pj-memoriza[hidden] { display: none; }
+body.jv-game main[data-juego="parejas"] .pj-memoriza::before { content: "👀 "; }
+body.jv-game main[data-juego="parejas"] .pj-memoriza__num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6em;
+  margin-left: 4px;
+  border-radius: 999px;
+  background: var(--pj-acento, #f2a91c);
+  color: #3b2410;
+}
+/* Barra de tiempo que se vacía en los 5 segundos */
+body.jv-game main[data-juego="parejas"] .pj-memoriza::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--pj-acento, #f2a91c);
+  transform-origin: left center;
+}
+body.jv-game main[data-juego="parejas"] .pj-memoriza.is-contando::after { animation: pj-memo var(--pj-memo-ms, 5000ms) linear both; }
+@keyframes pj-memo { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main[data-juego="parejas"] .pj-tablero.is-girando .pj-carta__cara { transition-delay: 0s; }
+  body.jv-game main[data-juego="parejas"] .pj-memoriza.is-contando::after { animation: none; }
+}

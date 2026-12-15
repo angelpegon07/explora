@@ -55,7 +55,8 @@ class CabecerasSeguridadTest extends TestCase
     {
         $this->afirmarCabeceras($this->get('/no-existe-esta-ruta')->assertNotFound(), '404');
         $this->afirmarCabeceras($this->get('http://evil.example/')->assertStatus(400), '400 por host ajeno');
-        $this->afirmarCabeceras($this->get('/mapplic/php/consultarInfo.php')->assertStatus(410), '410');
+        // URL absoluta: tras el 400 por host ajeno, `url()` heredaría ese host del contenedor (Symfony 7.4.26 ya no lo tolera).
+        $this->afirmarCabeceras($this->get('http://localhost/mapplic/php/consultarInfo.php')->assertStatus(410), '410');
     }
 
     /**

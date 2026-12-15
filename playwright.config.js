@@ -11,8 +11,10 @@ import { defineConfig } from '@playwright/test';
  * Navegador: el Chromium que descarga Playwright (`npx playwright install chromium`, queda en
  * ~/Library/Caches/ms-playwright, FUERA del repositorio). Antes se usó el Google Chrome del sistema
  * (`channel: 'chrome'`), pero depender de una instalación externa hizo fallar las pruebas en cuanto ese Chrome
- * desapareció del equipo. VERSIÓN FIJADA en 1.60.0: Playwright 1.65 ya no soporta macOS 13 con ningún navegador
- * («does not support chromium on mac13»); al actualizar, comprobar antes que el sistema operativo sea compatible.
+ * desapareció del equipo. VERSIÓN FIJADA en 1.66.0 (antes 1.60.0): Playwright 1.65 en adelante ya no soporta macOS 13 con ningún
+ * navegador («does not support chromium on mac13»), así que en ese sistema hay que quedarse en 1.60.0. Al actualizar, comprobar antes que el
+ * sistema operativo sea compatible. Con 1.66 el Chromium cambió de versión (160) y tras actualizar hay que volver a bajar el navegador
+ * (`npx playwright install chromium`).
  *
  * Ejecución: `npm run test:e2e` (o `npx playwright test`) desde la raíz del repositorio.
  *
@@ -69,9 +71,9 @@ export default defineConfig({
         reuseExistingServer: false,
         timeout: 60000,
         env: {
-            // `explora` es la base real local (decisión del responsable): las specs solo escriben filas «E2E-» de resultado_juegos y
+            // `explora` (conexión propia, EXPLORA_DB_*) es la base real local (decisión del responsable): las specs solo escriben filas «E2E-» de resultado_juegos y
             // el perfil del usuario 1, que fixtures.php restaura en el globalTeardown.
-            DB_DATABASE: 'explora',
+            EXPLORA_DB_DATABASE: 'explora',
             // `pedigital` NUNCA es MySQL aquí: SQLite temporal con usuario1..3 (solo para este proceso; no se toca .env).
             PEDIGITAL_DB_DRIVER: 'sqlite',
             PEDIGITAL_DB_DATABASE: pedigitalE2E,

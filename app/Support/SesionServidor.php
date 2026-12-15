@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Contracts\IdentidadUsuario;
+use App\Http\Middleware\VerificarRol;
 use Illuminate\Http\Request;
 
 /**
@@ -28,6 +29,7 @@ final class SesionServidor
     {
         $usuario = $request->user('web');
 
-        return $usuario instanceof IdentidadUsuario && $usuario->esActivo() ? $usuario : null;
+        // Una sesión de panel (docente/administrador) no es una sesión del mapa: ahí solo entran estudiantes.
+        return $usuario instanceof IdentidadUsuario && $usuario->esActivo() && ! VerificarRol::permite($usuario->rol(), 'panel') ? $usuario : null;
     }
 }

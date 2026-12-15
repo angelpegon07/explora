@@ -85,7 +85,8 @@ return [
     */
 
     'batching' => [
-        'database' => env('DB_CONNECTION', 'mysql'),
+        // Fija a `explora`: la conexión por defecto (pedigital) es de solo lectura y aquí se ESCRIBE.
+        'database' => 'explora',
         'table' => 'job_batches',
     ],
 
@@ -102,7 +103,8 @@ return [
 
     'failed' => [
         'driver' => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
-        'database' => env('DB_CONNECTION', 'mysql'),
+        // Fija a `explora`: la conexión por defecto (pedigital) es de solo lectura y aquí se ESCRIBE.
+        'database' => 'explora',
         'table' => 'failed_jobs',
     ],
 

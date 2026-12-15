@@ -162,9 +162,9 @@ test('cerrar sesión pide confirmación, cierra la sesión del servidor y actual
 });
 
 // Siete tarjetas de juego y el pie con el año (escrito por el servidor).
-test('el portal muestra siete tarjetas, sin el modal antiguo, y el año del pie', async ({ page }) => {
+test('el portal muestra diez tarjetas, sin el modal antiguo, y el año del pie', async ({ page }) => {
     await page.goto('/juegos');
-    await expect(page.locator('.ev-card--juego')).toHaveCount(7);
+    await expect(page.locator('.ev-card--juego')).toHaveCount(10);
     await expect(page.locator('#myModal')).toHaveCount(0);
     await expect(page.locator('#year')).toHaveText(String(new Date().getFullYear()));
 });
@@ -183,7 +183,7 @@ test('/juegos/index.html redirige a /juegos y /juegos/ responde 200', async ({ r
     await page.goto('/juegos/juegos/puzzle/');
     await page.goto('/juegos/index.html');
     await expect(page).toHaveURL(/\/juegos$/);
-    await expect(page.locator('.ev-card--juego')).toHaveCount(7);
+    await expect(page.locator('.ev-card--juego')).toHaveCount(10);
 });
 
 // Carpetas sin index no se listan (403 en Apache, 404 en el router de desarrollo).
@@ -203,7 +203,7 @@ test('el botón volver de un juego va directo a /juegos (sin redirección 301)',
     await page.goto('/juegos/juegos/puzzle/');
     await page.locator('#btn_salir').evaluate((boton) => /** @type {HTMLElement} */ (boton).click());
     await expect(page).toHaveURL(/\/juegos$/);
-    await expect(page.locator('.ev-card--juego')).toHaveCount(7);
+    await expect(page.locator('.ev-card--juego')).toHaveCount(10);
 
     expect(respuestas.filter((r) => r.includes('index.html'))).toEqual([]);
 });

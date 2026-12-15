@@ -34,7 +34,7 @@ test('menú radial en /: abre con el FAB, muestra 5 enlaces con su disco y Escap
     /** @type {string[]} */
     const errores = [];
     page.on('pageerror', (e) => errores.push(e.message));
-    await page.goto('/');
+    await page.goto('/explora');
     await cerrarAvisoInicial(page);
 
     const fab = page.locator('#btn_menu_circular');
@@ -58,7 +58,7 @@ test('menú radial en /: abre con el FAB, muestra 5 enlaces con su disco y Escap
 });
 
 test('menú radial en /: «Mapa» abre el modal de tipo de mapa', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/explora');
     await cerrarAvisoInicial(page);
     await abrirMenu(page);
     await page.locator('#btn_menu_opciones_atlas').click();
@@ -68,7 +68,7 @@ test('menú radial en /: «Mapa» abre el modal de tipo de mapa', async ({ page 
 });
 
 test('menú radial en /: ya no incluye «Test» (está en la tarjeta del departamento y en la ficha)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/explora');
     await cerrarAvisoInicial(page);
     await abrirMenu(page);
     await expect(page.locator('#btn_menu_test')).toHaveCount(0);
@@ -79,7 +79,7 @@ test('menú radial en /: «Chat» muestra #chat sin errores de JS', async ({ pag
     /** @type {string[]} */
     const errores = [];
     page.on('pageerror', (e) => errores.push(e.message));
-    await page.goto('/');
+    await page.goto('/explora');
     await cerrarAvisoInicial(page);
     await abrirMenu(page);
     await page.locator('#btn_menu_chat').click();
@@ -96,7 +96,7 @@ test('menú radial en /: no descarga las PNG de ilustraciones del menú anterior
     page.on('request', (r) => {
         if (/\/img\/(general|juegos|test|chat|linea|maquina)\.png(\?|$)/.test(new URL(r.url()).pathname + new URL(r.url()).search)) descargadas.push(r.url());
     });
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/explora', { waitUntil: 'networkidle' });
     await cerrarAvisoInicial(page);
     await abrirMenu(page);
     await expect(page.locator('#circularMenu .ev-radial__item').first()).toBeVisible();
@@ -123,7 +123,7 @@ test('menú radial en un mapa temático (/climatico): abre y cierra', async ({ p
 
 test('recorrido guiado: abre el menú radial en los pasos de sus ítems y lo cierra al terminar', async ({ page }) => {
     test.setTimeout(60000);
-    await page.goto('/');
+    await page.goto('/explora');
     await cerrarAvisoInicial(page);
     // El tutorial automático de la carga (driver.js) arranca a los 3 s y se destruye a los 5,5 s; comparte estado global con el
     // recorrido manual, así que se espera a que termine antes de lanzar `iniciarTour`.

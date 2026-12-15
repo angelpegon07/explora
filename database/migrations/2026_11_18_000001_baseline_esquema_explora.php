@@ -18,6 +18,16 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
+     * Conexión donde corre esta migración: la base PROPIA de Explora, nunca pedigital (solo lectura). Mientras el Migrator
+     * ejecuta `up()`/`down()` esta conexión pasa a ser la predeterminada, de modo que `Schema::` y `DB::` de abajo
+     * apuntan a `explora` sin repetir el nombre. Se usa con `php artisan migrate --database=explora` (el registro `migrations`
+     * también debe vivir en explora).
+     *
+     * @var string|null
+     */
+    protected $connection = 'explora';
+
+    /**
      * Crea cada tabla de `explora` solo si no existe (idempotente): sobre la base actual no cambia nada; sobre una base vacía
      * reproduce el esquema real. Las tablas con clave foránea se crean después de la tabla que referencian.
      */
@@ -586,6 +596,8 @@ return new class extends Migration
                 $table->text('fecha')->nullable();
             });
         }
+        // RESIDUO del clon: esta tabla `users` NO es la identidad real (esa vive en `pedigital.users`, solo lectura) y la aplicación
+        // no la lee ni la escribe. Se conserva tal cual porque puede existir en la base real y la migración debe seguir siendo idempotente.
         if (! Schema::hasTable('users')) {
             Schema::create('users', function (Blueprint $table) {
                 $table->charset = 'utf8mb3';

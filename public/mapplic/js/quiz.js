@@ -62,7 +62,7 @@ function verTest() {
             icon: 'info',
             title: 'Test por departamento',
             html: 'El test por departamento está disponible en el mapa de departamentos.<br><br>' +
-                  '<a class="btn btn-primary" href="/">Ir al mapa de departamentos</a>',
+                  '<a class="btn btn-primary" href="/explora">Ir al mapa de departamentos</a>',
             confirmButtonColor: '#3085d6'
         });
         return;

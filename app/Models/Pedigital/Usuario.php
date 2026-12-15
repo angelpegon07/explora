@@ -45,7 +45,7 @@ class Usuario extends Authenticatable implements IdentidadUsuario
      * Atributos que NUNCA se serializan (toArray/toJson). Es una defensa adicional: las respuestas de la API
      * se construyen con Resources de lista blanca y no devuelven el modelo tal cual.
      *
-     * @var array<int, string>
+     * @var list<string>
      */
     protected $hidden = ['pasword_usuario', 'remember_token', 'email_usuario'];
 

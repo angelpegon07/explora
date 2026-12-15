@@ -17,9 +17,9 @@ class CatalogoJuegosTest extends TestCase
     public function test_los_slugs_coinciden_con_config_juegos(): void
     {
         $slugs = array_column(CatalogoJuegos::todos(), 'slug');
-        $this->assertCount(7, $slugs);
+        $this->assertCount(count(config('juegos')), $slugs);
         $this->assertEqualsCanonicalizing(config('juegos'), $slugs);
-        $this->assertCount(7, array_unique(array_column(CatalogoJuegos::todos(), 'id')), 'ids únicos');
+        $this->assertCount(count(config('juegos')), array_unique(array_column(CatalogoJuegos::todos(), 'id')), 'ids únicos');
     }
 
     /** Fondos e ilustraciones existen en `public/` y los enlaces llevan barra final. */
@@ -96,12 +96,12 @@ class CatalogoJuegosTest extends TestCase
     {
         $base = public_path('juegos/juegos');
         $codigo = [
-            'laberinto' => "$base/laberinto/js/js2.js",
-            'puzzle' => "$base/puzzle/script.js",
+            'laberinto' => "$base/laberinto/js/lab-partida.js",
+            'puzzle' => "$base/puzzle/js/pz-partida.js",
             'sopa_letras' => "$base/sopa_letras/juego.js",
-            'juego_ahorcado' => "$base/juego_ahorcado/ahorcado.js",
-            'completa' => "$base/completa/script.js",
-            'arrastra' => "$base/arrastra/game.js",
+            'juego_ahorcado' => "$base/juego_ahorcado/js/ah-partida.js",
+            'completa' => "$base/completa/js/cm-partida.js",
+            'arrastra' => "$base/arrastra/js/ub-partida.js",
             'banderas-color' => "$base/banderas-color/script.js",
         ];
         $catalogo = array_column(CatalogoJuegos::todos(), null, 'slug');

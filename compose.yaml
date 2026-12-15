@@ -10,10 +10,11 @@ services:
       PHP_CLI_SERVER_WORKERS: 4
       APP_ENV: local
       APP_URL: http://localhost:8080
-      DB_HOST: mysql
-      DB_DATABASE: explora
-      DB_USERNAME: explora
-      DB_PASSWORD: explora
+      DB_CONNECTION: pedigital
+      EXPLORA_DB_HOST: mysql
+      EXPLORA_DB_DATABASE: explora
+      EXPLORA_DB_USERNAME: explora
+      EXPLORA_DB_PASSWORD: explora
       PEDIGITAL_DB_HOST: mysql
       PEDIGITAL_DB_DATABASE: pedigital
       PEDIGITAL_DB_USERNAME: explora

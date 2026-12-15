@@ -4,7 +4,7 @@
         "color": "blanco"
     },
     {
-        "hex": "#ff0000",
+        "hex": "#dc0a14",
         "color": "rojo"
     },
     {
@@ -12,7 +12,7 @@
         "color": "azul"
     },
     {
-        "hex": "#ffff00",
+        "hex": "#fcdd09",
         "color": "amarillo"
     },
     {
@@ -21,27 +21,27 @@
     },
     {
         "hex": "#d3d3d3",
-        "color": "gris claro"
+        "color": "gris"
     },
     {
         "hex": "#ff4500",
-        "color": "naranja rojizo"
+        "color": "naranja"
     },
     {
         "hex": "#078931",
-        "color": "verde lima"
+        "color": "verde"
     },
     {
         "hex": "#6d080c",
-        "color": "marrón oscuro"
+        "color": "vinotinto"
     },
     {
-        "hex": "#9400d3",
-        "color": "violeta oscuro"
+        "hex": "#7b2a86",
+        "color": "morado"
     },
     {
         "hex": "#ff69b4",
-        "color": "rosa fuerte"
+        "color": "rosado"
     },
     {
         "hex": "#8bc4e2",

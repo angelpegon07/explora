@@ -17,6 +17,16 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
+     * Conexión donde corre esta migración: la base PROPIA de Explora, nunca pedigital (solo lectura). Mientras el Migrator
+     * ejecuta `up()`/`down()` esta conexión pasa a ser la predeterminada, de modo que `Schema::` y `DB::` de abajo
+     * apuntan a `explora` sin repetir el nombre. Se usa con `php artisan migrate --database=explora` (el registro `migrations`
+     * también debe vivir en explora).
+     *
+     * @var string|null
+     */
+    protected $connection = 'explora';
+
+    /**
      * Crea `perfiles_explora` si no existe.
      */
     public function up(): void

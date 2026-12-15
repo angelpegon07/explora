@@ -12,11 +12,12 @@
 
    LO QUE HACE
      1. Mundos: crea una <img> por paisaje en #mundo-fondo (la del mundo activo primero; el resto, en segundo
-        plano para que el cambio sea instantáneo), cambia `data-world` de <body> (acento de color), guarda la
+        plano para que el cambio sea instantáneo), cambia `data-world` de <body> (acento de color), cierra el diálogo, guarda la
         elección en localStorage['ev-juego-mundo'] y la anuncia en #sr-live.
      2. Pantalla completa: muestra #btn-fs solo si existe la Fullscreen API y mantiene su aria-pressed/aria-label.
      3. Altura del HUD: publica `--jv-hud-h` en <html> (ResizeObserver) para que el escenario reste el HUD.
-     4. API pública `window.EVJuego` para los juegos (fase 2): mundo(), setMundo(id), subtitulo(texto), anunciar(texto).
+     4. API pública `window.EVJuego` para los juegos (fase 2): mundo(), setMundo(id), subtitulo(texto), anunciar(texto),
+        cambiarVentana(deId, aId, abrir, cerrar) (de una ventana Bootstrap a otra sin parpadeo del velo).
 
    QUÉ NO HACER
      · No guardar en localStorage nada distinto del id de un mundo conocido.
@@ -121,6 +122,10 @@
       if (!chip) return;
       e.stopPropagation();
       setMundo(chip.getAttribute('data-world'));
+      // Elegir un mundo cierra el diálogo solo (con su animación; el foco vuelve al botón «Mundo»).
+      var dlg = $('#dlg-mundo');
+      if (window.EV && window.EV.closeDialog) window.EV.closeDialog(dlg);
+      else if (dlg && dlg.open && typeof dlg.close === 'function') dlg.close();
     });
   }
 
@@ -185,7 +190,31 @@
   /* ---------------------------------------------------------------------
      Arranque y API pública
      --------------------------------------------------------------------- */
+  /**
+   * Pasa de una ventana Bootstrap a otra (p. ej. «Selecciona un tema» → «Selecciona un nivel») SIN parpadeo.
+   * Antes, al cerrar la primera, su velo oscuro (.modal-backdrop) se apagaba y la segunda lo volvía a encender: el paisaje
+   * animado asomaba un instante. Ahora se deja encima una COPIA del velo (mismas clases: mismo color y misma capa) mientras
+   * dura el cambio, y se quita cuando la nueva ventana ya está abierta. La nueva se abre al terminar de cerrarse la vieja.
+   * @param {string} deId    id de la ventana abierta
+   * @param {string} aId     id de la ventana que se abre
+   * @param {(id: string) => void} abrir   función del juego para abrir una ventana
+   * @param {(id: string) => void} cerrar  función del juego para cerrarla (Bootstrap ignora hide() mientras abre; ella lo resuelve)
+   */
+  function cambiarVentana(deId, aId, abrir, cerrar) {
+    var de = document.getElementById(deId), a = document.getElementById(aId);
+    var velo = document.querySelector('.modal-backdrop');
+    var copia = velo ? velo.cloneNode(false) : null;
+    if (copia) document.body.appendChild(copia);
+    function quitarCopia() { if (copia && copia.parentNode) copia.parentNode.removeChild(copia); }
+    if (a) a.addEventListener('shown.bs.modal', quitarCopia, { once: true });
+    window.setTimeout(quitarCopia, 3000);   // por si la nueva ventana no llegara a abrirse: nunca dejar el velo colgado
+    if (de) de.addEventListener('hidden.bs.modal', function () { abrir(aId); }, { once: true });
+    cerrar(deId);
+  }
+
   window.EVJuego = {
+    /** Cambia de ventana Bootstrap sin que el velo oscuro parpadee (ver cambiarVentana). */
+    cambiarVentana: cambiarVentana,
     /** @returns {string} id del mundo activo. */
     mundo: function () { return activo; },
     /** Cambia de mundo y lo recuerda (id: desierto|playa|espacio|pradera|aula|montana). */

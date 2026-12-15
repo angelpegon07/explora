@@ -45,7 +45,7 @@ test('el portal de juegos se opera con teclado: el CTA del hero lleva a #juegos 
 });
 
 test('el menú de accesibilidad actualiza aria-expanded y se cierra con Escape devolviendo el foco', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/explora');
     await esperarFinTutorialAutomatico(page);
     const boton = page.locator('#btn_menu_accesibilidad');
     await expect(boton).toHaveAttribute('aria-label', /accesibilidad/i);
@@ -60,7 +60,7 @@ test('el menú de accesibilidad actualiza aria-expanded y se cierra con Escape d
 });
 
 test('el foco por teclado en el botón del menú de accesibilidad es visible (no outline:none)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/explora');
     await esperarFinTutorialAutomatico(page);
     const boton = page.locator('#btn_menu_accesibilidad');
     // Una pulsación de teclado previa hace que el navegador trate el foco siguiente como «por teclado» (:focus-visible).
@@ -76,13 +76,13 @@ test('el foco por teclado en el botón del menú de accesibilidad es visible (no
 });
 
 test('la portada permite hacer zoom (el viewport no lo bloquea)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/explora');
     const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');
     expect(viewport ?? '').not.toMatch(/user-scalable\s*=\s*(no|0)|maximum-scale\s*=\s*1(\.0)?\b/i);
 });
 
 test('el manifest es accesible y sus iconos se descargan', async ({ page, request }) => {
-    await page.goto('/');
+    await page.goto('/explora');
     const href = await page.locator('link[rel="manifest"]').getAttribute('href');
     expect(href).toBeTruthy();
     const respuesta = await request.get(/** @type {string} */ (href));

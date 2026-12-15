@@ -29,13 +29,16 @@ class JuegosRutasTest extends TestCase
 
     /** @var array<string, list<string>> JS y CSS PROPIOS de cada juego (relativos a su carpeta); los de terceros no se analizan. */
     private const PROPIOS = [
-        'laberinto' => ['js/js2.js', 'css/css2.css', 'estilo-pagina.css'],
-        'banderas-color' => ['script.js', 'style.css', 'estilo-pagina.css'],
-        'puzzle' => ['script.js', 'styles.css', 'estilo-pagina.css'],
-        'sopa_letras' => ['juego.js', 'wordfindgame.js', 'style.css', 'estilo-pagina.css'],
-        'juego_ahorcado' => ['ahorcado.js', 'estilo-ahoracado.css', 'estilo-pagina.css'],
-        'arrastra' => ['game.js', 'data.js', 'styles.css', 'estilo-pagina.css'],
-        'completa' => ['script.js', 'styles.css', 'estilo-pagina.css'],
+        'laberinto' => ['js/lab-juego.js', 'js/lab-sonido.js', 'css/css2.css', 'estilo-pagina.css'],
+        'banderas-color' => ['script.js', 'js/bnd-tela.js', 'js/bnd-taller.js', 'estilo-pagina.css'],
+        'puzzle' => ['js/pz-juego.js', 'js/pz-escena.js', 'js/pz-arte.js', 'js/pz-partida.js', 'js/pz-cortes.js', 'estilo-pagina.css'],
+        'sopa_letras' => ['juego.js', 'wordfindgame.js', 'sl-vestido.js', 'style.css', 'estilo-pagina.css'],
+        'juego_ahorcado' => ['js/ah-juego.js', 'js/ah-partida.js', 'js/ah-rescate.js', 'estilo-ahoracado.css', 'estilo-pagina.css'],
+        'arrastra' => ['js/ub-juego.js', 'js/ub-escena.js', 'js/ub-tableros.js', 'js/ub-partida.js', 'data.js', 'estilo-pagina.css'],
+        'completa' => ['js/cm-juego.js', 'js/cm-partida.js', 'js/cm-obra.js', 'js/cm-carril.js', 'estilo-pagina.css'],
+        'clasifica' => ['juego.js', 'estilo-pagina.css'],
+        'ordena' => ['juego.js', 'estilo-pagina.css'],
+        'parejas' => ['juego.js', 'estilo-pagina.css'],
     ];
 
     /** @var list<string> Referencias rotas ya conocidas («juego: archivo que la contiene -> ruta resuelta»). */
@@ -160,7 +163,11 @@ class JuegosRutasTest extends TestCase
             $this->assertStringNotContainsString('../../index.html', $contenido, basename($archivo).' aún enlaza ../../index.html');
             $conVolver += substr_count($contenido, "'/juegos'");
         }
-        // 13 usos en los JS + 11 en las vistas Blade.
-        $this->assertSame(24, $conVolver, 'Número de enlaces «volver» a /juegos');
+        // 6 usos en los JS + 3 en las vistas Blade (el repaso de banderas perdió su «Salir»: ahora lleva a la ventana final,
+        // que no se cierra y solo sale con «Jugar de nuevo» o «Volver al portal») (el rompecabezas en Phaser, la sopa de letras vestida, «Adivina la palabra»
+        // desde el «Rescate» y «Completa la oración» desde «Atrapa y construye» ya no tienen «salir» propio: lo dan la flecha
+        // de la barra y la ventana final común; «Ubica los puntos» cambió el del «¡Felicidades!» por el del aviso «No se pudo
+        // cargar el mapa»; «Adivina la palabra» quitó además su «Volver» de abajo, que repetía la flecha de la barra superior).
+        $this->assertSame(9, $conVolver, 'Número de enlaces «volver» a /juegos');
     }
 }

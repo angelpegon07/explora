@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Models\Explora\PerfilExplora;
 use App\Models\Pedigital\Usuario;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Testing\TestResponse;
 use Tests\Concerns\RespaldaPerfiles;
@@ -166,6 +165,22 @@ class PerfilPortalTest extends TestCase
         $cache = (string) $r->headers->get('Cache-Control');
         $this->assertStringContainsString('private', $cache);
         $this->assertStringContainsString('no-store', $cache);
+    }
+
+    /**
+     * La tabla del historial lleva el mapa slug → título del catálogo (`data-juegos`) con el que perfil.js unifica los
+     * nombres de juego, y el botón «Ver más» de la paginación (oculto de inicio).
+     */
+    public function test_el_historial_lleva_el_catalogo_de_juegos_y_la_paginacion(): void
+    {
+        $html = $this->paginaCon('/perfil', $this->entrar('usuario1'))->getContent();
+
+        $this->assertSame(1, preg_match('/<table class="pf-table" id="hist-table" data-juegos="([^"]*)"/', $html, $m));
+        $mapa = json_decode(html_entity_decode($m[1], ENT_QUOTES), true);
+        $this->assertSame('Navega y aprende', $mapa['laberinto'] ?? null);
+        $this->assertSame('Adivina la palabra', $mapa['juego_ahorcado'] ?? null);
+        $this->assertCount(count(config('juegos')), $mapa);
+        $this->assertMatchesRegularExpression('/<button type="button" class="ev-btn ev-btn--secondary" id="hist-more" hidden>/', $html);
     }
 
     /**
@@ -389,10 +404,10 @@ class PerfilPortalTest extends TestCase
         $this->assertFalse($this->estaOculto($html, 'btn-iniciar'));
         $this->assertFalse($this->estaOculto($html, 'banner-invitado'), 'El aviso de invitado debe verse sin sesión');
         $this->assertStringContainsString('href="'.url('/perfil').'"', $this->etiquetaDe($html, 'btn-perfil'));
-        $this->assertMatchesRegularExpression('/<a class="jv-brand" href="'.preg_quote(url('/'), '/').'"/', $html);
+        $this->assertMatchesRegularExpression('/<a class="jv-brand" href="'.preg_quote(url('/explora'), '/').'"/', $html);
 
-        // Siete tarjetas (ya no hay modal de tipos de juego ni fichas que giran).
-        $this->assertSame(7, substr_count($html, 'ev-card--juego'));
+        // Una tarjeta por juego (ya no hay modal de tipos de juego ni fichas que giran).
+        $this->assertSame(count(config('juegos')), substr_count($html, 'ev-card--juego'));
         $this->assertStringNotContainsString('id="myModal"', $html);
         $this->assertStringNotContainsString('puzzle-piece', $html);
         $this->assertStringNotContainsString('Selecciona el tipo de juego', $html);
@@ -478,7 +493,7 @@ class PerfilPortalTest extends TestCase
         $this->assertFileDoesNotExist(public_path('miPerfil.html'));
         $this->assertFileDoesNotExist(public_path('juegos/index.html'));
 
-        $html = $this->get('/')->getContent();
+        $html = $this->get('/explora')->getContent();
         $this->assertStringContainsString('id="btn_menu_juegos" class="ev-radial__item" data-icon="game" href="'.url('/juegos').'"', $html);
         $this->assertStringNotContainsString('juegos/index.html', $html);
     }

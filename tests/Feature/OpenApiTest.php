@@ -313,11 +313,18 @@ class OpenApiTest extends TestCase
         }
     }
 
-    /** Las operaciones que modifican estado documentan el 419 (CSRF) y declaran la cabecera CSRF como seguridad. */
+    /**
+     * Las operaciones que modifican estado Y pasan por CSRF (grupo `web`) documentan el 419 y declaran la cabecera CSRF
+     * como seguridad. Una ruta POST sin sesión ni CSRF (p. ej. el chat público) no puede devolver 419, así que no se le exige.
+     */
     public function test_las_operaciones_de_escritura_documentan_csrf(): void
     {
+        $rutas = $this->rutasV1();
         foreach ($this->operacionesDelSpec() as $clave => $op) {
             if (str_starts_with($clave, 'GET ')) {
+                continue;
+            }
+            if (isset($rutas[$clave]) && ! str_contains(implode('|', $this->middlewareDe($rutas[$clave])), 'VerifyCsrfToken')) {
                 continue;
             }
             $this->assertArrayHasKey('419', $op['responses'], "$clave no documenta 419");

@@ -49,7 +49,7 @@
     {{-- ===== Barra superior de vidrio ===== --}}
     <header class="jv-top ev-glass ev-glass--strong">
         <div class="ev-container jv-top__row">
-            <a class="jv-brand" href="{{ url('/') }}" aria-label="Explora, ir a la portada">
+            <a class="jv-brand" href="{{ url('/explora') }}" aria-label="Explora, ir a la portada">
                 <img src="{{ asset('img/Isotipo.png') }}" alt="" width="40" height="40">
                 <span class="jv-brand__name">Explora</span>
             </a>
@@ -149,7 +149,7 @@
                                     {{-- Fondo e ilustración decorativos (alt vacío): el título de la tarjeta ya nombra el juego. --}}
                                     <img class="jv-media__bg" src="{{ asset($juego['fondo']) }}" alt="{{ $juego['alt'] }}" width="480" height="300" loading="lazy">
                                     @if ($juego['ilustracion'])
-                                        <img class="jv-media__icon{{ $juego['ancha'] ? ' jv-media__icon--wide' : '' }}" src="{{ asset($juego['ilustracion']) }}" alt="{{ $juego['alt'] }}" width="{{ $juego['ancha'] ? 300 : 200 }}" height="{{ $juego['ancha'] ? 160 : 200 }}" loading="lazy">
+                                        <img class="jv-media__icon{{ $juego['ancha'] ? ' jv-media__icon--wide' : '' }}{{ ! empty($juego['escena']) ? ' jv-media__icon--escena' : '' }}" src="{{ asset($juego['ilustracion']) }}" alt="{{ $juego['alt'] }}" width="{{ $juego['ancha'] ? 300 : 200 }}" height="{{ $juego['ancha'] ? 160 : 200 }}" loading="lazy">
                                     @endif
                                     <span class="ev-card__play" aria-hidden="true"><svg class="ev-icon" focusable="false"><use href="#i-play"/></svg></span>
                                 </span>
@@ -250,7 +250,7 @@
     <footer class="jv-footer">
         <div class="ev-container jv-footer__row">
             <p class="ev-small ev-muted">&copy; <span id="year">{{ date('Y') }}</span> Explora · Juegos educativos de Colombia. Todos los derechos reservados.</p>
-            <a class="ev-btn ev-btn--ghost ev-btn--sm" href="{{ url('/') }}"><svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-back"/></svg> Volver al mapa</a>
+            <a class="ev-btn ev-btn--ghost ev-btn--sm" href="{{ url('/explora') }}"><svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-back"/></svg> Volver al mapa</a>
         </div>
     </footer>
 

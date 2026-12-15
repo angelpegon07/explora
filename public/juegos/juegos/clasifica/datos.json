@@ -1,0 +1,2911 @@
+{
+ "Fauna y flora": {
+  "icono": "🦜",
+  "consigna": "Envía cada animal o planta a su región natural.",
+  "grupos": [
+   {
+    "nombre": "Andina",
+    "icono": "⛰️"
+   },
+   {
+    "nombre": "Caribe",
+    "icono": "🏖️"
+   },
+   {
+    "nombre": "Pacífica",
+    "icono": "🐋"
+   },
+   {
+    "nombre": "Orinoquía",
+    "icono": "🐎"
+   },
+   {
+    "nombre": "Amazonía",
+    "icono": "🌳"
+   }
+  ],
+  "niveles": {
+   "Principiante": [
+    {
+     "id": "ff-oso-de-anteojos",
+     "texto": "Oso de anteojos",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-condor-de-los-andes",
+     "texto": "Cóndor de los Andes",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-frailejon",
+     "texto": "Frailejón",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-palma-de-cera-del-quindio",
+     "texto": "Palma de cera del Quindío",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-orquidea-flor-de-mayo",
+     "texto": "Orquídea flor de mayo",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-tapir-de-montana",
+     "texto": "Tapir de montaña",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-flamenco-rosado",
+     "texto": "Flamenco rosado",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-titi-cabeciblanco",
+     "texto": "Tití cabeciblanco",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-cardon-guajiro",
+     "texto": "Cardón guajiro",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-cardenal-guajiro",
+     "texto": "Cardenal guajiro",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-manati-del-caribe",
+     "texto": "Manatí del Caribe",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-hicotea",
+     "texto": "Hicotea",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-ballena-jorobada",
+     "texto": "Ballena jorobada",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-rana-dorada-venenosa",
+     "texto": "Rana dorada venenosa",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-tiburon-martillo-de-malpelo",
+     "texto": "Tiburón martillo de Malpelo",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-tortuga-golfina",
+     "texto": "Tortuga golfina",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-borojo",
+     "texto": "Borojó",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-piangua",
+     "texto": "Piangua",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-chiguiro",
+     "texto": "Chigüiro",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-caiman-del-orinoco",
+     "texto": "Caimán del Orinoco",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-oso-palmero",
+     "texto": "Oso palmero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-palma-de-moriche",
+     "texto": "Palma de moriche",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-corocora",
+     "texto": "Corocora",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-alcaravan",
+     "texto": "Alcaraván",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-pirarucu",
+     "texto": "Pirarucú",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-victoria-regia",
+     "texto": "Victoria regia",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-delfin-rosado",
+     "texto": "Delfín rosado",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-titi-pigmeo",
+     "texto": "Tití pigmeo",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-mono-churuco",
+     "texto": "Mono churuco",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-caiman-negro",
+     "texto": "Caimán negro",
+     "grupo": "Amazonía"
+    }
+   ],
+   "Intermedio": [
+    {
+     "id": "ff-gallito-de-roca-andino",
+     "texto": "Gallito de roca andino",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-pava-caucana",
+     "texto": "Pava caucana",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-cucarachero-de-apolinar",
+     "texto": "Cucarachero de Apolinar",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-roble-andino",
+     "texto": "Roble andino",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-encenillo",
+     "texto": "Encenillo",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-pato-andino",
+     "texto": "Pato andino",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-trupillo",
+     "texto": "Trupillo",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-coral-cuerno-de-alce",
+     "texto": "Coral cuerno de alce",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-chavarri",
+     "texto": "Chavarrí",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-caracol-pala",
+     "texto": "Caracol pala",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-langosta-del-caribe",
+     "texto": "Langosta del Caribe",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-pez-loro-arcoiris",
+     "texto": "Pez loro arcoíris",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-lagartija-azul-de-gorgona",
+     "texto": "Lagartija azul de Gorgona",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-naidi",
+     "texto": "Naidí",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-piquero-de-nazca",
+     "texto": "Piquero de Nazca",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-mono-arana-del-choco",
+     "texto": "Mono araña del Chocó",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-cangrejo-de-malpelo",
+     "texto": "Cangrejo de Malpelo",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-rana-kokoi",
+     "texto": "Rana kokoi",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-venado-sabanero",
+     "texto": "Venado sabanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-garzon-soldado",
+     "texto": "Garzón soldado",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-cachicamo-sabanero",
+     "texto": "Cachicamo sabanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-pato-carretero",
+     "texto": "Pato carretero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-chaparro-sabanero",
+     "texto": "Chaparro sabanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-mastranto",
+     "texto": "Mastranto",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-manati-amazonico",
+     "texto": "Manatí amazónico",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-arbol-del-caucho",
+     "texto": "Árbol del caucho",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-arahuana-plateada",
+     "texto": "Arahuana plateada",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-palma-de-chambira",
+     "texto": "Palma de chambira",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-tetra-neon",
+     "texto": "Tetra neón",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-delfin-gris-del-amazonas",
+     "texto": "Delfín gris del Amazonas",
+     "grupo": "Amazonía"
+    }
+   ],
+   "Experto": [
+    {
+     "id": "ff-coati-de-montana",
+     "texto": "Coatí de montaña",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-paujil-de-pico-azul",
+     "texto": "Paujil de pico azul",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-titi-gris",
+     "texto": "Tití gris",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-arbol-colorado",
+     "texto": "Árbol colorado",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-mortino",
+     "texto": "Mortiño",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-siete-cueros",
+     "texto": "Siete cueros",
+     "grupo": "Andina"
+    },
+    {
+     "id": "ff-guacharaca-caribena",
+     "texto": "Guacharaca caribeña",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-dividivi",
+     "texto": "Dividivi",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-tortuga-carey",
+     "texto": "Tortuga carey",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-coral-cerebro",
+     "texto": "Coral cerebro",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-pez-leon",
+     "texto": "Pez león",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-cangrejo-negro-de-providencia",
+     "texto": "Cangrejo negro de Providencia",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "ff-guacamaya-verde-limon",
+     "texto": "Guacamaya verde limón",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-mono-aullador-de-manto",
+     "texto": "Mono aullador de manto",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-arbol-de-chanul",
+     "texto": "Árbol de chanul",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-pargo-lunarejo",
+     "texto": "Pargo lunarejo",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-rana-venenosa-de-lehmann",
+     "texto": "Rana venenosa de Lehmann",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-tortuga-negra-del-pacifico",
+     "texto": "Tortuga negra del Pacífico",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "ff-macarenia-de-cano-cristales",
+     "texto": "Macarenia de Caño Cristales",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-merecure",
+     "texto": "Merecure",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-saladillo-llanero",
+     "texto": "Saladillo llanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-carrao",
+     "texto": "Carrao",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-tautaco",
+     "texto": "Tautaco",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-tonina-del-orinoco",
+     "texto": "Tonina del Orinoco",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "ff-titi-del-caqueta",
+     "texto": "Tití del Caquetá",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-gallito-de-roca-guayanes",
+     "texto": "Gallito de roca guayanés",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-paujil-nocturno",
+     "texto": "Paujil nocturno",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-rana-mono-gigante",
+     "texto": "Rana mono gigante",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-ceiba-lupuna",
+     "texto": "Ceiba lupuna",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "ff-mono-uacari",
+     "texto": "Mono uacarí",
+     "grupo": "Amazonía"
+    }
+   ]
+  }
+ },
+ "Cultura y lugares": {
+  "icono": "🏛️",
+  "consigna": "Envía cada lugar, pueblo o artesanía a su región.",
+  "grupos": [
+   {
+    "nombre": "Andina",
+    "icono": "⛰️"
+   },
+   {
+    "nombre": "Caribe",
+    "icono": "🏖️"
+   },
+   {
+    "nombre": "Pacífica",
+    "icono": "🐋"
+   },
+   {
+    "nombre": "Orinoquía",
+    "icono": "🐎"
+   },
+   {
+    "nombre": "Amazonía",
+    "icono": "🌳"
+   }
+  ],
+  "niveles": {
+   "Principiante": [
+    {
+     "id": "cl-catedral-de-sal-de-zipaquira",
+     "texto": "Catedral de Sal de Zipaquirá",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-paisaje-cultural-cafetero",
+     "texto": "Paisaje Cultural Cafetero",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-monserrate",
+     "texto": "Monserrate",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-nevado-del-ruiz",
+     "texto": "Nevado del Ruiz",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-villa-de-leyva",
+     "texto": "Villa de Leyva",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-piedra-del-penol",
+     "texto": "Piedra del Peñol",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-ciudad-amurallada-de-cartagena",
+     "texto": "Ciudad Amurallada de Cartagena",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-sombrero-vueltiao",
+     "texto": "Sombrero vueltiao",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-san-andres",
+     "texto": "San Andrés",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-ciudad-perdida",
+     "texto": "Ciudad Perdida",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-cabo-de-la-vela",
+     "texto": "Cabo de la Vela",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-pueblo-wayuu",
+     "texto": "Pueblo wayuu",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-bahia-solano",
+     "texto": "Bahía Solano",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-quibdo",
+     "texto": "Quibdó",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-tumaco",
+     "texto": "Tumaco",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-buenaventura",
+     "texto": "Buenaventura",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-isla-gorgona",
+     "texto": "Isla Gorgona",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-nuqui",
+     "texto": "Nuquí",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-yopal",
+     "texto": "Yopal",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-villavicencio",
+     "texto": "Villavicencio",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-puerto-carreno",
+     "texto": "Puerto Carreño",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-arauca",
+     "texto": "Arauca",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-cano-cristales",
+     "texto": "Caño Cristales",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-hato-llanero",
+     "texto": "Hato llanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-leticia",
+     "texto": "Leticia",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-puerto-narino",
+     "texto": "Puerto Nariño",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-maloca",
+     "texto": "Maloca",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-pueblo-tikuna",
+     "texto": "Pueblo tikuna",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-mitu",
+     "texto": "Mitú",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-mocoa",
+     "texto": "Mocoa",
+     "grupo": "Amazonía"
+    }
+   ],
+   "Intermedio": [
+    {
+     "id": "cl-puente-de-boyaca",
+     "texto": "Puente de Boyacá",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-salento",
+     "texto": "Salento",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-laguna-de-guatavita",
+     "texto": "Laguna de Guatavita",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-tejo",
+     "texto": "Tejo",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-ruana-boyacense",
+     "texto": "Ruana boyacense",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-carriel-antioqueno",
+     "texto": "Carriel antioqueño",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-mompox",
+     "texto": "Mompox",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-mochila-arhuaca",
+     "texto": "Mochila arhuaca",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-parque-tayrona",
+     "texto": "Parque Tayrona",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-palenque-de-san-basilio",
+     "texto": "Palenque de San Basilio",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-taganga",
+     "texto": "Taganga",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-castillo-de-san-felipe",
+     "texto": "Castillo de San Felipe",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-guapi",
+     "texto": "Guapi",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-isla-malpelo",
+     "texto": "Isla Malpelo",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-juanchaco-y-ladrilleros",
+     "texto": "Juanchaco y Ladrilleros",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-bahia-malaga",
+     "texto": "Bahía Málaga",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-rio-atrato",
+     "texto": "Río Atrato",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-pueblo-embera",
+     "texto": "Pueblo emberá",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-parque-el-tuparro",
+     "texto": "Parque El Tuparro",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-puerto-gaitan",
+     "texto": "Puerto Gaitán",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-liqui-liqui",
+     "texto": "Liqui liqui",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-cotizas",
+     "texto": "Cotizas",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-sombrero-llanero",
+     "texto": "Sombrero llanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-pueblo-sikuani",
+     "texto": "Pueblo sikuani",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-isla-de-los-micos",
+     "texto": "Isla de los Micos",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-florencia",
+     "texto": "Florencia",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-san-jose-del-guaviare",
+     "texto": "San José del Guaviare",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-chiribiquete",
+     "texto": "Chiribiquete",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-pueblo-uitoto",
+     "texto": "Pueblo uitoto",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-lago-tarapoto",
+     "texto": "Lago Tarapoto",
+     "grupo": "Amazonía"
+    }
+   ],
+   "Experto": [
+    {
+     "id": "cl-estatuas-de-san-agustin",
+     "texto": "Estatuas de San Agustín",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-tierradentro",
+     "texto": "Tierradentro",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-pueblo-nasa",
+     "texto": "Pueblo nasa",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-pueblo-muisca",
+     "texto": "Pueblo muisca",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-barichara",
+     "texto": "Barichara",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-canon-del-chicamocha",
+     "texto": "Cañón del Chicamocha",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cl-pueblo-zenu",
+     "texto": "Pueblo zenú",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-pueblo-kogui",
+     "texto": "Pueblo kogui",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-hamaca-de-san-jacinto",
+     "texto": "Hamaca de San Jacinto",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-punta-gallinas",
+     "texto": "Punta Gallinas",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-volcan-de-lodo-el-totumo",
+     "texto": "Volcán de lodo El Totumo",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-islas-del-rosario",
+     "texto": "Islas del Rosario",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cl-pueblo-wounaan",
+     "texto": "Pueblo wounaan",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-ensenada-de-utria",
+     "texto": "Ensenada de Utría",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-parque-sanquianga",
+     "texto": "Parque Sanquianga",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-tutunendo",
+     "texto": "Tutunendo",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-istmina",
+     "texto": "Istmina",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-timbiqui",
+     "texto": "Timbiquí",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cl-paz-de-ariporo",
+     "texto": "Paz de Ariporo",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-tame",
+     "texto": "Tame",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-cumaribo",
+     "texto": "Cumaribo",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-pueblo-piapoco",
+     "texto": "Pueblo piapoco",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-obelisco-de-puerto-lopez",
+     "texto": "Obelisco de Puerto López",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-hato-corozal",
+     "texto": "Hato Corozal",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cl-pueblo-cubeo",
+     "texto": "Pueblo cubeo",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-pueblo-yagua",
+     "texto": "Pueblo yagua",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-manguare",
+     "texto": "Manguaré",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-raudal-de-jirijirimo",
+     "texto": "Raudal de Jirijirimo",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-la-chorrera",
+     "texto": "La Chorrera",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cl-cascada-fin-del-mundo",
+     "texto": "Cascada Fin del Mundo",
+     "grupo": "Amazonía"
+    }
+   ]
+  }
+ },
+ "Comidas y frutas": {
+  "icono": "🍲",
+  "consigna": "Envía cada comida o fruta a la región donde es típica.",
+  "grupos": [
+   {
+    "nombre": "Andina",
+    "icono": "⛰️"
+   },
+   {
+    "nombre": "Caribe",
+    "icono": "🏖️"
+   },
+   {
+    "nombre": "Pacífica",
+    "icono": "🐋"
+   },
+   {
+    "nombre": "Orinoquía",
+    "icono": "🐎"
+   },
+   {
+    "nombre": "Amazonía",
+    "icono": "🌳"
+   }
+  ],
+  "niveles": {
+   "Principiante": [
+    {
+     "id": "cf-bandeja-paisa",
+     "texto": "Bandeja paisa",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-ajiaco-santafereno",
+     "texto": "Ajiaco santafereño",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-changua",
+     "texto": "Changua",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-tamal-tolimense",
+     "texto": "Tamal tolimense",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-lechona-tolimense",
+     "texto": "Lechona tolimense",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-almojabana",
+     "texto": "Almojábana",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-arepa-de-huevo",
+     "texto": "Arepa de huevo",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-mote-de-queso",
+     "texto": "Mote de queso",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-butifarra-soledena",
+     "texto": "Butifarra soledeña",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-carimanola",
+     "texto": "Carimañola",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-cayeye",
+     "texto": "Cayeye",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-bollo-de-yuca",
+     "texto": "Bollo de yuca",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-encocado-de-pescado",
+     "texto": "Encocado de pescado",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-borojo",
+     "texto": "Borojó",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-chontaduro",
+     "texto": "Chontaduro",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-tapao-de-pescado",
+     "texto": "Tapao de pescado",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-pusandao",
+     "texto": "Pusandao",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-arroz-con-piangua",
+     "texto": "Arroz con piangua",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-ternera-a-la-llanera",
+     "texto": "Ternera a la llanera",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-cachama-asada",
+     "texto": "Cachama asada",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-pisillo-de-chiguiro",
+     "texto": "Pisillo de chigüiro",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-queso-llanero",
+     "texto": "Queso llanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-hallaca-llanera",
+     "texto": "Hallaca llanera",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-carne-oreada",
+     "texto": "Carne oreada",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-copoazu",
+     "texto": "Copoazú",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-araza",
+     "texto": "Arazá",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-farina",
+     "texto": "Fariña",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-pescado-moqueado",
+     "texto": "Pescado moqueado",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-mojojoy",
+     "texto": "Mojojoy",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-camu-camu",
+     "texto": "Camu camu",
+     "grupo": "Amazonía"
+    }
+   ],
+   "Intermedio": [
+    {
+     "id": "cf-mazamorra-paisa",
+     "texto": "Mazamorra paisa",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-mute-santandereano",
+     "texto": "Mute santandereano",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-hormigas-culonas",
+     "texto": "Hormigas culonas",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-cuy-asado",
+     "texto": "Cuy asado",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-frijoles-antioquenos",
+     "texto": "Fríjoles antioqueños",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-uchuva",
+     "texto": "Uchuva",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-rondon-sanandresano",
+     "texto": "Rondón sanandresano",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-enyucado",
+     "texto": "Enyucado",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-queso-costeno",
+     "texto": "Queso costeño",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-jugo-de-corozo",
+     "texto": "Jugo de corozo",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-mango-de-azucar",
+     "texto": "Mango de azúcar",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-sancocho-de-guandu",
+     "texto": "Sancocho de guandú",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-jugo-de-naidi",
+     "texto": "Jugo de naidí",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-almirajo",
+     "texto": "Almirajó",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-lulo-chocoano",
+     "texto": "Lulo chocoano",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-pepepan",
+     "texto": "Pepepán",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-ceviche-tumaqueno",
+     "texto": "Ceviche tumaqueño",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-bacao",
+     "texto": "Bacao",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-gofio-llanero",
+     "texto": "Gofio llanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-cachapa-llanera",
+     "texto": "Cachapa llanera",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-pan-de-arroz",
+     "texto": "Pan de arroz",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-caldo-de-pajarilla",
+     "texto": "Caldo de pajarilla",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-tungos",
+     "texto": "Tungos",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-topocho-asado",
+     "texto": "Topocho asado",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-tucupi",
+     "texto": "Tucupí",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-gamitana-asada",
+     "texto": "Gamitana asada",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-juane",
+     "texto": "Juane",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-patarashca",
+     "texto": "Patarashca",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-mingao",
+     "texto": "Mingao",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-guarana",
+     "texto": "Guaraná",
+     "grupo": "Amazonía"
+    }
+   ],
+   "Experto": [
+    {
+     "id": "cf-pepitoria",
+     "texto": "Pepitoria",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-tomate-de-arbol",
+     "texto": "Tomate de árbol",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-cuchuco-de-trigo",
+     "texto": "Cuchuco de trigo",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-chicha-de-maiz",
+     "texto": "Chicha de maíz",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-champus",
+     "texto": "Champús",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-curuba",
+     "texto": "Curuba",
+     "grupo": "Andina"
+    },
+    {
+     "id": "cf-friche-guajiro",
+     "texto": "Friche guajiro",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-arroz-de-lisa",
+     "texto": "Arroz de lisa",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-alegria-de-coco",
+     "texto": "Alegría de coco",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-nispero-costeno",
+     "texto": "Níspero costeño",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-ciruela-costena",
+     "texto": "Ciruela costeña",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-arroz-con-chipichipi",
+     "texto": "Arroz con chipichipi",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "cf-tollo-ahumado",
+     "texto": "Tollo ahumado",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-mazamorra-de-chontaduro",
+     "texto": "Mazamorra de chontaduro",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-tamal-de-piangua",
+     "texto": "Tamal de piangua",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-encocado-de-jaiba",
+     "texto": "Encocado de jaiba",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-bocadillo-de-borojo",
+     "texto": "Bocadillo de borojó",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-cocada-de-tumaco",
+     "texto": "Cocada de Tumaco",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "cf-entreverado-llanero",
+     "texto": "Entreverado llanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-fruto-de-moriche",
+     "texto": "Fruto de moriche",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-cuajada-con-melao",
+     "texto": "Cuajada con melao",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-picadillo-llanero",
+     "texto": "Picadillo llanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-cafe-cerrero",
+     "texto": "Café cerrero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-pisillo-de-bagre",
+     "texto": "Pisillo de bagre",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "cf-cahuana",
+     "texto": "Cahuana",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-umari",
+     "texto": "Umarí",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-sacha-inchi",
+     "texto": "Sacha inchi",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-uva-caimarona",
+     "texto": "Uva caimarona",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-asai",
+     "texto": "Asaí",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "cf-pirarucu-seco",
+     "texto": "Pirarucú seco",
+     "grupo": "Amazonía"
+    }
+   ]
+  }
+ },
+ "Fiestas y ritmos": {
+  "icono": "🥁",
+  "consigna": "Envía cada fiesta, ritmo o instrumento a su región.",
+  "grupos": [
+   {
+    "nombre": "Andina",
+    "icono": "⛰️"
+   },
+   {
+    "nombre": "Caribe",
+    "icono": "🏖️"
+   },
+   {
+    "nombre": "Pacífica",
+    "icono": "🐋"
+   },
+   {
+    "nombre": "Orinoquía",
+    "icono": "🐎"
+   },
+   {
+    "nombre": "Amazonía",
+    "icono": "🌳"
+   }
+  ],
+  "niveles": {
+   "Principiante": [
+    {
+     "id": "fr-bambuco",
+     "texto": "Bambuco",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-pasillo",
+     "texto": "Pasillo",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-feria-de-las-flores",
+     "texto": "Feria de las Flores",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-feria-de-cali",
+     "texto": "Feria de Cali",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-carnaval-de-negros-y-blancos",
+     "texto": "Carnaval de Negros y Blancos",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-feria-de-manizales",
+     "texto": "Feria de Manizales",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-desfile-de-silleteros",
+     "texto": "Desfile de silleteros",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-vallenato",
+     "texto": "Vallenato",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-cumbia",
+     "texto": "Cumbia",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-carnaval-de-barranquilla",
+     "texto": "Carnaval de Barranquilla",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-festival-vallenato",
+     "texto": "Festival Vallenato",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-champeta",
+     "texto": "Champeta",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-fiestas-de-cartagena",
+     "texto": "Fiestas de Cartagena",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-acordeon-vallenato",
+     "texto": "Acordeón vallenato",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-currulao",
+     "texto": "Currulao",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-marimba-de-chonta",
+     "texto": "Marimba de chonta",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-fiestas-de-san-pacho",
+     "texto": "Fiestas de San Pacho",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-festival-petronio-alvarez",
+     "texto": "Festival Petronio Álvarez",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-chirimia-chocoana",
+     "texto": "Chirimía chocoana",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-arrullo",
+     "texto": "Arrullo",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-joropo",
+     "texto": "Joropo",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-arpa-llanera",
+     "texto": "Arpa llanera",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-coleo",
+     "texto": "Coleo",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-torneo-del-joropo",
+     "texto": "Torneo del Joropo",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-cuatro-llanero",
+     "texto": "Cuatro llanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-capachos",
+     "texto": "Capachos",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-manguare-tikuna",
+     "texto": "Manguaré tikuna",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "fr-festival-pirarucu-de-oro",
+     "texto": "Festival Pirarucú de Oro",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "fr-pelazon-tikuna",
+     "texto": "Pelazón tikuna",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "fr-festival-del-folclor-amazonico",
+     "texto": "Festival del Folclor Amazónico",
+     "grupo": "Amazonía"
+    }
+   ],
+   "Intermedio": [
+    {
+     "id": "fr-torbellino",
+     "texto": "Torbellino",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-guabina",
+     "texto": "Guabina",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-festival-del-bambuco",
+     "texto": "Festival del Bambuco",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-salsa-calena",
+     "texto": "Salsa caleña",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-aguinaldo-boyacense",
+     "texto": "Aguinaldo boyacense",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-carranga",
+     "texto": "Carranga",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-sanjuanero-huilense",
+     "texto": "Sanjuanero huilense",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-porro",
+     "texto": "Porro",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-mapale",
+     "texto": "Mapalé",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-gaita",
+     "texto": "Gaita",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-festival-del-porro",
+     "texto": "Festival del Porro",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-festival-de-gaitas-de-ovejas",
+     "texto": "Festival de Gaitas de Ovejas",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-puya",
+     "texto": "Puya",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-guacharaca",
+     "texto": "Guacharaca",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-bunde",
+     "texto": "Bunde",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-abozao",
+     "texto": "Abozao",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-juga",
+     "texto": "Juga",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-cununo",
+     "texto": "Cununo",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-guasa",
+     "texto": "Guasá",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-bambazu",
+     "texto": "Bambazú",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-pajarillo",
+     "texto": "Pajarillo",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-contrapunteo",
+     "texto": "Contrapunteo",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-bandola-llanera",
+     "texto": "Bandola llanera",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-galeron",
+     "texto": "Galerón",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-seis-por-derecho",
+     "texto": "Seis por derecho",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-festival-del-retorno",
+     "texto": "Festival del Retorno",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-dabucuri",
+     "texto": "Dabucurí",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "fr-yurupari",
+     "texto": "Yuruparí",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "fr-yapurutu",
+     "texto": "Yapurutú",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "fr-confraternidad-amazonica",
+     "texto": "Confraternidad Amazónica",
+     "grupo": "Amazonía"
+    }
+   ],
+   "Experto": [
+    {
+     "id": "fr-rajalena",
+     "texto": "Rajaleña",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-festival-mono-nunez",
+     "texto": "Festival Mono Núñez",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-semana-santa-de-popayan",
+     "texto": "Semana Santa de Popayán",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-carnaval-de-riosucio",
+     "texto": "Carnaval de Riosucio",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-tiple",
+     "texto": "Tiple",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-bandola-andina",
+     "texto": "Bandola andina",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-guanena",
+     "texto": "Guaneña",
+     "grupo": "Andina"
+    },
+    {
+     "id": "fr-bullerengue",
+     "texto": "Bullerengue",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-fandango",
+     "texto": "Fandango",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-chande",
+     "texto": "Chandé",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-tambora",
+     "texto": "Tambora",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-son-de-negro",
+     "texto": "Son de negro",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-festival-francisco-el-hombre",
+     "texto": "Festival Francisco el Hombre",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-caja-vallenata",
+     "texto": "Caja vallenata",
+     "grupo": "Caribe"
+    },
+    {
+     "id": "fr-alabao",
+     "texto": "Alabao",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-bereju",
+     "texto": "Berejú",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-patacore",
+     "texto": "Patacoré",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-aguabajo",
+     "texto": "Aguabajo",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-carnaval-del-fuego-de-tumaco",
+     "texto": "Carnaval del Fuego de Tumaco",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-balsadas-de-guapi",
+     "texto": "Balsadas de Guapi",
+     "grupo": "Pacífica"
+    },
+    {
+     "id": "fr-zumba-que-zumba",
+     "texto": "Zumba que zumba",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-gavan",
+     "texto": "Gaván",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-quirpa",
+     "texto": "Quirpa",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-periquera",
+     "texto": "Periquera",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-festival-cimarron-de-oro",
+     "texto": "Festival Cimarrón de Oro",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-pasaje-llanero",
+     "texto": "Pasaje llanero",
+     "grupo": "Orinoquía"
+    },
+    {
+     "id": "fr-mambeadero",
+     "texto": "Mambeadero",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "fr-baile-de-las-frutas",
+     "texto": "Baile de las frutas",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "fr-pintura-de-huito",
+     "texto": "Pintura de huito",
+     "grupo": "Amazonía"
+    },
+    {
+     "id": "fr-mascaras-de-yanchama",
+     "texto": "Máscaras de yanchama",
+     "grupo": "Amazonía"
+    }
+   ]
+  }
+ },
+ "Animales por grupo": {
+  "icono": "🐾",
+  "consigna": "Envía cada animal a su grupo.",
+  "grupos": [
+   {
+    "nombre": "Mamífero",
+    "icono": "🐻"
+   },
+   {
+    "nombre": "Ave",
+    "icono": "🐦"
+   },
+   {
+    "nombre": "Reptil",
+    "icono": "🦎"
+   },
+   {
+    "nombre": "Anfibio",
+    "icono": "🐸"
+   },
+   {
+    "nombre": "Pez",
+    "icono": "🐟"
+   }
+  ],
+  "niveles": {
+   "Principiante": [
+    {
+     "id": "ag-oso-de-anteojos",
+     "texto": "Oso de anteojos",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-jaguar",
+     "texto": "Jaguar",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-delfin-rosado",
+     "texto": "Delfín rosado",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-chiguiro",
+     "texto": "Chigüiro",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-danta",
+     "texto": "Danta",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-perezoso",
+     "texto": "Perezoso",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-condor-de-los-andes",
+     "texto": "Cóndor de los Andes",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-colibri",
+     "texto": "Colibrí",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-guacamaya",
+     "texto": "Guacamaya",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-tucan",
+     "texto": "Tucán",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-loro",
+     "texto": "Loro",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-flamenco-rosado",
+     "texto": "Flamenco rosado",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-iguana",
+     "texto": "Iguana",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-tortuga",
+     "texto": "Tortuga",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-caiman",
+     "texto": "Caimán",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-anaconda",
+     "texto": "Anaconda",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-lagartija",
+     "texto": "Lagartija",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-serpiente-cascabel",
+     "texto": "Serpiente cascabel",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-rana",
+     "texto": "Rana",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-sapo",
+     "texto": "Sapo",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-rana-dorada-venenosa",
+     "texto": "Rana dorada venenosa",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-salamandra",
+     "texto": "Salamandra",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-renacuajo",
+     "texto": "Renacuajo",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-rana-de-cristal",
+     "texto": "Rana de cristal",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-tiburon-martillo",
+     "texto": "Tiburón martillo",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-bagre",
+     "texto": "Bagre",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-pirarucu",
+     "texto": "Pirarucú",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-bocachico",
+     "texto": "Bocachico",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-pirana",
+     "texto": "Piraña",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-trucha",
+     "texto": "Trucha",
+     "grupo": "Pez"
+    }
+   ],
+   "Intermedio": [
+    {
+     "id": "ag-murcielago",
+     "texto": "Murciélago",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-ballena-jorobada",
+     "texto": "Ballena jorobada",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-manati",
+     "texto": "Manatí",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-armadillo",
+     "texto": "Armadillo",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-puercoespin",
+     "texto": "Puercoespín",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-oso-hormiguero",
+     "texto": "Oso hormiguero",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-pajaro-carpintero",
+     "texto": "Pájaro carpintero",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-garza",
+     "texto": "Garza",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-pelicano",
+     "texto": "Pelícano",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-buho",
+     "texto": "Búho",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-alcaravan",
+     "texto": "Alcaraván",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-gallito-de-roca",
+     "texto": "Gallito de roca",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-babilla",
+     "texto": "Babilla",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-boa",
+     "texto": "Boa",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-tortuga-carey",
+     "texto": "Tortuga carey",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-salamanqueja",
+     "texto": "Salamanqueja",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-serpiente-coral",
+     "texto": "Serpiente coral",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-morrocoy",
+     "texto": "Morrocoy",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-rana-arlequin",
+     "texto": "Rana arlequín",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-sapo-de-cana",
+     "texto": "Sapo de caña",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-cecilia",
+     "texto": "Cecilia",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-rana-platanera",
+     "texto": "Rana platanera",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-rana-toro",
+     "texto": "Rana toro",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-rana-kokoi",
+     "texto": "Rana kokoi",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-caballito-de-mar",
+     "texto": "Caballito de mar",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-raya",
+     "texto": "Raya",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-pez-globo",
+     "texto": "Pez globo",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-anguila",
+     "texto": "Anguila",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-arahuana",
+     "texto": "Arahuana",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-cachama",
+     "texto": "Cachama",
+     "grupo": "Pez"
+    }
+   ],
+   "Experto": [
+    {
+     "id": "ag-zarigueya",
+     "texto": "Zarigüeya",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-olinguito",
+     "texto": "Olinguito",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-nutria-gigante",
+     "texto": "Nutria gigante",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-saino",
+     "texto": "Saíno",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-guatin",
+     "texto": "Guatín",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-cusumbo",
+     "texto": "Cusumbo",
+     "grupo": "Mamífero"
+    },
+    {
+     "id": "ag-guacharo",
+     "texto": "Guácharo",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-hoatzin",
+     "texto": "Hoatzín",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-paujil",
+     "texto": "Paujil",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-gallinazo",
+     "texto": "Gallinazo",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-bichofue",
+     "texto": "Bichofué",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-martin-pescador",
+     "texto": "Martín pescador",
+     "grupo": "Ave"
+    },
+    {
+     "id": "ag-basilisco",
+     "texto": "Basilisco",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-mapana",
+     "texto": "Mapaná",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-hicotea",
+     "texto": "Hicotea",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-tortuga-matamata",
+     "texto": "Tortuga matamata",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-lagarto-azul-de-gorgona",
+     "texto": "Lagarto azul de Gorgona",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-lobo-pollero",
+     "texto": "Lobo pollero",
+     "grupo": "Reptil"
+    },
+    {
+     "id": "ag-rana-marsupial",
+     "texto": "Rana marsupial",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-sapo-de-surinam",
+     "texto": "Sapo de Surinam",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-rana-sabanera",
+     "texto": "Rana sabanera",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-rana-mono",
+     "texto": "Rana mono",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-rana-de-tres-rayas",
+     "texto": "Rana de tres rayas",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-rana-arboricola",
+     "texto": "Rana arborícola",
+     "grupo": "Anfibio"
+    },
+    {
+     "id": "ag-tiburon-ballena",
+     "texto": "Tiburón ballena",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-morena",
+     "texto": "Morena",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-pez-leon",
+     "texto": "Pez león",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-tetra-neon",
+     "texto": "Tetra neón",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-pez-vela",
+     "texto": "Pez vela",
+     "grupo": "Pez"
+    },
+    {
+     "id": "ag-pez-loro",
+     "texto": "Pez loro",
+     "grupo": "Pez"
+    }
+   ]
+  }
+ },
+ "Pisos térmicos": {
+  "icono": "🏔️",
+  "consigna": "Envía cada ciudad, cultivo o lugar a su piso térmico.",
+  "grupos": [
+   {
+    "nombre": "Cálido",
+    "icono": "🌴",
+    "nota": "menos de 1000 m"
+   },
+   {
+    "nombre": "Templado",
+    "icono": "☕",
+    "nota": "1000 a 2000 m"
+   },
+   {
+    "nombre": "Frío",
+    "icono": "🧣",
+    "nota": "2000 a 3000 m"
+   },
+   {
+    "nombre": "Páramo",
+    "icono": "🌫️",
+    "nota": "3000 a 4500 m"
+   },
+   {
+    "nombre": "Nieve",
+    "icono": "❄️",
+    "nota": "más de 4500 m"
+   }
+  ],
+  "niveles": {
+   "Principiante": [
+    {
+     "id": "pt-cartagena",
+     "texto": "Cartagena",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-barranquilla",
+     "texto": "Barranquilla",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-leticia",
+     "texto": "Leticia",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-coco",
+     "texto": "Coco",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-mango",
+     "texto": "Mango",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-banano",
+     "texto": "Banano",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-cafe",
+     "texto": "Café",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-medellin",
+     "texto": "Medellín",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-armenia",
+     "texto": "Armenia",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-pereira",
+     "texto": "Pereira",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-guadua",
+     "texto": "Guadua",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-popayan",
+     "texto": "Popayán",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-bogota",
+     "texto": "Bogotá",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-tunja",
+     "texto": "Tunja",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-pasto",
+     "texto": "Pasto",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-papa",
+     "texto": "Papa",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-fresa",
+     "texto": "Fresa",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-manizales",
+     "texto": "Manizales",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-frailejon",
+     "texto": "Frailejón",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-paramo-de-sumapaz",
+     "texto": "Páramo de Sumapaz",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-paramo-de-santurban",
+     "texto": "Páramo de Santurbán",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-chingaza",
+     "texto": "Chingaza",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-pajonal",
+     "texto": "Pajonal",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-laguna-de-guatavita",
+     "texto": "Laguna de Guatavita",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-nevado-del-ruiz",
+     "texto": "Nevado del Ruiz",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-nevado-del-tolima",
+     "texto": "Nevado del Tolima",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-nevado-del-huila",
+     "texto": "Nevado del Huila",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-sierra-nevada-del-cocuy",
+     "texto": "Sierra Nevada del Cocuy",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-pico-cristobal-colon",
+     "texto": "Pico Cristóbal Colón",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-glaciar",
+     "texto": "Glaciar",
+     "grupo": "Nieve"
+    }
+   ],
+   "Intermedio": [
+    {
+     "id": "pt-neiva",
+     "texto": "Neiva",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-cucuta",
+     "texto": "Cúcuta",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-villavicencio",
+     "texto": "Villavicencio",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-monteria",
+     "texto": "Montería",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-cacao",
+     "texto": "Cacao",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-arroz",
+     "texto": "Arroz",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-ibague",
+     "texto": "Ibagué",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-fusagasuga",
+     "texto": "Fusagasugá",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-san-gil",
+     "texto": "San Gil",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-salento",
+     "texto": "Salento",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-cana-panelera",
+     "texto": "Caña panelera",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-pitahaya-amarilla",
+     "texto": "Pitahaya amarilla",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-zipaquira",
+     "texto": "Zipaquirá",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-ipiales",
+     "texto": "Ipiales",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-sogamoso",
+     "texto": "Sogamoso",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-arveja",
+     "texto": "Arveja",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-curuba",
+     "texto": "Curuba",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-uchuva",
+     "texto": "Uchuva",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-colibri-chivito-de-paramo",
+     "texto": "Colibrí chivito de páramo",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-musgo-esfagno",
+     "texto": "Musgo esfagno",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-laguna-de-iguaque",
+     "texto": "Laguna de Iguaque",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-paramo-de-oceta",
+     "texto": "Páramo de Ocetá",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-puya-de-paramo",
+     "texto": "Puya de páramo",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-arbol-colorado",
+     "texto": "Árbol colorado",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-nevado-santa-isabel",
+     "texto": "Nevado Santa Isabel",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-pico-simon-bolivar",
+     "texto": "Pico Simón Bolívar",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-ritacuba-blanco",
+     "texto": "Ritacuba Blanco",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-nieves-perpetuas",
+     "texto": "Nieves perpetuas",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-crater-arenas-del-ruiz",
+     "texto": "Cráter Arenas del Ruiz",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-hielo-todo-el-ano",
+     "texto": "Hielo todo el año",
+     "grupo": "Nieve"
+    }
+   ],
+   "Experto": [
+    {
+     "id": "pt-girardot",
+     "texto": "Girardot",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-yopal",
+     "texto": "Yopal",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-puerto-carreno",
+     "texto": "Puerto Carreño",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-palma-de-aceite",
+     "texto": "Palma de aceite",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-algodon",
+     "texto": "Algodón",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-patilla",
+     "texto": "Patilla",
+     "grupo": "Cálido"
+    },
+    {
+     "id": "pt-barichara",
+     "texto": "Barichara",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-filandia",
+     "texto": "Filandia",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-jardin",
+     "texto": "Jardín",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-la-mesa",
+     "texto": "La Mesa",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-chinacota",
+     "texto": "Chinácota",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-sasaima",
+     "texto": "Sasaima",
+     "grupo": "Templado"
+    },
+    {
+     "id": "pt-chiquinquira",
+     "texto": "Chiquinquirá",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-facatativa",
+     "texto": "Facatativá",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-villa-de-leyva",
+     "texto": "Villa de Leyva",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-duitama",
+     "texto": "Duitama",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-cebada",
+     "texto": "Cebada",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-trigo",
+     "texto": "Trigo",
+     "grupo": "Frío"
+    },
+    {
+     "id": "pt-paramo-de-pisba",
+     "texto": "Páramo de Pisba",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-paramo-de-rabanal",
+     "texto": "Páramo de Rabanal",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-paramo-de-guerrero",
+     "texto": "Páramo de Guerrero",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-lagunas-de-siecha",
+     "texto": "Lagunas de Siecha",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-paramo-del-almorzadero",
+     "texto": "Páramo del Almorzadero",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-paramo-de-las-hermosas",
+     "texto": "Páramo de Las Hermosas",
+     "grupo": "Páramo"
+    },
+    {
+     "id": "pt-ritacuba-negro",
+     "texto": "Ritacuba Negro",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-pulpito-del-diablo",
+     "texto": "Púlpito del Diablo",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-pan-de-azucar-del-cocuy",
+     "texto": "Pan de Azúcar del Cocuy",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-pico-la-reina",
+     "texto": "Pico La Reina",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-lengua-de-glaciar",
+     "texto": "Lengua de glaciar",
+     "grupo": "Nieve"
+    },
+    {
+     "id": "pt-pico-el-castillo",
+     "texto": "Pico El Castillo",
+     "grupo": "Nieve"
+    }
+   ]
+  }
+ }
+}

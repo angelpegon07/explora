@@ -45,8 +45,9 @@ return [
         'database' => [
             'driver' => 'database',
             'table' => 'cache',
-            'connection' => null,
-            'lock_connection' => null,
+            // La caché se ESCRIBE: va a `explora` (la conexión por defecto, pedigital, es de solo lectura).
+            'connection' => 'explora',
+            'lock_connection' => 'explora',
         ],
 
         'file' => [

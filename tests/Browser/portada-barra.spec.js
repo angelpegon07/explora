@@ -14,7 +14,7 @@ test.use({ viewport: { width: 1366, height: 768 } });
  * @param {import('@playwright/test').Page} page
  */
 async function abrirPortada(page) {
-    await page.goto('/');
+    await page.goto('/explora');
     await expect(page.locator('#pv-controles-mapa .mapplic-fullscreen-button')).toBeAttached({ timeout: 20000 });
 }
 

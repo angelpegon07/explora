@@ -1,0 +1,39 @@
+/* ==========================================================================
+   sl-cursores.css — cursores temáticos de la sopa de letras (2026-12-12)
+   · En el escenario: una LUPA con el aro y el mango del mundo (lupa-<mundo>.svg), punto activo en el centro del cristal.
+   · Sobre lo que se pulsa (botones, tarjetas): la misma lupa con un halo y un destello (lupa-<mundo>-pulsar.svg).
+   · Mientras se arrastra por la rejilla: un ROTULADOR del color del trazo en curso (rotulador-<n>.svg, n = data-color
+     que pone sl-vestido.js en #juego; mismos colores que SlVestido.colores), punto activo en la punta.
+   · Con forced-colors (alto contraste del sistema) se dejan los cursores del sistema: los SVG no siguen sus colores.
+   Cada cursor lleva el del sistema de reserva (auto / pointer) por si la imagen no carga.
+   Rutas relativas a esta hoja: ../../juegos/juegos/sopa_letras/cursores/.
+   ========================================================================== */
+@media not (forced-colors: active) {
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] { --sl-cursor: url("../../juegos/juegos/sopa_letras/cursores/lupa-desierto.svg") 11 11, auto; --sl-cursor-pulsar: url("../../juegos/juegos/sopa_letras/cursores/lupa-desierto-pulsar.svg") 11 11, pointer; }
+  body.jv-game[data-world="espacio"] main.jv-stage[data-juego="sopa_letras"] { --sl-cursor: url("../../juegos/juegos/sopa_letras/cursores/lupa-espacio.svg") 11 11, auto; --sl-cursor-pulsar: url("../../juegos/juegos/sopa_letras/cursores/lupa-espacio-pulsar.svg") 11 11, pointer; }
+  body.jv-game[data-world="montana"] main.jv-stage[data-juego="sopa_letras"] { --sl-cursor: url("../../juegos/juegos/sopa_letras/cursores/lupa-montana.svg") 11 11, auto; --sl-cursor-pulsar: url("../../juegos/juegos/sopa_letras/cursores/lupa-montana-pulsar.svg") 11 11, pointer; }
+  body.jv-game[data-world="playa"] main.jv-stage[data-juego="sopa_letras"] { --sl-cursor: url("../../juegos/juegos/sopa_letras/cursores/lupa-playa.svg") 11 11, auto; --sl-cursor-pulsar: url("../../juegos/juegos/sopa_letras/cursores/lupa-playa-pulsar.svg") 11 11, pointer; }
+  body.jv-game[data-world="pradera"] main.jv-stage[data-juego="sopa_letras"] { --sl-cursor: url("../../juegos/juegos/sopa_letras/cursores/lupa-pradera.svg") 11 11, auto; --sl-cursor-pulsar: url("../../juegos/juegos/sopa_letras/cursores/lupa-pradera-pulsar.svg") 11 11, pointer; }
+  body.jv-game[data-world="aula"] main.jv-stage[data-juego="sopa_letras"] { --sl-cursor: url("../../juegos/juegos/sopa_letras/cursores/lupa-aula.svg") 11 11, auto; --sl-cursor-pulsar: url("../../juegos/juegos/sopa_letras/cursores/lupa-aula-pulsar.svg") 11 11, pointer; }
+
+  /* Escenario, rejilla y fichas: la lupa */
+  body.jv-game main.jv-stage[data-juego="sopa_letras"],
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego .puzzleSquare { cursor: var(--sl-cursor); }
+  /* Lo que se pulsa: la lupa con halo */
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] :is(button, a[href], [role="button"]),
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] .sl-modal .jv-choice { cursor: var(--sl-cursor-pulsar); } /* la piel les pone pointer con esta especificidad */
+
+  /* Arrastrando: el rotulador del color del trazo (en #juego y sus fichas, para que no cambie al pasar entre ellas) */
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego.sl-arrastrando,
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego.sl-arrastrando .puzzleSquare { cursor: var(--sl-rotulador, auto); }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego[data-color="0"] { --sl-rotulador: url("../../juegos/juegos/sopa_letras/cursores/rotulador-0.svg") 2 30, crosshair; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego[data-color="1"] { --sl-rotulador: url("../../juegos/juegos/sopa_letras/cursores/rotulador-1.svg") 2 30, crosshair; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego[data-color="2"] { --sl-rotulador: url("../../juegos/juegos/sopa_letras/cursores/rotulador-2.svg") 2 30, crosshair; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego[data-color="3"] { --sl-rotulador: url("../../juegos/juegos/sopa_letras/cursores/rotulador-3.svg") 2 30, crosshair; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego[data-color="4"] { --sl-rotulador: url("../../juegos/juegos/sopa_letras/cursores/rotulador-4.svg") 2 30, crosshair; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego[data-color="5"] { --sl-rotulador: url("../../juegos/juegos/sopa_letras/cursores/rotulador-5.svg") 2 30, crosshair; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego[data-color="6"] { --sl-rotulador: url("../../juegos/juegos/sopa_letras/cursores/rotulador-6.svg") 2 30, crosshair; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego[data-color="7"] { --sl-rotulador: url("../../juegos/juegos/sopa_letras/cursores/rotulador-7.svg") 2 30, crosshair; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego[data-color="8"] { --sl-rotulador: url("../../juegos/juegos/sopa_letras/cursores/rotulador-8.svg") 2 30, crosshair; }
+  body.jv-game main.jv-stage[data-juego="sopa_letras"] #juego[data-color="9"] { --sl-rotulador: url("../../juegos/juegos/sopa_letras/cursores/rotulador-9.svg") 2 30, crosshair; }
+}

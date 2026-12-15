@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Support\CatalogoJuegos;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -30,7 +32,7 @@ class JuegosPaginasTest extends TestCase
      */
     private function pedir(string $uri): TestResponse
     {
-        return $this->createTestResponse($this->app->make(Kernel::class)->handle(Request::create('http://localhost'.$uri, 'GET')));
+        return $this->createTestResponse($this->app->make(Kernel::class)->handle($peticion = Request::create('http://localhost'.$uri, 'GET')), $peticion);
     }
 
     /**
@@ -42,13 +44,16 @@ class JuegosPaginasTest extends TestCase
     public static function datosJuegos(): array
     {
         return [
-            'laberinto' => ['laberinto', 'Laberinto Espacial', ['mapa', 'player', 'timer_text', 'pregunta_text', 'opciones_container', 'categorias_container', 'miModal', 'miModal2'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'laberinto' => ['laberinto', 'Laberinto Espacial', ['lab-juego', 'btn-disparar', 'timer_text', 'pregunta_text', 'opciones_container', 'categorias_container', 'miModal', 'miModal2'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'banderas-color' => ['banderas-color', 'La Bandera de Colombia', ['contenedor_juego1', 'contenedor_juego2', 'contenedor_bandera', 'boton_validar', 'pregunta_adivina'], 'vendor/jquery/jquery-3.7.1.min.js', false],
-            'puzzle' => ['puzzle', 'Rompecabezas Interactivo', ['puzzle-board', 'pieces-container', 'btn_ayuda', 'btn_reiniciar', 'myModal', 'myModal2', 'categorias'], 'vendor/jquery/jquery-3.7.1.min.js', false],
-            'sopa_letras' => ['sopa_letras', 'Sopa de letras', ['principal', 'pal', 'contador', 'nivelModal', 'final'], 'vendor/jquery/jquery-3.7.1.min.js', true],
-            'juego_ahorcado' => ['juego_ahorcado', 'Adivina la Palabra', ['principal', 'categoria', 'numero', 'image6', 'imagen_final'], 'vendor/jquery/jquery-3.7.1.min.js', false],
-            'arrastra' => ['arrastra', 'Arrastra y Suelta', ['categoryModal', 'categoriesGrid', 'gameArea', 'optionsContainer', 'checkAnswers'], 'vendor/jquery/jquery-3.7.1.min.js', false],
-            'completa' => ['completa', 'Completa la Oración', ['seccion-categorias', 'categorias-container', 'opciones-container', 'btn-siguiente', 'puntuacion'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'puzzle' => ['puzzle', 'Rompecabezas Interactivo', ['pz-lienzo', 'message', 'tiempo', 'btn_ayuda', 'btn_reiniciar', 'myModal', 'myModal2', 'categorias'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'sopa_letras' => ['sopa_letras', 'Sopa de letras', ['principal', 'pal', 'contador', 'categoriaModal', 'nivelModal'], 'vendor/jquery/jquery-3.7.1.min.js', true],
+            'juego_ahorcado' => ['juego_ahorcado', 'Adivina la Palabra', ['principal', 'categoria', 'numero', 'intentos', 'racha', 'ah-rescate', 'palabra', 'abcdario', 'ah-descubrir', 'ahTemaModal', 'ahNivelModal'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'arrastra' => ['arrastra', 'Arrastra y Suelta', ['categoryModal', 'categoriesGrid', 'nivelModal', 'ub-lienzo', 'ub-mensaje', 'contador', 'resetGame', 'checkAnswers'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'completa' => ['completa', 'Completa la Oración', ['cm-principal', 'cm-progreso', 'cm-puntos', 'cm-racha', 'cm-obra', 'cm-hueco', 'cm-carril', 'cm-mitad', 'cm-letra', 'cm-tiempo', 'cmTemaModal', 'cmNivelModal'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'parejas' => ['parejas', 'Parejas', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-tablero', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'ordena' => ['ordena', 'Ordena la historia', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-tablero', 'np-comprobar', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'clasifica' => ['clasifica', 'Clasifica al vuelo', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-campo', 'np-regiones', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
         ];
     }
 
@@ -56,9 +61,8 @@ class JuegosPaginasTest extends TestCase
      * Cada juego responde 200 con barra final, con su `<title>`, sus ids críticos y recursos con URL absolutas.
      *
      * @param  list<string>  $ids
-     *
-     * @dataProvider juegosProvider
      */
+    #[DataProvider('juegosProvider')]
     public function test_cada_juego_se_sirve_con_barra_final(string $slug, string $titulo, array $ids): void
     {
         $respuesta = $this->pedir("/juegos/juegos/$slug/");
@@ -83,9 +87,8 @@ class JuegosPaginasTest extends TestCase
     /**
      * Orden de carga de los scripts clave: jQuery < explora-api < terminar_juego (dependencias) y, en sopa_letras,
      * pantalla_completa ANTES de terminar_juego (orden inverso al resto, que se conserva).
-     *
-     * @dataProvider juegosProvider
      */
+    #[DataProvider('juegosProvider')]
     public function test_orden_de_los_scripts_clave(string $slug, string $titulo, array $ids, string $jquery, bool $pantallaAntes): void
     {
         $html = $this->pedir("/juegos/juegos/$slug/")->getContent();
@@ -131,9 +134,8 @@ class JuegosPaginasTest extends TestCase
 
     /**
      * La forma sin barra y la antigua `/index.html` redirigen (301) a la URL canónica CON barra, conservando la consulta.
-     *
-     * @dataProvider juegosProvider
      */
+    #[DataProvider('juegosProvider')]
     public function test_sin_barra_e_index_html_redirigen_a_la_forma_canonica(string $slug): void
     {
         // Se compara la cabecera Location EXACTA: assertRedirect(url(...)) recortaría la barra final de ambos lados y
@@ -176,7 +178,7 @@ class JuegosPaginasTest extends TestCase
             $this->assertStringNotContainsString("/juegos/juegos/$slug/index.html", $html, $slug);
         }
         // Siete tarjetas, una por juego, cada una un enlace directo (ya no hay modal con «location.href» para dos de ellos).
-        $this->assertSame(7, preg_match_all('#<a class="ev-card [^"]*" href="[^"]*/juegos/juegos/[a-z_-]+/"#', $html));
+        $this->assertSame(count(config('juegos')), preg_match_all('#<a class="ev-card [^"]*" href="[^"]*/juegos/juegos/[a-z_-]+/"#', $html));
         $this->assertStringNotContainsString('location.href', $html);
     }
 
@@ -194,7 +196,7 @@ class JuegosPaginasTest extends TestCase
         sort($enHtaccess);
         sort($enConfig);
         $this->assertSame($enConfig, $enHtaccess);
-        $this->assertCount(7, $enConfig);
+        $this->assertCount(count(config('juegos')), $enConfig);
     }
 
     /**
@@ -205,7 +207,7 @@ class JuegosPaginasTest extends TestCase
     {
         $vistas = dirname(__DIR__, 2).'/resources/views';
         $archivos = array_merge(glob("$vistas/juegos/juego/*.blade.php"), glob("$vistas/juegos/partials/*.blade.php"), ["$vistas/layouts/juego.blade.php"]);
-        $this->assertCount(7 + 5 + 1, $archivos);
+        $this->assertCount(count(config('juegos')) + 6 + 1, $archivos);
         foreach ($archivos as $archivo) {
             $sinComentarios = preg_replace('/\{\{--.*?--\}\}/s', '', (string) file_get_contents($archivo));
             $this->assertStringNotContainsString('{!!', $sinComentarios, basename($archivo));
@@ -226,13 +228,13 @@ class JuegosPaginasTest extends TestCase
     {
         $publico = dirname(__DIR__, 2).'/public/juegos/juegos';
         $esperados = [
-            'laberinto/js/js2.js' => ['laberinto'],
+            'laberinto/js/lab-juego.js' => ['laberinto'],
             'banderas-color/script.js' => ['Pinta la bandera', 'Adivina la bandera'],
-            'puzzle/script.js' => ['Rompecabezas'],
+            'puzzle/js/pz-juego.js' => ['Rompecabezas'],
             'sopa_letras/juego.js' => ['Sopa de letras'],
-            'juego_ahorcado/ahorcado.js' => ['Ahorcado'],
-            'arrastra/game.js' => ['Arrastra y suelta'],
-            'completa/script.js' => ['Completa la oración'],
+            'juego_ahorcado/js/ah-juego.js' => ['Ahorcado'],
+            'arrastra/js/ub-juego.js' => ['Arrastra y suelta'],
+            'completa/js/cm-juego.js' => ['Completa la oración'],
         ];
         foreach ($esperados as $archivo => $nombres) {
             $js = (string) file_get_contents("$publico/$archivo");
@@ -245,13 +247,12 @@ class JuegosPaginasTest extends TestCase
     /**
      * Marco «Explora vivo» (fase 1): los 7 juegos llevan el HUD con su nombre real, el botón de volver, la capa de mundo,
      * los diálogos comunes y UN solo `<main id="contenido-principal">` (sin `role="main"` ni ids repetidos).
-     *
-     * @dataProvider juegosProvider
      */
+    #[DataProvider('juegosProvider')]
     public function test_cada_juego_lleva_el_marco_comun(string $slug): void
     {
         $html = $this->pedir("/juegos/juegos/$slug/")->getContent();
-        $catalogo = \App\Support\CatalogoJuegos::porSlug($slug);
+        $catalogo = CatalogoJuegos::porSlug($slug);
         $this->assertNotNull($catalogo, "$slug debe existir en el catálogo");
 
         // HUD: nombre real del juego en el h1 y botón de volver al portal.
@@ -283,9 +284,8 @@ class JuegosPaginasTest extends TestCase
     /**
      * Cascada y scripts del marco: fuentes y components ANTES de las hojas del juego, piel-juego.css la ÚLTIMA; NO se carga
      * base.css (reset global incompatible con Bootstrap); ui.js y marco-juego.js ANTES de los scripts del juego.
-     *
-     * @dataProvider juegosProvider
      */
+    #[DataProvider('juegosProvider')]
     public function test_el_marco_carga_sus_recursos_en_orden(string $slug): void
     {
         $html = $this->pedir("/juegos/juegos/$slug/")->getContent();

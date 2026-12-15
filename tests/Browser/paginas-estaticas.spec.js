@@ -62,7 +62,7 @@ test('ViajaPED: las 5 épocas se pintan y al elegir una aparecen sus detalles', 
 });
 
 // Comprueba que el menú circular enlaza a las URL canónicas (con barra, en otra pestaña) y que esas URL responden 200.
-for (const origen of ['/', '/climatico']) {
+for (const origen of ['/explora', '/climatico']) {
     test(`menú circular de ${origen} enlaza a lineaTiempo y ViajaPED`, async ({ page, request }) => {
         await page.goto(origen);
         for (const [id, slug] of [['btn_menu_linea_tiempo', 'lineaTiempo'], ['btn_menu_viaja_ped', 'ViajaPED']]) {

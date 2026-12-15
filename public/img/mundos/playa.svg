@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<!-- Fondo animado «Playa» (propuesta 2026-12-14): Caribe de mañana. Nubes, gaviotas que aletean, velero que se mece, olas
+     que llegan a la orilla con espuma, palmeras al viento, cangrejo que camina, sombrilla y conchas. Quieto con
+     prefers-reduced-motion. -->
+<defs>
+  <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ec"/><stop offset="1" stop-color="#d8f2fb"/></linearGradient>
+  <linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f8fb8"/><stop offset=".6" stop-color="#2bb3c9"/><stop offset="1" stop-color="#5fd3d0"/></linearGradient>
+  <linearGradient id="arena" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e0a8"/><stop offset="1" stop-color="#e9c47e"/></linearGradient>
+  <g id="nube" fill="#fff"><ellipse cx="0" cy="0" rx="90" ry="28"/><ellipse cx="-40" cy="-16" rx="44" ry="30"/><ellipse cx="30" cy="-24" rx="52" ry="36"/></g>
+  <g id="gaviota"><g class="ala"><path d="M-4 0Q-16-15-36-11Q-25-6-18 3z" fill="#d9e1e8"/><path d="M4 0Q16-15 36-11Q25-6 18 3z" fill="#d9e1e8"/><path d="M-36-11l-7 1 9 3zM36-11l7 1-9 3z" fill="#2d3a45"/></g><path d="M-10 2l-7 2 7 2z" fill="#d9e1e8"/><ellipse cx="0" cy="2" rx="11" ry="5.5" fill="#fff"/><circle cx="10" cy="-1" r="4.5" fill="#fff"/><path d="M13-1l7 1.5-7 1.5z" fill="#f2a33a"/><circle cx="11" cy="-2" r="1.1" fill="#222"/></g>
+  <g id="palmera">
+    <path d="M0 0q-18-140 30-300" fill="none" stroke="#8a5a32" stroke-width="26" stroke-linecap="round"/>
+    <path d="M0 0q-18-140 30-300" fill="none" stroke="#a8743f" stroke-width="26" stroke-dasharray="4 22" stroke-linecap="butt"/>
+    <g class="copa" fill="#2f8a43">
+      <path d="M30-300q-120-30-190 60q90-70 190-60z"/><path d="M30-300q-80-90-200-60q120-10 200 60z"/>
+      <path d="M30-300q30-110 150-110q-110 30-150 110z"/><path d="M30-300q130-40 200 50q-90-60-200-50z"/>
+      <path d="M30-300q60 40 100 140q-60-80-100-140z" fill="#277a39"/><path d="M30-300q-50 50-70 150q30-90 70-150z" fill="#277a39"/>
+      <circle cx="18" cy="-290" r="12" fill="#7a4b22"/><circle cx="40" cy="-286" r="12" fill="#6a3f1a"/><circle cx="28" cy="-274" r="11" fill="#7a4b22"/>
+    </g>
+  </g>
+  <pattern id="arenap" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="4" cy="5" r="1.2" fill="#fff6dc" opacity=".7"/><circle cx="15" cy="16" r="1.1" fill="#c99a52" opacity=".4"/><circle cx="18" cy="5" r=".8" fill="#c99a52" opacity=".35"/></pattern>
+</defs>
+<style>
+  .nube1{animation:deriva 80s linear infinite}
+  .nube2{animation:deriva 110s linear infinite -50s}
+  .nube3{animation:deriva 95s linear infinite -20s}
+  .vuela1{animation:vuela 26s linear infinite}
+  .vuela2{animation:vuela 34s linear infinite -14s}
+  .ala{transform-box:fill-box;transform-origin:center bottom;animation:aletea .9s ease-in-out infinite}
+  .mece{transform-box:fill-box;transform-origin:center bottom;animation:mece 4s ease-in-out infinite}
+  .ola1{animation:ola 6s linear infinite}
+  .ola2{animation:ola 9s linear infinite reverse}
+  .orilla{animation:orilla 5s ease-in-out infinite}
+  .copa{transform-box:view-box;animation:viento 5s ease-in-out infinite}
+  .p2 .copa{animation-delay:-2s}
+  .brillo{animation:brillo 3s ease-in-out infinite}
+  .cangrejo{animation:cangrejo 18s ease-in-out infinite}
+  .patas{animation:patas .4s steps(2) infinite}
+  @keyframes deriva{from{transform:translateX(-300px)}to{transform:translateX(1900px)}}
+  @keyframes vuela{from{transform:translate(-100px,0)}50%{transform:translate(800px,-40px)}to{transform:translate(1750px,10px)}}
+  @keyframes aletea{50%{transform:scaleY(.4)}}
+  @keyframes mece{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+  @keyframes ola{from{transform:translateX(0)}to{transform:translateX(-200px)}}
+  @keyframes orilla{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+  @keyframes viento{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg)}}
+  @keyframes brillo{50%{opacity:.2}}
+  @keyframes cangrejo{0%,100%{transform:translateX(0)}50%{transform:translateX(220px)}}
+  @keyframes patas{50%{transform:translateY(-2px)}}
+  .delfin{transform-box:fill-box;transform-origin:center;animation:delfin 10s ease-in-out infinite}
+  .faro-luz{transform-box:view-box;transform-origin:1235px 386px;animation:barrido 5s ease-in-out infinite alternate}
+  .lejos{animation:lejos 30s ease-in-out infinite alternate}
+  .salpica{transform-box:fill-box;transform-origin:center bottom;animation:salpica 2.6s ease-out infinite}
+  .pelota{animation:bota 2.2s cubic-bezier(.5,0,.5,1) infinite}
+  .pelota g g{transform-box:fill-box;transform-origin:center;animation:gira 4s linear infinite}
+  .bandera{transform-box:fill-box;transform-origin:0 50%;animation:bandera .8s ease-in-out infinite alternate}
+  .pez{animation:pezv 7s ease-in-out infinite}
+  @keyframes delfin{0%,58%{transform:translate(0,90px) rotate(-45deg);opacity:0}62%{opacity:1;transform:translate(0,10px) rotate(-45deg)}72%{transform:translate(90px,-80px) rotate(0)}82%{transform:translate(180px,10px) rotate(45deg);opacity:1}86%,100%{transform:translate(190px,90px) rotate(50deg);opacity:0}}
+  @keyframes barrido{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+  @keyframes lejos{to{transform:translateX(160px)}}
+  @keyframes salpica{0%,40%{transform:scale(.2);opacity:0}55%{opacity:1}100%{transform:scale(1.2) translateY(-12px);opacity:0}}
+  @keyframes bota{0%,100%{transform:translateY(0)}50%{transform:translateY(-70px)}}
+  @keyframes gira{to{transform:rotate(360deg)}}
+  @keyframes bandera{to{transform:scaleX(.7) skewY(6deg)}}
+  @keyframes pezv{0%,100%{transform:translateX(0)}50%{transform:translateX(-140px)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect width="1600" height="900" fill="url(#cielo)"/>
+<circle cx="1300" cy="150" r="70" fill="#fff4b8" opacity=".6"/><circle cx="1300" cy="150" r="50" fill="#ffe27a"/>
+<g class="nube1" opacity=".95"><use href="#nube" transform="translate(200 140)"/></g>
+<g class="nube2" opacity=".85"><use href="#nube" transform="translate(900 90) scale(.7)"/></g>
+<g class="nube3" opacity=".9"><use href="#nube" transform="translate(600 220) scale(.5)"/></g>
+<!-- Isla lejana -->
+<path d="M1040 470q60-60 130-30q40-30 90 0q30 10 40 30z" fill="#3c8f7a" opacity=".7"/>
+<!-- Faro -->
+<g transform="translate(1235 442)"><path d="M-11 0l4-50h14l4 50z" fill="#fff"/><path d="M-10-12h20M-9-30h18" stroke="#e8413a" stroke-width="7"/><rect x="-10" y="-62" width="20" height="12" fill="#33506b"/><path d="M-13-62h26l-13-12z" fill="#e8413a"/><circle cx="0" cy="-56" r="4" fill="#ffe27a"/></g>
+<!-- Mar -->
+<rect y="460" width="1600" height="300" fill="url(#mar)"/>
+<g class="brillo" fill="#fff" opacity=".7"><rect x="1220" y="480" width="160" height="4" rx="2"/><rect x="1250" y="500" width="100" height="4" rx="2"/><rect x="1270" y="520" width="60" height="4" rx="2"/></g>
+<g class="ola1" stroke="#e6fbff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"><path d="M0 540 q25-12 50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0 t50 0"/></g>
+<g class="ola2" stroke="#c9f4fa" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"><path d="M0 610 q30-12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0"/></g>
+<g class="faro-luz"><path d="M1235 386 L1460 352 L1460 420Z" fill="#fff7c2" opacity=".22"/></g>
+<g class="lejos" fill="#fff"><path d="M760 470l12-30v30zM776 470l10-22v22z"/><path d="M752 470h40l-6 6h-28z" fill="#33506b"/><path d="M880 476l8-20v20z"/><path d="M874 476h24l-4 4h-16z" fill="#33506b"/></g>
+<!-- Rocas con espuma -->
+<g><path d="M20 650q16-52 62-42q30-32 62 8q22 20 12 44z" fill="#5c6b78"/><path d="M44 626q20-22 44-10M100 612q16-6 28 8" stroke="#7d8c99" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M14 652h150" stroke="#e6fbff" stroke-width="6" stroke-linecap="round"/><g class="salpica" fill="#fff"><circle cx="60" cy="602" r="9"/><circle cx="92" cy="588" r="7"/><circle cx="124" cy="600" r="8"/><circle cx="76" cy="580" r="5"/></g></g>
+<!-- Delfín -->
+<g class="delfin"><g transform="translate(320 610)"><path d="M-50 6q-14-8-22-2q8 2 10 8q-10 4-12 12q12-2 24-12z" fill="#4a7aa0"/><path d="M-52 6Q-30-26 14-22Q38-20 50-8q4 4-2 6Q34-2 20 6Q-10 18-40 14z" fill="#5b8db3"/><path d="M-40 12Q-10 16 20 6Q36 0 48-4Q36 8 18 12Q-12 22-40 12z" fill="#d6e8f2"/><path d="M-4-22q6-16 18-18q-4 10-2 20z" fill="#4a7aa0"/><path d="M4 8q-2 12-12 16q2-10 2-16z" fill="#4a7aa0"/><circle cx="34" cy="-12" r="3" fill="#123"/><circle cx="35" cy="-13" r="1" fill="#fff"/><path d="M40-4q4 2 8 0" stroke="#2e5b80" stroke-width="2" fill="none"/></g></g>
+<!-- Boya -->
+<g class="mece"><g transform="translate(400 650)"><path d="M-18 0h36l-7-32h-22z" fill="#e8413a"/><rect x="-12" y="-24" width="24" height="8" fill="#fff"/><path d="M0-32v-18" stroke="#333" stroke-width="3"/><circle cx="0" cy="-52" r="5" fill="#ffd23f"/></g></g>
+<!-- Peces bajo el agua -->
+<g class="pez" opacity=".6"><g transform="translate(1100 690)"><g fill="#1a6f94"><path d="M0 0q14-12 28 0q-14 12-28 0z"/><path d="M28 0l12-8v16z"/><path d="M10-7l6-6 4 6z"/></g><circle cx="5" cy="-2" r="1.7" fill="#e6f6ff"/><g transform="translate(46 14) scale(.8)"><g fill="#1a6f94"><path d="M0 0q14-12 28 0q-14 12-28 0z"/><path d="M28 0l12-8v16z"/></g><circle cx="5" cy="-2" r="1.7" fill="#e6f6ff"/></g></g></g>
+<!-- Velero -->
+<g class="mece"><g transform="translate(560 520)"><path d="M-70 0h140l-24 30h-92z" fill="#c0563a"/><path d="M-70 0h140" stroke="#8e3c27" stroke-width="4"/><path d="M0 0v-150" stroke="#5a3a22" stroke-width="5"/><path d="M4-146v136h80z" fill="#fff8ea"/><path d="M-4-130v120h-64z" fill="#ffd36b"/><path d="M0-150l24 8-24 8z" fill="#e8413a"/></g></g>
+<!-- Orilla con espuma -->
+<g class="orilla"><path d="M0 720 q100-26 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 V760 H0Z" fill="#7fe0dc"/><path d="M0 720 q100-26 200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0 t200 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/></g>
+<!-- Arena -->
+<path d="M0 745 Q400 720 800 745 T1600 735 V900 H0Z" fill="url(#arena)"/>
+<g fill="#e2b56c" opacity=".6"><circle cx="120" cy="820" r="3"/><circle cx="300" cy="860" r="2"/><circle cx="520" cy="800" r="3"/><circle cx="760" cy="870" r="2"/><circle cx="980" cy="820" r="3"/><circle cx="1240" cy="860" r="2"/><circle cx="1450" cy="810" r="3"/></g>
+<rect y="745" width="1600" height="155" fill="url(#arenap)"/>
+<g fill="#d9b36e" opacity=".6"><ellipse cx="1220" cy="800" rx="8" ry="4"/><ellipse cx="1250" cy="812" rx="8" ry="4"/><ellipse cx="1280" cy="802" rx="8" ry="4"/><ellipse cx="1310" cy="814" rx="8" ry="4"/><ellipse cx="1340" cy="804" rx="8" ry="4"/></g>
+<!-- Castillo de arena -->
+<g transform="translate(560 868)"><rect x="-62" y="-48" width="124" height="48" fill="#e2b56c"/><rect x="-74" y="-88" width="40" height="88" fill="#ebc983"/><rect x="34" y="-88" width="40" height="88" fill="#ebc983"/><rect x="-22" y="-112" width="44" height="64" fill="#efd08f"/><g fill="#ebc983"><rect x="-74" y="-98" width="10" height="10"/><rect x="-59" y="-98" width="10" height="10"/><rect x="-44" y="-98" width="10" height="10"/><rect x="34" y="-98" width="10" height="10"/><rect x="49" y="-98" width="10" height="10"/><rect x="64" y="-98" width="10" height="10"/><rect x="-22" y="-122" width="10" height="10"/><rect x="-5" y="-122" width="10" height="10"/><rect x="12" y="-122" width="10" height="10"/></g><path d="M-14 0v-24q14-16 28 0v24z" fill="#b98a48"/><rect x="-60" y="-70" width="12" height="14" rx="6" fill="#b98a48"/><rect x="48" y="-70" width="12" height="14" rx="6" fill="#b98a48"/><path d="M0-122v-40" stroke="#7a5a3a" stroke-width="3"/><path class="bandera" d="M2-162h30l-8 9 8 9h-30z" fill="#e8413a"/><g fill="#fff6dc"><circle cx="-40" cy="-30" r="3"/><circle cx="50" cy="-20" r="3"/></g></g>
+<g transform="translate(790 885)"><path d="M-20-34h40l-6 34h-28z" fill="#2fa3bf"/><path d="M-20-34q20-18 40 0" fill="none" stroke="#1a6f94" stroke-width="4"/><path d="M30 0l24-50" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/><path d="M48-50l16-10 2 18z" fill="#ffd23f"/></g>
+<!-- Pelota -->
+<g class="pelota"><g transform="translate(1180 860)"><g><circle r="26" fill="#fff"/><path d="M0-26a26 26 0 0 1 22 14L0 0z" fill="#e8413a"/><path d="M22 13a26 26 0 0 1-22 13V0z" fill="#ffd23f"/><path d="M-22 13a26 26 0 0 1-0-26L0 0z" fill="#2fa3bf"/><circle r="5" fill="#fff"/></g></g></g>
+<!-- Sombrilla y toalla -->
+<g transform="translate(980 840)"><rect x="-90" y="-10" width="150" height="40" rx="6" fill="#4fb3e8" transform="rotate(-4)"/><path d="M-90-6h150M-90 6h150M-90 18h150" stroke="#fff" stroke-width="5" transform="rotate(-4)"/><ellipse cx="40" cy="8" rx="120" ry="14" fill="#d9b36e" opacity=".55"/><g transform="translate(40 4) rotate(-6)"><path d="M0 0V-196" stroke="#7a5a3a" stroke-width="7" stroke-linecap="round"/><clipPath id="lona"><path d="M-130-160Q-120-250 0-262Q120-250 130-160q-22-14-43 0q-22-14-44 0q-21-14-43 0q-22-14-43 0q-22-14-44 0q-21-14-43 0z"/></clipPath><g clip-path="url(#lona)"><rect x="-140" y="-270" width="280" height="120" fill="#f2665a"/><g fill="#fff"><path d="M0-262L-87-150H-43z"/><path d="M0-262L43-150H87z"/><path d="M0-262L-150-150H-130z"/></g><path d="M-130-160Q-120-250 0-262Q120-250 130-160" fill="none" stroke="#c94a3f" stroke-width="6" opacity=".5"/></g><path d="M0-262L-87-160M0-262L-43-160M0-262L0-160M0-262L43-160M0-262L87-160" stroke="#c94a3f" stroke-width="2" opacity=".35"/><circle cx="0" cy="-264" r="7" fill="#7a5a3a"/></g></g>
+<!-- Conchas y estrella -->
+<g transform="translate(420 850)"><path d="M0 0q-20-30 0-40q20 10 0 40z" fill="#f4a8a0"/><path d="M0 0v-36M-6-4l-8-28M6-4l8-28" stroke="#e57f78" stroke-width="2"/></g>
+<path d="M700 820l10 22 24 2-18 16 6 24-22-12-22 12 6-24-18-16 24-2z" fill="#ff9f43" transform="rotate(12 700 840)"/>
+<ellipse cx="1350" cy="870" rx="16" ry="9" fill="#fbe1c8"/>
+<!-- Cangrejo -->
+<g class="cangrejo"><g transform="translate(180 800)"><g class="patas" stroke="#c5392f" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-22 4q-14 2-20 14M-20 10q-10 6-12 18M-14 13q-4 8-4 18M22 4q14 2 20 14M20 10q10 6 12 18M14 13q4 8 4 18"/></g><path d="M-26-6q-16-6-18-22M26-6q16-6 18-22" stroke="#e8513f" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M-44-28q-14-6-10-18q6 2 6 8q4-6 10-4q-2 12-6 14z" fill="#e8513f"/><path d="M44-28q14-6 10-18q-6 2-6 8q-4-6-10-4q2 12 6 14z" fill="#e8513f"/><path d="M-30 4q0-24 30-24t30 24q-4 10-30 10t-30-10z" fill="#e8513f"/><path d="M-22-4q22-12 44 0" stroke="#f47a66" stroke-width="4" fill="none" stroke-linecap="round"/><g fill="#c5392f"><circle cx="-12" cy="2" r="2.5"/><circle cx="12" cy="2" r="2.5"/><circle cx="0" cy="-2" r="2"/></g><path d="M-8-18v-10M8-18v-10" stroke="#e8513f" stroke-width="4"/><circle cx="-8" cy="-30" r="5.5" fill="#fff"/><circle cx="8" cy="-30" r="5.5" fill="#fff"/><circle cx="-7" cy="-30" r="2.8" fill="#222"/><circle cx="9" cy="-30" r="2.8" fill="#222"/><path d="M-6 6q6 5 12 0" stroke="#7a1f16" stroke-width="2" fill="none" stroke-linecap="round"/></g></g>
+<!-- Palmeras -->
+<use href="#palmera" transform="translate(1440 790)"/>
+<g class="p2"><use href="#palmera" transform="translate(1300 800) scale(.75) scale(-1 1)"/></g>
+<!-- Gaviotas -->
+<g class="vuela1"><use href="#gaviota" transform="translate(0 260)"/></g>
+<g class="vuela2"><use href="#gaviota" transform="translate(0 330) scale(.7)"/></g>
+</svg>

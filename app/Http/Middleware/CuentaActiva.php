@@ -24,11 +24,30 @@ class CuentaActiva
      *
      * @param  Request  $request  Petición entrante.
      * @param  Closure  $next  Siguiente capa del pipeline.
+     * @param  string  $modo  `sesion` (por defecto) o `invitado`: qué hacer con una sesión de rol de panel (401, o atender como invitado).
      * @return Response 401 JSON si la cuenta está inactiva; si no, la respuesta de la capa siguiente.
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $modo = 'sesion'): Response
     {
         $usuario = $request->user('web');
+
+        // El mapa y sus API son solo para estudiantes: una sesión de docente o administrador (abierta en /admin/login, que
+        // comparte cookie) NO cuenta como sesión aquí. No se cierra: el panel debe seguir abierto.
+        if ($usuario && VerificarRol::permite($usuario->rol(), 'panel')) {
+            if ($modo === 'invitado') {
+                // Ruta que admite invitados (guardar partida): se atiende como invitado.
+                $request->setUserResolver(static fn () => null);
+
+                return $next($request);
+            }
+
+            return response()->json(
+                ['success' => false, 'mensaje' => 'No hay una sesión iniciada.'],
+                401,
+                [],
+                JSON_UNESCAPED_UNICODE
+            );
+        }
 
         if ($usuario && ! $usuario->esActivo()) {
             Auth::guard('web')->logout();

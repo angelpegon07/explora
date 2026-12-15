@@ -19,7 +19,7 @@
 --}}
 <header class="pv-top" id="pv-top">
     <div class="pv-pill pv-brand">
-        <a class="pv-logo" href="{{ url('/') }}" aria-label="Explora, tu conocimiento. Ir a la portada">
+        <a class="pv-logo" href="{{ url('/explora') }}" aria-label="Explora, tu conocimiento. Ir a la portada">
             {{-- Como la maqueta: logo completo; el isotipo solo se muestra en ventanas estrechas (≤ 720 px, ver piel-portada.css). --}}
             <img class="pv-logo__full" src="{{ asset('img/logo.png') }}" alt="" width="36" height="36">
             <img class="pv-logo__iso" src="{{ asset('img/Isotipo.png') }}" alt="" width="32" height="32">
@@ -38,6 +38,12 @@
             </button>
             <button type="button" class="pv-round" data-ev-theme-toggle aria-pressed="false" aria-label="Cambiar a tema oscuro">
                 <svg class="pv-ico" aria-hidden="true"><use href="#i-moon"/></svg>
+            </button>
+            {{-- Botón distintivo de acceso: abre el mismo modal de sesión del menú de accesibilidad (iniciarSesion.js). Con sesión
+                 abierta pasa a «Salir» (icono de salida; cerrarSesion() pide confirmación; verificarSesion() actualiza icono y etiqueta). --}}
+            <button type="button" class="pv-round pv-login-btn" id="pv-btn-login-barra" aria-label="Iniciar sesión" title="Iniciar sesión"
+                onclick="localStorage.getItem('usuario') ? cerrarSesion() : mostrarModalIniciarSesion(1)">
+                <svg class="pv-ico" aria-hidden="true"><use href="#i-user"/></svg>
             </button>
         </div>
     </div>

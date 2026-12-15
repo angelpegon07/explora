@@ -1,7 +1,6 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
 import { cerrarAvisoInicial } from './helpers/aviso.js';
-import { esperarFinTutorialAutomatico } from './helpers/tutorial.js';
 
 /**
  * Mapas temáticos con la piel Explora vivo (misma barra superior, aviso, panel «Categorías» y diálogo de accesibilidad
@@ -80,6 +79,15 @@ for (const mapa of MAPAS) {
             const r = /** @type {HTMLElement} */ (document.querySelector('.mapplic-map-image') || document.querySelector('.mapplic-layer')).getBoundingClientRect();
             return { w: Math.round(r.width), h: Math.round(r.height) };
         });
+        // El encuadre inicial se mide cuando el mapa termina de animarse: mapplic lo ajusta al visor con una animación de jQuery
+        // (`moveTo`, 100 ms) y medir antes da un valor intermedio (p. ej. 1230 px) distinto del que devuelve «Reencuadrar» (1280 px).
+        // Se comparan dos lecturas separadas por una espera real; dos lecturas seguidas pueden coincidir en pleno movimiento.
+        await expect.poll(async () => {
+            const antes = await tamano();
+            await page.waitForTimeout(250);
+            const despues = await tamano();
+            return antes.w === despues.w && antes.h === despues.h;
+        }).toBe(true);
         const inicial = await tamano();
         // Al inicio el mapa cubre el visor: «Alejar» está activo (antes estaba desactivado desde el principio).
         await expect(page.locator('.mapplic-zoomout-button')).not.toHaveClass(/mapplic-disabled/);
@@ -100,7 +108,7 @@ for (const mapa of MAPAS) {
 }
 
 /** Tarjeta del selector de mapas que corresponde a cada página. */
-const TARJETA_ACTUAL = { '/': 'general', '/vertientes': 'hidrico', '/coordilleras': 'coordilleras', '/climatico': 'climatico', '/parques_naturales': 'parques_naturales', '/etnias': 'etnias' };
+const TARJETA_ACTUAL = { '/explora': 'general', '/vertientes': 'hidrico', '/coordilleras': 'coordilleras', '/climatico': 'climatico', '/parques_naturales': 'parques_naturales', '/etnias': 'etnias' };
 
 for (const [ruta, clave] of Object.entries(TARJETA_ACTUAL)) {
     test(`selector de mapas en ${ruta}: marca «${clave}» como el mapa actual`, async ({ page }) => {
@@ -117,8 +125,6 @@ for (const [ruta, clave] of Object.entries(TARJETA_ACTUAL)) {
 
 test('selector de mapas: Escape lo cierra', async ({ page }) => {
     await page.goto('/etnias');
-    // El aviso automático de driver.js (3-5,5 s) también atiende Escape: se espera a que termine.
-    await esperarFinTutorialAutomatico(page, { aparecer: 4500, cerrar: 6000 });
     const modal = page.locator('#modalOpcionesAtlas');
     await page.evaluate(() => /** @type {any} */ (window).jQuery('#modalOpcionesAtlas').modal('show'));
     await expect(modal).toBeVisible();

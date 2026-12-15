@@ -1,12 +1,13 @@
 <?php
 
+use App\Http\Controllers\Api\ConsultaChatController;
 use App\Http\Controllers\Api\FichaDepartamentoController;
 use App\Http\Controllers\Api\HistorialController;
 use App\Http\Controllers\Api\PerfilAvatarController;
 use App\Http\Controllers\Api\PreguntasDepartamentoController;
 use App\Http\Controllers\Api\RankingController;
-use App\Http\Controllers\Api\ResumenDepartamentoController;
 use App\Http\Controllers\Api\ResultadoJuegoController;
+use App\Http\Controllers\Api\ResumenDepartamentoController;
 use App\Http\Controllers\Api\SesionController;
 use App\Http\Middleware\AvisoDeprecacionApi;
 use App\Http\Middleware\CacheLecturaPublica;
@@ -47,6 +48,12 @@ $rutas = function () {
     });
 
     /*
+    | Chat de la portada: sustituye a mapplic/php/chat.php (sin mysqli). Solo reglas en PHP; lee
+    | lo mismo que la ficha. Sin caché ni CSRF: la respuesta es pequeña y depende del texto libre.
+    */
+    Route::middleware('throttle:api')->post('chat', ConsultaChatController::class)->name('chat.consulta');
+
+    /*
     | Ranking de los juegos (Fase 5): público, solo lectura. Sustituye a juegos/php/consultar_ranking.php.
     */
     Route::middleware('throttle:api')->get('ranking', RankingController::class)->name('ranking');
@@ -69,7 +76,7 @@ $rutas = function () {
         | GET  /api/historial   partidas del usuario con sesión (nunca de otro).
         */
         Route::post('resultados', [ResultadoJuegoController::class, 'store'])
-            ->middleware(['throttle:resultados', 'cuenta.activa'])->name('resultados.store');
+            ->middleware(['throttle:resultados', 'cuenta.activa:invitado'])->name('resultados.store');
         Route::get('historial', HistorialController::class)->middleware(['auth:web', 'cuenta.activa'])->name('historial');
     });
 

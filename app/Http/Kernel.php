@@ -6,12 +6,14 @@ use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\CuentaActiva;
 use App\Http\Middleware\EncryptCookies;
+use App\Http\Middleware\PanelSinCache;
 use App\Http\Middleware\PreventRequestsDuringMaintenance;
 use App\Http\Middleware\RedirectIfAuthenticated;
 use App\Http\Middleware\TrimStrings;
 use App\Http\Middleware\TrustHosts;
 use App\Http\Middleware\TrustProxies;
 use App\Http\Middleware\ValidateSignature;
+use App\Http\Middleware\VerificarRol;
 use App\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Auth\Middleware\AuthenticateWithBasicAuth;
 use Illuminate\Auth\Middleware\Authorize;
@@ -92,6 +94,9 @@ class Kernel extends HttpKernel
         'password.confirm' => RequirePassword::class,
         'precognitive' => HandlePrecognitiveRequests::class,
         'cuenta.activa' => CuentaActiva::class,
+        // Panel de administración (/admin): rol:panel | rol:contenido | rol:usuarios (ver VerificarRol) y sin caché del navegador.
+        'rol' => VerificarRol::class,
+        'panel.sin-cache' => PanelSinCache::class,
         'signed' => ValidateSignature::class,
         'throttle' => ThrottleRequests::class,
         'verified' => EnsureEmailIsVerified::class,

@@ -29,8 +29,10 @@ test('invitado guarda un resultado (201) y aparece en el ranking', async ({ page
         guardar_resultado('Completa la oración', 30, 95, 'Principiante', 'E2E-Cat-Completa');
     });
     await expect(page.locator('#modal_guardar_resultado')).toBeVisible();
+    await page.locator('.jv-paso--celebra').click();
     await page.locator('#nombre_jugador').fill('E2E-Jugador Uno');
     await page.locator('#grado_jugador').selectOption('5');
+    await page.locator('#btn_ver_avatares').click();
     await page.locator('#avatar_1').click();
 
     const post = page.waitForResponse((r) => r.url().endsWith('/api/v1/resultados') && r.request().method() === 'POST');
@@ -50,8 +52,10 @@ test('si /api/resultados falla (500) el botón se vuelve a habilitar', async ({ 
         guardar_resultado('Completa la oración', 30, 95, 'Principiante', 'E2E-Cat-Completa');
     });
     await expect(page.locator('#modal_guardar_resultado')).toBeVisible();
+    await page.locator('.jv-paso--celebra').click();
     await page.locator('#nombre_jugador').fill('E2E-Jugador Dos');
     await page.locator('#grado_jugador').selectOption('5');
+    await page.locator('#btn_ver_avatares').click();
     await page.locator('#avatar_1').click();
 
     const post = page.waitForResponse((r) => r.url().endsWith('/api/v1/resultados'));
@@ -71,7 +75,9 @@ const CIERRES = [
 ];
 
 for (const caso of CIERRES) {
-    // Comprueba que cerrar el diálogo no deja la pantalla bloqueada (ni <dialog> abierto, ni restos de Bootstrap) y devuelve el foco.
+    // La ventana final no tiene botón «Cerrar» (2026-12-14: solo se sale con «Jugar de nuevo» o «Volver al portal»). Cuando el
+    // código la cierra (cerrar_modal_guardar_resultado), no deja la pantalla bloqueada (ni <dialog> abierto, ni restos de
+    // Bootstrap) y devuelve el foco.
     test(`cerrar el diálogo no deja restos y devuelve el foco: ${caso.nombre}`, async ({ page }) => {
         await page.goto(caso.url);
         const fondosAntes = await page.locator('.modal-backdrop').count();
@@ -81,7 +87,9 @@ for (const caso of CIERRES) {
         }, caso.args);
         const modal = page.locator('#modal_guardar_resultado');
         await expect(modal).toBeVisible();
-        await modal.getByRole('button', { name: /cerrar/i }).click();
+        await expect(modal.getByRole('button', { name: /cerrar/i })).toHaveCount(0);
+        // @ts-ignore función global de terminar_juego.js
+        await page.evaluate(() => cerrar_modal_guardar_resultado());
         await expect(modal).toHaveCount(0);
         await expect(page.locator('dialog[open]')).toHaveCount(0);
         // Ningún resto del modal de Bootstrap del diálogo: solo quedan los fondos de los modales PROPIOS del juego (banderas abre

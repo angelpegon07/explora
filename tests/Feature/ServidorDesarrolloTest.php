@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -47,7 +48,7 @@ class ServidorDesarrolloTest extends TestCase
 
         // Entorno del proceso actual más las variables que fuerzan bases de prueba.
         $entorno = array_merge(getenv(), [
-            'DB_DATABASE' => 'explora',
+            'EXPLORA_DB_DATABASE' => 'explora',
             'PEDIGITAL_DB_DATABASE' => 'pedigital',
         ], $entornoExtra);
 
@@ -153,13 +154,13 @@ class ServidorDesarrolloTest extends TestCase
         $this->assertSame(200, $codigo);
         $this->assertStringContainsString('text/css', $tipo);
         // Fase 13: los archivos de la carpeta de un juego se sirven tal cual; su index.html ya no existe y redirige (301).
-        $this->assertSame(200, $this->pedir('/juegos/juegos/puzzle/estilo-pagina.css')[0]);
+        $this->assertSame(200, $this->pedir('/juegos/juegos/completa/estilo-pagina.css')[0]);
         $this->assertSame(301, $this->pedir('/juegos/juegos/puzzle/index.html')[0]);
         $this->assertSame(200, $this->pedir('/miPerfil/script.js')[0]);
         $this->assertSame(200, $this->pedir('/miPerfil/cerrar-sesion.js')[0]);
         $this->assertSame(200, $this->pedir('/juegos/js/anio-pie.js')[0]);
         $this->assertSame(301, $this->pedir('/index.html', $location)[0]);
-        $this->assertSame($this->base, $location); // Laravel emite la raíz sin barra final
+        $this->assertSame($this->base.'/explora', $location); // /index.html (el mapa) redirige a /explora
         // Los HTML de los mapas ya no existen (Fase 10): la URL antigua redirige, ver test_los_mapas_se_sirven_desde_laravel.
     }
 
@@ -228,7 +229,7 @@ class ServidorDesarrolloTest extends TestCase
     }
 
     /**
-     * Una ruta desconocida da el 404 HTML de Laravel (no el texto plano del router) y no filtra información interna:
+     * Una ruta desconocida da el 404 HTML de Explora (vista errors.404, no el texto plano del router) y no filtra información interna:
      * ni trazas, ni rutas del sistema, ni la versión del framework.
      */
     public function test_una_ruta_desconocida_da_el_404_de_laravel_sin_filtrar_informacion(): void
@@ -237,7 +238,7 @@ class ServidorDesarrolloTest extends TestCase
             [$codigo, $tipo, $cuerpo] = $this->pedir($ruta);
             $this->assertSame(404, $codigo, $ruta);
             $this->assertStringContainsString('text/html', $tipo, $ruta);
-            $this->assertStringContainsString('Not Found', $cuerpo, $ruta);
+            $this->assertStringContainsString('Página no encontrada', $cuerpo, $ruta);
             foreach (['Stack trace', 'vendor/', 'Illuminate\\', 'NotFoundHttpException', 'APP_KEY', 'laravel/framework'] as $pista) {
                 $this->assertStringNotContainsString($pista, $cuerpo, "La respuesta a $ruta filtra «{$pista}»");
             }
@@ -251,7 +252,7 @@ class ServidorDesarrolloTest extends TestCase
     public function test_la_guarda_de_bases_de_prueba_cubre_las_paginas(): void
     {
         $this->detener();
-        $this->arrancar(['DB_DATABASE' => 'explora', 'EXPLORA_SOLO_BD_PRUEBA' => '1']);
+        $this->arrancar(['EXPLORA_DB_DATABASE' => 'explora', 'EXPLORA_SOLO_BD_PRUEBA' => '1']);
 
         foreach (['/climatico', '/inexistente', '/api/sesion'] as $ruta) {
             [$codigo, , $cuerpo] = $this->pedir($ruta);
@@ -262,21 +263,21 @@ class ServidorDesarrolloTest extends TestCase
 
         // `/` (portada), `/perfil` y el portal de juegos (Laravel) también se niegan; los archivos estáticos no tocan
         // la base y siguen sirviéndose.
-        foreach (['/', '/perfil', '/juegos', '/juegos/', '/juegos/index.html', '/juegos/juegos/puzzle/'] as $ruta) {
+        foreach (['/', '/explora', '/perfil', '/juegos', '/juegos/', '/juegos/index.html', '/juegos/juegos/puzzle/'] as $ruta) {
             $this->assertSame(500, $this->pedir($ruta)[0], $ruta);
         }
         $this->assertSame(200, $this->pedir('/juegos/css/styles.css')[0]);
     }
 
     /**
-     * `/` ya no es un archivo estático (Fase 11): la sirve Laravel (vista `inicio`) con 200 y HTML, como Apache con
+     * `/explora` (antes `/`; Fase 11) la sirve Laravel (vista `inicio`) con 200 y HTML, como Apache con
      * `DirectoryIndex index.php index.html`. Ya no existe `public/index.html`.
      */
     public function test_la_raiz_la_sirve_laravel(): void
     {
         $this->assertFileDoesNotExist(dirname(__DIR__, 2).'/public/index.html');
 
-        [$codigo, $tipo, $cuerpo] = $this->pedir('/');
+        [$codigo, $tipo, $cuerpo] = $this->pedir('/explora');
         $this->assertSame(200, $codigo);
         $this->assertStringContainsString('text/html', $tipo);
         $this->assertStringContainsString('<title>Explora Colombia y aprende</title>', $cuerpo);
@@ -460,9 +461,8 @@ class ServidorDesarrolloTest extends TestCase
     /**
      * Los PHP sustituidos responden 410 con JSON `{"status":"error","mensaje":"Servicio retirado"}`. Desde la Fase 15 sus
      * archivos ya no existen: el 410 lo da el propio router (en Apache, la ruta de Laravel; ver ServiciosRetiradosTest).
-     *
-     * @dataProvider phpSustituidos
      */
+    #[DataProvider('phpSustituidos')]
     public function test_los_php_sustituidos_responden_410(string $ruta): void
     {
         [$codigo, $tipo, $cuerpo] = $this->pedir($ruta);
@@ -521,9 +521,8 @@ class ServidorDesarrolloTest extends TestCase
     /**
      * Código, credenciales, repositorio, documentación y volcados no se sirven nunca (404), y el PHP «no
      * sustituido» tampoco se ejecuta.
-     *
-     * @dataProvider rutasProhibidas
      */
+    #[DataProvider('rutasProhibidas')]
     public function test_las_rutas_sensibles_responden_404(string $ruta): void
     {
         $this->assertSame(404, $this->pedir($ruta)[0]);
@@ -656,13 +655,13 @@ class ServidorDesarrolloTest extends TestCase
     public function test_la_guarda_admite_migtest_y_rechaza_lo_demas(): void
     {
         $this->detener();
-        $this->arrancar(['DB_DATABASE' => 'explora_migtest', 'PEDIGITAL_DB_DATABASE' => 'pedigital_test', 'EXPLORA_SOLO_BD_PRUEBA' => '1']);
+        $this->arrancar(['EXPLORA_DB_DATABASE' => 'explora_migtest', 'PEDIGITAL_DB_DATABASE' => 'pedigital_test', 'EXPLORA_SOLO_BD_PRUEBA' => '1']);
         // El sandbox explora_migtest puede no existir: basta con que la guarda NO lo rechace por nombre.
         $this->assertStringNotContainsString('solo para bases de prueba', $this->pedir('/climatico')[2], 'explora_migtest es una base de prueba válida');
 
         foreach (['explora_migtestx', 'explora_mig_test_x', 'migtest', 'explora', 'explora_test_prod'] as $base) {
             $this->detener();
-            $this->arrancar(['DB_DATABASE' => $base, 'EXPLORA_SOLO_BD_PRUEBA' => '1']);
+            $this->arrancar(['EXPLORA_DB_DATABASE' => $base, 'EXPLORA_SOLO_BD_PRUEBA' => '1']);
             $this->assertSame(500, $this->pedir('/climatico')[0], $base);
         }
     }

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Support\Assets;
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -99,21 +100,19 @@ class AssetsVersionadosTest extends TestCase
     public static function paginas(): array
     {
         return [
-            'inicio' => ['/'],
+            'inicio' => ['/explora'],
             'portal de juegos' => ['/juegos'],
             'vertientes' => ['/vertientes'],
             'línea de tiempo' => ['/lineaTiempo/'],
         ];
     }
 
-    /**
-     * @dataProvider paginas
-     */
+    #[DataProvider('paginas')]
     public function test_las_paginas_versionan_sus_css_y_js_propios(string $url): void
     {
         // Misma mecánica que PaginasEstaticasTest: petición directa al kernel contra http://localhost (la ruta de
         // `/lineaTiempo/` redirige si el host no es el canónico).
-        $respuesta = $this->createTestResponse($this->app->make(Kernel::class)->handle(Request::create('http://localhost'.$url, 'GET')));
+        $respuesta = $this->createTestResponse($this->app->make(Kernel::class)->handle($peticion = Request::create('http://localhost'.$url, 'GET')), $peticion);
         $html = $respuesta->assertOk()->getContent();
 
         preg_match_all('/<(?:script[^>]*\ssrc|link[^>]*\shref)="([^"]+\.(?:js|css)[^"]*)"/', (string) $html, $m);

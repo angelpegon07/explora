@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Tarjetas de memoria: dos abiertas que forman pareja y dos boca abajo">
+  <rect x="16" y="16" width="480" height="480" rx="78" fill="#FF8A4C"/>
+  <rect x="16" y="16" width="480" height="480" rx="78" fill="none" stroke="#fff" stroke-width="10" stroke-dasharray="26 18" opacity=".55"/>
+  <!-- Pareja abierta (borde verde) -->
+  <g>
+    <rect x="68" y="78" width="170" height="180" rx="26" fill="#fff" stroke="#2FBF71" stroke-width="10"/>
+    <g transform="translate(153 160)"><path d="M0-52C-28-52-44-32-44-10-44 20 0 58 0 58S44 20 44-10C44-32 28-52 0-52Z" fill="#E8412C"/><circle cx="0" cy="-10" r="15" fill="#fff"/></g>
+    <rect x="274" y="78" width="170" height="180" rx="26" fill="#fff" stroke="#2FBF71" stroke-width="10"/>
+    <g transform="translate(359 168)" fill="#2F4A6B"><rect x="-44" y="-8" width="26" height="62"/><rect x="-12" y="-46" width="30" height="100"/><rect x="24" y="4" width="22" height="50"/>
+      <g fill="#fff"><rect x="-6" y="-34" width="8" height="10"/><rect x="6" y="-34" width="8" height="10"/><rect x="-6" y="-16" width="8" height="10"/><rect x="6" y="-16" width="8" height="10"/><rect x="-6" y="2" width="8" height="10"/><rect x="6" y="2" width="8" height="10"/></g></g>
+  </g>
+  <!-- Boca abajo -->
+  <rect x="68" y="278" width="170" height="180" rx="26" fill="#2B3F66"/>
+  <rect x="82" y="292" width="142" height="152" rx="16" fill="none" stroke="#fff" stroke-width="4" opacity=".35"/>
+  <text x="153" y="402" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="92" fill="#FFD23F">?</text>
+  <rect x="274" y="278" width="170" height="180" rx="26" fill="#2B3F66"/>
+  <rect x="288" y="292" width="142" height="152" rx="16" fill="none" stroke="#fff" stroke-width="4" opacity=".35"/>
+  <text x="359" y="402" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="92" fill="#FFD23F">?</text>
+  <!-- Destellos -->
+  <g fill="#FFD23F"><path d="M256 40l7 18 18 7-18 7-7 18-7-18-18-7 18-7z"/><path d="M462 262l5 12 12 5-12 5-5 12-5-12-12-5 12-5z"/></g>
+</svg>

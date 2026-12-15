@@ -16,17 +16,20 @@ const JUEGOS = [
     { slug: 'sopa_letras', datos: 'datos.json' },
     { slug: 'juego_ahorcado', datos: 'pistas.json' },
     { slug: 'completa', datos: 'completa.json' },
+    { slug: 'parejas', datos: 'datos.json' },
+    { slug: 'ordena', datos: 'datos.json' },
+    { slug: 'clasifica', datos: 'datos.json' },
     // arrastra no usa JSON: sus datos son el script data.js (se comprueba que la página lo cargó con 200).
     { slug: 'arrastra', datos: 'data.js' },
 ];
 
 /**
  * Errores de JS HEREDADOS que ya ocurrían con el HTML original (la migración no los introduce y no se corrigen en esta fase).
- * - arrastra/game.js llama a `panzoom.on(...)`, método que Panzoom 4.x no tiene.
- * - sopa_letras carga tag-it.js, que necesita `$.widget` (jQuery UI), y la página no carga jQuery UI.
+ * Hoy no queda ninguno: sopa_letras perdió tag-it.js (necesitaba `$.widget` de jQuery UI sin cargarlo) y arrastra perdió
+ * game.js (llamaba a `panzoom.on(...)`, que Panzoom 4.x no tiene), los dos el 2026-12-12.
  * @type {Record<string, string[]>}
  */
-const ERRORES_HEREDADOS = { arrastra: ['panzoom.on is not a function'], sopa_letras: ['$.widget is not a function'] };
+const ERRORES_HEREDADOS = {};
 
 for (const { slug, datos } of JUEGOS) {
     test(`juego ${slug}: carga sin errores de JS y su fichero de datos responde 200`, async ({ page }) => {

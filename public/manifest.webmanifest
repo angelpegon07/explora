@@ -3,7 +3,7 @@
   "short_name": "Explora",
   "description": "Atlas interactivo y juegos educativos de Colombia.",
   "lang": "es",
-  "start_url": "/",
+  "start_url": "/explora",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#007bff",

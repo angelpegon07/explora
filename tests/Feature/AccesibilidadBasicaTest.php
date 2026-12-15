@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -31,7 +32,7 @@ class AccesibilidadBasicaTest extends TestCase
      */
     private function html(string $uri): string
     {
-        $respuesta = $this->createTestResponse($this->app->make(Kernel::class)->handle(Request::create('http://localhost'.$uri, 'GET')));
+        $respuesta = $this->createTestResponse($this->app->make(Kernel::class)->handle($peticion = Request::create('http://localhost'.$uri, 'GET')), $peticion);
         $respuesta->assertOk();
 
         return $respuesta->getContent();
@@ -45,7 +46,7 @@ class AccesibilidadBasicaTest extends TestCase
     public static function paginasProvider(): array
     {
         return [
-            'portada' => ['/'],
+            'portada' => ['/explora'],
             'portal de juegos' => ['/juegos'],
             'mapa temático' => ['/vertientes'],
             'juego: sopa de letras' => ['/juegos/juegos/sopa_letras/'],
@@ -53,9 +54,7 @@ class AccesibilidadBasicaTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider paginasProvider
-     */
+    #[DataProvider('paginasProvider')]
     public function test_el_viewport_permite_ampliar(string $uri): void
     {
         $html = $this->html($uri);
@@ -64,9 +63,7 @@ class AccesibilidadBasicaTest extends TestCase
         $this->assertStringNotContainsString('maximum-scale=1', $html);
     }
 
-    /**
-     * @dataProvider paginasProvider
-     */
+    #[DataProvider('paginasProvider')]
     public function test_hay_enlace_de_salto_landmark_principal_y_h1(string $uri): void
     {
         $html = $this->html($uri);
@@ -78,9 +75,8 @@ class AccesibilidadBasicaTest extends TestCase
 
     /**
      * Toda `<img>` fuera de `<script>` y de comentarios HTML lleva atributo `alt` (vacío si es decorativa).
-     *
-     * @dataProvider paginasProvider
      */
+    #[DataProvider('paginasProvider')]
     public function test_ninguna_imagen_sin_alt(string $uri): void
     {
         $html = $this->html($uri);
@@ -98,7 +94,7 @@ class AccesibilidadBasicaTest extends TestCase
      */
     public function test_el_boton_del_menu_de_accesibilidad_tiene_nombre_accesible(): void
     {
-        foreach (['/', '/vertientes'] as $uri) {
+        foreach (['/explora', '/vertientes'] as $uri) {
             $html = $this->html($uri);
 
             $this->assertSame(1, preg_match('/<button\b[^>]*id="btn_menu_accesibilidad"[^>]*>/s', $html, $m), "Falta el botón en $uri");
@@ -111,9 +107,8 @@ class AccesibilidadBasicaTest extends TestCase
 
     /**
      * Las páginas enlazan el manifiesto y declaran el color del tema y el icono de la pantalla de inicio.
-     *
-     * @dataProvider paginasProvider
      */
+    #[DataProvider('paginasProvider')]
     public function test_las_paginas_enlazan_manifiesto_y_theme_color(string $uri): void
     {
         $html = $this->html($uri);
@@ -163,7 +158,7 @@ class AccesibilidadBasicaTest extends TestCase
         $this->assertStringContainsString('.saltar-contenido', $css);
         $this->assertStringContainsString('.sr-only', $css);
         // El layout base lo carga en todas las páginas.
-        $this->assertStringContainsString('css/accesibilidad.css', $this->html('/'));
+        $this->assertStringContainsString('css/accesibilidad.css', $this->html('/explora'));
     }
 
     /**
@@ -182,8 +177,8 @@ class AccesibilidadBasicaTest extends TestCase
         $this->assertMatchesRegularExpression('/<img class="jv-media__bg"[^>]*\salt=""/', $html);
 
         $this->assertStringContainsString('role="tablist"', $html);
-        $this->assertSame(7, preg_match_all('/role="tab"/', $html));
-        $this->assertSame(7, preg_match_all('/role="tabpanel"/', $html));
+        $this->assertSame(count(config('juegos')), preg_match_all('/role="tab"/', $html));
+        $this->assertSame(count(config('juegos')), preg_match_all('/role="tabpanel"/', $html));
         $this->assertMatchesRegularExpression('/id="filtro-nivel"[^>]*data-ev-single/', $html);
         $this->assertMatchesRegularExpression('/id="filtro-estado" role="status" aria-live="polite"/', $html);
         $this->assertSame(1, preg_match_all('/aria-current="page"/', $html), 'Solo «Juegos» es la página actual del menú radial');

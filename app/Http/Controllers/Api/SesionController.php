@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Contracts\IdentidadUsuario;
 use App\Contracts\ProveedorIdentidad;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\VerificarRol;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\UsuarioSesionResource;
 use App\Support\NormalizaLogin;
@@ -94,6 +95,18 @@ class SesionController extends Controller
         }
 
         RateLimiter::clear($claveCuenta);
+
+        // El mapa de Explora es solo para estudiantes: docentes y administradores entran por su propio formulario (/admin/login).
+        // Credenciales correctas, pero con rol de panel: se dice claramente y NO se abre sesión (mismo criterio que AccesoController).
+        if (VerificarRol::permite($usuario->rol(), 'panel')) {
+            return response()->json(
+                ['success' => false, 'mensaje' => 'Las cuentas de docentes y administradores ingresan por el acceso del panel de administración, no por el mapa.'],
+                403,
+                [],
+                JSON_UNESCAPED_UNICODE
+            );
+        }
+
         Auth::guard('web')->login($usuario);
         $request->session()->regenerate();
 

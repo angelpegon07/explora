@@ -1,0 +1,2287 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-admin.css
+   «Piel» Explora vivo sobre el layout común del panel de administración/docente
+   (`/admin/*`: tablero, departamentos, regiones, usuarios).
+
+   PROPÓSITO
+     Cambiar SOLO el aspecto (color, tipografía, radios, sombras, foco) de la
+     plantilla de terceros (InvestX + Bootstrap 5) para que case con el resto de
+     Explora vivo, sin reescribir el marcado ni tocar el JS. template.js, demo.js,
+     jQuery, SweetAlert 1.x, select2 y CKEditor 4 siguen viendo exactamente el
+     mismo DOM (mismas clases e ids). Las hojas de la plantilla se SIGUEN
+     cargando: las vistas dependen de sus clases (.box, .card, .row, .fs-*, .me-*…).
+
+   MÉTODO (el mismo de piel-mapplic.css)
+     · Todas las reglas cuelgan de `body.ev-admin` (clase que principal.blade.php
+       pone en <body>, junto a las heredadas layout-top-nav, light-skin,
+       theme-primary y fixed). `body.ev-admin` suma +1 clase y +1 elemento de
+       especificidad sobre `.theme-primary .x` / `.light-skin .x` de la plantilla;
+       además esta hoja se carga DESPUÉS de vendors_css, style.css y skin_color.css
+       (head.blade.php), así que en empate también gana por orden.
+     · `!important` SOLO donde hay que vencer un `!important` de la plantilla
+       (utilidades .bg-*, .text-*, .badge-*) o un estilo inline que escribe una
+       librería (los botones de SweetAlert 1.x fijan background-color en línea).
+       Cada uso lleva su comentario «!important:».
+     · NO se cambian `display`, `position`, anchos ni márgenes laterales de los
+       bloques que mueve template.js (sidebar, content-wrapper, logo-box): el menú
+       lateral se colapsa/expande por JS con esas propiedades.
+     · Solo se animan transform/opacity/color/fondo; todo respeta
+       prefers-reduced-motion (sección 14).
+
+   TEMAS
+     Claro/oscuro SALEN de los tokens: tokens.css redefine las variables --ev-*
+     con prefers-color-scheme y con <html data-theme="dark|light"> (botón
+     [data-ev-theme-toggle] de la cabecera + js/ev/ui.js, que guarda 'ev-theme').
+     Aquí no se duplican valores de color; las clases heredadas light-skin /
+     dark-skin del <body> quedan neutralizadas por esta piel.
+
+   DEPENDENCIAS
+     · css/ev/tokens.css (variables --ev-*) y css/ev/fuentes.css (Fredoka/Nunito).
+     · NO usa base.css ni components.css (chocan con Bootstrap 5).
+     · Sprite inline partials/ev-sprite (icono #i-moon/#i-sun del botón de tema).
+
+   QUÉ NO HACER
+     · No renombrar clases ni ids del marcado; no meter CDN.
+     · No tocar la skin interna de CKEditor 4 (.cke_*): lleva su propia hoja.
+
+   Índice
+    0. Foco visible y utilidades locales
+    1. Base: fondo, tipografía y envoltorio de contenido
+    2. Cabecera (barra de vidrio en píldora)
+    3. Botón redondo de la cabecera (tema, menú, pantalla completa)
+    4. Menú lateral (ítem activo en verde selva)
+    5. Pie de página
+    6. Tarjetas y cajas
+    7. Botones
+    8. Tablas
+    9. Tablero: cabecera de sección, esqueleto de carga y aviso vacío (antes <style> inline)
+   10. Formularios y select2
+   11. Modales Bootstrap y panel de usuario
+   12. SweetAlert 1.x
+   13. Utilidades heredadas (.bg-*, .text-*, .badge-*, pestañas, paginación)
+   14. Movimiento reducido y pantallas estrechas
+   15. Cabecera de página y migas de pan
+   16. Usuarios: buscador, tabla, insignias de rol y estado vacío
+   17. Paginador genérico y tablas en pantallas estrechas
+   18. Gestionar departamentos/regiones: listado, buscador, anchos de columna y acciones de fila
+   19. Asistente jQuery Steps (pasos verticales, botones Anterior/Siguiente/Finalizar)
+   19b. Guardado explícito del asistente: botón Guardar, estado, avisos, indicador global y punto de pendiente
+   20. Pestañas nav-justified / nav-bordered y listas internas del asistente
+   21. Formularios del gestor: validación, casillas, chips .input-group-addon, CKEditor
+   22. Tarjetas de preguntas y modal de preguntas (modal-xl)
+   23. Modales con desplazamiento interno y botón de cierre táctil
+   24. Tarjetas públicas de departamentos y regiones (HTML del controlador)
+   ========================================================================== */
+
+/* ==========================================================================
+   0. Foco visible y utilidades locales
+   Anillo de tres capas de Explora vivo (hueco + Sol/Mar + filete de tinta): ≥3:1
+   en ambos temas. Se aplica con :focus-visible, o sea solo a teclado.
+   ========================================================================== */
+body.ev-admin a:focus-visible,
+body.ev-admin button:focus-visible,
+body.ev-admin input:focus-visible,
+body.ev-admin select:focus-visible,
+body.ev-admin textarea:focus-visible,
+body.ev-admin [tabindex]:focus-visible,
+body.ev-admin .btn:focus-visible,
+body.ev-admin .nav-link:focus-visible,
+body.ev-admin .select2-selection:focus-visible,
+body.ev-admin .sweet-alert button:focus-visible {
+  outline: 3px solid transparent;   /* visible en modo de alto contraste de Windows */
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--ev-focus-gap),
+    0 0 0 5px var(--ev-focus),
+    0 0 0 6px var(--ev-focus-edge) !important;   /* !important: vence a los box-shadow de Bootstrap/skin */
+}
+
+/* Enlace «Saltar al contenido» (principal.blade.php): fuera de pantalla hasta que recibe el foco con Tab. */
+body.ev-admin .ev-admin-saltar {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 100000;            /* por encima de la cabecera fija y del cargador */
+  padding: 10px 16px;
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-surface);
+  color: var(--ev-text);
+  font-weight: 700;
+  transform: translateY(-200%);   /* oculto pero alcanzable con teclado */
+}
+body.ev-admin .ev-admin-saltar:focus { transform: none; }
+/* El destino del salto no necesita anillo propio (no es un control). */
+body.ev-admin #contenido-principal:focus { outline: none; }
+
+/* Icono del sprite (mismo tamaño que .pv-ico de la portada, que aquí no se carga). */
+body.ev-admin .pv-ico {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Icono «Cerrar sesión» del panel de cuenta: recuadro tintado de marca con el icono #i-exit en su color de texto. */
+body.ev-admin .ev-icono-salir {
+  background-color: var(--ev-primary-soft) !important;   /* !important: .bg-primary-light de la plantilla */
+  color: var(--ev-primary-text);
+}
+
+/* ==========================================================================
+   1. Base: fondo, tipografía y envoltorio de contenido
+   Dos planos de fondo: el <body> (--ev-bg-2, más profundo) y la hoja redondeada de
+   contenido (--ev-bg), igual que la sensación «app» de la portada.
+   ========================================================================== */
+body.ev-admin {
+  background-color: var(--ev-bg-2);
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: 1rem;
+  line-height: var(--ev-lh-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+body.ev-admin .wrapper { background: transparent; }
+
+/* Títulos con Fredoka; el cuerpo (heredado) con Nunito. */
+body.ev-admin h1, body.ev-admin h2, body.ev-admin h3,
+body.ev-admin h4, body.ev-admin h5, body.ev-admin h6,
+body.ev-admin .h1, body.ev-admin .h2, body.ev-admin .h3,
+body.ev-admin .h4, body.ev-admin .h5, body.ev-admin .h6,
+body.ev-admin .card-title, body.ev-admin .box-title,
+body.ev-admin .modal-title {
+  font-family: var(--ev-font-display);
+  font-weight: 600;
+  line-height: var(--ev-lh-heading);
+  color: var(--ev-text);
+}
+
+/* !important: la plantilla fuerza Poppins en estas dos utilidades. */
+body.ev-admin .base-font { font-family: var(--ev-font-body) !important; }
+body.ev-admin .heading-font { font-family: var(--ev-font-display) !important; }
+
+body.ev-admin a { color: var(--ev-primary-text); }
+body.ev-admin a:hover { color: var(--ev-primary); }
+
+/* Sin `transition: all` (la plantilla la pone con 0.3 s): al cambiar de tema el fondo fundía desde crema y se veía
+   un fogonazo claro. Solo se mantienen las transiciones que mueve template.js (transform y margin). */
+body.ev-admin .content-wrapper {
+  transition: transform .3s ease-in-out, margin .3s ease-in-out;
+  background-color: var(--ev-bg);
+  color: var(--ev-text);
+  border-radius: var(--ev-radius-lg);
+}
+
+/* Cargador inicial de la plantilla (#loader): se tiñe con el primario. */
+body.ev-admin #loader { border-top-color: var(--ev-primary); }
+
+/* Barra de desplazamiento fina y legible en ambos temas. */
+body.ev-admin { scrollbar-color: var(--ev-border-strong) transparent; }
+
+/* ==========================================================================
+   2. Cabecera: barra de vidrio en píldora (como la portada)
+   La caja del logo y el <header> pasan a transparentes; la barra de navegación
+   (.navbar) es la píldora de vidrio. No se tocan floats ni anchos (template.js).
+   ========================================================================== */
+/* La plantilla pinta el <header> con `.theme-primary.fixed .main-header { background: #fff }` (color_theme.css, 3 clases):
+   por eso el selector repite .theme-primary.fixed. Sin esto salía una banda BLANCA en modo oscuro. El fondo de la banda
+   es el mismo plano del <body> (--ev-bg-2), de modo que solo se ven el logo y la píldora de vidrio. */
+body.ev-admin .main-header,
+body.ev-admin.theme-primary .main-header,
+body.ev-admin.theme-primary.fixed .main-header { background: var(--ev-bg-2); }
+
+body.ev-admin .main-header div.logo-box,
+body.ev-admin .main-header .logo-box { background: transparent; }
+
+body.ev-admin .main-header .navbar {
+  /* 64 px + 2 × 8 px de margen = 80 px: la misma altura de .logo-box y el margen superior de .main-sidebar (template.js
+     y style.css lo suponen), para que la cabecera no tape el primer ítem del menú. */
+  min-height: 64px;
+  height: 64px;
+  max-height: 64px;
+  margin: 8px 12px 8px 0;
+  padding: 0 12px;
+  border: 1px solid var(--ev-glass-border);
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-glass-bg);
+  box-shadow: var(--ev-shadow-sm);
+  -webkit-backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+  backdrop-filter: blur(var(--ev-glass-blur)) saturate(var(--ev-glass-saturate));
+}
+
+/* Marca compacta (isotipo + nombre): sin logo grande ni pastilla clara en modo oscuro. */
+body.ev-admin .main-header .logo { display: flex; align-items: center; line-height: 1; }
+body.ev-admin .main-header .ev-marca { gap: var(--ev-space-3); padding-left: var(--ev-space-4); color: var(--ev-text); text-decoration: none; }
+body.ev-admin .main-header .ev-marca img { width: 40px; height: 40px; object-fit: contain; }
+body.ev-admin .main-header .ev-marca__texto { display: flex; flex-direction: column; gap: 2px; }
+body.ev-admin .main-header .ev-marca__texto strong { font-family: var(--ev-font-display); font-size: 1.25rem; line-height: 1; color: var(--ev-text); }
+body.ev-admin .main-header .ev-marca__texto small { font-size: var(--ev-fs-caption); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ev-text-muted); }
+body.ev-admin.sidebar-collapse .main-header .ev-marca__texto { display: none; }
+
+/* Controles de la píldora centrados en vertical (la plantilla los deja pegados arriba con altura 80 px). */
+body.ev-admin .main-header .navbar { display: flex; align-items: center; }
+body.ev-admin .main-header .navbar .app-menu,
+body.ev-admin .main-header .navbar .navbar-custom-menu { height: 64px; display: flex; align-items: center; }
+body.ev-admin .main-header .navbar .navbar-custom-menu { margin-left: auto; }
+body.ev-admin .main-header .navbar .nav,
+body.ev-admin .main-header .navbar .navbar-nav { display: flex; align-items: center; margin: 0; }
+body.ev-admin .main-header .navbar .nav > li,
+body.ev-admin .main-header .navbar .r-side .btn-group {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  height: auto;
+  margin: 0;
+  padding: 0;
+}
+
+/* Avatar de la cabecera (abre el panel de usuario): redondo y con borde primario. */
+body.ev-admin .main-header .user-menu .avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50% !important;   /* !important: la clase .rounded de Bootstrap lo pone cuadrado con !important */
+  border: 2px solid var(--ev-primary);
+  background-color: var(--ev-primary-soft) !important;   /* !important: .bg-primary-light de la plantilla */
+  object-fit: cover;
+}
+
+/* ==========================================================================
+   3. Botón redondo de la cabecera
+   `.ev-admin-round` es el botón de tema (<button data-ev-theme-toggle>). Los
+   enlaces heredados de la barra (menú hamburguesa, pantalla completa) reciben el
+   mismo look: círculo de 44 px (área táctil mínima) y tinte al pasar el ratón.
+   ========================================================================== */
+body.ev-admin .ev-admin-round,
+body.ev-admin .main-header .navbar .nav > li > a.nav-link,
+body.ev-admin .main-header .r-side .btn-group a.nav-link {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  margin: 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ev-text) !important;   /* !important: .btn-primary-light / .svg-bt-icon de la plantilla fijan color verde */
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color var(--ev-dur-fast) var(--ev-ease-out);
+}
+@media (hover: hover) {
+  body.ev-admin .ev-admin-round:hover,
+  body.ev-admin .main-header .navbar .nav > li > a.nav-link:hover {
+    background-color: var(--ev-tint-hover);
+    color: var(--ev-primary-text);
+  }
+}
+body.ev-admin .ev-admin-round:active,
+body.ev-admin .main-header .navbar .nav > li > a.nav-link:active {
+  background-color: var(--ev-tint-press);
+}
+/* Los iconos Feather (<svg class="feather">) heredan el color del botón. */
+body.ev-admin .main-header .navbar svg.feather { color: currentColor; stroke: currentColor; }
+
+/* Interruptor heredado de la plantilla (ya no se imprime en la cabecera, pero demo.js puede inyectar su panel). */
+body.ev-admin .main-header .skin-toggle { color: var(--ev-text); }
+
+/* ==========================================================================
+   4. Menú lateral: ítem activo en verde selva (--ev-primary)
+   .active lo pone el JS de cada vista sobre #principal, #principalDepartamento…
+   ========================================================================== */
+body.ev-admin .main-sidebar {
+  background-color: var(--ev-surface);
+  border: 1px solid var(--ev-border);
+  border-left: 0;
+  border-radius: 0 var(--ev-radius-lg) var(--ev-radius-lg) 0;
+  box-shadow: var(--ev-shadow-sm);
+}
+
+/* Respiro vertical: el primer ítem («Inicio») no queda pegado a la cabecera. */
+body.ev-admin .main-sidebar .multinav-scroll { padding-top: 12px; }
+
+body.ev-admin .sidebar a { color: var(--ev-text-soft); }
+body.ev-admin .sidebar a:hover { color: var(--ev-primary-text); text-decoration: none; }
+
+body.ev-admin .sidebar-menu > li > a {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--ev-tap);
+  margin: 4px 12px;
+  padding: 8px 14px;
+  border-radius: var(--ev-radius-pill);
+  color: var(--ev-text-soft);
+  font-family: var(--ev-font-body);
+  font-weight: 600;
+  transition: background-color var(--ev-dur-fast) var(--ev-ease-out), color var(--ev-dur-fast) var(--ev-ease-out);
+}
+body.ev-admin .sidebar-menu > li > a > i,
+body.ev-admin .sidebar-menu > li > a > svg {
+  color: currentColor;
+  stroke: currentColor;
+  fill: none;
+  background: transparent;
+}
+body.ev-admin .sidebar-menu > li:hover > a,
+body.ev-admin .sidebar-menu > li:active > a {
+  background-color: var(--ev-tint-hover);
+  color: var(--ev-primary-text);
+  padding-left: 14px;
+  padding-right: 14px;
+}
+body.ev-admin .sidebar-menu > li:hover > a > i,
+body.ev-admin .sidebar-menu > li:hover > a > svg { color: currentColor; }
+
+/* Ítem activo: píldora verde selva con texto/íconos sobre-primario (4.89:1 claro, 6.31:1 oscuro). */
+body.ev-admin .sidebar-menu > li.active > a,
+body.ev-admin .sidebar-menu > li.active:hover > a {
+  background-color: var(--ev-primary);
+  color: var(--ev-on-primary);
+  box-shadow: var(--ev-shadow-sm);
+  padding-left: 14px;
+  padding-right: 14px;
+}
+body.ev-admin .sidebar-menu > li.active > a > i,
+body.ev-admin .sidebar-menu > li.active > a > svg { color: var(--ev-on-primary); }
+body.ev-admin .sidebar-menu > li.active > a:after { display: none; }   /* quita el triángulo decorativo de la plantilla */
+
+/* Menú desplegado (Usuarios): el padre queda en tono suave y los hijos en sangría. */
+body.ev-admin .sidebar-menu > li.menu-open > a {
+  background-color: var(--ev-primary-soft);
+  color: var(--ev-primary-text);
+}
+body.ev-admin .sidebar-menu > li.menu-open > a > i,
+body.ev-admin .sidebar-menu > li.menu-open > a > svg { color: var(--ev-primary-text); }
+
+body.ev-admin .sidebar-menu .treeview-menu { background: transparent; }
+body.ev-admin .sidebar-menu .treeview-menu > li > a {
+  display: flex;
+  align-items: center;
+  min-height: var(--ev-tap);
+  margin: 2px 12px 2px 28px;
+  padding: 8px 14px;
+  border-radius: var(--ev-radius-pill);
+  color: var(--ev-text-soft);
+  font-weight: 600;
+}
+body.ev-admin .sidebar-menu .treeview-menu > li > a:hover { background-color: var(--ev-tint-hover); color: var(--ev-primary-text); }
+body.ev-admin .sidebar-menu .treeview-menu > li.active > a {
+  background-color: var(--ev-primary);
+  color: var(--ev-on-primary);
+}
+body.ev-admin .sidebar-menu .treeview-menu > li > a > i { color: currentColor; }
+
+/* Estados con !important: color_theme.css pinta el menú con reglas de hasta 6 clases y dos de ellas con !important
+   (`.theme-primary.light-skin .sidebar-menu > li.active.treeview > a { color:#46bc5c !important }`). Ganar por
+   especificidad sería frágil, así que aquí se usa !important SOLO en color/fondo de estos estados, con tokens:
+     · padre desplegable o activo («Usuarios»): fondo suave y texto --ev-primary-text (6.19:1 claro / 5.74:1 oscuro);
+     · subítem activo («Gestionar»): fondo --ev-primary y texto --ev-on-primary (4.89:1 claro / 6.31:1 oscuro);
+     · subítem inactivo: --ev-text-soft (la plantilla lo dejaba en #7f839a, 3.6:1 sobre blanco). */
+body.ev-admin.theme-primary.light-skin .sidebar-menu > li.treeview > a,
+body.ev-admin.theme-primary.light-skin .sidebar-menu > li.treeview.menu-open > a,
+body.ev-admin.theme-primary.light-skin .sidebar-menu > li.treeview.active > a {
+  color: var(--ev-text-soft) !important;
+  background-color: transparent !important;
+}
+body.ev-admin.theme-primary.light-skin .sidebar-menu > li.treeview.menu-open > a,
+body.ev-admin.theme-primary.light-skin .sidebar-menu > li.treeview.active > a {
+  color: var(--ev-primary-text) !important;
+  background-color: var(--ev-primary-soft) !important;
+}
+body.ev-admin.theme-primary.light-skin .sidebar-menu > li.treeview > a > i,
+body.ev-admin.theme-primary.light-skin .sidebar-menu > li.treeview > a > svg,
+body.ev-admin.theme-primary.light-skin .sidebar-menu > li.treeview > a span { color: currentColor !important; }
+
+body.ev-admin .sidebar-menu .treeview-menu > li > a,
+body.ev-admin .sidebar-menu .treeview-menu > li > a > i { color: var(--ev-text-soft) !important; background-color: transparent; }
+body.ev-admin .sidebar-menu .treeview-menu > li > a:hover { color: var(--ev-primary-text) !important; background-color: var(--ev-tint-hover); }
+body.ev-admin .sidebar-menu .treeview-menu > li.active > a,
+body.ev-admin .sidebar-menu .treeview-menu > li.active > a > i { color: var(--ev-on-primary) !important; }
+body.ev-admin .sidebar-menu .treeview-menu > li.active > a { background-color: var(--ev-primary) !important; }
+
+/* ==========================================================================
+   5. Pie de página
+   ========================================================================== */
+body.ev-admin .main-footer { color: var(--ev-text-muted); background: transparent; }
+body.ev-admin .main-footer a { color: var(--ev-primary-text); font-weight: 600; }
+
+/* ==========================================================================
+   6. Tarjetas y cajas (.box de la plantilla y .card de Bootstrap)
+   ========================================================================== */
+body.ev-admin .box,
+body.ev-admin .card {
+  transition: none;   /* la plantilla anima `all .5s`: al cambiar de tema se veían tarjetas claras un instante */
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  box-shadow: var(--ev-shadow-sm);
+}
+body.ev-admin .box-header,
+body.ev-admin .card-header,
+body.ev-admin .box-footer,
+body.ev-admin .card-footer {
+  background: transparent;
+  border-color: var(--ev-border);
+}
+body.ev-admin .box-header { border-radius: var(--ev-radius-md) var(--ev-radius-md) 0 0; }
+body.ev-admin .box-body,
+body.ev-admin .card-body { color: var(--ev-text); }
+/* Tarjeta «anidada» (un .card dentro de otro .card, p. ej. el título de cada vista de departamento): sin doble sombra. */
+body.ev-admin .card .card { box-shadow: none; }
+/* Tarjeta de título de sección (clase heredada .bg-primary-light): tono suave primario. */
+body.ev-admin .card.bg-primary-light { border-color: var(--ev-primary-soft); }
+
+/* ==========================================================================
+   7. Botones (Bootstrap): píldora, 44 px, colores semánticos de los tokens
+   ========================================================================== */
+body.ev-admin .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--ev-tap);
+  padding: 8px 20px;
+  border-width: 2px;
+  border-radius: var(--ev-radius-pill);
+  font-family: var(--ev-font-body);
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: none;
+  transition: transform var(--ev-dur-fast) var(--ev-ease-out), background-color var(--ev-dur-fast) var(--ev-ease-out), filter var(--ev-dur-fast) var(--ev-ease-out);
+}
+body.ev-admin .btn.btn-sm { min-height: 36px; padding: 4px 14px; }   /* botones pequeños de tabla: ≥36 px */
+body.ev-admin .btn.btn-icon { padding: 0; width: var(--ev-tap); }
+body.ev-admin .btn:active { transform: scale(.97); }
+@media (hover: hover) {
+  body.ev-admin .btn:hover { filter: brightness(1.08); }
+}
+
+body.ev-admin .btn-primary,
+body.ev-admin .btn-primary:hover,
+body.ev-admin .btn-primary:focus,
+body.ev-admin .btn-primary:active {
+  background-color: var(--ev-primary);
+  border-color: var(--ev-primary-edge);
+  color: var(--ev-on-primary);
+}
+body.ev-admin .btn-success,
+body.ev-admin .btn-success:hover,
+body.ev-admin .btn-success:focus,
+body.ev-admin .btn-success:active {
+  background-color: var(--ev-success);
+  border-color: var(--ev-success-edge);
+  color: var(--ev-on-success);
+}
+body.ev-admin .btn-danger,
+body.ev-admin .btn-danger:hover,
+body.ev-admin .btn-danger:focus,
+body.ev-admin .btn-danger:active {
+  background-color: var(--ev-danger);
+  border-color: var(--ev-danger-edge);
+  color: var(--ev-on-danger);
+}
+body.ev-admin .btn-warning,
+body.ev-admin .btn-warning:hover,
+body.ev-admin .btn-warning:focus,
+body.ev-admin .btn-warning:active {
+  background-color: var(--ev-accent);
+  border-color: var(--ev-accent-edge);
+  color: var(--ev-on-accent);
+}
+body.ev-admin .btn-info,
+body.ev-admin .btn-info:hover,
+body.ev-admin .btn-info:focus,
+body.ev-admin .btn-info:active {
+  background-color: var(--ev-info);
+  border-color: var(--ev-info-edge);
+  color: var(--ev-on-info);
+}
+body.ev-admin .btn-secondary,
+body.ev-admin .btn-light,
+body.ev-admin .btn-default,
+body.ev-admin .btn-secondary:hover,
+body.ev-admin .btn-light:hover,
+body.ev-admin .btn-default:hover {
+  background-color: var(--ev-surface-2);
+  border-color: var(--ev-border-strong);
+  color: var(--ev-text);
+}
+body.ev-admin .btn-dark,
+body.ev-admin .btn-dark:hover {
+  background-color: var(--ev-text);
+  border-color: var(--ev-text);
+  color: var(--ev-bg);
+}
+/* Variantes «suaves» de la plantilla (.btn-primary-light, .btn-danger-light…): fondo suave y texto del mismo matiz. */
+body.ev-admin .btn-primary-light { background-color: var(--ev-primary-soft); border-color: transparent; color: var(--ev-primary-text); }
+body.ev-admin .btn-danger-light  { background-color: var(--ev-danger-soft);  border-color: transparent; color: var(--ev-danger-text); }
+body.ev-admin .btn-success-light { background-color: var(--ev-success-soft); border-color: transparent; color: var(--ev-success-text); }
+body.ev-admin .btn-info-light    { background-color: var(--ev-info-soft);    border-color: transparent; color: var(--ev-info-text); }
+body.ev-admin .btn-warning-light { background-color: var(--ev-accent-soft);  border-color: transparent; color: var(--ev-accent-text); }
+/* Contornos */
+body.ev-admin .btn-outline-primary { background: transparent; border-color: var(--ev-primary); color: var(--ev-primary-text); }
+body.ev-admin .btn-outline-danger  { background: transparent; border-color: var(--ev-danger);  color: var(--ev-danger-text); }
+body.ev-admin .btn[disabled],
+body.ev-admin .btn.disabled { opacity: .55; filter: none; }
+
+/* ==========================================================================
+   8. Tablas
+   Bootstrap 5 pinta las filas con variables --bs-table-*; se redefinen con tokens.
+   ========================================================================== */
+body.ev-admin .table {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--ev-text);
+  --bs-table-striped-bg: var(--ev-surface-2);
+  --bs-table-striped-color: var(--ev-text);
+  --bs-table-hover-bg: var(--ev-tint-hover);
+  --bs-table-hover-color: var(--ev-text);
+  --bs-table-border-color: var(--ev-border);
+  color: var(--ev-text);
+  border-color: var(--ev-border);
+}
+body.ev-admin .table > :not(caption) > * > * {
+  background-color: var(--bs-table-bg);
+  color: var(--ev-text);
+  border-bottom-color: var(--ev-border);
+}
+body.ev-admin .table thead th,
+body.ev-admin .table > thead > tr > th {
+  background-color: var(--ev-surface-2);
+  color: var(--ev-text-soft);
+  font-family: var(--ev-font-display);
+  font-weight: 600;
+  border-bottom: 2px solid var(--ev-border);
+}
+body.ev-admin .table-striped > tbody > tr:nth-of-type(odd) > * { background-color: var(--ev-surface-2); }
+body.ev-admin .table-hover > tbody > tr:hover > * { background-color: var(--ev-tint-hover); }
+body.ev-admin .table-responsive { border-radius: var(--ev-radius-md); }
+/* La plantilla pinta los <tr> (#f6f9fb): asoma en claro-sobre-oscuro donde las celdas no cubren el ancho. Las celdas llevan el fondo. */
+body.ev-admin .table > thead > tr,
+body.ev-admin .table > tbody > tr { background-color: transparent; }
+
+/* ==========================================================================
+   9. Tablero (antes <style> inline de admin/dashboard.blade.php, l. 4-60)
+   Mismas clases que usa el JS del tablero: .seccion-icono, .seccion-cabecera,
+   .esqueleto-tarjeta (+ @keyframes esqueletoBrillo) y .seccion-vacia.
+   ========================================================================== */
+
+/* Cabecera de sección: icono redondeado junto al título. */
+body.ev-admin .seccion-icono {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background-color: var(--ev-primary-soft) !important;   /* !important: gana a .bg-primary-light de la plantilla */
+  color: var(--ev-primary-text) !important;               /* !important: gana a .text-primary de la plantilla */
+}
+
+body.ev-admin .seccion-cabecera .card-header { gap: 10px; }
+body.ev-admin .seccion-cabecera .card-title { font-size: var(--ev-fs-h4); }
+
+/* Esqueleto de carga: ocupa el sitio de las tarjetas mientras llega la respuesta,
+   para que el contenido no salte al aparecer. */
+body.ev-admin .esqueleto-tarjeta {
+  border-radius: var(--ev-radius-sm);
+  background: var(--ev-tint-hover);     /* antes rgba(0,0,0,.06): ahora válido también en oscuro */
+  overflow: hidden;
+  position: relative;
+}
+body.ev-admin .esqueleto-tarjeta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--ev-tint-press), transparent);
+  animation: esqueletoBrillo 1.2s infinite;
+}
+@keyframes esqueletoBrillo {
+  100% { transform: translateX(100%); }
+}
+/* Quien prefiere menos movimiento no ve la animación. */
+@media (prefers-reduced-motion: reduce) {
+  body.ev-admin .esqueleto-tarjeta::after { animation: none; }
+}
+
+/* Mensaje cuando una sección no tiene datos que mostrar. */
+body.ev-admin .seccion-vacia {
+  text-align: center;
+  padding: 30px 15px;
+  color: var(--ev-text-muted);
+}
+body.ev-admin .seccion-vacia i,
+body.ev-admin .seccion-vacia svg {
+  display: block;
+  margin: 0 auto 10px;
+  opacity: .7;
+}
+
+/* Detalle del departamento: pestañas laterales (.nav-linkMenu). El activo usa el verde selva como el menú. */
+body.ev-admin .file-nav .nav-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--ev-tap);
+  margin-bottom: 4px;
+  border-radius: var(--ev-radius-pill) !important;   /* !important: la vista añade .rounded (Bootstrap, con !important) */
+  color: var(--ev-text-soft);
+  font-weight: 600;
+}
+body.ev-admin .file-nav .nav-link:hover { background-color: var(--ev-tint-hover); color: var(--ev-primary-text); }
+body.ev-admin .file-nav .nav-link.active,
+body.ev-admin .nav-pills .nav-link.active {
+  background-color: var(--ev-primary);
+  color: var(--ev-on-primary);
+}
+body.ev-admin .file-nav .nav-link span { margin-top: 0 !important; }   /* !important: anula .mt-2 inline de cada ítem para centrar con el icono */
+
+/* ==========================================================================
+   10. Formularios y select2
+   Campos de 44 px, borde fuerte (≥3:1), foco con anillo Explora vivo.
+   ========================================================================== */
+body.ev-admin .form-control,
+body.ev-admin .form-select,
+body.ev-admin select.form-control,
+body.ev-admin textarea.form-control,
+body.ev-admin .input-group-text {
+  min-height: var(--ev-tap);
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1.5px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-sm);
+  font-family: var(--ev-font-body);
+  box-shadow: none;
+}
+body.ev-admin .input-group-text { background-color: var(--ev-surface-2); color: var(--ev-text-soft); }
+body.ev-admin .form-control::placeholder { color: var(--ev-text-muted); opacity: 1; }
+body.ev-admin .form-control:focus,
+body.ev-admin .form-select:focus {
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border-color: var(--ev-primary);
+}
+body.ev-admin .form-control:disabled,
+body.ev-admin .form-control[readonly] {
+  background-color: var(--ev-surface-2);
+  color: var(--ev-text-muted);
+}
+body.ev-admin label,
+body.ev-admin .form-label { color: var(--ev-text-soft); font-weight: 600; }
+body.ev-admin .invalid-feedback,
+body.ev-admin .form-control.is-invalid ~ .invalid-feedback { color: var(--ev-danger-text); }
+body.ev-admin .form-control.is-invalid { border-color: var(--ev-danger); }
+
+body.ev-admin .form-check-input { border: 1.5px solid var(--ev-border-strong); background-color: var(--ev-surface); }
+body.ev-admin .form-check-input:checked {
+  background-color: var(--ev-primary);
+  border-color: var(--ev-primary-edge);
+}
+
+/* select2 (selección simple y múltiple) y su desplegable. */
+body.ev-admin .select2-container--default .select2-selection--single,
+body.ev-admin .select2-container--default .select2-selection--multiple {
+  min-height: var(--ev-tap);
+  background-color: var(--ev-surface);
+  border: 1.5px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-sm);
+}
+body.ev-admin .select2-container--default .select2-selection--single .select2-selection__rendered {
+  color: var(--ev-text);
+  line-height: calc(var(--ev-tap) - 4px);
+  padding-left: 12px;
+}
+body.ev-admin .select2-container--default .select2-selection--single .select2-selection__arrow { height: calc(var(--ev-tap) - 4px); }
+body.ev-admin .select2-container--default .select2-selection--multiple .select2-selection__choice {
+  background-color: var(--ev-primary-soft);
+  color: var(--ev-primary-text);
+  border: 1px solid var(--ev-primary-soft);
+  border-radius: var(--ev-radius-pill);
+}
+body.ev-admin .select2-container--default.select2-container--focus .select2-selection--multiple,
+body.ev-admin .select2-container--default.select2-container--open .select2-selection--single { border-color: var(--ev-primary); }
+/* El desplegable de select2 se cuelga de <body> (por eso también va bajo body.ev-admin). */
+body.ev-admin .select2-dropdown {
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1.5px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-sm);
+  box-shadow: var(--ev-shadow-md);
+  overflow: hidden;
+}
+body.ev-admin .select2-container--default .select2-search--dropdown .select2-search__field {
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1.5px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-xs);
+}
+body.ev-admin .select2-container--default .select2-results__option { color: var(--ev-text); padding: 10px 12px; }
+body.ev-admin .select2-container--default .select2-results__option--highlighted[aria-selected],
+body.ev-admin .select2-container--default .select2-results__option--highlighted.select2-results__option--selectable {
+  background-color: var(--ev-primary);
+  color: var(--ev-on-primary);
+}
+body.ev-admin .select2-container--default .select2-results__option[aria-selected=true],
+body.ev-admin .select2-container--default .select2-results__option--selected { background-color: var(--ev-primary-soft); color: var(--ev-primary-text); }
+
+/* ==========================================================================
+   11. Modales de Bootstrap y panel lateral de usuario (#quick_user_toggle)
+   ========================================================================== */
+body.ev-admin .modal-content {
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-lg);
+  box-shadow: var(--ev-shadow-lg);
+}
+body.ev-admin .modal-header,
+body.ev-admin .modal-footer { border-color: var(--ev-border); }
+body.ev-admin .modal-backdrop { --bs-backdrop-bg: #050a14; }   /* velo oscuro; la opacidad la gobierna Bootstrap */
+/* El aspa de Bootstrap es negra: en oscuro se invierte para que se vea. */
+:root[data-theme="dark"] body.ev-admin .btn-close { filter: invert(1) grayscale(1) brightness(1.6); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body.ev-admin .btn-close { filter: invert(1) grayscale(1) brightness(1.6); }
+}
+/* Panel de usuario deslizante (.modal-right): pegado al borde, con radio solo del lado interior. */
+body.ev-admin .modal-right .modal-content { border-radius: var(--ev-radius-lg) 0 0 var(--ev-radius-lg); }
+
+/* ==========================================================================
+   12. SweetAlert 1.x (.sweet-overlay / .sweet-alert)
+   La librería posiciona la caja con margin-top calculado por JS (no se toca) y
+   escribe background-color en línea en los botones (de ahí los !important).
+   ========================================================================== */
+body.ev-admin .sweet-overlay,
+.sweet-overlay { background-color: var(--ev-scrim) !important; }   /* !important: la lib fija rgba en línea al mostrarse */
+
+/* La alerta y el overlay cuelgan de <body>; el selector sin prefijo cubre el caso de que se anexen fuera. */
+body.ev-admin .sweet-alert {
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-lg);
+  box-shadow: var(--ev-shadow-lg);
+}
+body.ev-admin .sweet-alert h2 {
+  color: var(--ev-text);
+  font-family: var(--ev-font-display);
+  font-weight: 600;
+}
+body.ev-admin .sweet-alert p { color: var(--ev-text-soft); font-weight: 400; }
+body.ev-admin .sweet-alert input,
+body.ev-admin .sweet-alert textarea {
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1.5px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-sm);
+  box-shadow: none;
+}
+body.ev-admin .sweet-alert button {
+  min-height: var(--ev-tap);
+  padding: 8px 28px;
+  border-radius: var(--ev-radius-pill);
+  font-family: var(--ev-font-body);
+  font-weight: 700;
+  box-shadow: none !important;                               /* !important: la lib pinta un halo en línea con el color del botón */
+}
+body.ev-admin .sweet-alert button.confirm {
+  background-color: var(--ev-primary) !important;            /* !important: la lib fija background-color en línea (style="…") */
+  color: var(--ev-on-primary);
+}
+body.ev-admin .sweet-alert button.cancel {
+  background-color: var(--ev-surface-2) !important;          /* !important: ídem */
+  color: var(--ev-text);
+  box-shadow: inset 0 0 0 2px var(--ev-border-strong) !important;
+}
+body.ev-admin .sweet-alert button.confirm:hover { filter: brightness(1.08); }
+/* Iconos: el «hueco» blanco del icono de éxito debe coincidir con la superficie en modo oscuro. */
+body.ev-admin .sweet-alert .sa-icon.sa-success::before,
+body.ev-admin .sweet-alert .sa-icon.sa-success::after,
+body.ev-admin .sweet-alert .sa-icon.sa-success .sa-fix { background: var(--ev-surface); }
+
+/* ==========================================================================
+   13. Utilidades heredadas de la plantilla
+   color_theme.css las define con !important, así que aquí también hace falta.
+   ========================================================================== */
+body.ev-admin .bg-white { background-color: var(--ev-surface) !important; }               /* !important: ver arriba */
+body.ev-admin .bg-primary-light { background-color: var(--ev-primary-soft) !important; }
+body.ev-admin .bg-light { background-color: var(--ev-surface-2) !important; }
+body.ev-admin .text-primary { color: var(--ev-primary-text) !important; }
+body.ev-admin .text-dark,
+body.ev-admin .text-black { color: var(--ev-text) !important; }
+body.ev-admin .text-muted,
+body.ev-admin .text-fade { color: var(--ev-text-muted) !important; }
+body.ev-admin .text-danger { color: var(--ev-danger-text) !important; }
+body.ev-admin .text-success { color: var(--ev-success-text) !important; }
+body.ev-admin .text-info { color: var(--ev-info-text) !important; }
+body.ev-admin .text-warning { color: var(--ev-accent-text) !important; }
+body.ev-admin .hover-primary:hover { color: var(--ev-primary-text) !important; }
+body.ev-admin .dropdown-divider { border-top-color: var(--ev-border); }
+
+/* Insignias */
+body.ev-admin .badge { border-radius: var(--ev-radius-pill); font-family: var(--ev-font-body); font-weight: 700; }
+body.ev-admin .badge-primary-light,
+body.ev-admin .badge.bg-primary-light { background-color: var(--ev-primary-soft) !important; color: var(--ev-primary-text) !important; }
+body.ev-admin .badge-danger-light { background-color: var(--ev-danger-soft) !important; color: var(--ev-danger-text) !important; }
+body.ev-admin .badge-success-light { background-color: var(--ev-success-soft) !important; color: var(--ev-success-text) !important; }
+
+/* Paginación: ver la sección 17 (paginador genérico de todos los listados del panel). */
+
+/* Pestañas y menús desplegables de Bootstrap */
+body.ev-admin .nav-tabs { border-bottom-color: var(--ev-border); }
+body.ev-admin .nav-tabs .nav-link { color: var(--ev-text-soft); border-radius: var(--ev-radius-sm) var(--ev-radius-sm) 0 0; }
+body.ev-admin .nav-tabs .nav-link.active {
+  background-color: var(--ev-surface);
+  border-color: var(--ev-border) var(--ev-border) var(--ev-surface);
+  color: var(--ev-primary-text);
+}
+body.ev-admin .dropdown-menu {
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  box-shadow: var(--ev-shadow-md);
+}
+body.ev-admin .dropdown-item { color: var(--ev-text); min-height: 40px; display: flex; align-items: center; }
+body.ev-admin .dropdown-item:hover { background-color: var(--ev-tint-hover); color: var(--ev-primary-text); }
+
+/* ==========================================================================
+   14. Movimiento reducido y pantallas estrechas
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  body.ev-admin *,
+  body.ev-admin *::before,
+  body.ev-admin *::after {
+    transition-duration: 1ms !important;   /* !important: gana a las transiciones .3s de la plantilla y de Bootstrap */
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Con el menú lateral en modo móvil la barra de vidrio ocupa todo el ancho útil. */
+@media (max-width: 767px) {
+  body.ev-admin .main-header .navbar { margin: 8px; padding: 0 8px; }
+  body.ev-admin .main-sidebar { border-radius: 0 var(--ev-radius-md) var(--ev-radius-md) 0; }
+  body.ev-admin .content-wrapper { border-radius: var(--ev-radius-md); }
+}
+
+/* ==========================================================================
+   15. Cabecera de página y migas de pan
+   `.content-header` (título + .breadcrumb) lo usan todas las vistas del panel.
+   ========================================================================== */
+body.ev-admin .content-header .page-title {
+  margin: 0 0 4px;
+  font-family: var(--ev-font-display);
+  font-size: var(--ev-fs-h3);
+  font-weight: 600;
+  line-height: var(--ev-lh-heading);
+  color: var(--ev-text);
+}
+body.ev-admin .breadcrumb {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  font-size: var(--ev-fs-small);
+}
+body.ev-admin .breadcrumb-item,
+body.ev-admin .breadcrumb-item.active { color: var(--ev-text-muted); }
+body.ev-admin .breadcrumb-item.active { color: var(--ev-text-soft); font-weight: 600; }
+body.ev-admin .breadcrumb-item + .breadcrumb-item::before { color: var(--ev-text-muted); }
+body.ev-admin .content-header .breadcrumb-item a,
+body.ev-admin .breadcrumb-item a { color: var(--ev-primary-text); text-decoration: none; }
+body.ev-admin .content-header .breadcrumb-item a i,
+body.ev-admin .breadcrumb-item a i { color: currentColor; }   /* el icono mdi de inicio heredaba un azul oscuro invisible en modo oscuro */
+body.ev-admin .breadcrumb-item a:hover { color: var(--ev-primary); text-decoration: underline; }
+
+/* ==========================================================================
+   16. Usuarios (/admin/usuarios): buscador, tabla, insignias de rol y estado vacío
+   ========================================================================== */
+
+/* Párrafo introductorio («Consulta de las cuentas…»): legible, no el gris tenue de .text-fade. */
+body.ev-admin #listado .card-body > p.text-fade {
+  max-width: 70ch;
+  margin-bottom: var(--ev-space-4);
+  font-size: var(--ev-fs-body);
+  line-height: var(--ev-lh-body);
+  color: var(--ev-text-soft) !important;   /* !important: .text-fade/.text-muted de la sección 13 llevan !important */
+}
+
+/* Buscador: grupo de campo + lupa en una sola píldora de ≥44 px. */
+body.ev-admin .ev-buscador { max-width: 420px; margin-bottom: var(--ev-space-4); }
+/* La plantilla alinea .box-controls/.box-header-actions a la derecha y los encoge al contenido: aquí ocupan todo el ancho. */
+body.ev-admin .ev-buscador,
+body.ev-admin .ev-buscador .box-header-actions { justify-content: flex-start; width: 100%; margin-left: 0; margin-right: 0; }
+body.ev-admin .ev-buscador .box-header-actions .input-group { width: 100%; }
+body.ev-admin .ev-buscador .input-group { flex-wrap: nowrap; }
+body.ev-admin .ev-buscador .form-control {
+  border-radius: var(--ev-radius-pill) 0 0 var(--ev-radius-pill);
+  padding-left: var(--ev-space-4);
+}
+body.ev-admin .ev-buscador .input-group-text {
+  min-width: var(--ev-tap);
+  justify-content: center;
+  border-left: 0;
+  border-radius: 0 var(--ev-radius-pill) var(--ev-radius-pill) 0;
+  color: var(--ev-primary-text);
+}
+/* El foco del campo también se anuncia en la lupa contigua (el anillo de la sección 0 solo rodea el <input>). */
+body.ev-admin .ev-buscador .form-control:focus { position: relative; z-index: 1; }
+body.ev-admin .ev-buscador .form-control:focus + .input-group-text { border-color: var(--ev-primary); }
+/* Quita la «x» nativa de type=search (duplicaría el estilo y no es táctil de 44 px). */
+body.ev-admin .ev-buscador input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+/* Tabla: borde y radio de tarjeta; el contenedor recorta las esquinas. */
+body.ev-admin .ev-tabla-listado {
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  background-color: var(--ev-surface);
+}
+body.ev-admin .ev-tabla-listado .table { margin-bottom: 0; }
+body.ev-admin .ev-tabla-listado .table thead th {
+  padding: var(--ev-space-3) var(--ev-space-4);
+  font-size: var(--ev-fs-caption);
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--ev-border);
+}
+body.ev-admin .ev-tabla-listado .table tbody td {
+  padding: var(--ev-space-3) var(--ev-space-4);
+  vertical-align: middle;
+  border-bottom-color: var(--ev-border);
+}
+body.ev-admin .ev-tabla-listado .table tbody tr:last-child td { border-bottom: 0; }
+
+/* Insignia de rol: píldora con fondo suave y texto del mismo matiz (contraste de los tokens *-text sobre *-soft). */
+body.ev-admin .ev-rol {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--ev-surface-2);
+  color: var(--ev-text-soft);
+  font-size: var(--ev-fs-small);
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+body.ev-admin .ev-rol--estudiante    { background-color: var(--ev-info-soft);    color: var(--ev-info-text); }
+body.ev-admin .ev-rol--profesor      { background-color: var(--ev-success-soft); color: var(--ev-success-text); }
+body.ev-admin .ev-rol--administrador { background-color: var(--ev-accent-soft);  color: var(--ev-accent-text); }
+body.ev-admin .ev-rol--root          { background-color: var(--ev-danger-soft);  color: var(--ev-danger-text); }
+
+/* Estado vacío («No hay usuarios que coincidan.»): centrado, con aire y texto legible. */
+body.ev-admin td.ev-vacio {
+  padding: var(--ev-space-8) var(--ev-space-4);
+  font-size: var(--ev-fs-body);
+  background-color: var(--ev-surface) !important;   /* !important: la raya impar de la sección 8 lo teñiría como una fila más */
+  color: var(--ev-text-muted) !important;   /* !important: .text-fade de la sección 13 */
+}
+
+/* ==========================================================================
+   17. Paginador genérico y tablas en pantallas estrechas
+   Sirve a TODOS los paginadores del panel (usuarios, departamentos, regiones):
+   completa los estilos base de la sección 13 sin duplicarlos.
+   ========================================================================== */
+body.ev-admin .pagination {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ev-space-1);
+  margin: 0;
+  padding: 0;
+}
+body.ev-admin .pagination .page-link {
+  min-width: var(--ev-tap);
+  min-height: var(--ev-tap);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 var(--ev-space-4);
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-pill);
+  font-weight: 700;
+  line-height: 1;
+  transition: background-color var(--ev-dur-fast) var(--ev-ease-out), color var(--ev-dur-fast) var(--ev-ease-out);
+}
+@media (hover: hover) {
+  body.ev-admin .pagination .page-item:not(.active):not(.disabled) .page-link:hover {
+    background-color: var(--ev-tint-hover);
+    color: var(--ev-primary-text);
+    border-color: var(--ev-primary);
+  }
+}
+body.ev-admin .pagination .page-item.disabled .page-link {
+  background-color: var(--ev-surface-2);
+  color: var(--ev-text-muted);
+  opacity: .6;
+  cursor: not-allowed;
+}
+body.ev-admin .pagination .page-item.active .page-link {
+  background-color: var(--ev-primary);
+  border-color: var(--ev-primary-edge);
+  color: var(--ev-on-primary);
+  box-shadow: var(--ev-shadow-sm);
+}
+
+/* Pantallas ≤ 640 px: la tabla se desplaza dentro de su contenedor y las columnas no se aplastan. */
+@media (max-width: 640px) {
+  body.ev-admin .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  body.ev-admin .ev-tabla-listado .table { min-width: 480px; }
+  body.ev-admin .ev-buscador { max-width: none; }
+  body.ev-admin .pagination .page-link { padding: 0 var(--ev-space-3); }
+}
+
+/* ==========================================================================
+   18. Gestionar departamentos / regiones: listado, buscador, anchos y acciones de fila
+   Las dos pantallas comparten marcado (#listado > .card > tabla .table-striped + #trRegistros,
+   cuyas filas arma DepartamentoController y el JS de la vista). Aquí solo se viste; no se
+   toca `display` de #listado/#listadoPreguntas/#formulario (el JS los alterna con style.display).
+   ========================================================================== */
+
+/* Los enlaces de acción no llevan href (solo onclick): sin esto el cursor no avisa de que son pulsables. */
+body.ev-admin [onclick]:not(:disabled) { cursor: pointer; }
+
+/* Pesos y color de texto de utilidades de la plantilla que usan las vistas y el HTML del controlador. */
+body.ev-admin .fw-500 { font-weight: 600; }
+body.ev-admin .fw-600 { font-weight: 700; }
+body.ev-admin .text-gray-600 { color: var(--ev-text-soft) !important; }   /* !important: color_theme.css la define con !important (gris claro, mal contraste) */
+
+/* Anchos de columna (antes `style="width:N%"` en cada <th>). Con table-layout automático son solo una sugerencia. */
+body.ev-admin th.ev-col-10 { width: 10%; }
+body.ev-admin th.ev-col-15 { width: 15%; }
+body.ev-admin th.ev-col-20 { width: 20%; }
+body.ev-admin th.ev-col-25 { width: 25%; }
+body.ev-admin th.ev-col-35 { width: 35%; }
+body.ev-admin th.ev-col-40 { width: 40%; }
+body.ev-admin th.ev-col-50 { width: 50%; }
+body.ev-admin th.ev-col-85 { width: 85%; }
+
+/* Cabeceras y celdas de las tablas del gestor: mismo tono compacto que la tabla de usuarios (sección 16). */
+body.ev-admin #listado .table thead th,
+body.ev-admin #formulario .table thead th {
+  padding: var(--ev-space-3) var(--ev-space-4);
+  font-size: var(--ev-fs-caption);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body.ev-admin #listado .table tbody td,
+body.ev-admin #formulario .table tbody td {
+  padding: var(--ev-space-2) var(--ev-space-4);
+  vertical-align: middle;
+}
+/* Cabecera de las tarjetas «Listado de …»: título a la izquierda y botones a la derecha (se apilan si no caben). */
+body.ev-admin #listado .card-header,
+body.ev-admin #listadoPreguntas .card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ev-space-3);
+}
+body.ev-admin #listadoPreguntas .card-header .btn { margin-right: var(--ev-space-1); }
+
+/* Barra de herramientas del listado: buscador (campo + lupa) y «Nuevo registro» en una fila.
+   `.pull-right` es una clase de Bootstrap 3 que aquí no existe (no flota nada): se normaliza para que no haya sorpresas. */
+body.ev-admin .pull-right { float: none; }
+body.ev-admin #listado .box-controls:not(.ev-buscador) { width: 100%; margin: 0 0 var(--ev-space-4); }
+body.ev-admin #listado .box-controls .box-header-actions { width: 100%; margin: 0; justify-content: flex-start; }
+body.ev-admin #listado .box-controls .input-group { flex-wrap: nowrap; align-items: stretch; max-width: 640px; }
+body.ev-admin #listado .box-controls .form-control {
+  border-radius: var(--ev-radius-pill) 0 0 var(--ev-radius-pill);
+  padding-left: var(--ev-space-4);
+}
+body.ev-admin #listado .box-controls .input-group-text {
+  min-width: var(--ev-tap);
+  justify-content: center;
+  border-left: 0;
+  border-radius: 0 var(--ev-radius-pill) var(--ev-radius-pill) 0;
+  color: var(--ev-primary-text);
+}
+body.ev-admin #listado .box-controls .form-control:focus { position: relative; z-index: 1; }
+body.ev-admin #listado .box-controls .form-control:focus + .input-group-text { border-color: var(--ev-primary); }
+body.ev-admin #listado .box-controls .input-group > .btn {
+  flex: none;
+  margin-left: var(--ev-space-2);
+  border-radius: var(--ev-radius-pill);   /* Bootstrap aplana el borde izquierdo de los hijos de .input-group */
+  white-space: nowrap;
+}
+
+/* Botón «extra pequeño» heredado de Bootstrap 3: no baja de la altura táctil. */
+body.ev-admin .btn.btn-xs {
+  min-height: var(--ev-tap);
+  padding: 8px 18px;
+  font-size: var(--ev-fs-small);
+}
+
+/* Insignia pequeña de estado (COMPLETO / INCOMPLETO en la tabla de departamentos). */
+body.ev-admin .badge.badge-sm {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: var(--ev-fs-caption);
+  letter-spacing: .04em;
+  line-height: 1.3;
+}
+
+/* Acciones de fila (.table-action): iconos Feather de 20 px dentro de un área táctil de 44 px.
+   Cubre tanto la fila que arma el controlador como las de las listas internas (JS de la vista). El <i data-feather>
+   se sustituye por <svg class="feather"> y conserva sus clases, de ahí que se estilen ambos. */
+body.ev-admin td.table-action { white-space: nowrap; }
+body.ev-admin .min-w-100 { min-width: 100px; }
+body.ev-admin .table-action a {
+  display: inline-grid;
+  place-items: center;
+  width: var(--ev-tap);
+  height: var(--ev-tap);
+  border-radius: 50%;
+  color: var(--ev-text-muted) !important;   /* !important: .text-fade de la sección 13 */
+  transition: background-color var(--ev-dur-fast) var(--ev-ease-out), color var(--ev-dur-fast) var(--ev-ease-out);
+}
+body.ev-admin .table-action a i,
+body.ev-admin .table-action a svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  color: currentColor;
+  stroke: currentColor;
+}
+@media (hover: hover) {
+  body.ev-admin .table-action a:hover {
+    background-color: var(--ev-tint-hover);
+    color: var(--ev-primary-text) !important;   /* !important: .hover-primary:hover de la sección 13 */
+  }
+  /* Eliminar: el matiz de peligro avisa antes de pulsar. */
+  body.ev-admin .table-action a:has(.feather-trash, [data-feather="trash"]):hover {
+    background-color: var(--ev-danger-soft);
+    color: var(--ev-danger-text) !important;   /* !important: ídem */
+  }
+}
+body.ev-admin .table-action a:active { background-color: var(--ev-tint-press); }
+
+/* Pantallas estrechas: se oculta la columna menos importante (.ev-col-ocultable-movil, p. ej. Capital), se quita el
+   ancho mínimo para que la tabla quepa y, por si aun así desborda, la columna de acciones queda pegada a la derecha
+   (sticky, fondo opaco y sombra a su izquierda) para que los iconos nunca queden fuera de pantalla. */
+@media (max-width: 640px) {
+  body.ev-admin #listado .card-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  body.ev-admin #listado .ev-col-ocultable-movil { display: none; }
+  /* La insignia de estado se compacta: así caben nombre, estado y acciones sin desplazar. */
+  body.ev-admin #listado .table .badge { padding: .25em .5em; font-size: .625rem; letter-spacing: 0; }
+  body.ev-admin #listado .table th, body.ev-admin #listado .table td { padding-left: var(--ev-space-2); padding-right: var(--ev-space-2); }
+  /* Los porcentajes de las cabeceras (ev-col-NN) estiran la columna de acciones más de lo que necesita: ancho automático. */
+  body.ev-admin #listado .table th[class*="ev-col-"] { width: auto; }
+  body.ev-admin #listado .table th.ev-col-accion { width: 1%; }
+  body.ev-admin #listado .table thead th.ev-col-accion { background-color: var(--ev-surface-2); }   /* igual que el resto de la cabecera */
+  body.ev-admin #listado .table th.ev-col-accion,
+  body.ev-admin #listado .table td.table-action {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    min-width: 0;                       /* anula .min-w-100: tres iconos de 44 px ya fijan el ancho */
+    background-color: var(--ev-surface);
+    box-shadow: -6px 0 8px -6px rgba(20, 33, 61, .28);
+  }
+  body.ev-admin #listado .table td.table-action {
+    padding-left: 0;
+    padding-right: var(--ev-space-1);
+    font-size: 0;                       /* los espacios entre los <a> inline sumarían ~12 px a la columna */
+  }
+  /* Cabe sin scroll horizontal: celdas compactas, Región con salto de línea y Departamentos que parte palabras largas. */
+  body.ev-admin #listado .table th, body.ev-admin #listado .table td { padding-left: var(--ev-space-1); padding-right: var(--ev-space-1); }
+  body.ev-admin #listado .table th:first-child,
+  body.ev-admin #listado .table td:first-child { padding-left: var(--ev-space-2); min-width: 84px; }   /* «AMAZÓNICA» sin partirse */
+  body.ev-admin #listado .table td:nth-child(2) { min-width: 100px; overflow-wrap: anywhere; }
+  body.ev-admin #listado .table thead th { white-space: normal; overflow-wrap: anywhere; letter-spacing: 0; font-size: .625rem; }
+  body.ev-admin #listado .card-body { padding-left: var(--ev-space-3); padding-right: var(--ev-space-3); }
+  /* Las filas impares de .table-striped usan --ev-surface-2: la celda fija debe igualarlas (sigue siendo opaca). */
+  body.ev-admin #listado .table-striped > tbody > tr:nth-of-type(odd) > td.table-action { background-color: var(--ev-surface-2); }
+  body.ev-admin #listado .table-hover > tbody > tr:hover > td.table-action { background-color: var(--ev-tint-hover); }
+  body.ev-admin #listado .box-controls .input-group > .btn { padding-left: var(--ev-space-3); padding-right: var(--ev-space-3); }
+}
+
+/* ==========================================================================
+   19. Asistente jQuery Steps (#formulario .tab-wizard.vertical.wizard-circle)
+   DOM que genera el plugin: .wizard > .steps > ul > li(.current/.done/.disabled/.error) > a > span.step + título;
+   .content > h6.title + section.body; .actions > ul > li > a[href=#previous|#next|#finish].
+   Se usa una rejilla (pasos | contenido + botones) en lugar de los flotantes de la plantilla; en ≤ 768 px los
+   pasos pasan arriba en una tira horizontal con desplazamiento y el contenido ocupa todo el ancho.
+   La especificidad (body.ev-admin + .wizard-content .wizard) gana a style.css y a color_theme.css sin !important.
+   ========================================================================== */
+body.ev-admin .wizard-content .wizard {
+  display: grid;
+  grid-template-columns: minmax(190px, 17rem) minmax(0, 1fr);
+  grid-template-areas:
+    "pasos contenido"
+    "pasos acciones";
+  align-items: start;
+  column-gap: var(--ev-space-5);
+  width: 100%;
+}
+/* Los pseudoelementos de limpieza de flotantes (.clearfix) se volverían celdas de la rejilla. */
+body.ev-admin .wizard-content .wizard::before,
+body.ev-admin .wizard-content .wizard::after { display: none; }
+
+/* Lista de pasos como píldoras ------------------------------------------------ */
+body.ev-admin .wizard-content .wizard.vertical > .steps {
+  grid-area: pasos;
+  float: none;
+  display: block;
+  width: auto;
+  max-width: none;
+  margin: 0;
+}
+body.ev-admin .wizard-content .wizard > .steps > ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-1);
+  width: auto;
+  margin: 0;
+  padding: var(--ev-space-1);   /* hueco para que el anillo de foco no se recorte (el .wizard lleva overflow:hidden) */
+  list-style: none;
+}
+body.ev-admin .wizard-content .wizard.vertical > .steps > ul > li {
+  display: block;
+  float: none;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid transparent;
+  border-radius: var(--ev-radius-pill);
+  background: transparent;
+  color: var(--ev-text-soft);
+  transition: background-color var(--ev-dur-fast) var(--ev-ease-out), color var(--ev-dur-fast) var(--ev-ease-out);
+}
+/* Las barras conectoras de la plantilla (:before/:after del <li>) no se usan en este diseño. */
+body.ev-admin .wizard-content .wizard.vertical > .steps > ul > li::before,
+body.ev-admin .wizard-content .wizard.vertical > .steps > ul > li::after { display: none; }
+
+body.ev-admin .wizard-content .wizard > .steps > ul > li > a {
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  min-height: var(--ev-tap);
+  padding: 6px var(--ev-space-4) 6px var(--ev-space-2);
+  border-radius: var(--ev-radius-pill);
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+}
+/* Círculo con el número (o la marca ✓ en los pasos hechos). */
+body.ev-admin .wizard-content .wizard > .steps > ul > li > a .step {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  color: currentColor;
+  font-size: var(--ev-fs-small);
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Paso actual: píldora primaria con texto sobre-primario (4.89:1 claro / 6.31:1 oscuro). */
+body.ev-admin .wizard-content .wizard.vertical > .steps > ul > li.current {
+  background-color: var(--ev-primary);
+  border-color: var(--ev-primary-edge);
+  color: var(--ev-on-primary);
+  box-shadow: var(--ev-shadow-sm);
+}
+body.ev-admin .wizard-content .wizard > .steps > ul > li.current > a { color: var(--ev-on-primary); cursor: default; }
+body.ev-admin .wizard-content .wizard > .steps > ul > li.current > a .step { border-color: var(--ev-on-primary); color: var(--ev-on-primary); }
+
+/* Paso hecho: tono suave con marca ✓ (el número se oculta con font-size:0; el ✓ es texto del pseudoelemento). */
+body.ev-admin .wizard-content .wizard.vertical > .steps > ul > li.done {
+  background-color: var(--ev-primary-soft);
+  color: var(--ev-primary-text);
+}
+body.ev-admin .wizard-content .wizard > .steps > ul > li.done > a { color: var(--ev-primary-text); }
+body.ev-admin .wizard-content .wizard > .steps > ul > li.done > a .step {
+  background-color: var(--ev-primary-text);
+  border-color: var(--ev-primary-text);
+  color: var(--ev-primary-soft);
+  font-size: 0;
+}
+body.ev-admin .wizard-content .wizard > .steps > ul > li.done > a .step::before {
+  content: "\2713";
+  font-size: var(--ev-fs-small);
+  font-weight: 800;
+}
+@media (hover: hover) {
+  body.ev-admin .wizard-content .wizard.vertical > .steps > ul > li.done:hover { background-color: var(--ev-tint-hover); }
+}
+
+/* Paso aún bloqueado: atenuado (color de texto tenue; no se usa opacity para no restar contraste) y sin cursor de enlace. */
+body.ev-admin .wizard-content .wizard.vertical > .steps > ul > li.disabled { color: var(--ev-text-muted); }
+body.ev-admin .wizard-content .wizard > .steps > ul > li.disabled > a,
+body.ev-admin .wizard-content .wizard > .steps > ul > li.disabled > a:hover,
+body.ev-admin .wizard-content .wizard > .steps > ul > li.disabled > a:focus {
+  color: var(--ev-text-muted);
+  cursor: default;
+}
+body.ev-admin .wizard-content .wizard > .steps > ul > li.disabled > a .step { border-style: dashed; }
+
+/* Paso con error de validación. */
+body.ev-admin .wizard-content .wizard.vertical > .steps > ul > li.error { border-color: var(--ev-danger); color: var(--ev-danger-text); }
+
+/* Contenido del paso --------------------------------------------------------- */
+body.ev-admin .wizard-content .wizard > .content {
+  grid-area: contenido;
+  min-width: 0;
+  padding: 0 0 0 var(--ev-space-5);
+  border-left: 1px solid var(--ev-border);
+  background: transparent;
+  color: var(--ev-text);
+}
+body.ev-admin .wizard-content .wizard > .content > .body { padding: var(--ev-space-2) 0 var(--ev-space-4); }
+
+/* Filas de campos (.row > .col-md-*): Bootstrap decide por el ancho de la VENTANA, pero lo que importa es el ancho
+   del paso (el menú lateral y la columna de pasos le restan sitio). El contenido es un contenedor de consulta y, si
+   mide menos de 640 px, las columnas se apilan a ancho completo. */
+body.ev-admin .wizard-content .wizard > .content { container-type: inline-size; container-name: paso; }
+@container paso (max-width: 640px) {
+  body.ev-admin .wizard-content .wizard > .content .row > [class*="col-md-"] {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;                    /* anula los offset-md-* (p. ej. el botón «Agregar» a la derecha) */
+  }
+}
+
+/* Botones Anterior / Siguiente / Finalizar: píldoras como .btn (secundario y primario). */
+body.ev-admin .wizard-content .wizard > .actions {
+  grid-area: acciones;
+  padding: var(--ev-space-4) 0 0 var(--ev-space-5);
+  border-left: 1px solid var(--ev-border);
+  text-align: right;
+}
+body.ev-admin .wizard-content .wizard > .actions > ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ev-space-2);
+  float: none;
+  margin: 0;
+  padding: var(--ev-space-1);
+  list-style: none;
+}
+body.ev-admin .wizard-content .wizard > .actions > ul > li { float: none; margin: 0; }
+body.ev-admin .wizard-content .wizard > .actions > ul > li > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ev-tap);
+  padding: 8px 24px;
+  border: 2px solid var(--ev-primary-edge);
+  border-radius: var(--ev-radius-pill);
+  background-color: var(--ev-primary);
+  color: var(--ev-on-primary);
+  font-family: var(--ev-font-body);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: none;
+  transition: transform var(--ev-dur-fast) var(--ev-ease-out), background-color var(--ev-dur-fast) var(--ev-ease-out), filter var(--ev-dur-fast) var(--ev-ease-out);
+}
+body.ev-admin .wizard-content .wizard > .actions > ul > li > a[href="#previous"] {
+  background-color: var(--ev-surface-2);
+  border-color: var(--ev-border-strong);
+  color: var(--ev-text);
+}
+body.ev-admin .wizard-content .wizard > .actions > ul > li > a:active { transform: scale(.97); }
+@media (hover: hover) {
+  body.ev-admin .wizard-content .wizard > .actions > ul > li > a:hover { filter: brightness(1.08); box-shadow: none; }
+}
+/* Botón inactivo (p. ej. «Anterior» en el primer paso): mismo criterio que .btn[disabled]. */
+body.ev-admin .wizard-content .wizard > .actions > ul > li.disabled > a,
+body.ev-admin .wizard-content .wizard > .actions > ul > li.disabled > a:hover {
+  opacity: .55;
+  filter: none;
+  cursor: not-allowed;
+  color: var(--ev-on-primary);
+}
+body.ev-admin .wizard-content .wizard > .actions > ul > li.disabled > a[href="#previous"] { color: var(--ev-text); }
+/* El foco de los pasos y botones del plugin (son <a>) ya recibe el anillo de la sección 0. */
+
+/* Anchos medios y móvil (≤ 1100 px): pasos arriba en horizontal con desplazamiento; contenido y botones a ancho completo.
+   Entre 769 y 1100 px, con el menú lateral abierto y la columna de pasos (≈ 221 px), al contenido le quedaban ~400 px. */
+@media (max-width: 1100px) {
+  body.ev-admin .wizard-content .wizard {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "pasos"
+      "contenido"
+      "acciones";
+    row-gap: var(--ev-space-3);
+  }
+  body.ev-admin .wizard-content .wizard > .steps > ul {
+    flex-direction: row;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    padding-bottom: var(--ev-space-2);
+  }
+  body.ev-admin .wizard-content .wizard.vertical > .steps > ul > li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+  body.ev-admin .wizard-content .wizard > .steps > ul > li > a { white-space: nowrap; }
+  body.ev-admin .wizard-content .wizard > .content,
+  body.ev-admin .wizard-content .wizard > .actions {
+    padding-left: 0;
+    border-left: 0;
+  }
+  body.ev-admin .wizard-content .wizard > .actions > ul { justify-content: stretch; }
+  body.ev-admin .wizard-content .wizard > .actions > ul > li { flex: 1 1 auto; }
+  body.ev-admin .wizard-content .wizard > .actions > ul > li > a { width: 100%; }
+}
+
+/* Cajas anidadas del formulario (título + «Volver a listado» dentro de la caja principal): sin doble sombra. */
+body.ev-admin #formulario .box .box { box-shadow: none; }
+
+/* --------------------------------------------------------------------------
+   19b. Guardado explícito del asistente de departamentos
+   (resources/views/admin/departamentos/gestionar.blade.php, «Guardado EXPLÍCITO del asistente»):
+   barra «Guardar + estado + avisos» al inicio de cada paso, indicador global «Cambios sin guardar» en la
+   cabecera del formulario y punto de «pendiente de guardar» en los pasos. Todo con tokens --ev-*, así que
+   claro y oscuro salen solos. El estado nunca depende solo del color: lleva siempre su texto.
+   -------------------------------------------------------------------------- */
+/* Grupo de la cabecera: indicador + «Volver a listado». */
+body.ev-admin #formulario .ev-cabecera-form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ev-space-3);
+}
+
+/* Indicador global. Es una región aria-live siempre presente: vacía se colapsa del todo (sin relleno ni borde ni punto). */
+body.ev-admin .ev-indicador-cambios {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  min-height: var(--ev-tap);
+  padding: 0 var(--ev-space-4);
+  border: 2px solid var(--ev-accent-text);
+  border-radius: var(--ev-radius-pill);
+  background: var(--ev-accent-soft);
+  color: var(--ev-accent-text);   /* 5.91:1 claro / 7.31:1 oscuro (tokens.css) */
+  font-weight: 700;
+  font-size: var(--ev-fs-small);
+}
+body.ev-admin .ev-indicador-cambios:empty { width: 0; min-height: 0; padding: 0; border: 0; overflow: hidden; }
+body.ev-admin .ev-indicador-cambios:not(:empty)::before {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ev-accent-text);
+}
+
+/* Barra de la sección: botón Guardar + estado, y debajo los avisos. */
+body.ev-admin .tab-wizard .ev-barra-guardado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-2);
+  margin-bottom: var(--ev-space-4);
+  padding-bottom: var(--ev-space-3);
+  border-bottom: 1px solid var(--ev-border);
+}
+body.ev-admin .tab-wizard .ev-barra-guardado__fila {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ev-space-3);
+}
+/* El botón hereda la píldora de 44 px de la sección 7; solo se atenúa mientras guarda. */
+body.ev-admin .tab-wizard .ev-guardar-seccion:disabled { opacity: .7; cursor: progress; }
+
+/* Estado de la sección (píldora con texto). */
+body.ev-admin .tab-wizard .ev-estado-seccion {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--ev-space-3);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-pill);
+  background: transparent;
+  color: var(--ev-text-soft);
+  font-size: var(--ev-fs-small);
+  font-weight: 600;
+}
+body.ev-admin .tab-wizard .ev-estado-seccion[data-estado="sucio"] {
+  border-color: var(--ev-accent-text);
+  background: var(--ev-accent-soft);
+  color: var(--ev-accent-text);
+}
+body.ev-admin .tab-wizard .ev-estado-seccion[data-estado="guardado"] {
+  border-color: var(--ev-success-text);
+  background: var(--ev-success-soft);
+  color: var(--ev-success-text);
+}
+
+/* Avisos junto al botón: éxito (role="status") y error (role="alert"). */
+body.ev-admin .tab-wizard .ev-aviso-seccion {
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border: 1px solid;
+  border-radius: var(--ev-radius-sm);
+  font-size: var(--ev-fs-small);
+  font-weight: 600;
+  line-height: 1.4;
+}
+body.ev-admin .tab-wizard .ev-aviso-seccion[hidden] { display: none; }
+body.ev-admin .tab-wizard .ev-aviso-seccion--ok {
+  border-color: var(--ev-success-text);
+  background: var(--ev-success-soft);
+  color: var(--ev-success-text);
+}
+body.ev-admin .tab-wizard .ev-aviso-seccion--error {
+  border-color: var(--ev-danger-text);
+  background: var(--ev-danger-soft);
+  color: var(--ev-danger-text);
+}
+
+/* Punto de «pendiente de guardar» en el título del paso (la lista de pasos; el h6 del contenido solo lleva el texto accesible). */
+body.ev-admin .wizard-content .wizard > .steps > ul > li.ev-paso-pendiente > a::after {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: auto;
+  border: 2px solid var(--ev-accent-text);
+  border-radius: 50%;
+  background: var(--ev-accent-text);
+}
+/* En el paso actual el fondo es --ev-primary: el punto pasa a amarillo con borde sobre-primario (≥ 3:1). */
+body.ev-admin .wizard-content .wizard > .steps > ul > li.current.ev-paso-pendiente > a::after {
+  border-color: var(--ev-on-primary);
+  background: var(--ev-accent);
+}
+
+/* Texto solo para lectores de pantalla (el punto de arriba es decorativo). */
+body.ev-admin .ev-sr-solo {
+  position: absolute !important;   /* !important: el título del paso lo puede reestilizar la plantilla */
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   20. Pestañas nav-justified / nav-bordered y listas internas del asistente
+   (Otra información: Bandera/Escudo…; Fauna/Flora). La plantilla pinta el activo con #46bc5c y
+   color_theme.css repite la regla por tema (.theme-primary ...), de ahí el nivel de especificidad.
+   .tab-pane lo muestra/oculta Bootstrap (.active): NO se le toca `display`.
+   ========================================================================== */
+body.ev-admin .nav-tabs.nav-bordered {
+  gap: var(--ev-space-1);
+  border-bottom: 2px solid var(--ev-border);
+}
+body.ev-admin .nav-tabs.nav-bordered .nav-item { margin-bottom: -2px; }
+body.ev-admin .nav-tabs.nav-bordered .nav-link,
+body.ev-admin .nav-tabs.nav-bordered li a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--ev-tap);
+  padding: 8px var(--ev-space-4);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: var(--ev-radius-sm) var(--ev-radius-sm) 0 0;
+  background: transparent;
+  color: var(--ev-text-soft);
+  font-weight: 700;
+  transition: background-color var(--ev-dur-fast) var(--ev-ease-out), color var(--ev-dur-fast) var(--ev-ease-out);
+}
+@media (hover: hover) {
+  body.ev-admin .nav-tabs.nav-bordered .nav-link:hover { background-color: var(--ev-tint-hover); color: var(--ev-primary-text); }
+}
+body.ev-admin .nav-tabs.nav-bordered .nav-link.active,
+body.ev-admin .nav-tabs.nav-bordered li a.active,
+body.ev-admin .nav-tabs.nav-bordered .nav-item.open .nav-link {
+  border-bottom-color: var(--ev-primary);
+  background-color: var(--ev-primary-soft);
+  color: var(--ev-primary-text);
+}
+/* En móvil la vista oculta el texto (.d-none.d-md-block) y quedaría una pestaña vacía: se muestra siempre. */
+body.ev-admin .nav-tabs.nav-bordered .nav-link .d-none.d-md-block { display: inline !important; }   /* !important: .d-none de Bootstrap lo lleva */
+
+body.ev-admin .tab-content > .tab-pane { color: var(--ev-text); }
+/* 20 px de sangría lateral (.px-20) restan ancho útil al editor en pantallas estrechas. */
+@media (max-width: 767px) {
+  body.ev-admin .tab-content.px-20 { padding-left: 0 !important; padding-right: 0 !important; }   /* !important: .px-20 de la plantilla */
+}
+
+/* Títulos de bloque dentro del asistente («Otra información.», «Listado de etnias.»). */
+body.ev-admin .header-title {
+  margin: var(--ev-space-3) 0 var(--ev-space-3);
+  padding-left: var(--ev-space-3);
+  border-left: 4px solid var(--ev-primary);
+  color: var(--ev-text);
+  font-family: var(--ev-font-display);
+  font-size: var(--ev-fs-h4);
+  font-weight: 600;
+  line-height: var(--ev-lh-heading);
+}
+/* Botón «Agregar» de cada lista: la columna estrecha (col-md-2) no lo deja partir en dos líneas. */
+body.ev-admin .waves-effect.btn { white-space: nowrap; }
+@media (min-width: 768px) {
+  body.ev-admin .tab-wizard .row > .col-md-2.offset-md-10 { min-width: 9rem; margin-left: auto; }
+}
+/* Tablas de las listas internas (etnias, fauna, flora, festividades, sitios, personajes): se desplazan en móvil.
+   El contenedor del paso recorta (overflow:hidden de la plantilla), así que el scroll se pone en la columna. */
+body.ev-admin .tab-wizard .col-md-12:has(> .table) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  body.ev-admin .tab-wizard .col-md-12 > .table:has(th:nth-child(3)) { min-width: 420px; }   /* solo las tablas de 3+ columnas (etnias) necesitan desplazarse */
+}
+
+/* ==========================================================================
+   21. Formularios del gestor: validación, casillas, chips .input-group-addon y CKEditor
+   ========================================================================== */
+body.ev-admin .form-group { margin-bottom: var(--ev-space-4); }
+body.ev-admin .form-group > label { margin-bottom: var(--ev-space-1); }
+
+/* Validación de jQuery Validate (errorElement «label», clase «error») y de Bootstrap (.is-invalid).
+   La plantilla pinta .error en rojo puro (#f00, 4:1); aquí el token de texto de peligro y un marcador ⚠ para no
+   depender solo del color. */
+body.ev-admin label.error {
+  display: block;
+  margin: var(--ev-space-1) 0 0;
+  color: var(--ev-danger-text);
+  font-size: var(--ev-fs-small);
+  font-weight: 700;
+  line-height: 1.4;
+}
+body.ev-admin label.error::before { content: "\26A0\FE0E\00a0"; }
+body.ev-admin input.error,
+body.ev-admin select.error,
+body.ev-admin textarea.error,
+body.ev-admin .form-control.is-invalid,
+body.ev-admin .form-select.is-invalid {
+  border-color: var(--ev-danger);
+  background-image: none;   /* Bootstrap añade un icono de «!» que choca con el marcador de label.error */
+}
+body.ev-admin .form-control.is-invalid:focus,
+body.ev-admin .form-select.is-invalid:focus { border-color: var(--ev-danger); }
+body.ev-admin .select2-container.error .select2-selection--single,
+body.ev-admin .select2-container.error .select2-selection--multiple { border-color: var(--ev-danger); }
+
+/* Casillas y interruptores de Bootstrap (.form-check): objetivo táctil de 44 px alrededor del control de 22 px. */
+body.ev-admin .form-check { display: flex; align-items: center; gap: var(--ev-space-2); min-height: var(--ev-tap); padding-left: 0; margin-bottom: 0; }
+body.ev-admin .form-check .form-check-input { flex: none; width: 22px; height: 22px; margin: 0; float: none; }
+body.ev-admin .form-check .form-check-input[type="checkbox"] { border-radius: 6px; }
+body.ev-admin .form-switch .form-check-input { width: 2.75em; border-radius: var(--ev-radius-pill); }
+body.ev-admin .form-check-label { color: var(--ev-text); font-weight: 600; cursor: pointer; }
+body.ev-admin .form-check-input:disabled ~ .form-check-label { color: var(--ev-text-muted); cursor: default; }
+
+/* Casillas «Materialize» de la plantilla ([type=checkbox] oculto fuera de pantalla + label::before que dibuja la caja):
+   se recolorean con tokens, se centran en un área de 44 px y ganan foco visible (el <input> no se ve, así que el anillo
+   se dibuja en el <label> contiguo). Las usan las opciones del modal de preguntas y la vista previa de las tarjetas.
+   Geometría: caja de 18 px; al marcarla la plantilla gira ::before 40° para dibujar el «tick», de ahí el desplazamiento
+   (−5 px, −4 px) de top/left entre el estado marcado y el no marcado. */
+body.ev-admin .input-group-addon input[type="checkbox"] + label {
+  display: inline-block;
+  position: relative;
+  min-width: var(--ev-tap);
+  min-height: var(--ev-tap);
+  height: auto;   /* la opción editable fija height:17px en línea; min-height manda sobre él */
+  padding-left: 40px;
+  color: var(--ev-text);
+  font-size: var(--ev-fs-body);
+  font-weight: 600;
+  line-height: var(--ev-tap);
+  border-radius: var(--ev-radius-sm);
+}
+body.ev-admin .input-group-addon input[type="checkbox"] + label::before {
+  top: 13px;
+  left: 12px;
+  margin-top: 0;
+  border: 2px solid var(--ev-border-strong);
+  border-radius: 5px;
+  background-color: var(--ev-surface);
+}
+body.ev-admin .input-group-addon input[type="checkbox"]:checked + label::before {
+  top: 9px;
+  left: 7px;
+  width: 12px;
+  height: 22px;
+  border-color: transparent var(--ev-primary) var(--ev-primary) transparent;
+  border-width: 0 3px 3px 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+/* Opciones sin texto (label vacío, con padding-left:20px en línea): solo la caja, centrada en los 44 px. */
+body.ev-admin .input-group-addon input[type="checkbox"] + label:empty::before { left: 13px; }
+body.ev-admin .input-group-addon input[type="checkbox"]:checked + label:empty::before { left: 8px; }
+/* Casilla de solo lectura (vista previa de respuestas): correcta = verde éxito, no marcada = caja apagada. */
+body.ev-admin .input-group-addon input[type="checkbox"]:disabled + label { color: var(--ev-text-soft); cursor: default; }
+body.ev-admin .input-group-addon input[type="checkbox"]:not(:checked):disabled + label::before {
+  border: 2px solid var(--ev-border-strong);
+  background-color: var(--ev-surface-2);
+}
+body.ev-admin .input-group-addon input[type="checkbox"]:checked:disabled + label::before {
+  border-color: transparent var(--ev-success) var(--ev-success) transparent;
+  border-width: 0 3px 3px 0;
+}
+body.ev-admin .input-group-addon input[type="checkbox"]:focus-visible + label {
+  outline: 3px solid transparent;   /* visible en alto contraste de Windows */
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+
+/* .input-group-addon (Bootstrap 3, sin equivalente en BS5): se viste como «etiqueta/chip» de opción. El ancho
+   `width:100%` que algunos llevan en línea se respeta en las filas de solo lectura (chip a todo el ancho). */
+body.ev-admin .input-group-addon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  padding: 0 var(--ev-space-3);
+  min-height: var(--ev-tap);
+  border: 1.5px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-sm);
+  background-color: var(--ev-surface-2);
+  color: var(--ev-text);
+  font-family: var(--ev-font-body);
+  font-size: var(--ev-fs-body);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+}
+/* Opción editable: [chip casilla] [campo de texto] [chip eliminar] soldados en una sola fila. */
+body.ev-admin .input-group:has(> .form-control) { flex-wrap: nowrap; }
+body.ev-admin .input-group > .input-group-addon:first-child:not(:only-child) {
+  border-right: 0;
+  border-radius: var(--ev-radius-sm) 0 0 var(--ev-radius-sm);
+}
+body.ev-admin .input-group > .form-control + .input-group-addon:not(:first-child) {
+  border-left: 0;
+  border-radius: 0 var(--ev-radius-sm) var(--ev-radius-sm) 0;
+}
+body.ev-admin .input-group > .input-group-addon + .form-control { border-radius: 0; flex: 1 1 auto; min-width: 0; width: 1%; }
+body.ev-admin #opcionesPreg .input-group-addon {
+  width: auto !important;   /* !important: el JS de edición escribe style="width:100%" en los dos chips; en una fila con campo no caben así */
+  flex: none;
+  padding: 0;
+  justify-content: center;
+}
+body.ev-admin #opcionesPreg .input-group-addon > a {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--ev-tap);
+  min-height: var(--ev-tap);
+  font-size: 1.15rem;
+}
+body.ev-admin #opcionesPreg .input-group-addon > a:hover { color: var(--ev-danger) !important; }   /* !important: .text-danger de la sección 13 */
+/* Fila de solo lectura (Verdadero/Falso, vista previa): chip único, redondeado entero. */
+body.ev-admin .input-group > .input-group-addon:only-child { border-radius: var(--ev-radius-sm); }
+
+/* Textareas planos de Referencias/Webgrafía (antes `style="…border:1px solid #dddddd…"` en línea; ese hex fijo es un
+   borde casi invisible en oscuro). */
+body.ev-admin textarea.ev-textarea-plano {
+  width: 100%;
+  height: 200px;
+  padding: var(--ev-space-3);
+  border: 1.5px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-sm);
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  font-size: var(--ev-fs-small);
+  line-height: 1.4;
+}
+
+/* CKEditor 4: solo borde y radio con tokens. La skin interna (.cke_*) y el área de edición (iframe blanco) son suyas:
+   en oscuro el editor queda claro a propósito, para que lo escrito se vea tal como se publicará. */
+body.ev-admin .cke,
+body.ev-admin .cke_chrome {
+  border: 1.5px solid var(--ev-border-strong);
+  border-radius: var(--ev-radius-sm);
+  box-shadow: none;
+}
+body.ev-admin .cke_chrome { overflow: hidden; }
+
+/* ==========================================================================
+   22. Tarjetas de preguntas (#regPreguntas, HTML de VisualizacionPreguntas) y modal de preguntas
+   Cada pregunta es .col-xl-6 > .box > .box-body (h5.box-title + p.text-gray-600) + opciones (.input-group.mb-1 con un
+   chip .input-group-addon y casilla deshabilitada) + .box-footer.flexbox con dos .btn-sm.
+   ========================================================================== */
+body.ev-admin #regPreguntas { margin: var(--ev-space-4); }
+body.ev-admin #regPreguntas > [class*="col-"] { margin-bottom: var(--ev-space-4); }
+body.ev-admin #regPreguntas .box { height: 100%; margin-bottom: 0; display: flex; flex-direction: column; }
+body.ev-admin #regPreguntas .box-body { flex: 0 0 auto; padding: var(--ev-space-5) var(--ev-space-5) var(--ev-space-2); }
+body.ev-admin #regPreguntas .box-title {
+  margin: 0 0 var(--ev-space-2) !important;   /* !important: la tarjeta lleva .mt-20 .mb-10 de la plantilla, ambas con !important */
+  color: var(--ev-primary-text);
+  font-family: var(--ev-font-body);
+  font-size: var(--ev-fs-caption);
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+body.ev-admin #regPreguntas .box-body p { margin: 0; color: var(--ev-text); font-size: var(--ev-fs-body); line-height: var(--ev-lh-body); }
+body.ev-admin #regPreguntas #opcionesResp,
+body.ev-admin #regPreguntas #opcionesRespVerFal {
+  flex: 1 1 auto;
+  margin: 0 !important;   /* !important: el HTML del controlador fija margin:15px en línea; aquí el relleno lo da padding */
+  padding: 0 var(--ev-space-5) var(--ev-space-3);
+}
+body.ev-admin #regPreguntas .input-group { flex-wrap: nowrap; }
+body.ev-admin #regPreguntas .box-footer {
+  display: flex;
+  align-items: center;
+  padding: var(--ev-space-3) var(--ev-space-5);
+  border-top: 1px solid var(--ev-border);
+}
+body.ev-admin #regPreguntas .box-footer .flex-grow { flex: 1 1 auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ev-space-2); }
+body.ev-admin #regPreguntas .box-footer .btn-sm { min-height: var(--ev-tap); padding: 6px 16px; }
+
+/* Modal de preguntas (modal-xl) y sus tarjetas «Opciones.» / «Respuesta.». */
+body.ev-admin #modalPreguntas .card { box-shadow: none; background-color: var(--ev-surface-2); }
+body.ev-admin #modalPreguntas .card-header { padding: var(--ev-space-2) var(--ev-space-4); }
+body.ev-admin #modalPreguntas .card-header .card-title {
+  margin: 0;
+  font-family: var(--ev-font-body);
+  font-size: var(--ev-fs-caption);
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ev-primary-text);
+}
+body.ev-admin #modalPreguntas .card-body { padding: var(--ev-space-4); }
+body.ev-admin #modalPreguntas .card .input-group-addon,
+body.ev-admin #modalPreguntas .card .form-control { background-color: var(--ev-surface); }
+/* Pie de los modales (Nuevo / Cancelar / Guardar): alineado a la derecha, con separación por `gap`. */
+body.ev-admin .modal .box-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ev-space-2);
+  width: 100%;
+  margin-top: var(--ev-space-4);
+  padding: var(--ev-space-4) 0 0;
+  border-top: 1px solid var(--ev-border);
+  background: transparent;
+}
+body.ev-admin .modal .box-footer .btn { margin: 0 !important; }   /* !important: .me-1 de Bootstrap; la separación la da el gap */
+
+/* ==========================================================================
+   23. Modales con desplazamiento interno y botón de cierre táctil
+   El modal no crece más que la ventana: cabecera y pie quedan fijos y solo .modal-body se desplaza, de modo que los
+   modal-lg/xl con CKEditor no se salen de la pantalla. 100dvh evita el salto de la barra de URL en móvil.
+   ========================================================================== */
+body.ev-admin .modal-dialog-centered .modal-content {
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+}
+body.ev-admin .modal-dialog-centered .modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+body.ev-admin .modal-header { align-items: center; gap: var(--ev-space-3); }
+/* Aspa de cierre: 44 × 44 px (Bootstrap la deja en ~16 px); el margen negativo evita que engorde la cabecera. */
+body.ev-admin .modal-header .btn-close {
+  flex: none;
+  width: var(--ev-tap);
+  height: var(--ev-tap);
+  padding: 0;
+  margin: calc(var(--ev-space-2) * -1) calc(var(--ev-space-2) * -1) calc(var(--ev-space-2) * -1) auto;
+  border-radius: 50%;
+  background-size: 14px;
+  background-position: center;
+  opacity: .75;
+}
+@media (hover: hover) {
+  body.ev-admin .modal-header .btn-close:hover { background-color: var(--ev-tint-hover); opacity: 1; }
+}
+@media (max-width: 575px) {
+  body.ev-admin .modal-dialog-centered { margin: var(--ev-space-2); min-height: calc(100% - var(--ev-space-4)); }
+  body.ev-admin .modal-dialog-centered .modal-content { max-height: calc(100dvh - var(--ev-space-4)); }
+}
+
+/* ==========================================================================
+   24. Tarjetas públicas de departamentos y regiones (HTML de DepartamentoController::visualizacionDepartamento)
+   .col-lg-6 > .card.animated.bounce (imagen .card-img + título .fw-600 + resumen) y filas de región con
+   .bb-1.bb-dashed. «.animated.bounce» (animate.css) no está cargado: no anima nada y aquí no se simula.
+   ========================================================================== */
+body.ev-admin .card.animated { height: calc(100% - 1.5rem); transition: transform var(--ev-dur-fast) var(--ev-ease-out), box-shadow var(--ev-dur-fast) var(--ev-ease-out); }
+@media (hover: hover) {
+  body.ev-admin [onclick] > .card.animated:hover { transform: translateY(-2px); box-shadow: var(--ev-shadow-md); }
+}
+body.ev-admin .ev-card-media { padding-left: var(--ev-space-3); }
+body.ev-admin .card .card-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--ev-radius-sm);
+  background-color: var(--ev-surface-2);
+}
+body.ev-admin .card .card-body .card-title { color: var(--ev-text); font-size: var(--ev-fs-h4); }
+body.ev-admin .ev-justificado { text-align: justify; hyphens: auto; color: var(--ev-text-soft); }
+body.ev-admin .ev-justificado p { margin-bottom: var(--ev-space-2); }
+
+/* Fila de región: nombre + departamentos, separador punteado en tono de borde (no el verde de la plantilla). */
+body.ev-admin .bb-1 { border-bottom-width: 1px !important; }   /* !important: .bb-1/.bb-dashed/.border-primary de la plantilla llevan !important */
+body.ev-admin .bb-dashed { border-bottom-style: dashed !important; }
+body.ev-admin .bb-1.border-primary { border-color: var(--ev-border-strong) !important; }
+body.ev-admin .ev-region-fila { padding: var(--ev-space-2); border-radius: var(--ev-radius-sm); }
+@media (hover: hover) {
+  body.ev-admin .ev-region-fila:hover { background-color: var(--ev-tint-hover); }
+}
+body.ev-admin .ev-region-fila .ev-region-icono { width: 50px; margin-right: 2px; }
+body.ev-admin .ev-region-fila .ev-region-texto { margin-left: 3px; }
+body.ev-admin .ev-region-fila .ev-region-nombre { font-size: 1.125rem; text-transform: capitalize; color: var(--ev-text); }
+body.ev-admin .ev-region-fila .ev-region-deptos { font-size: var(--ev-fs-small); color: var(--ev-text-muted) !important; }   /* !important: .text-light de Bootstrap es casi blanco y lleva !important */
+body.ev-admin .ev-region-fila a { text-decoration: none; }
+
+/* ==========================================================================
+   25. Listado unificado (.ev-listado): barra de herramientas, filtros, contador, orden y acciones con texto
+   Lo usa el parcial admin/partials/listado.blade.php en departamentos, regiones y usuarios; lo activa
+   public/js/ev/admin-listado.js. Solo escritorio: no se añaden reglas de pantallas estrechas.
+   ========================================================================== */
+
+/* Barra: buscador (crece hasta 420 px), filtros y botón principal en una fila que salta de línea si no cabe. */
+body.ev-admin .ev-listado__barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ev-space-3) var(--ev-space-4);
+  margin-bottom: var(--ev-space-3);
+}
+body.ev-admin .ev-listado__campo { flex: 1 1 260px; max-width: 420px; }
+body.ev-admin .ev-listado__campo .box-controls.ev-buscador,
+body.ev-admin .ev-listado__campo .box-controls.ev-buscador .box-header-actions,
+body.ev-admin .ev-listado__campo .box-controls.ev-buscador .input-group { max-width: none; margin: 0; padding: 0; }   /* anula los márgenes de la plantilla: etiqueta y campo quedan a la misma altura que los filtros */
+body.ev-admin .ev-listado__campo .ev-buscador .form-control,
+body.ev-admin .ev-listado__campo .ev-buscador .input-group-text { min-height: var(--ev-tap); }
+body.ev-admin .ev-listado__filtro { display: flex; flex-direction: column; gap: var(--ev-space-1); margin: 0; }
+body.ev-admin .ev-listado__filtro-etiqueta {
+  font-size: var(--ev-fs-caption);
+  font-weight: 700;
+  color: var(--ev-text-soft);
+}
+body.ev-admin .ev-listado__filtro .form-select {
+  min-height: var(--ev-tap);
+  margin: 0;
+  min-width: 170px;
+  border-radius: var(--ev-radius-pill);
+  padding-left: var(--ev-space-4);
+}
+body.ev-admin .ev-listado__nuevo { min-height: var(--ev-tap); margin-left: auto; }
+
+/* Contador «Mostrando 1–10 de 32» y «Limpiar filtros». */
+body.ev-admin .ev-listado__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ev-space-3);
+  min-height: var(--ev-tap);
+  margin-bottom: var(--ev-space-1);
+  font-size: var(--ev-fs-small);
+  color: var(--ev-text-soft);
+}
+body.ev-admin .ev-listado__limpiar {
+  min-height: var(--ev-tap);
+  padding: 0 var(--ev-space-3);
+  background: none;
+  border: 0;
+  color: var(--ev-primary-text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+body.ev-admin .ev-listado__limpiar[hidden] { display: none; }
+body.ev-admin .ev-listado__limpiar:hover { color: var(--ev-primary); }
+
+/* Cabeceras ordenables: el botón ocupa toda la cabecera (≥ 44 px) y la flecha indica el orden vigente. */
+body.ev-admin .ev-ordenar {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  min-height: var(--ev-tap);
+  margin: calc(var(--ev-space-3) * -1) 0;   /* no engorda la cabecera: compensa el relleno vertical de la celda */
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+}
+body.ev-admin .ev-ordenar:hover { color: var(--ev-primary-text); }
+body.ev-admin .ev-ordenar__flecha {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid currentColor;
+  opacity: .25;
+}
+body.ev-admin th[aria-sort="ascending"] .ev-ordenar__flecha { border-top: 0; border-bottom: 5px solid currentColor; opacity: 1; }
+body.ev-admin th[aria-sort="descending"] .ev-ordenar__flecha { opacity: 1; }
+body.ev-admin th[aria-sort="ascending"],
+body.ev-admin th[aria-sort="descending"] { color: var(--ev-primary-text); }
+
+/* Estado de carga: la tabla se atenúa mientras llega la respuesta. */
+body.ev-admin .ev-listado table[aria-busy="true"] tbody { opacity: .55; transition: opacity var(--ev-dur-fast) var(--ev-ease-out); }
+
+/* Error al cargar. */
+body.ev-admin td.ev-error {
+  padding: var(--ev-space-6) var(--ev-space-4);
+  background-color: var(--ev-danger-soft) !important;   /* !important: la raya impar de la sección 8 la teñiría */
+  color: var(--ev-danger-text) !important;
+}
+
+/* Acciones de fila con texto: icono + etiqueta en una píldora de ≥ 44 px (sustituye al círculo solo-icono). */
+body.ev-admin .ev-acciones { display: flex; flex-wrap: nowrap; align-items: center; gap: 0; white-space: nowrap; }
+body.ev-admin .table-action a.ev-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  width: auto;
+  min-height: var(--ev-tap);
+  padding: 0 var(--ev-space-2);
+  border-radius: var(--ev-radius-pill);
+  font-size: var(--ev-fs-small);
+  font-weight: 700;
+  line-height: 1;
+}
+body.ev-admin .table-action a.ev-accion svg { width: 18px; height: 18px; flex: none; }
+body.ev-admin .table-action a.ev-accion--peligro { color: var(--ev-danger-text) !important; }   /* !important: .text-fade de la sección 13 */
+@media (hover: hover) {
+  body.ev-admin .table-action a.ev-accion--peligro:hover {
+    background-color: var(--ev-danger-soft);
+    color: var(--ev-danger-text) !important;
+  }
+}
+/* En pantallas estrechas las acciones vuelven a ser solo icono (con nombre accesible por aria-label/title). */
+@media (max-width: 640px) {
+  body.ev-admin .ev-accion__texto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body.ev-admin .table-action a.ev-accion { width: var(--ev-tap); justify-content: center; padding: 0; }
+}
+
+/* ==========================================================================
+   26. Navegación e Inicio por tareas (Fase 7)
+   Grupos del menú lateral, resumen de pendientes, accesos rápidos y vista pública plegable.
+   ========================================================================== */
+body.ev-admin .sidebar-menu > li.ev-menu-grupo {
+  margin: var(--ev-space-4) 26px var(--ev-space-1);
+  font-size: var(--ev-fs-caption);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ev-text-muted);
+}
+body.ev-admin.sidebar-collapse .sidebar-menu > li.ev-menu-grupo { display: none; }
+
+body.ev-admin .ev-inicio { margin-bottom: var(--ev-space-6); }
+body.ev-admin .ev-inicio__titulo { margin: 0 0 var(--ev-space-4); font-size: var(--ev-fs-h3, 1.5rem); }
+body.ev-admin .ev-inicio-pagina { padding: 0 var(--ev-space-4); }
+body.ev-admin .ev-inicio { margin-top: var(--ev-space-2); }
+body.ev-admin .ev-inicio__subtitulo { margin: var(--ev-space-6) 0 var(--ev-space-3); font-size: var(--ev-fs-body); font-weight: 700; color: var(--ev-text-soft); }
+body.ev-admin .ev-inicio__aviso {
+  margin: var(--ev-space-4) 0 0;
+  padding: var(--ev-space-3) var(--ev-space-4);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  background-color: var(--ev-surface-2);
+  color: var(--ev-text-soft);
+}
+body.ev-admin .ev-inicio__aviso--ok { background-color: var(--ev-success-soft); border-color: transparent; color: var(--ev-success-text); }
+
+body.ev-admin .ev-resumen,
+body.ev-admin .ev-pendientes,
+body.ev-admin .ev-accesos { list-style: none; margin: 0; padding: 0; }
+body.ev-admin .ev-resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--ev-space-3); }
+body.ev-admin .ev-resumen__dato {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-1);
+  padding: var(--ev-space-4) var(--ev-space-5);
+  background-color: var(--ev-surface);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  box-shadow: var(--ev-shadow-sm);
+}
+body.ev-admin .ev-resumen__dato--ok { border-color: var(--ev-success-soft); }
+body.ev-admin .ev-resumen__dato--aviso { border-color: var(--ev-accent); background-color: var(--ev-accent-soft); }
+body.ev-admin .ev-resumen__icono { position: absolute; top: var(--ev-space-4); right: var(--ev-space-4); width: 22px; height: 22px; }
+body.ev-admin .ev-resumen__dato--ok .ev-resumen__icono { color: var(--ev-success-text); }
+body.ev-admin .ev-resumen__dato--aviso .ev-resumen__icono { color: var(--ev-accent-text); }
+body.ev-admin .ev-resumen__cifra { font-family: var(--ev-font-display); font-size: 2.25rem; line-height: 1; color: var(--ev-text); }
+body.ev-admin .ev-resumen__texto { font-size: var(--ev-fs-small); color: var(--ev-text-soft); }
+
+body.ev-admin .ev-pendientes { border: 1px solid var(--ev-border); border-radius: var(--ev-radius-md); overflow: hidden; background-color: var(--ev-surface); }
+body.ev-admin .ev-pendientes__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ev-space-2) var(--ev-space-4);
+  min-height: var(--ev-tap);
+  padding: var(--ev-space-2) var(--ev-space-4);
+  border-bottom: 1px solid var(--ev-border);
+}
+body.ev-admin .ev-pendientes__fila:last-child { border-bottom: 0; }
+body.ev-admin .ev-pendientes__nombre { font-weight: 700; color: var(--ev-primary-text); }
+body.ev-admin .ev-pendientes__motivos { font-size: var(--ev-fs-small); color: var(--ev-text-soft); }
+
+body.ev-admin .ev-accesos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--ev-space-3); }
+body.ev-admin .ev-acceso {
+  display: flex;
+  align-items: center;
+  gap: var(--ev-space-4);
+  min-height: 72px;
+  padding: var(--ev-space-3) var(--ev-space-5);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-md);
+  background-color: var(--ev-surface);
+  box-shadow: var(--ev-shadow-sm);
+  color: var(--ev-text);
+  text-decoration: none;
+}
+body.ev-admin .ev-acceso > svg { flex: none; width: 28px; height: 28px; color: var(--ev-primary-text); }
+body.ev-admin .ev-acceso__texto { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+body.ev-admin .ev-acceso__texto strong { font-size: var(--ev-fs-body); color: var(--ev-text); }
+body.ev-admin .ev-acceso__texto small { font-size: var(--ev-fs-small); color: var(--ev-text-soft); }
+@media (hover: hover) {
+  body.ev-admin .ev-acceso:hover { background-color: var(--ev-tint-hover); border-color: var(--ev-primary); }
+}
+
+/* Botón que despliega la vista previa pública. */
+body.ev-admin .ev-plegable {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ev-space-2);
+  min-height: var(--ev-tap);
+  margin-bottom: var(--ev-space-4);
+  padding: 0 var(--ev-space-4);
+  border: 1px dashed var(--ev-border);
+  border-radius: var(--ev-radius-pill);
+  background: none;
+  color: var(--ev-text-soft);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.ev-admin .ev-plegable[aria-expanded="true"] { border-style: solid; color: var(--ev-primary-text); }
+body.ev-admin .ev-plegable svg { width: 18px; height: 18px; }
+body.ev-admin .ev-tabla-listado td.table-action { padding-top: var(--ev-space-1); padding-bottom: var(--ev-space-1); }
+
+/* ==========================================================================
+   27. Avisos (toasts) y diálogo de confirmación — public/js/ev/admin-avisos.js (Fase 8)
+   Sustituyen a SweetAlert 1. Los toasts no bloquean; el diálogo usa <dialog>.showModal() (fondo y foco los gestiona el navegador).
+   ========================================================================== */
+body.ev-admin .ev-toasts {
+  position: fixed;
+  right: var(--ev-space-5);
+  bottom: var(--ev-space-5);
+  z-index: 2000;   /* por encima de los modales de Bootstrap (1055) y del menú lateral */
+  display: flex;
+  flex-direction: column;
+  gap: var(--ev-space-3);
+  width: min(420px, calc(100vw - 2 * var(--ev-space-5)));
+  pointer-events: none;   /* solo los avisos reciben clics */
+}
+body.ev-admin .ev-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ev-space-3);
+  padding: var(--ev-space-3) var(--ev-space-4);
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1px solid var(--ev-border);
+  border-left-width: 6px;
+  border-radius: var(--ev-radius-md);
+  box-shadow: var(--ev-shadow-lg);
+  animation: ev-toast-entrada var(--ev-dur-base) var(--ev-ease-out);
+}
+body.ev-admin .ev-toast--success { border-left-color: var(--ev-success); }
+body.ev-admin .ev-toast--error   { border-left-color: var(--ev-danger); }
+body.ev-admin .ev-toast--warning { border-left-color: var(--ev-accent); }
+body.ev-admin .ev-toast--info    { border-left-color: var(--ev-info); }
+body.ev-admin .ev-toast__icono { flex: none; width: 24px; height: 24px; margin-top: 1px; }
+body.ev-admin .ev-toast--success .ev-toast__icono { color: var(--ev-success-text); }
+body.ev-admin .ev-toast--error .ev-toast__icono   { color: var(--ev-danger-text); }
+body.ev-admin .ev-toast--warning .ev-toast__icono { color: var(--ev-accent-text); }
+body.ev-admin .ev-toast--info .ev-toast__icono    { color: var(--ev-info-text); }
+body.ev-admin .ev-toast__cuerpo { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+body.ev-admin .ev-toast__titulo { font-size: var(--ev-fs-body); }
+body.ev-admin .ev-toast__texto { font-size: var(--ev-fs-small); color: var(--ev-text-soft); }
+body.ev-admin .ev-toast__cerrar {
+  flex: none;
+  width: var(--ev-tap);
+  height: var(--ev-tap);
+  margin: calc(var(--ev-space-2) * -1) calc(var(--ev-space-2) * -1) 0 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ev-text-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+@media (hover: hover) { body.ev-admin .ev-toast__cerrar:hover { background-color: var(--ev-tint-hover); color: var(--ev-text); } }
+@keyframes ev-toast-entrada { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Diálogo de confirmación. */
+.ev-dialogo {
+  width: min(480px, calc(100vw - 2 * var(--ev-space-5)));
+  padding: var(--ev-space-6);
+  background-color: var(--ev-surface);
+  color: var(--ev-text);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--ev-radius-lg);
+  box-shadow: var(--ev-shadow-lg);
+}
+.ev-dialogo::backdrop { background-color: rgba(10, 18, 36, .55); }
+.ev-dialogo[open] { animation: ev-toast-entrada var(--ev-dur-base) var(--ev-ease-out); }
+.ev-dialogo__titulo { margin: 0 0 var(--ev-space-3); font-family: var(--ev-font-display); font-size: var(--ev-fs-h3, 1.5rem); line-height: 1.2; overflow-wrap: anywhere; }
+.ev-dialogo__texto { margin: 0 0 var(--ev-space-4); color: var(--ev-text-soft); }
+.ev-dialogo__etiqueta { display: block; margin-bottom: var(--ev-space-2); font-size: var(--ev-fs-small); color: var(--ev-text-soft); }
+.ev-dialogo__etiqueta strong { color: var(--ev-text); overflow-wrap: anywhere; }
+.ev-dialogo__campo { min-height: var(--ev-tap); margin-bottom: var(--ev-space-4); border-radius: var(--ev-radius-pill); padding-left: var(--ev-space-4); }
+.ev-dialogo__acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ev-space-3); margin-top: var(--ev-space-2); }
+.ev-dialogo__cancelar,
+.ev-dialogo__confirmar {
+  min-height: var(--ev-tap);
+  padding: 0 var(--ev-space-5);
+  border-radius: var(--ev-radius-pill);
+  font-weight: 700;
+  border: 1px solid var(--ev-border);
+}
+.ev-dialogo__cancelar { background-color: var(--ev-surface-2); color: var(--ev-text); }
+.ev-dialogo__confirmar { background-color: var(--ev-primary); border-color: var(--ev-primary-edge); color: var(--ev-on-primary); }
+.ev-dialogo--peligro .ev-dialogo__confirmar { background-color: var(--ev-danger); border-color: var(--ev-danger-edge); color: var(--ev-on-danger); }
+.ev-dialogo__confirmar:disabled { opacity: .5; cursor: not-allowed; }
+.ev-dialogo button:focus-visible,
+.ev-dialogo input:focus-visible { outline: 3px solid var(--ev-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  body.ev-admin .ev-toast,
+  .ev-dialogo[open] { animation: none; }
+}

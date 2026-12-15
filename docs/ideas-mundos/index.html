@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta: fondos animados e iconos de los mundos</title>
+<!-- Página de muestra (propuesta 2026-12-14). Al pulsar un mundo cambia el fondo animado detrás del diálogo, igual que
+     haría #mundo-fondo en los juegos. Debajo, las 6 escenas a la vez para compararlas. -->
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",sans-serif;color:#24324a;background:#f4f1ea}
+  .escena{position:relative;height:100vh;min-height:560px;overflow:hidden}
+  .escena img.fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .5s}
+  .dialogo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,92vw);background:#fff;border-radius:22px;padding:26px 28px 30px;box-shadow:0 18px 50px rgba(0,0,0,.25);text-align:center}
+  .dialogo h2{margin:0 0 6px;font-size:24px}
+  .dialogo p{margin:0 0 20px;color:#5b6475}
+  .mundos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  /* Botón de mundo. Al pasar el ratón (o con el foco del teclado) cada mundo tiene su propio efecto, pintado con
+     ::before (fondo) y ::after (detalle animado) por debajo del icono y del texto. */
+  .mundo{position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:999px;border:2.5px solid var(--c);background:#fff;color:var(--c);font:600 17px system-ui;cursor:pointer;transition:transform .15s,color .3s}
+  .mundo>*{position:relative;z-index:2}
+  .mundo::before,.mundo::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity .35s,height .6s ease,transform .6s ease,clip-path 1s ease}
+  .mundo:hover,.mundo:focus-visible{transform:translateY(-2px);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+  .mundo:hover::before,.mundo:hover::after,.mundo:focus-visible::before,.mundo:focus-visible::after{opacity:1}
+
+  /* Playa: el agua sube desde abajo con olas que corren y burbujas. */
+  .mundo[data-m=playa]::before{inset:auto -60px 0 -60px;height:0;opacity:1;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='14'><path d='M0 8q15-10 30 0t30 0v6H0z' fill='%234cc0d8'/><path d='M0 8q15-10 30 0t30 0' fill='none' stroke='white' stroke-width='2.5'/></svg>") repeat-x 0 0/60px 14px,linear-gradient(transparent 13px,#4cc0d8 13px,#1286ad);animation:olear 1.4s linear infinite}
+  .mundo[data-m=playa]:hover::before,.mundo[data-m=playa]:focus-visible::before{height:calc(100% + 4px)}
+  .mundo[data-m=playa]::after{background:radial-gradient(circle,#fff 0 2px,transparent 3px) 10px 30px/34px 26px,radial-gradient(circle,#ffffffb0 0 1.5px,transparent 2.5px) 0 0/22px 30px;transition-delay:.25s;animation:burbujas 2s linear infinite}
+  @keyframes olear{to{background-position:60px 0,0 0}}
+  @keyframes burbujas{to{background-position:10px -26px,0 -30px}}
+
+  /* Desierto: suben las dunas y la arena vuela de lado. */
+  .mundo[data-m=desierto]::before{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'><circle cx='170' cy='12' r='9' fill='%23fff1b8'/><path d='M0 24Q50 8 100 22T200 18V40H0z' fill='%23e39a52'/><path d='M0 32Q60 22 120 32T200 28V40H0z' fill='%23c97a38'/></svg>") bottom/100% 100% no-repeat,linear-gradient(#ffcf8a,#f5a95e);transform:translateY(40%)}
+  .mundo[data-m=desierto]:hover::before,.mundo[data-m=desierto]:focus-visible::before{transform:none}
+  .mundo[data-m=desierto]::after{background:radial-gradient(circle,#fff3d6 0 1.6px,transparent 2.2px) 0 0/18px 14px,radial-gradient(circle,#9c5a2b99 0 1.1px,transparent 1.6px) 7px 5px/26px 20px;animation:arena 1s linear infinite}
+  @keyframes arena{to{background-position:18px 3px,26px -2px}}
+
+  /* Espacio: se hace de noche, titilan las estrellas y aparece un planeta. */
+  .mundo[data-m=espacio]::before{background:radial-gradient(circle at 88% 32%,#f2c14e 0 9px,transparent 10px),radial-gradient(circle at 88% 32%,#e2683f 0 7px,transparent 8px),radial-gradient(circle,#fff 0 1px,transparent 1.6px) 0 0/23px 17px,radial-gradient(circle,#bff6f4 0 1.2px,transparent 1.8px) 9px 7px/31px 23px,linear-gradient(120deg,#0d0f2e,#3a1f78)}
+  .mundo[data-m=espacio]::after{background:radial-gradient(circle,#fff 0 1.8px,transparent 2.4px) 4px 3px/41px 29px}
+  .mundo[data-m=espacio]:hover::after,.mundo[data-m=espacio]:focus-visible::after{animation:titilar .9s ease-in-out infinite alternate}
+  @keyframes titilar{from{opacity:.15}to{opacity:1}}
+
+  /* Pradera: crece el pasto desde abajo y brotan flores. */
+  .mundo[data-m=pradera]::before{inset:auto 0 0 0;height:0;opacity:1;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='16'><path d='M0 16L3 4 6 16M6 16L10 0 14 16M14 16L17 6 20 16M18 16L21 3 24 16' fill='%237cc152'/></svg>") repeat-x 0 0/24px 16px,linear-gradient(transparent 15px,#7cc152 15px,#4f8a2b);animation:brisa 1.6s ease-in-out infinite alternate}
+  .mundo[data-m=pradera]:hover::before,.mundo[data-m=pradera]:focus-visible::before{height:120%}
+  .mundo[data-m=pradera]::after{background:radial-gradient(circle,#ffd23f 0 2px,#f28cb8 2.5px 5px,transparent 5.5px) 18% 78%/12px 12px no-repeat,radial-gradient(circle,#ffd23f 0 2px,#fff 2.5px 5px,transparent 5.5px) 52% 62%/12px 12px no-repeat,radial-gradient(circle,#ffd23f 0 2px,#b26bd6 2.5px 5px,transparent 5.5px) 76% 80%/12px 12px no-repeat,radial-gradient(circle,#e8413a 0 2px,#ffb347 2.5px 5px,transparent 5.5px) 93% 48%/12px 12px no-repeat;transform:translateY(100%);transition-delay:.3s}
+  .mundo[data-m=pradera]:hover::after,.mundo[data-m=pradera]:focus-visible::after{transform:none}
+  @keyframes brisa{to{background-position:6px 0,0 0}}
+
+  /* Aula: el botón se vuelve pizarra y la tiza escribe de izquierda a derecha. */
+  .mundo[data-m=aula]::before{background:linear-gradient(#2f5a46,#264d3b)}
+  .mundo[data-m=aula]::after{opacity:1;clip-path:inset(0 100% 0 0);background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50' preserveAspectRatio='none'><g fill='none' stroke='white' stroke-width='2' stroke-linecap='round' opacity='.6'><path d='M118 14h8M122 10v8M132 14h8M146 12h6M146 16h6M158 8q6-4 8 2q-8 8-8 8h10'/><path d='M110 38q8-10 16 0t16 0t16 0t16 0'/><path d='M186 12a5 5 0 1 0 .1 0'/></g></svg>") center/100% 100% no-repeat}
+  .mundo[data-m=aula]:hover::after,.mundo[data-m=aula]:focus-visible::after{clip-path:inset(0 0 0 0)}
+
+  /* Montaña: suben los picos nevados y cae nieve. */
+  .mundo[data-m=montana]::before{background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 50' preserveAspectRatio='none'><path d='M0 50L30 18 50 34 80 8 110 36 140 14 170 32 200 20V50z' fill='%235f7fa8'/><path d='M80 8l7 9-4-1-3 3-3-3-4 1zM140 14l6 7-3-1-3 3-3-2-3 1z' fill='white'/><path d='M0 50Q100 36 200 46V50z' fill='%234c7a3a'/></svg>") bottom/100% 80% no-repeat,linear-gradient(#8fbbe6,#d6e8f7);transform:translateY(45%)}
+  .mundo[data-m=montana]:hover::before,.mundo[data-m=montana]:focus-visible::before{transform:none}
+  .mundo[data-m=montana]::after{background:radial-gradient(circle,#fff 0 1.7px,transparent 2.3px) 0 0/20px 16px,radial-gradient(circle,#fff 0 1.1px,transparent 1.6px) 8px 6px/28px 22px;animation:nieve 1.6s linear infinite}
+  @keyframes nieve{to{background-position:6px 16px,-4px 22px}}
+
+  @media (prefers-reduced-motion:reduce){.mundo::before,.mundo::after{animation:none!important;transition:opacity .2s}}
+  .mundo img{width:40px;height:40px;flex:none}
+  .mundo[aria-pressed="true"]{background:var(--c);color:#fff}
+  .galeria{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:24px}
+  .galeria figure{margin:0;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+  .galeria img.f{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+  .galeria figcaption{display:flex;align-items:center;gap:10px;padding:10px 12px;font-weight:600}
+  .galeria figcaption img{width:32px;height:32px}
+  .galeria figcaption span{font-weight:400;color:#6b7280;font-size:14px}
+</style>
+</head>
+<body>
+<section class="escena">
+  <img class="fondo" id="fondo" src="fondos/espacio.svg" alt="">
+  <div class="dialogo" role="dialog" aria-labelledby="t">
+    <h2 id="t">Elige tu mundo</h2>
+    <p>Cambia el paisaje de fondo de tus juegos. Las reglas son las mismas.</p>
+    <div class="mundos" id="mundos"></div>
+  </div>
+</section>
+<div class="galeria" id="galeria"></div>
+<script>
+  // Mismos ids y colores de botón que el selector actual.
+  const MUNDOS = [
+    ['desierto','Desierto','#c2641c','oasis, arco de roca, nopales, remolino y escorpión'],
+    ['playa','Playa','#1595b8','faro, delfín, castillo de arena, pelota y cangrejo'],
+    ['espacio','Espacio','#6b3fc7','planeta con anillo, cohete, astronauta y base lunar'],
+    ['pradera','Pradera','#4f8a2b','molino, cometa, columpio, ovejas y estanque con patos'],
+    ['aula','Aula','#c2408f','pizarra que se dibuja, reloj, ventana y globo'],
+    ['montana','Montaña','#3a6aa8','cóndor, río que baja de las montañas, puente y llama'],
+  ];
+  const caja = document.getElementById('mundos'), fondo = document.getElementById('fondo');
+  for (const [id, nombre, color] of MUNDOS) {
+    const b = document.createElement('button');
+    b.className = 'mundo'; b.dataset.m = id; b.style.setProperty('--c', color);
+    b.setAttribute('aria-pressed', id === 'espacio');
+    b.innerHTML = `<img src="iconos/${id}.svg" alt=""><span>${nombre}</span>`;
+    b.onclick = () => {
+      caja.querySelectorAll('.mundo').forEach(x => x.setAttribute('aria-pressed', x === b));
+      fondo.style.opacity = 0;
+      setTimeout(() => { fondo.src = `fondos/${id}.svg`; fondo.style.opacity = 1; }, 250);
+    };
+    caja.appendChild(b);
+  }
+  document.getElementById('galeria').innerHTML = MUNDOS.map(([id, nombre, , d]) =>
+    `<figure><img class="f" src="fondos/${id}.svg" alt="Fondo ${nombre}"><figcaption><img src="iconos/${id}.svg" alt="">${nombre} <span>· ${d}</span></figcaption></figure>`).join('');
+</script>
+</body>
+</html>

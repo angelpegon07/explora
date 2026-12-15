@@ -37,7 +37,6 @@
         <link rel="stylesheet" type="text/css" href="{{ asset_v('mapplic/mapplic.css') }}">
         <link rel="stylesheet" href="{{ asset_v('bootstrap/bootstrap.min.css') }}">
         <link rel="stylesheet" href="{{ asset_v('vendor/fontawesome/css/all.min.css') }}">
-        <link rel="stylesheet" href="{{ asset_v('css/chat.css') }}">
         <link rel="stylesheet" href="{{ asset_v('css/ev/radial.css') }}">
         <link rel="stylesheet" href="{{ asset_v('mapplic/quiz.css') }}">
         <link rel="stylesheet" href="{{ asset_v('vendor/sweetalert2/sweetalert2.min.css') }}">

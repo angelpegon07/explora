@@ -39,7 +39,7 @@ class EsquemaIntegridadTest extends TestCase
     {
         parent::setUp();
 
-        config(['database.connections.migtest' => array_merge(config('database.connections.mysql'), ['database' => 'explora_migtest'])]);
+        config(['database.connections.migtest' => array_merge(config('database.connections.explora'), ['database' => 'explora_migtest'])]);
         try {
             DB::connection('migtest')->getPdo();
         } catch (\Throwable) {
@@ -47,8 +47,13 @@ class EsquemaIntegridadTest extends TestCase
         }
 
         // Todo (Schema, DB, modelos, comando) pasa a usar el sandbox; y se verifica ANTES de escribir.
+        // Los modelos (UsaConexionExplora) y el comando usan la conexión con nombre `explora`: se redirige al sandbox, de modo
+        // que NADA de esta prueba pueda llegar a la base real. La conexión por defecto (`migtest`) cubre `DB::table()` y `Schema::`.
+        config(['database.connections.explora' => config('database.connections.migtest')]);
+        DB::purge('explora');
         DB::setDefaultConnection('migtest');
         config(['database.default' => 'migtest']);
+        $this->assertSame('explora_migtest', DB::connection('explora')->selectOne('SELECT DATABASE() d')->d, 'la conexión explora debe apuntar al sandbox');
         $this->assertSame('explora_migtest', DB::selectOne('SELECT DATABASE() d')->d, 'las pruebas solo pueden escribir en el sandbox');
 
         (require base_path('database/migrations/2026_11_18_000001_baseline_esquema_explora.php'))->up();

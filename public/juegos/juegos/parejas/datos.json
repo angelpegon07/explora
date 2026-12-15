@@ -1,0 +1,748 @@
+{
+  "Departamentos y capitales": [
+    {
+      "id": "dc-amazonas",
+      "a": "Amazonas",
+      "b": "Leticia",
+      "depto": "amazonas"
+    },
+    {
+      "id": "dc-antioquia",
+      "a": "Antioquia",
+      "b": "Medellín",
+      "depto": "antioquia"
+    },
+    {
+      "id": "dc-atlantico",
+      "a": "Atlántico",
+      "b": "Barranquilla",
+      "depto": "atlantico"
+    },
+    {
+      "id": "dc-bolivar",
+      "a": "Bolívar",
+      "b": "Cartagena de Indias",
+      "depto": "bolivar"
+    },
+    {
+      "id": "dc-boyaca",
+      "a": "Boyacá",
+      "b": "Tunja",
+      "depto": "boyaca"
+    },
+    {
+      "id": "dc-caldas",
+      "a": "Caldas",
+      "b": "Manizales",
+      "depto": "caldas"
+    },
+    {
+      "id": "dc-caqueta",
+      "a": "Caquetá",
+      "b": "Florencia",
+      "depto": "caqueta"
+    },
+    {
+      "id": "dc-casanare",
+      "a": "Casanare",
+      "b": "Yopal",
+      "depto": "casanare"
+    },
+    {
+      "id": "dc-cauca",
+      "a": "Cauca",
+      "b": "Popayán",
+      "depto": "cauca"
+    },
+    {
+      "id": "dc-cesar",
+      "a": "Cesar",
+      "b": "Valledupar",
+      "depto": "cesar"
+    },
+    {
+      "id": "dc-choco",
+      "a": "Chocó",
+      "b": "Quibdó",
+      "depto": "choco"
+    },
+    {
+      "id": "dc-cordoba",
+      "a": "Córdoba",
+      "b": "Montería",
+      "depto": "cordoba"
+    },
+    {
+      "id": "dc-cundinamarca",
+      "a": "Cundinamarca",
+      "b": "Bogotá",
+      "depto": "cundinamarca"
+    },
+    {
+      "id": "dc-guainia",
+      "a": "Guainía",
+      "b": "Inírida",
+      "depto": "guainia"
+    },
+    {
+      "id": "dc-guaviare",
+      "a": "Guaviare",
+      "b": "San José del Guaviare",
+      "depto": "guaviare"
+    },
+    {
+      "id": "dc-huila",
+      "a": "Huila",
+      "b": "Neiva",
+      "depto": "huila"
+    },
+    {
+      "id": "dc-la-guajira",
+      "a": "La Guajira",
+      "b": "Riohacha",
+      "depto": "guajira"
+    },
+    {
+      "id": "dc-magdalena",
+      "a": "Magdalena",
+      "b": "Santa Marta",
+      "depto": "magdalena"
+    },
+    {
+      "id": "dc-meta",
+      "a": "Meta",
+      "b": "Villavicencio",
+      "depto": "meta"
+    },
+    {
+      "id": "dc-narino",
+      "a": "Nariño",
+      "b": "Pasto",
+      "depto": "narino"
+    },
+    {
+      "id": "dc-norte-de-santander",
+      "a": "Norte de Santander",
+      "b": "Cúcuta",
+      "depto": "norte_santander"
+    },
+    {
+      "id": "dc-putumayo",
+      "a": "Putumayo",
+      "b": "Mocoa",
+      "depto": "putumayo"
+    },
+    {
+      "id": "dc-quindio",
+      "a": "Quindío",
+      "b": "Armenia",
+      "depto": "quindio"
+    },
+    {
+      "id": "dc-risaralda",
+      "a": "Risaralda",
+      "b": "Pereira",
+      "depto": "risaralda"
+    },
+    {
+      "id": "dc-san-andres-y-providencia",
+      "a": "San Andrés y Providencia",
+      "b": "San Andrés",
+      "depto": "san_andres"
+    },
+    {
+      "id": "dc-santander",
+      "a": "Santander",
+      "b": "Bucaramanga",
+      "depto": "santander"
+    },
+    {
+      "id": "dc-sucre",
+      "a": "Sucre",
+      "b": "Sincelejo",
+      "depto": "sucre"
+    },
+    {
+      "id": "dc-tolima",
+      "a": "Tolima",
+      "b": "Ibagué",
+      "depto": "tolima"
+    },
+    {
+      "id": "dc-valle-del-cauca",
+      "a": "Valle del Cauca",
+      "b": "Cali",
+      "depto": "valle_cauca"
+    },
+    {
+      "id": "dc-vaupes",
+      "a": "Vaupés",
+      "b": "Mitú",
+      "depto": "vaupes"
+    },
+    {
+      "id": "dc-vichada",
+      "a": "Vichada",
+      "b": "Puerto Carreño",
+      "depto": "vichada"
+    }
+  ],
+  "Ciudades y departamentos": [
+    {
+      "id": "cd-sogamoso",
+      "a": "Sogamoso",
+      "b": "Boyacá",
+      "depto": "boyaca"
+    },
+    {
+      "id": "cd-barrancabermeja",
+      "a": "Barrancabermeja",
+      "b": "Santander",
+      "depto": "santander"
+    },
+    {
+      "id": "cd-buenaventura",
+      "a": "Buenaventura",
+      "b": "Valle del Cauca",
+      "depto": "valle_cauca"
+    },
+    {
+      "id": "cd-girardot",
+      "a": "Girardot",
+      "b": "Cundinamarca",
+      "depto": "cundinamarca"
+    },
+    {
+      "id": "cd-ipiales",
+      "a": "Ipiales",
+      "b": "Nariño",
+      "depto": "narino"
+    },
+    {
+      "id": "cd-maicao",
+      "a": "Maicao",
+      "b": "La Guajira",
+      "depto": "guajira"
+    },
+    {
+      "id": "cd-apartado",
+      "a": "Apartadó",
+      "b": "Antioquia",
+      "depto": "antioquia"
+    },
+    {
+      "id": "cd-cienaga",
+      "a": "Ciénaga",
+      "b": "Magdalena",
+      "depto": "magdalena"
+    },
+    {
+      "id": "cd-lorica",
+      "a": "Lorica",
+      "b": "Córdoba",
+      "depto": "cordoba"
+    },
+    {
+      "id": "cd-aguachica",
+      "a": "Aguachica",
+      "b": "Cesar",
+      "depto": "cesar"
+    },
+    {
+      "id": "cd-ocana",
+      "a": "Ocaña",
+      "b": "Norte de Santander",
+      "depto": "norte_santander"
+    },
+    {
+      "id": "cd-garzon",
+      "a": "Garzón",
+      "b": "Huila",
+      "depto": "huila"
+    },
+    {
+      "id": "cd-espinal",
+      "a": "Espinal",
+      "b": "Tolima",
+      "depto": "tolima"
+    },
+    {
+      "id": "cd-calarca",
+      "a": "Calarcá",
+      "b": "Quindío",
+      "depto": "quindio"
+    },
+    {
+      "id": "cd-dosquebradas",
+      "a": "Dosquebradas",
+      "b": "Risaralda",
+      "depto": "risaralda"
+    },
+    {
+      "id": "cd-la-dorada",
+      "a": "La Dorada",
+      "b": "Caldas",
+      "depto": "caldas"
+    },
+    {
+      "id": "cd-magangue",
+      "a": "Magangué",
+      "b": "Bolívar",
+      "depto": "bolivar"
+    },
+    {
+      "id": "cd-soledad",
+      "a": "Soledad",
+      "b": "Atlántico",
+      "depto": "atlantico"
+    },
+    {
+      "id": "cd-santander-de-quilichao",
+      "a": "Santander de Quilichao",
+      "b": "Cauca",
+      "depto": "cauca"
+    },
+    {
+      "id": "cd-puerto-asis",
+      "a": "Puerto Asís",
+      "b": "Putumayo",
+      "depto": "putumayo"
+    },
+    {
+      "id": "cd-aguazul",
+      "a": "Aguazul",
+      "b": "Casanare",
+      "depto": "casanare"
+    },
+    {
+      "id": "cd-granada",
+      "a": "Granada",
+      "b": "Meta",
+      "depto": "meta"
+    }
+  ],
+  "Departamentos y su croquis": [
+    {
+      "id": "dq-amazonas",
+      "a": "Amazonas",
+      "b": "Croquis de Amazonas",
+      "depto": "amazonas",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-antioquia",
+      "a": "Antioquia",
+      "b": "Croquis de Antioquia",
+      "depto": "antioquia",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-atlantico",
+      "a": "Atlántico",
+      "b": "Croquis de Atlántico",
+      "depto": "atlantico",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-bolivar",
+      "a": "Bolívar",
+      "b": "Croquis de Bolívar",
+      "depto": "bolivar",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-boyaca",
+      "a": "Boyacá",
+      "b": "Croquis de Boyacá",
+      "depto": "boyaca",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-caldas",
+      "a": "Caldas",
+      "b": "Croquis de Caldas",
+      "depto": "caldas",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-caqueta",
+      "a": "Caquetá",
+      "b": "Croquis de Caquetá",
+      "depto": "caqueta",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-casanare",
+      "a": "Casanare",
+      "b": "Croquis de Casanare",
+      "depto": "casanare",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-cauca",
+      "a": "Cauca",
+      "b": "Croquis de Cauca",
+      "depto": "cauca",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-cesar",
+      "a": "Cesar",
+      "b": "Croquis de Cesar",
+      "depto": "cesar",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-choco",
+      "a": "Chocó",
+      "b": "Croquis de Chocó",
+      "depto": "choco",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-cordoba",
+      "a": "Córdoba",
+      "b": "Croquis de Córdoba",
+      "depto": "cordoba",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-cundinamarca",
+      "a": "Cundinamarca",
+      "b": "Croquis de Cundinamarca",
+      "depto": "cundinamarca",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-guainia",
+      "a": "Guainía",
+      "b": "Croquis de Guainía",
+      "depto": "guainia",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-guaviare",
+      "a": "Guaviare",
+      "b": "Croquis de Guaviare",
+      "depto": "guaviare",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-huila",
+      "a": "Huila",
+      "b": "Croquis de Huila",
+      "depto": "huila",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-guajira",
+      "a": "La Guajira",
+      "b": "Croquis de La Guajira",
+      "depto": "guajira",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-magdalena",
+      "a": "Magdalena",
+      "b": "Croquis de Magdalena",
+      "depto": "magdalena",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-meta",
+      "a": "Meta",
+      "b": "Croquis de Meta",
+      "depto": "meta",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-narino",
+      "a": "Nariño",
+      "b": "Croquis de Nariño",
+      "depto": "narino",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-norte_santander",
+      "a": "Norte de Santander",
+      "b": "Croquis de Norte de Santander",
+      "depto": "norte_santander",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-putumayo",
+      "a": "Putumayo",
+      "b": "Croquis de Putumayo",
+      "depto": "putumayo",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-quindio",
+      "a": "Quindío",
+      "b": "Croquis de Quindío",
+      "depto": "quindio",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-risaralda",
+      "a": "Risaralda",
+      "b": "Croquis de Risaralda",
+      "depto": "risaralda",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-santander",
+      "a": "Santander",
+      "b": "Croquis de Santander",
+      "depto": "santander",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-sucre",
+      "a": "Sucre",
+      "b": "Croquis de Sucre",
+      "depto": "sucre",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-tolima",
+      "a": "Tolima",
+      "b": "Croquis de Tolima",
+      "depto": "tolima",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-valle_cauca",
+      "a": "Valle del Cauca",
+      "b": "Croquis de Valle del Cauca",
+      "depto": "valle_cauca",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-vaupes",
+      "a": "Vaupés",
+      "b": "Croquis de Vaupés",
+      "depto": "vaupes",
+      "croquis": "b"
+    },
+    {
+      "id": "dq-vichada",
+      "a": "Vichada",
+      "b": "Croquis de Vichada",
+      "depto": "vichada",
+      "croquis": "b"
+    }
+  ],
+  "Capitales y su croquis": [
+    {
+      "id": "cq-amazonas",
+      "a": "Leticia",
+      "b": "Croquis de Amazonas",
+      "depto": "amazonas",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-antioquia",
+      "a": "Medellín",
+      "b": "Croquis de Antioquia",
+      "depto": "antioquia",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-atlantico",
+      "a": "Barranquilla",
+      "b": "Croquis de Atlántico",
+      "depto": "atlantico",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-bolivar",
+      "a": "Cartagena de Indias",
+      "b": "Croquis de Bolívar",
+      "depto": "bolivar",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-boyaca",
+      "a": "Tunja",
+      "b": "Croquis de Boyacá",
+      "depto": "boyaca",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-caldas",
+      "a": "Manizales",
+      "b": "Croquis de Caldas",
+      "depto": "caldas",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-caqueta",
+      "a": "Florencia",
+      "b": "Croquis de Caquetá",
+      "depto": "caqueta",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-casanare",
+      "a": "Yopal",
+      "b": "Croquis de Casanare",
+      "depto": "casanare",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-cauca",
+      "a": "Popayán",
+      "b": "Croquis de Cauca",
+      "depto": "cauca",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-cesar",
+      "a": "Valledupar",
+      "b": "Croquis de Cesar",
+      "depto": "cesar",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-choco",
+      "a": "Quibdó",
+      "b": "Croquis de Chocó",
+      "depto": "choco",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-cordoba",
+      "a": "Montería",
+      "b": "Croquis de Córdoba",
+      "depto": "cordoba",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-cundinamarca",
+      "a": "Bogotá",
+      "b": "Croquis de Cundinamarca",
+      "depto": "cundinamarca",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-guainia",
+      "a": "Inírida",
+      "b": "Croquis de Guainía",
+      "depto": "guainia",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-guaviare",
+      "a": "San José del Guaviare",
+      "b": "Croquis de Guaviare",
+      "depto": "guaviare",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-huila",
+      "a": "Neiva",
+      "b": "Croquis de Huila",
+      "depto": "huila",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-guajira",
+      "a": "Riohacha",
+      "b": "Croquis de La Guajira",
+      "depto": "guajira",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-magdalena",
+      "a": "Santa Marta",
+      "b": "Croquis de Magdalena",
+      "depto": "magdalena",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-meta",
+      "a": "Villavicencio",
+      "b": "Croquis de Meta",
+      "depto": "meta",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-narino",
+      "a": "Pasto",
+      "b": "Croquis de Nariño",
+      "depto": "narino",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-norte_santander",
+      "a": "Cúcuta",
+      "b": "Croquis de Norte de Santander",
+      "depto": "norte_santander",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-putumayo",
+      "a": "Mocoa",
+      "b": "Croquis de Putumayo",
+      "depto": "putumayo",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-quindio",
+      "a": "Armenia",
+      "b": "Croquis de Quindío",
+      "depto": "quindio",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-risaralda",
+      "a": "Pereira",
+      "b": "Croquis de Risaralda",
+      "depto": "risaralda",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-santander",
+      "a": "Bucaramanga",
+      "b": "Croquis de Santander",
+      "depto": "santander",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-sucre",
+      "a": "Sincelejo",
+      "b": "Croquis de Sucre",
+      "depto": "sucre",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-tolima",
+      "a": "Ibagué",
+      "b": "Croquis de Tolima",
+      "depto": "tolima",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-valle_cauca",
+      "a": "Cali",
+      "b": "Croquis de Valle del Cauca",
+      "depto": "valle_cauca",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-vaupes",
+      "a": "Mitú",
+      "b": "Croquis de Vaupés",
+      "depto": "vaupes",
+      "croquis": "b"
+    },
+    {
+      "id": "cq-vichada",
+      "a": "Puerto Carreño",
+      "b": "Croquis de Vichada",
+      "depto": "vichada",
+      "croquis": "b"
+    }
+  ]
+}

@@ -85,6 +85,19 @@
     // Game state
     var startSquare, selectedSquares = [], curOrientation, curWord = '';
 
+    /*
+     * Explora (2026-12-12, sopa «vestida»): la lógica ya no decide efectos ni pantallas; avisa en `document` y lo pintan
+     * sl-vestido.js (trazo, destellos, fondo vivo) y juego.js (final):
+     *   sl:seleccion {casillas}            la selección en curso (vacía al soltar)
+     *   sl:encontrada {palabra, casillas}  palabra acertada, casillas en orden
+     *   sl:completa {}                     ya no quedan palabras
+     *   sl:resuelta {palabras: [{palabra, casillas}]}  al rendirse, solo las que faltaban
+     */
+    var avisar = function (nombre, detalle) {
+      document.dispatchEvent(new CustomEvent(nombre, { detail: detalle || {} }));
+    };
+    var avisarSeleccion = function () { avisar('sl:seleccion', { casillas: selectedSquares.slice() }); };
+
     /**
     * Event that handles mouse down on a new square. Initializes the game state
     * to the letter that was selected.
@@ -95,6 +108,7 @@
       startSquare = this;
       selectedSquares.push(this);
       curWord = $(this).text();
+      avisarSeleccion();
     };
 
 
@@ -106,6 +120,13 @@
     *
     */
     var select = function (target) {
+      if (!startSquare) {
+        return;
+      }
+      ampliar(target);
+      avisarSeleccion();
+    };
+    var ampliar = function (target) {
       // if the user hasn't started a word yet, just return
       if (!startSquare) {
         return;
@@ -212,42 +233,34 @@
     *
     */
     var endTurn = function () {
-
-      // see if we formed a valid word
+      // Puede llegar dos veces (la casilla y el documento, si se suelta fuera de la rejilla): solo cuenta la primera.
+      if (!startSquare) {
+        return;
+      }
       for (var i = 0, len = wordList.length; i < len; i++) {
-        
         if (wordList[i] === curWord) {
           $('.selected').addClass('found');
-
           let audio2 = new Audio('../sounds/ok.mp3');
           audio2.volume = 0.29;
-          audio2.play(); 
-
+          audio2.play();
           wordList.splice(i,1);
           $('.' + curWord).addClass('wordFound');
-        }
-
-        if (wordList.length === 0) {
-          $('.puzzleSquare').addClass('complete');
-
-          $('#principal').fadeToggle(500);
-          $('#final').css('display', 'flex');
-          setTimeout(()=>{
-            $('#final').css('opacity', '1');
-          }, 500)
-          
-          let audio = new Audio('../sounds/victory.mp3');
-          audio.play();
-          terminar_juego();
+          avisar('sl:encontrada', { palabra: curWord, casillas: selectedSquares.slice() });
+          break;
         }
       }
-
-      // reset the turn
+      if (wordList.length === 0) {
+        $('.puzzleSquare').addClass('complete');
+        let audio = new Audio('../sounds/victory.mp3');
+        audio.play();
+        avisar('sl:completa');
+      }
       $('.selected').removeClass('selected');
       startSquare = null;
       selectedSquares = [];
       curWord = '';
       curOrientation = null;
+      avisarSeleccion();
     };
 
     /**
@@ -311,6 +324,8 @@
           $('.puzzleSquare').on("touchmove", touchMove);
           $('.puzzleSquare').on("touchend", endTurn);
         }
+        // Soltar fuera de la rejilla también termina la selección (antes se quedaba marcada).
+        $(document).off('mouseup.sl touchcancel.sl').on('mouseup.sl touchcancel.sl', endTurn);
 
         return puzzle;
       },
@@ -323,7 +338,7 @@
       */
       solve: function(puzzle, words) {
 
-        var solution = wordfind.solve(puzzle, words).found;
+        var solution = wordfind.solve(puzzle, words).found, resueltas = [];
 
         for( var i = 0, len = solution.length; i < len; i++) {
           var word = solution[i].word,
@@ -333,14 +348,18 @@
               next = wordfind.orientations[orientation];
 
           if (!$('.' + word).hasClass('wordFound')) {
+            var casillas = [];
             for (var j = 0, size = word.length; j < size; j++) {
               var nextPos = next(x, y, j);
-              $('[x="' + nextPos.x + '"][y="' + nextPos.y + '"]').addClass('solved');
+              casillas.push($('#juego [x="' + nextPos.x + '"][y="' + nextPos.y + '"]').addClass('solved')[0]);
             }
 
             $('.' + word).addClass('wordFound');
+            resueltas.push({ palabra: word, casillas: casillas });
           }
         }
+        wordList = [];   // tras rendirse ya no se puede «encontrar» ninguna (ni completar la partida)
+        avisar('sl:resuelta', { palabras: resueltas.sort(function (a, b) { return a.palabra < b.palabra ? -1 : 1; }) });
 
         clearInterval(intervalo_contador_juego);
         clearInterval(intervalo);

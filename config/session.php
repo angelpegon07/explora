@@ -72,7 +72,8 @@ return [
     |
     */
 
-    'connection' => env('SESSION_CONNECTION'),
+    // Si algún día SESSION_DRIVER=database, las sesiones se ESCRIBEN: por eso van a `explora` y no a la conexión por defecto (pedigital, solo lectura).
+    'connection' => env('SESSION_CONNECTION', 'explora'),
 
     /*
     |--------------------------------------------------------------------------

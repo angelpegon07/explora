@@ -41,7 +41,6 @@ class RecursosEstaticosPesoTest extends TestCase
         'juegos/juegos/assets/images/correcto.webp' => 6123974,   // animado
         'juegos/juegos/assets/images/victoria.webp' => 4379968,   // animado
         'juegos/juegos/assets/images/pensando.webp' => 2045340,   // animado
-        'juegos/juegos/laberinto/css/nave2.webp' => 2089762,      // animado
         'juegos/juegos/arrastra/img/etnias.webp' => 3217540,      // estático, ya lossy q80
         'juegos/juegos/arrastra/img/colombia.webp' => 3009526,    // estático, ya lossy q80
         'juegos/juegos/arrastra/img/parques.webp' => 2831120,     // estático, ya lossy q80
@@ -49,7 +48,7 @@ class RecursosEstaticosPesoTest extends TestCase
         'maps/colombia.webp' => 1771920,                          // estático, ya lossy q80
         'maps/colombia_gris.webp' => 1787558,                     // estático, ya lossy q80
         'ViajaPED/epocas/media.png' => 1960475,                   // referenciado desde data.json
-        'juegos/juegos/puzzle/etnias/7.png' => 1624529,           // nombre armado en script.js
+        'juegos/juegos/puzzle/etnias/7.png' => 1624529,           // nombre armado en js/pz-juego.js
     ];
 
     /**

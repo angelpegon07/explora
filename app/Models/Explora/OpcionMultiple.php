@@ -3,6 +3,7 @@
 namespace App\Models\Explora;
 
 use App\Models\Concerns\SoloLectura;
+use App\Models\Concerns\UsaConexionExplora;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class OpcionMultiple extends Model
 {
     use SoloLectura;
+    use UsaConexionExplora;
 
     protected $table = 'opciones_multiple';
 
@@ -25,7 +27,7 @@ class OpcionMultiple extends Model
      * Pregunta a la que pertenece esta opción. Se llama preguntaPadre() porque la tabla tiene una columna `pregunta`
      * (entero) y un método `pregunta()` quedaría oculto por ella.
      *
-     * @return BelongsTo Relación N:1 hacia {@see Pregunta}.
+     * @return BelongsTo<Pregunta, $this> Relación N:1 hacia {@see Pregunta}.
      */
     public function preguntaPadre(): BelongsTo
     {

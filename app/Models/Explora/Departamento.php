@@ -3,6 +3,7 @@
 namespace App\Models\Explora;
 
 use App\Models\Concerns\SoloLectura;
+use App\Models\Concerns\UsaConexionExplora;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Departamento extends Model
 {
     use SoloLectura;
+    use UsaConexionExplora;
 
     protected $table = 'list_departamentos';
 
@@ -20,7 +22,7 @@ class Departamento extends Model
     /**
      * Descripción de este departamento (1:1): `departamento_descripcion.departamento` apunta a `list_departamentos.id`. Su `id` es la clave de las demás secciones.
      *
-     * @return HasOne Relación 1:1 hacia {@see DepartamentoDescripcion}.
+     * @return HasOne<DepartamentoDescripcion, $this> Relación 1:1 hacia {@see DepartamentoDescripcion}.
      */
     public function descripcion(): HasOne
     {

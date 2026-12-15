@@ -1,0 +1,110 @@
+<h2>¿Cómo se ve la partida?</h2>
+<p class="subtitle">Tres maneras de montar el rompecabezas en el mundo Desierto. Las piezas tienen pestañas de verdad en las tres; cambia dónde esperan y cómo se ven. Pulsa la que más te guste.</p>
+
+<style>
+  .pz-escena { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; background: #e9c79a url(/files/pz-fondo.webp) center bottom / cover; font-family: system-ui, sans-serif; }
+  .pz-escena::after { content: ""; position: absolute; inset: 0; background: rgba(255, 244, 228, .18); pointer-events: none; }
+  .pz-hud { position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 7%; background: rgba(255, 252, 246, .9); border-bottom: 2px solid #e07a2f; display: flex; align-items: center; gap: 2%; padding: 0 3%; font-size: 10px; font-weight: 700; color: #3b2a1a; }
+  .pz-hud span { background: #fff; border: 1px solid #d8c7b0; border-radius: 99px; padding: 1px 7px; }
+  .pz-tab { position: absolute; z-index: 2; }
+  .pz-tab svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .pz-suelta { position: absolute; z-index: 2; }
+  .pz-suelta svg { width: 100%; height: 100%; overflow: visible; display: block; }
+
+  /* A · Taller */
+  .a .pz-marco { position: absolute; z-index: 2; left: 4%; top: 12%; width: 47%; aspect-ratio: 1; border-radius: 12px; padding: 2.2%; background: repeating-radial-gradient(circle at 30% 20%, #d9a868 0 2px, #c99456 2px 5px, #e2b77c 5px 7px); box-shadow: inset 2px 3px 2px rgba(255,255,255,.45), inset -3px -4px 5px rgba(0,0,0,.35), 0 10px 20px rgba(0,0,0,.35); }
+  .a .pz-mesa { position: absolute; z-index: 2; right: 4%; top: 12%; width: 41%; height: 82%; border-radius: 12px; background: repeating-linear-gradient(92deg, #a8713f 0 9px, #9b6535 9px 14px, #b47b47 14px 26px); box-shadow: inset 0 0 0 6px rgba(0,0,0,.12), 0 10px 20px rgba(0,0,0,.35); }
+  .a .pz-mesa::before { content: "PIEZAS"; position: absolute; left: 4%; top: 2%; font-size: 9px; font-weight: 800; letter-spacing: .12em; color: rgba(255,240,215,.85); }
+  .a .pz-suelta svg { filter: drop-shadow(2px 4px 2px rgba(0,0,0,.45)); }
+
+  /* B · Flotando */
+  .b .pz-marco { position: absolute; z-index: 2; left: 29%; top: 12%; width: 42%; aspect-ratio: 1; border-radius: 16px; padding: 1.4%; background: rgba(255,255,255,.28); border: 2px solid rgba(255,255,255,.7); backdrop-filter: blur(6px); box-shadow: 0 0 0 4px rgba(224,122,47,.55), 0 14px 30px rgba(0,0,0,.3); }
+  .b .pz-suelta { animation: flota 4s ease-in-out infinite alternate; }
+  .b .pz-suelta:nth-child(2n) { animation-duration: 5.2s; }
+  .b .pz-suelta:nth-child(3n) { animation-duration: 3.4s; animation-direction: alternate-reverse; }
+  .b .pz-suelta svg { filter: drop-shadow(0 10px 6px rgba(70,35,0,.35)) drop-shadow(0 0 4px rgba(255,255,255,.8)); }
+  @keyframes flota { to { transform: translateY(-7px) rotate(3deg); } }
+
+  /* C · Bandeja */
+  .c .pz-marco { position: absolute; z-index: 2; left: 31%; top: 10%; width: 38%; aspect-ratio: 1; border-radius: 12px; padding: 1.8%; background: repeating-radial-gradient(circle at 30% 20%, #d9a868 0 2px, #c99456 2px 5px, #e2b77c 5px 7px); box-shadow: inset 2px 3px 2px rgba(255,255,255,.45), inset -3px -4px 5px rgba(0,0,0,.35), 0 10px 20px rgba(0,0,0,.35); }
+  .c .pz-bandeja { position: absolute; z-index: 2; left: 6%; right: 6%; bottom: 3%; height: 21%; border-radius: 14px; background: rgba(60,35,15,.55); box-shadow: inset 0 6px 12px rgba(0,0,0,.5); }
+  .c .pz-flecha { position: absolute; z-index: 3; bottom: 9%; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #3b2a1a; display: grid; place-items: center; font-weight: 900; font-size: 13px; }
+  .c .pz-suelta svg { filter: drop-shadow(2px 4px 2px rgba(0,0,0,.45)); }
+
+  .pz-silueta { position: relative; width: 100%; height: 100%; border-radius: 6px; overflow: hidden; background: rgba(250,240,225,.92); }
+  .pz-silueta::before { content: ""; position: absolute; inset: 0; background: url(/files/pz-img.jpg) center / cover; opacity: .16; filter: grayscale(1); }
+</style>
+
+<div class="cards">
+  <div class="card" data-choice="taller" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="pz-escena a" data-escena="a"><div class="pz-hud">Rompecabezas <span>⏱ 01:12</span> <span>👁 Ayuda</span></div><div class="pz-marco"><div class="pz-silueta"></div></div><div class="pz-mesa"></div></div></div>
+    <div class="card-body">
+      <h3>A · Taller</h3>
+      <p>Marco de arena con relieve y una mesa de madera al lado. Piezas de cartón grueso, giradas y con sombra, como sobre una mesa de verdad.</p>
+    </div>
+  </div>
+  <div class="card" data-choice="flotando" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="pz-escena b" data-escena="b"><div class="pz-hud">Rompecabezas <span>⏱ 01:12</span> <span>👁 Ayuda</span></div><div class="pz-marco"><div class="pz-silueta"></div></div></div></div>
+    <div class="card-body">
+      <h3>B · Flotando en el mundo</h3>
+      <p>Sin mesa: el tablero de vidrio en el centro y las piezas flotando suavemente a los dos lados, sobre el paisaje vivo.</p>
+    </div>
+  </div>
+  <div class="card" data-choice="bandeja" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="pz-escena c" data-escena="c"><div class="pz-hud">Rompecabezas <span>⏱ 01:12</span> <span>👁 Ayuda</span></div><div class="pz-marco"><div class="pz-silueta"></div></div><div class="pz-bandeja"></div><div class="pz-flecha" style="left:7%">‹</div><div class="pz-flecha" style="right:7%">›</div></div></div>
+    <div class="card-body">
+      <h3>C · Bandeja abajo</h3>
+      <p>Tablero grande en el centro con marco de arena; las piezas esperan en una bandeja inferior que se desliza. Más espacio para el dibujo.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var N = 4, S = 100, T = 0.22;
+  // Lados: 0 plano, 1 pestaña hacia fuera, -1 hueco. Los de cada pieza encajan con los de su vecina.
+  var h = [], v = [], r, c;
+  for (r = 0; r < N; r++) { h[r] = []; v[r] = []; for (c = 0; c < N; c++) { h[r][c] = Math.random() < .5 ? 1 : -1; v[r][c] = Math.random() < .5 ? 1 : -1; } }
+  function lado(x0, y0, x1, y1, t) {
+    if (!t) return ' L' + x1 + ' ' + y1;
+    var dx = x1 - x0, dy = y1 - y0, nx = -dy * t, ny = dx * t;
+    function p(a, b) { return (x0 + dx * a + nx * b).toFixed(1) + ' ' + (y0 + dy * a + ny * b).toFixed(1); }
+    return ' L' + p(.36, 0) + ' C' + p(.42, .02) + ' ' + p(.30, -T * 1.6) + ' ' + p(.5, -T * 1.6) + ' C' + p(.70, -T * 1.6) + ' ' + p(.58, .02) + ' ' + p(.64, 0) + ' L' + x1 + ' ' + y1;
+  }
+  function camino(r, c) {
+    var arriba = r ? -h[r - 1][c] : 0, derecha = c < N - 1 ? v[r][c] : 0, abajo = r < N - 1 ? h[r][c] : 0, izquierda = c ? -v[r][c - 1] : 0;
+    return 'M0 0' + lado(0, 0, S, 0, arriba) + lado(S, 0, S, S, derecha) + lado(S, S, 0, S, abajo) + lado(0, S, 0, 0, izquierda) + 'Z';
+  }
+  function pieza(r, c, gruesa) {
+    var id = 'p' + Math.random().toString(36).slice(2);
+    return '<svg viewBox="-30 -30 160 160"><defs><clipPath id="' + id + '"><path d="' + camino(r, c) + '"/></clipPath></defs>' +
+      '<image href="/files/pz-img.jpg" x="' + (-c * S) + '" y="' + (-r * S) + '" width="' + N * S + '" height="' + N * S + '" clip-path="url(#' + id + ')" preserveAspectRatio="none"/>' +
+      '<path d="' + camino(r, c) + '" fill="none" stroke="' + (gruesa ? 'rgba(255,255,255,.55)' : 'rgba(255,255,255,.9)') + '" stroke-width="' + (gruesa ? 3 : 2) + '"/>' +
+      (gruesa ? '<path d="' + camino(r, c) + '" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.2" transform="translate(1.5 2)"/>' : '') + '</svg>';
+  }
+  document.querySelectorAll('.pz-escena').forEach(function (escena) {
+    var tipo = escena.dataset.escena, marco = escena.querySelector('.pz-marco'), sil = marco.querySelector('.pz-silueta');
+    var colocadas = { '0-0': 1, '0-1': 1, '1-0': 1, '1-1': 1, '0-2': 1 };
+    // Piezas ya encajadas (sobre el tablero, a su escala)
+    Object.keys(colocadas).forEach(function (k) {
+      var rc = k.split('-').map(Number), d = document.createElement('div');
+      d.className = 'pz-tab'; d.style.cssText = 'left:' + (rc[1] * 25 - 7.5) + '%;top:' + (rc[0] * 25 - 7.5) + '%;width:40%;height:40%';
+      d.innerHTML = pieza(rc[0], rc[1], tipo !== 'b'); sil.appendChild(d);
+    });
+    // Piezas sueltas
+    var libres = [];
+    for (r = 0; r < N; r++) for (c = 0; c < N; c++) if (!colocadas[r + '-' + c]) libres.push([r, c]);
+    var pos;
+    if (tipo === 'a') pos = libres.map(function (p, i) { return [61 + (i % 3) * 11 + Math.random() * 3, 18 + Math.floor(i / 3) * 18 + Math.random() * 4, Math.random() * 30 - 15]; });
+    if (tipo === 'b') pos = libres.map(function (p, i) { var izq = i % 2 === 0, k = Math.floor(i / 2); return [izq ? 4 + (k % 2) * 11 : 75 + (k % 2) * 11, 16 + Math.floor(k / 2) * 21 + (k % 2) * 6, Math.random() * 24 - 12]; });
+    if (tipo === 'c') pos = libres.slice(0, 9).map(function (p, i) { return [11 + i * 9, 77.5, Math.random() * 16 - 8]; });
+    pos.forEach(function (q, i) {
+      var d = document.createElement('div'), p = libres[i];
+      d.className = 'pz-suelta';
+      d.style.cssText = 'left:' + q[0] + '%;top:' + q[1] + '%;width:' + (tipo === 'c' ? 9.5 : 13) + '%;aspect-ratio:1;transform:rotate(' + q[2] + 'deg)';
+      d.innerHTML = pieza(p[0], p[1], tipo !== 'b');
+      escena.appendChild(d);
+    });
+  });
+})();
+</script>

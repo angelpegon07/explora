@@ -6,7 +6,7 @@
    con data-ev-accion="test" / "chat" (antes eran onclick inline). Aquí se
    registran las funciones que ejecuta EVRadial al activarlos:
      test → verTest()      (public/mapplic/js/quiz.js)
-     chat → mostrarChat()  (public/mapplic/js/chat.js, legado: no se modifica)
+     chat → mostrarChat()  (public/mapplic/js/chat.js: este archivo NO lo toca ni lo reemplaza; el panel y su lógica viven allí)
 
    Orden de carga: DESPUÉS de quiz.js, chat.js y radial.js (ver layouts/sitio).
    Las funciones se buscan en window al momento del clic, no al cargar, y solo se

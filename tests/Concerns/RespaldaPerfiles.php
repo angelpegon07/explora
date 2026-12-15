@@ -23,7 +23,7 @@ trait RespaldaPerfiles
      */
     protected function respaldarPerfiles(): void
     {
-        $this->perfilesRespaldados = DB::table('perfiles_explora')
+        $this->perfilesRespaldados = DB::connection('explora')->table('perfiles_explora')
             ->whereIn('usuario_id', self::USUARIOS_DE_PRUEBA)->get()
             ->map(fn ($fila) => (array) $fila)->all();
     }
@@ -33,9 +33,9 @@ trait RespaldaPerfiles
      */
     protected function restaurarPerfiles(): void
     {
-        DB::table('perfiles_explora')->whereIn('usuario_id', self::USUARIOS_DE_PRUEBA)->delete();
+        DB::connection('explora')->table('perfiles_explora')->whereIn('usuario_id', self::USUARIOS_DE_PRUEBA)->delete();
         if ($this->perfilesRespaldados !== []) {
-            DB::table('perfiles_explora')->insert($this->perfilesRespaldados);
+            DB::connection('explora')->table('perfiles_explora')->insert($this->perfilesRespaldados);
         }
     }
 }

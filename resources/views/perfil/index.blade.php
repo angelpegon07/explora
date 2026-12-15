@@ -41,11 +41,13 @@
 
 @section('contenido')
     @php($haySesion = $datos !== null)
+    {{-- slug → título de cada juego (catálogo): perfil.js lo usa para unificar los nombres del historial (ver «NOMBRES DE JUEGO»). --}}
+    @php($tituloPorSlug = collect(\App\Support\CatalogoJuegos::todos())->pluck('titulo', 'slug'))
 
     {{-- ===== Barra superior de vidrio ===== --}}
     <header class="pf-top ev-glass ev-glass--strong">
         <div class="ev-container pf-top__row">
-            <a class="pf-brand" href="{{ url('/') }}" aria-label="Explora, ir a la portada">
+            <a class="pf-brand" href="{{ url('/explora') }}" aria-label="Explora, ir a la portada">
                 <img src="{{ asset('img/Isotipo.png') }}" alt="" width="40" height="40">
                 <span class="pf-brand__name">Explora</span>
             </a>
@@ -158,8 +160,8 @@
 
                 <p class="ev-sr-only" id="hist-status" role="status" aria-live="polite"></p>
 
-                <div class="pf-tablewrap" id="hist-wrap">
-                    <table class="pf-table" id="hist-table">
+                <div class="pf-tablewrap" id="hist-wrap" tabindex="-1">
+                    <table class="pf-table" id="hist-table" data-juegos="{{ $tituloPorSlug->toJson() }}">
                         <caption class="ev-sr-only">Historial de partidas</caption>
                         <thead>
                             <tr>
@@ -172,6 +174,9 @@
                         <tbody id="hist-body"></tbody>
                     </table>
                 </div>
+
+                {{-- Paginación: se muestran 20 partidas y «Ver más» añade otras 20 (la API entrega hasta `explora.historial_max`). --}}
+                <div class="pf-more"><button type="button" class="ev-btn ev-btn--secondary" id="hist-more" hidden></button></div>
 
                 {{-- Estado vacío (sin partidas, un juego sin partidas o error al cargar) --}}
                 <div class="pf-nodata" id="hist-empty" hidden>
@@ -201,7 +206,7 @@
                     </ul>
                     <div class="ev-cluster pf-guest__cta">
                         <button type="button" class="ev-btn ev-btn--lg" data-ev-open-dialog="dlg-login">Iniciar sesión</button>
-                        <a class="ev-btn ev-btn--secondary ev-btn--lg" href="{{ url('/') }}"><svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> Volver a la portada</a>
+                        <a class="ev-btn ev-btn--secondary ev-btn--lg" href="{{ url('/explora') }}"><svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-map"/></svg> Volver a la portada</a>
                     </div>
                 </div>
             </section>

@@ -1,0 +1,61 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/paisajes.css — movimiento de los paisajes SVG (js/ev/paisajes.js)
+   ---------------------------------------------------------------------------
+   El JS coloca las piezas; aquí solo se las mueve, y siempre con transform u opacity.
+   Variables por pieza: --d duración · --r retraso (negativo: ya empezada) · --a ángulo del balanceo · --s recorrido al flotar
+   Por capa: --prof profundidad (px que se desplaza con el puntero). En .pj: --mx, --my posición del puntero (-0,5 a 0,5).
+   ========================================================================== */
+.pj, .pj-mundo, .pj-capa { position: absolute; inset: 0; }
+.pj-mundo { animation: pj-entra 0.6s ease-out both; }
+.pj-capa {
+  transform: translate3d(calc(var(--mx, 0) * var(--prof) * 1px), calc(var(--my, 0) * var(--prof) * 0.5px), 0);
+  transition: transform 0.35s ease-out;
+}
+.pj-p { position: absolute; display: block; overflow: visible; }
+/* Las piezas con movimiento propio van en su capa de la tarjeta gráfica */
+.pj-p:is(.pj-nube, .pj-corre, .pj-gira, .pj-flota, .pj-mece, .pj-barco, .pj-marea, .pj-cangrejo, .pj-fugaz, .pj-titila, .pj-late) { will-change: transform, opacity; }
+.pj-dentro { transform-box: fill-box; }
+
+.pj-nube { animation: pj-nube var(--d) linear var(--r, 0s) infinite; }
+.pj-corre { animation: pj-corre var(--d) linear infinite; }
+.pj-vuelve { animation-direction: reverse; }
+.pj-gira { animation: pj-gira var(--d) linear infinite; }
+.pj-flota { animation: pj-flota var(--d) ease-in-out var(--r, 0s) infinite alternate; }
+.pj-mece { transform-origin: 50% 100%; animation: pj-mece var(--d) ease-in-out var(--r, 0s) infinite alternate; }
+.pj-late { animation: pj-late var(--d) ease-in-out infinite alternate; }
+.pj-titila { animation: pj-titila var(--d) ease-in-out var(--r, 0s) infinite alternate; }
+.pj-barco { animation: pj-barco var(--d) ease-in-out infinite alternate; }
+.pj-marea { transform-origin: 50% 100%; animation: pj-marea var(--d) ease-in-out infinite alternate; }
+.pj-cangrejo { animation: pj-cangrejo var(--d) ease-in-out infinite; }
+.pj-vaga { animation: pj-vaga var(--d) ease-in-out infinite alternate; }
+.pj-fugaz { animation: pj-fugaz var(--d) linear var(--r, 0s) infinite; }
+.pj-aguja { transform-box: view-box; transform-origin: 0 0; animation: pj-gira var(--d) linear infinite; }
+
+/* Cascada: líneas de agua que bajan sin parar */
+.pj-cascada { position: absolute; overflow: hidden; border-radius: 10px 10px 4px 4px; background: #bfe9fa; box-shadow: 0 1.5vh 2vh 1vh rgba(255, 255, 255, 0.65); }
+.pj-cascada i { position: absolute; inset: -120px 0 0; background: repeating-linear-gradient(#ffffffd9 0 26px, #7fcdebb3 26px 58px, #ffffff80 58px 78px, #9bdcf3b3 78px 120px); animation: pj-cae 1.1s linear infinite; }
+
+/* Celebración de un acierto */
+.pj.is-fiesta .pj-alegre { animation: pj-brinco 0.6s ease-out 3; }
+
+@keyframes pj-entra { from { opacity: 0; } }
+@keyframes pj-nube { from { transform: translateX(-30vw); } to { transform: translateX(110vw); } }
+@keyframes pj-corre { from { transform: translateX(-110vw); } to { transform: none; } }
+@keyframes pj-gira { to { transform: rotate(360deg); } }
+@keyframes pj-flota { to { transform: translateY(calc(-1 * var(--s, 16px))) rotate(2deg); } }
+@keyframes pj-mece { from { transform: rotate(calc(-1 * var(--a, 2deg))); } to { transform: rotate(var(--a, 2deg)); } }
+@keyframes pj-late { to { transform: scale(1.06); } }
+@keyframes pj-titila { to { opacity: 0.3; } }
+@keyframes pj-barco { to { transform: translateX(-46vw); } }
+@keyframes pj-marea { to { transform: translateY(1.6vh) scaleY(1.25); } }
+@keyframes pj-cangrejo { 0%, 100% { transform: none; } 45%, 55% { transform: translateX(-9vw); } }
+@keyframes pj-vaga { to { transform: translateX(14%); } }
+@keyframes pj-fugaz { 0%, 78% { opacity: 0; transform: rotate(28deg) translateX(-20vw); } 80% { opacity: 1; } 90%, 100% { opacity: 0; transform: rotate(28deg) translateX(34vw); } }
+@keyframes pj-cae { to { transform: translateY(120px); } }
+@keyframes pj-brinco { 40% { transform: translateY(-18px) scale(1.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pj *, .pj-mundo { animation: none !important; transition: none !important; }
+  .pj-fugaz { opacity: 0; }
+  .pj-nube { transform: translateX(calc(var(--r, 0s) / -1s * 1vw)); }
+}

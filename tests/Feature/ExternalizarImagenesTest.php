@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -41,9 +42,9 @@ class ExternalizarImagenesTest extends TestCase
     {
         parent::setUp();
 
-        config(['database.connections.migtest' => array_merge(config('database.connections.mysql'), ['database' => 'explora_migtest'])]);
+        config(['database.connections.migtest' => array_merge(config('database.connections.explora'), ['database' => 'explora_migtest'])]);
         // Para la guarda: una base cuyo nombre NO acaba en _test/_migtest (information_schema: solo lectura, sin tablas base).
-        config(['database.connections.simulada_real' => array_merge(config('database.connections.mysql'), ['database' => 'information_schema'])]);
+        config(['database.connections.simulada_real' => array_merge(config('database.connections.explora'), ['database' => 'information_schema'])]);
 
         try {
             DB::connection('migtest')->getPdo();
@@ -452,9 +453,7 @@ class ExternalizarImagenesTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider destinosInvalidos
-     */
+    #[DataProvider('destinosInvalidos')]
     public function test_destinos_fuera_de_public_se_rechazan(string $destino): void
     {
         $destino = str_replace('@PUBLIC@', public_path(), $destino);

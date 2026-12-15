@@ -1,0 +1,290 @@
+/* ==========================================================================
+   PORTADA DEL SITIO UNIFICADO · public/css/portada.css  (vista resources/views/portada.blade.php)
+   ---------------------------------------------------------------------------
+   Dos tarjetas-enlace: «Explora» (/explora) y «Administrador» (/admin). Usa los tokens --ev-* de css/ev/tokens.css
+   (modo claro y oscuro). Prefijo `pt-` para no chocar con las demás hojas.
+   Idea: cada tarjeta tiene su propio color (selva / violeta) que tiñe un «escenario» superior donde vive la ilustración;
+   el resto es sobrio. Un único momento de movimiento: la mascota flota al cargar y la flecha avanza al pasar/enfocar.
+   Contrastes: botones con texto blanco ≥ 4.5:1 (#0A7F72 4.89:1, #5B2A9E ≈ 8:1).
+   ========================================================================== */
+
+.pt-page {
+  --pt-selva: #0A7F72;
+  --pt-selva-tinte: #CDEFE8;
+  --pt-viol: #5B2A9E;
+  --pt-viol-tinte: #E3D8F6;
+  margin: 0;
+  min-height: 100vh;
+  background: var(--ev-bg, #FFF8EC);
+  color: var(--ev-text, #14213D);
+  font-family: var(--ev-font-body, system-ui, sans-serif);
+  font-size: var(--ev-fs-body, 1rem);
+  line-height: var(--ev-lh-body, 1.6);
+  /* Fondo: puntos suaves + dos manchas de color en las esquinas */
+  background-image:
+    radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--pt-selva) 16%, transparent) 0, transparent 38%),
+    radial-gradient(circle at 90% 92%, color-mix(in srgb, var(--pt-viol) 14%, transparent) 0, transparent 40%),
+    radial-gradient(color-mix(in srgb, var(--ev-text, #14213D) 9%, transparent) 1.2px, transparent 1.4px);
+  background-size: auto, auto, 22px 22px;
+  background-attachment: fixed;
+}
+[data-theme="dark"] .pt-page {
+  --pt-selva: #3CCDBB;
+  --pt-selva-tinte: #12433E;
+  --pt-viol: #B79BEF;
+  --pt-viol-tinte: #2E2150;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .pt-page {
+    --pt-selva: #3CCDBB;
+    --pt-selva-tinte: #12433E;
+    --pt-viol: #B79BEF;
+    --pt-viol-tinte: #2E2150;
+  }
+}
+
+/* Silueta animada y difuminada de Colombia detrás de todo (máscara sobre color; img/colombia-silueta.svg).
+   ::before = mapa con degradado que se desplaza y «respira»; ::after = resplandor de otro color, más borroso,
+   que se mueve a contrafase. Solo animan transform y background-position (baratos para el navegador). */
+.pt-page::before,
+.pt-page::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: min(96vw, 94vh * .777, 820px);
+  aspect-ratio: 348.79 / 449.2;
+  -webkit-mask: url("../img/colombia-silueta.svg") center / contain no-repeat;
+  mask: url("../img/colombia-silueta.svg") center / contain no-repeat;
+  pointer-events: none;
+  will-change: transform;
+}
+.pt-page::before {
+  background: linear-gradient(135deg, var(--pt-selva), var(--ev-sol-500, #FFC83D), var(--pt-viol), var(--pt-selva));
+  background-size: 300% 300%;
+  filter: blur(7px);
+  opacity: .5;
+  transform: translate(-50%, -50%);
+  animation: pt-mapa 16s ease-in-out infinite alternate, pt-color 14s linear infinite;
+}
+.pt-page::after {
+  background: linear-gradient(200deg, var(--ev-coral-500, #F0624D), var(--pt-viol), var(--ev-mar-500, #2B7FDB));
+  filter: blur(34px);
+  opacity: .4;
+  transform: translate(-50%, -50%) scale(1.08);
+  animation: pt-halo 20s ease-in-out infinite alternate;
+}
+[data-theme="dark"] .pt-page::before { opacity: .6; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .pt-page::before { opacity: .6; }
+}
+
+/* Manchas laterales: llenan el espacio a izquierda y derecha en pantallas anchas (detrás del contenido, sobre el mapa). */
+.pt-main::before,
+.pt-main::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: clamp(300px, 42vw, 820px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: .85;
+  pointer-events: none;
+  will-change: transform;
+}
+.pt-main::before {
+  left: -8vw;
+  top: 12%;
+  background: radial-gradient(circle at 40% 40%, var(--pt-selva), transparent 68%);
+  animation: pt-mancha-a 18s ease-in-out infinite alternate;
+}
+.pt-main::after {
+  right: -8vw;
+  bottom: 6%;
+  background: radial-gradient(circle at 60% 60%, var(--pt-viol), transparent 68%);
+  animation: pt-mancha-b 22s ease-in-out infinite alternate;
+}
+@keyframes pt-mancha-a {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(8vw, 14vh) scale(1.2); }
+}
+@keyframes pt-mancha-b {
+  from { transform: translate(0, 0) scale(1.15); }
+  to   { transform: translate(-8vw, -14vh) scale(.95); }
+}
+
+@keyframes pt-mapa {
+  0%   { transform: translate(-52%, -49%) scale(.97) rotate(-2deg); }
+  100% { transform: translate(-48%, -51%) scale(1.04) rotate(2deg); }
+}
+@keyframes pt-halo {
+  0%   { transform: translate(-47%, -52%) scale(1.12) rotate(3deg); }
+  100% { transform: translate(-53%, -48%) scale(1.02) rotate(-3deg); }
+}
+@keyframes pt-color {
+  to { background-position: 300% 300%; }
+}
+
+.pt-main {
+  box-sizing: border-box;
+  max-width: 68rem;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vh, 2.5rem) 1.25rem clamp(1rem, 3vh, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1rem, 4vh, 2.75rem);
+}
+.pt-main:focus { outline: none; }
+
+/* ---------- Cabecera ---------- */
+.pt-cabecera { text-align: center; }
+.pt-logo {
+  display: block;
+  margin: 0 auto .25rem;
+  width: clamp(56px, 9vh, 88px);
+  height: clamp(56px, 9vh, 88px);
+  filter: drop-shadow(0 8px 10px rgba(20, 33, 61, .18));
+  animation: pt-flotar 4.5s ease-in-out infinite;
+}
+.pt-titulo {
+  margin: 0;
+  font-family: var(--ev-font-display, system-ui, sans-serif);
+  font-size: clamp(2.25rem, 7vh, 4.5rem);
+  line-height: var(--ev-lh-tight, 1.1);
+  font-weight: var(--ev-fw-bold, 800);
+  letter-spacing: -.01em;
+}
+.pt-lema {
+  margin: .6rem auto 0;
+  max-width: 28rem;
+  font-size: 1.1875rem;
+  color: var(--ev-text-soft, #3E4A66);
+}
+
+/* ---------- Rejilla ---------- */
+.pt-tarjetas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+@media (min-width: 640px) {
+  .pt-tarjetas { grid-template-columns: 1fr 1fr; gap: 2rem; }
+}
+
+/* ---------- Tarjeta ---------- */
+.pt-tarjeta {
+  --pt-color: var(--pt-selva);
+  --pt-tinte: var(--pt-selva-tinte);
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  text-align: center;
+  text-decoration: none;
+  color: inherit;
+  background: var(--ev-surface, #FFFFFF);
+  border: 2px solid color-mix(in srgb, var(--pt-color) 30%, transparent);
+  border-radius: var(--ev-radius-xl, 32px);
+  box-shadow:
+    0 2px 0 color-mix(in srgb, var(--pt-color) 25%, transparent),
+    0 18px 36px -16px color-mix(in srgb, var(--pt-color) 45%, transparent);
+  transition: transform .2s var(--ev-ease-out, ease), box-shadow .2s var(--ev-ease-out, ease), border-color .2s ease;
+}
+.pt-tarjeta--explorador { --pt-color: var(--pt-viol); --pt-tinte: var(--pt-viol-tinte); }
+
+.pt-tarjeta:hover, .pt-tarjeta:focus-visible {
+  transform: translateY(-6px);
+  border-color: var(--pt-color);
+  box-shadow:
+    0 2px 0 var(--pt-color),
+    0 26px 44px -16px color-mix(in srgb, var(--pt-color) 60%, transparent);
+}
+
+/* Escenario superior teñido, con círculos concéntricos y borde inferior curvo */
+.pt-tarjeta__escena {
+  position: relative;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 4vh, 2.25rem) 0 clamp(.9rem, 3.5vh, 2rem);
+  background:
+    radial-gradient(circle at 50% 55%, transparent 0 74px, color-mix(in srgb, var(--pt-color) 14%, transparent) 75px 76px, transparent 77px 104px, color-mix(in srgb, var(--pt-color) 10%, transparent) 105px 106px, transparent 107px),
+    var(--pt-tinte);
+  border-radius: 0 0 50% 50% / 0 0 2.5rem 2.5rem;
+}
+.pt-tarjeta__img {
+  width: clamp(88px, 16vh, 132px);
+  height: clamp(88px, 16vh, 132px);
+  object-fit: contain;
+  filter: drop-shadow(0 10px 12px rgba(20, 33, 61, .25));
+  transition: transform .3s var(--ev-spring, ease);
+}
+.pt-tarjeta:hover .pt-tarjeta__img, .pt-tarjeta:focus-visible .pt-tarjeta__img { transform: scale(1.08) rotate(-4deg); }
+
+.pt-tarjeta__cuerpo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  padding: 1rem 1.5rem clamp(1.1rem, 3.5vh, 2rem);
+}
+.pt-tarjeta__titulo {
+  font-family: var(--ev-font-display, system-ui, sans-serif);
+  font-size: var(--ev-fs-h2, 1.75rem);
+  font-weight: var(--ev-fw-bold, 800);
+  line-height: var(--ev-lh-heading, 1.25);
+}
+.pt-tarjeta__texto { color: var(--ev-text-soft, #3E4A66); }
+
+.pt-tarjeta__accion {
+  margin-top: clamp(.5rem, 2vh, 1rem);
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: var(--ev-tap, 44px);
+  padding: 0 1.5rem;
+  border-radius: var(--ev-radius-pill, 999px);
+  font-weight: var(--ev-fw-medium, 600);
+  font-size: 1.0625rem;
+  color: #FFFFFF;
+  background: #0A7F72;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .22);
+  transition: box-shadow .15s ease, transform .15s ease;
+}
+.pt-tarjeta--explorador .pt-tarjeta__accion { background: #5B2A9E; }
+.pt-tarjeta__flecha { display: inline-block; transition: transform .2s var(--ev-ease-out, ease); }
+.pt-tarjeta:hover .pt-tarjeta__flecha, .pt-tarjeta:focus-visible .pt-tarjeta__flecha { transform: translateX(5px); }
+.pt-tarjeta:active .pt-tarjeta__accion { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0, 0, 0, .22); }
+
+/* Foco visible con doble anillo (tinta + oro), como el resto del sitio */
+.pt-tarjeta:focus-visible {
+  outline: 3px solid var(--ev-tinta-900, #14213D);
+  outline-offset: 3px;
+}
+
+@keyframes pt-flotar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-logo, .pt-page::before, .pt-page::after,
+  .pt-main::before, .pt-main::after { animation: none; }
+  .pt-tarjeta, .pt-tarjeta__img, .pt-tarjeta__flecha, .pt-tarjeta__accion { transition: none; }
+  .pt-tarjeta:hover, .pt-tarjeta:focus-visible { transform: none; }
+  .pt-tarjeta:hover .pt-tarjeta__img, .pt-tarjeta:focus-visible .pt-tarjeta__img { transform: none; }
+  .pt-tarjeta:hover .pt-tarjeta__flecha, .pt-tarjeta:focus-visible .pt-tarjeta__flecha { transform: none; }
+}

@@ -4,14 +4,14 @@
     {
       "name": "explora-dev",
       "runtimeExecutable": "php",
-      "runtimeArgs": ["-S", "127.0.0.1:8080", "-t", "public", "servidor-desarrollo.php"],
+      "runtimeArgs": [
+        "-S",
+        "127.0.0.1:8080",
+        "-t",
+        "public",
+        "servidor-desarrollo.php"
+      ],
       "port": 8080
-    },
-    {
-      "name": "explora-mockups",
-      "runtimeExecutable": "php",
-      "runtimeArgs": ["-S", "127.0.0.1:8081", "-t", "docs/mockups/explora-vivo", "docs/mockups/explora-vivo/router.php"],
-      "port": 8081
     }
   ]
 }

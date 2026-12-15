@@ -11,7 +11,7 @@ import { esperarFinTutorialAutomatico } from './helpers/tutorial.js';
 
 // Comprueba el login completo desde la interfaz: menú de accesibilidad -> modal -> POST /api/sesion -> caché local.
 test('login desde el menú de accesibilidad guarda la sesión sin exponer el hash', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/explora');
     await esperarFinTutorialAutomatico(page);
     await page.locator('#btn_menu_accesibilidad').click();
     await page.locator('#btn_iniciar_sesion').click();
@@ -28,11 +28,38 @@ test('login desde el menú de accesibilidad guarda la sesión sin exponer el has
     expect(await page.content()).not.toContain('$2y$');
 });
 
+// El botón de sesión de la barra superior abre el modal y, tras el login, se convierte en «Salir» (icono de salida).
+test('el botón de sesión de la barra pasa a «Salir» tras iniciar sesión', async ({ page }) => {
+    await page.goto('/explora');
+    await esperarFinTutorialAutomatico(page);
+    const boton = page.locator('#pv-btn-login-barra');
+    await expect(boton).toHaveAttribute('aria-label', 'Iniciar sesión');
+    await expect(boton).not.toHaveClass(/is-sesion/);
+
+    await boton.click();
+    const modal = page.locator('#modalLogin');
+    await expect(modal).toBeVisible();
+    await modal.locator('#usuario').fill(USUARIO);
+    await modal.locator('#contrasena').fill(CLAVE);
+    await modal.getByRole('button', { name: /iniciar sesión/i }).click();
+
+    await expect(boton).toHaveAttribute('aria-label', 'Cerrar sesión');
+    await expect(boton).toHaveClass(/is-sesion/);
+    await expect(boton.locator('use')).toHaveAttribute('href', '#i-exit');
+    await expect(page.locator('symbol#i-exit')).toHaveCount(1); // el icono existe en el sprite (si no, el botón se vería vacío)
+
+    // Salir: confirma en el aviso y el botón vuelve a ser el de iniciar sesión.
+    await boton.click();
+    await page.getByRole('button', { name: 'Si, salir' }).click();
+    await expect(boton).toHaveAttribute('aria-label', 'Iniciar sesión');
+    await expect(boton.locator('use')).toHaveAttribute('href', '#i-user');
+});
+
 // Comprueba que si la API de la ficha falla, el usuario no queda con un spinner eterno sino con un aviso de error.
 test('ficha: un 500 cierra el spinner y muestra un error', async ({ page }) => {
     await page.route('**/api/v1/departamentos/*/ficha', (route) =>
         route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"Error"}' }));
-    await page.goto('/');
+    await page.goto('/explora');
     await page.evaluate(() => {
         const a = document.createElement('a');
         a.setAttribute('id-departamento', '2');
@@ -47,7 +74,7 @@ test('ficha: un 500 cierra el spinner y muestra un error', async ({ page }) => {
 // Comprueba el caso feliz: la ficha real (~10 MB) del departamento 2 abre el modal con su nombre.
 test('ficha: el departamento 2 abre #modal_sitios con Antioquia', async ({ page }) => {
     test.setTimeout(150000);
-    await page.goto('/');
+    await page.goto('/explora');
     await page.evaluate(() => {
         const a = document.createElement('a');
         a.setAttribute('id-departamento', '2');
@@ -64,7 +91,7 @@ test('ficha: el departamento 2 abre #modal_sitios con Antioquia', async ({ page 
  * @param {import('@playwright/test').Page} page
  */
 async function iniciarQuiz(page) {
-    await page.goto('/');
+    await page.goto('/explora');
     await esperarFinTutorialAutomatico(page);
     await page.evaluate(() => {
         // @ts-ignore elemento de la página
@@ -166,7 +193,7 @@ test('climatico: verTest sin departamento avisa del mapa y no llama a la API', a
 // Comprueba que cerrar sesión avisa al servidor (DELETE) y borra la caché local.
 test('cerrar sesión dispara DELETE /api/sesion y limpia localStorage', async ({ page }) => {
     await iniciarSesionPorApi(page);
-    await page.goto('/');
+    await page.goto('/explora');
     // Con el frontend conectado la página ya sincroniza esto sola; se fija por si aún no lo hace.
     await page.evaluate(() => { localStorage.setItem('usuario', 'usuario1'); localStorage.setItem('id_usuario', '1'); });
     await page.reload();

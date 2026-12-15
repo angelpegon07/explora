@@ -1,0 +1,680 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego-clasifica.css  («Clasifica al vuelo»: «Lluvia del mundo», 2026-12-14)
+   ---------------------------------------------------------------------------
+   Lo común (escenario, preparación, HUD, resultados, foco) está en piel-juego-nuevos.css. Aquí: el marco de madera del mundo,
+   el cielo de cada mundo, la tarjeta que cae con su objeto, los recipientes con la forma de cada mundo, insignias (racha,
+   escudo, vidas), confeti y las pantallas previas con la misma mesa.
+
+   Variables que pone juego.js en <body>: --cl-marco, --cl-marco-corte (UbTableros.marco), --cl-tablero y --cl-acento
+   (UbTableros.paleta). En cada recipiente: --cl-color. En el confeti: --x, --dx, --r, --t, --d.
+   Mundo (body[data-world]) → objeto que cae / recipiente:
+     espacio meteorito/planeta · playa coco/cofre · pradera hoja/canasta · montana copo/cabaña · aula avión/caja · desierto cactus/vasija
+   Estados: tarjeta .is-ok, .is-bad, .is-sacude, .is-aplasta, .is-arrastrando · recipiente .is-encima, .is-recibe, .is-sacude,
+   .is-correcta · campo .is-lento.
+   La tarjeta se mueve con transform desde juego.js (caída, vaivén y arrastre); con prefers-reduced-motion juego.js no la mueve.
+
+   Índice: 1 Marco y cabeza · 2 Cielo por mundo · 3 Tarjeta que cae · 4 Recipientes · 5 Formas por mundo · 6 Estados
+           · 7 Pie, confeti y pantallas estrechas · 8 Pantallas previas · 9 Movimiento reducido
+   ========================================================================== */
+body.jv-game main[data-juego="clasifica"] [hidden] { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   1. Marco del mundo y cabeza (contexto, racha, escudo, vidas)
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="clasifica"] .np-escena:has(> #seccion-juego:not(.oculto)) { max-width: 1100px; padding-block: var(--ev-space-3); }
+body.jv-game main[data-juego="clasifica"] .cl-marco {
+  --_t: clamp(18px, 2vw, 28px);
+  position: relative;
+  min-width: 0;
+  padding: clamp(12px, 1.4vw, 20px);
+  border: var(--_t) solid #6b4a2b;
+  border-image: var(--cl-marco, none) var(--cl-marco-corte, 29) / var(--_t) round;
+  border-radius: 16px;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(255, 255, 255, 0.1), transparent 60%), var(--cl-tablero, #2a1d12);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(0, 0, 0, 0.55);
+  color: #fff8e6;
+}
+body.jv-game main[data-juego="clasifica"] .cl-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ev-space-2) var(--ev-space-3); margin-bottom: var(--ev-space-2); }
+body.jv-game main[data-juego="clasifica"] .np-contexto {
+  display: inline-block;
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: #fff8e6;
+  color: #5a3417;
+  font: 700 0.8125rem/1.4 var(--ev-font-display);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+body.jv-game main[data-juego="clasifica"] .cl-insignias { display: flex; align-items: center; gap: var(--ev-space-2); }
+body.jv-game main[data-juego="clasifica"] :is(.cl-racha, .cl-escudo) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font: 700 0.875rem/1.5 var(--ev-font-display);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+body.jv-game main[data-juego="clasifica"] .cl-racha { background: #ffe08a; color: #7a3300; animation: cl-late 0.5s var(--ev-spring, ease-out); }
+body.jv-game main[data-juego="clasifica"] .cl-escudo { background: #cfe8ff; color: #0f3a66; }
+body.jv-game main[data-juego="clasifica"] .cl-vidas { display: flex; gap: 4px; margin: 0; font-size: 1.6rem; line-height: 1; color: #ff5a5a; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+body.jv-game main[data-juego="clasifica"] .cl-vida { transition: transform 0.3s ease, opacity 0.3s ease, color 0.3s ease; }
+body.jv-game main[data-juego="clasifica"] .cl-vida.is-perdida { color: #6b5a4a; opacity: 0.55; transform: scale(0.8); }
+body.jv-game main[data-juego="clasifica"] .cl-consigna { margin: 0 0 var(--ev-space-2); font: 700 1.0625rem/1.3 var(--ev-font-display); color: #fff3d6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+@keyframes cl-late { 0% { transform: scale(0.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+/* --------------------------------------------------------------------------
+   2. El cielo de cada mundo (la escena: arriba cae la tarjeta; abajo, en el suelo, los recipientes)
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="clasifica"] .cl-escena {
+  --cl-suelo: 150px;
+  position: relative;
+  height: clamp(400px, 60vh, 560px);
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.35), inset 0 6px 18px rgba(0, 0, 0, 0.35);
+  background: #10142f;
+  isolation: isolate;
+}
+/* Escena detallada de cada mundo (SVG en juegos/juegos/clasifica/escenas/, hecho con un guion): cielo y paisaje arriba, suelo
+   abajo donde se apoyan los recipientes (el SVG usa xMidYMax slice, así el suelo siempre queda abajo). Animaciones suaves
+   dentro del SVG (nubes, olas, estrellas, copos), quietas con prefers-reduced-motion. El color es el de reserva mientras carga. */
+body[data-world="espacio"] main[data-juego="clasifica"] .cl-escena { background: url("../../juegos/juegos/clasifica/escenas/espacio.svg") center bottom / cover no-repeat, #10142f; }
+body[data-world="playa"] main[data-juego="clasifica"] .cl-escena { background: url("../../juegos/juegos/clasifica/escenas/playa.svg") center bottom / cover no-repeat, #9adcf5; }
+body[data-world="pradera"] main[data-juego="clasifica"] .cl-escena { background: url("../../juegos/juegos/clasifica/escenas/pradera.svg") center bottom / cover no-repeat, #b5e3ff; }
+body[data-world="montana"] main[data-juego="clasifica"] .cl-escena { background: url("../../juegos/juegos/clasifica/escenas/montana.svg") center bottom / cover no-repeat, #c9dcef; }
+body[data-world="aula"] main[data-juego="clasifica"] .cl-escena { background: url("../../juegos/juegos/clasifica/escenas/aula.svg") center bottom / cover no-repeat, #284c3a; }
+body[data-world="desierto"] main[data-juego="clasifica"] .cl-escena { background: url("../../juegos/juegos/clasifica/escenas/desierto.svg") center bottom / cover no-repeat, #ffc27e; }
+
+/* --------------------------------------------------------------------------
+   3. La tarjeta que cae: el objeto del mundo y el texto (se arrastra con el puntero)
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="clasifica"] .cl-campo { position: absolute; inset: 0 0 var(--cl-suelo) 0; z-index: 2; }
+body.jv-game main[data-juego="clasifica"] .cl-carta {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: max-content;            /* tan ancha como su texto: así parece un objeto (roca, coco, hoja…) y no una franja */
+  max-width: min(46%, 300px);
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 10px;
+  border: 3px solid var(--cl-acento, #f2a91c);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffdf6, #f6ecd4);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25), 0 10px 18px rgba(0, 0, 0, 0.3);
+  color: #2a1d10;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  will-change: transform;
+}
+body.jv-game main[data-juego="clasifica"] .cl-carta__objeto { flex: none; font-size: 2rem; line-height: 1; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.3)); }
+body.jv-game main[data-juego="clasifica"] .cl-carta__texto { font: 700 1.0625rem/1.2 var(--ev-font-display); overflow-wrap: anywhere; }
+/* Lo que cae tiene la forma del objeto del mundo: meteorito de roca con estela de fuego, coco, hoja, bola de nieve, avión de
+   papel de cuaderno o cactus. Cada uno se mece a su manera con la propiedad suelta `rotate` (no pisa el `transform` con el que
+   juego.js lo hace caer). ::before y ::after dibujan los adornos (estela, hoja del coco, nervio, nieve, punta, flor). */
+body.jv-game main[data-juego="clasifica"] .cl-carta::before,
+body.jv-game main[data-juego="clasifica"] .cl-carta::after { content: none; position: absolute; pointer-events: none; }
+body.jv-game main[data-juego="clasifica"] .cl-carta { --_giro: 4deg; --_mecer: 2s; animation: cl-mecer var(--_mecer) ease-in-out infinite alternate; }
+body.jv-game main[data-juego="clasifica"] .cl-carta > * { position: relative; z-index: 1; }
+body.jv-game main[data-juego="clasifica"] .cl-carta.is-arrastrando { animation: none; }
+@keyframes cl-mecer { from { rotate: calc(var(--_giro) * -1); } to { rotate: var(--_giro); } }
+/* Espacio: meteorito de roca con cráteres y estela de fuego */
+body[data-world="espacio"] main[data-juego="clasifica"] .cl-carta {
+  border: 0;
+  border-radius: 46% 54% 42% 58% / 58% 46% 54% 42%;
+  padding: 12px 22px 12px 14px;
+  background:
+    radial-gradient(circle at 20% 28%, #4f5366 0 6px, #7a7e90 7px, transparent 9px),
+    radial-gradient(circle at 82% 72%, #4a4e60 0 8px, #767a8c 9px, transparent 11px),
+    radial-gradient(circle at 62% 22%, #5a5e70 0 4px, transparent 5px),
+    radial-gradient(120% 120% at 30% 25%, #a8acbd, #6b6f82 55%, #3c3f52);
+  box-shadow: inset -7px -9px 12px rgba(0, 0, 0, 0.5), inset 5px 5px 8px rgba(255, 255, 255, 0.25), 0 0 22px rgba(255, 140, 50, 0.6);
+  color: #fff;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.65);
+  --_giro: 5deg;
+  --_mecer: 1.4s;
+}
+body[data-world="espacio"] main[data-juego="clasifica"] .cl-carta::before {
+  content: "";
+  left: 50%;
+  bottom: 62%;
+  z-index: 0;
+  width: 70%;
+  height: 96px;
+  border-radius: 50% 50% 40% 40%;
+  background: radial-gradient(60% 70% at 50% 100%, rgba(255, 236, 140, 0.95), rgba(255, 140, 40, 0.8) 40%, rgba(255, 60, 30, 0.35) 70%, transparent);
+  filter: blur(4px);
+  transform: translateX(-50%);
+}
+/* Playa: coco con fibras, sus tres «ojos» y una hojita de palmera */
+body[data-world="playa"] main[data-juego="clasifica"] .cl-carta {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 20px 10px 12px;
+  background:
+    radial-gradient(circle at 12% 40%, #2e1a08 0 3px, transparent 4px), radial-gradient(circle at 18% 62%, #2e1a08 0 3px, transparent 4px),
+    radial-gradient(circle at 8% 60%, #2e1a08 0 3px, transparent 4px),
+    repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 6px),
+    radial-gradient(130% 150% at 30% 20%, #b07a43, #6e431d 60%, #4a2a10);
+  box-shadow: inset -6px -8px 10px rgba(0, 0, 0, 0.45), inset 4px 4px 8px rgba(255, 220, 170, 0.3), 0 8px 14px rgba(0, 0, 0, 0.3);
+  color: #fff8e6;
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.6);
+  --_giro: 9deg;
+  --_mecer: 1.6s;
+}
+body[data-world="playa"] main[data-juego="clasifica"] .cl-carta::before {
+  content: "";
+  top: -13px;
+  left: 30%;
+  width: 40px;
+  height: 18px;
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(135deg, #5fbf4a, #2f8f3a);
+  transform: rotate(-18deg);
+}
+/* Pradera: hoja con su nervio y su tallo */
+body[data-world="pradera"] main[data-juego="clasifica"] .cl-carta {
+  border: 0;
+  border-radius: 6px 64px 6px 64px;
+  padding: 12px 24px 12px 14px;
+  background: radial-gradient(120% 140% at 20% 20%, #b6e86a, #6fb23d 55%, #3f8a22);
+  box-shadow: inset -5px -6px 10px rgba(0, 60, 0, 0.35), 0 8px 14px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  text-shadow: 0 2px 2px rgba(20, 60, 0, 0.7);
+  --_giro: 14deg;
+  --_mecer: 1.3s;
+}
+body[data-world="pradera"] main[data-juego="clasifica"] .cl-carta::before {
+  content: "";
+  left: 10px;
+  right: 14px;
+  top: 50%;
+  height: 2px;
+  z-index: 0;
+  background: rgba(255, 255, 255, 0.45);
+  box-shadow: 30px -8px 0 -0.5px rgba(255, 255, 255, 0.3), 70px 8px 0 -0.5px rgba(255, 255, 255, 0.3);
+  transform: rotate(-6deg);
+}
+body[data-world="pradera"] main[data-juego="clasifica"] .cl-carta::after {
+  content: "";
+  right: -16px;
+  bottom: 4px;
+  width: 22px;
+  height: 5px;
+  border-radius: 3px;
+  background: #3d7a20;
+  transform: rotate(32deg);
+}
+/* Montaña: bola de nieve con su montoncito de nieve encima y destellos */
+body[data-world="montana"] main[data-juego="clasifica"] .cl-carta {
+  border: 3px solid #bfe0ff;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 14% 24%, #fff 0 3px, transparent 4px), radial-gradient(circle at 88% 70%, #fff 0 3px, transparent 4px),
+    radial-gradient(circle at 70% 18%, #fff 0 2px, transparent 3px),
+    linear-gradient(180deg, #ffffff, #dcefff);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.55), 0 0 22px rgba(150, 205, 255, 0.95);
+  color: #1d4f80;
+  --_giro: 6deg;
+  --_mecer: 1.8s;
+}
+body[data-world="montana"] main[data-juego="clasifica"] .cl-carta::before {
+  content: "";
+  left: 10px;
+  right: 18px;
+  top: -11px;
+  height: 16px;
+  border-radius: 16px 16px 6px 6px;
+  background: #fff;
+  box-shadow: 18px -3px 0 -2px #fff, -6px 2px 0 -3px #fff;
+}
+/* Aula: avión de papel de hoja de cuaderno (renglones azules, margen rojo y punta) */
+body[data-world="aula"] main[data-juego="clasifica"] .cl-carta {
+  border: 0;
+  border-radius: 4px 0 0 4px;
+  margin-right: 28px;
+  padding-left: 12px;
+  background:
+    linear-gradient(90deg, transparent 40px, rgba(232, 65, 58, 0.55) 40px 42px, transparent 42px),
+    repeating-linear-gradient(180deg, transparent 0 12px, rgba(58, 134, 232, 0.28) 12px 13px),
+    linear-gradient(165deg, #ffffff 0 55%, #e8ecf3 55%);
+  box-shadow: 0 8px 12px rgba(0, 0, 0, 0.35);
+  color: #26283a;
+  --_giro: 5deg;
+  --_mecer: 1.5s;
+}
+body[data-world="aula"] main[data-juego="clasifica"] .cl-carta::after {
+  content: "";
+  right: -28px;
+  top: 0;
+  bottom: 0;
+  width: 30px;
+  background: linear-gradient(160deg, #ffffff 0 50%, #dde2eb 50%);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+/* Desierto: cactus con espinas y flor rosada */
+body[data-world="desierto"] main[data-juego="clasifica"] .cl-carta {
+  border: 0;
+  border-radius: 30px;
+  padding: 10px 20px 10px 12px;
+  background:
+    radial-gradient(circle, rgba(255, 255, 230, 0.7) 0 1.2px, transparent 1.7px) 0 0 / 12px 12px,
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.1) 0 3px, transparent 3px 16px),
+    linear-gradient(180deg, #6cbf63, #3f8f4a);
+  box-shadow: inset -5px -6px 10px rgba(0, 50, 0, 0.35), 0 8px 14px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  text-shadow: 0 2px 2px rgba(10, 50, 10, 0.75);
+  --_giro: 3deg;
+  --_mecer: 2.2s;
+}
+body[data-world="desierto"] main[data-juego="clasifica"] .cl-carta::before {
+  content: "";
+  top: -12px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffcf3f 0 3px, #ff6b9b 4px 7px, #e8417a 8px);
+  transform: translateX(-50%);
+}
+body[data-world="desierto"] main[data-juego="clasifica"] .cl-carta::after {
+  content: "";
+  left: -11px;
+  top: -10px;
+  width: 14px;
+  height: 30px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #4f9a55, #3f8f4a);
+}
+body.jv-game main[data-juego="clasifica"] .cl-campo.is-lento .cl-carta { box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25), 0 0 0 5px rgba(120, 200, 255, 0.55); }
+
+/* --------------------------------------------------------------------------
+   4. Recipientes en el suelo: forma del mundo, icono del grupo, tecla, nombre y nota (alturas en Pisos térmicos)
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="clasifica"] .cl-cestas {
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 1;
+  height: var(--cl-suelo);
+  display: grid;
+  grid-template-columns: repeat(var(--cl-n, 3), minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  padding: 0 10px 8px;
+}
+body.jv-game main[data-juego="clasifica"] .cl-cesta {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.2s var(--ev-spring, ease-out);
+}
+body.jv-game main[data-juego="clasifica"] .cl-cesta__forma {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 72px;
+  transition: filter 0.2s ease;
+}
+body.jv-game main[data-juego="clasifica"] .cl-cesta__icono { position: relative; z-index: 2; font-size: 1.8rem; line-height: 1; filter: drop-shadow(0 2px 1px rgba(0, 0, 0, 0.35)); }
+body.jv-game main[data-juego="clasifica"] .cl-cesta__rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 9px 2px 3px;
+  border: 2px solid var(--cl-color, #f2a91c);
+  border-radius: 999px;
+  background: #fff8e6;
+  color: #2a1d10;
+  font: 700 0.875rem/1.2 var(--ev-font-display);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+}
+body.jv-game main[data-juego="clasifica"] .cl-cesta__tecla {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--cl-color, #f2a91c);
+  color: #fff;
+  font-size: 0.75rem;
+}
+body.jv-game main[data-juego="clasifica"] .cl-cesta__nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.jv-game main[data-juego="clasifica"] .cl-cesta__nota { padding: 0 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.55); color: #fff; font: 600 0.6875rem/1.5 var(--ev-font-body, sans-serif); white-space: nowrap; }
+@media (hover: hover) {
+  body.jv-game main[data-juego="clasifica"] .cl-cesta:hover { transform: translateY(-4px); }
+  body.jv-game main[data-juego="clasifica"] .cl-cesta:hover .cl-cesta__forma { filter: brightness(1.12); }
+}
+body.jv-game main[data-juego="clasifica"] .cl-cesta:active { transform: translateY(1px) scale(0.97); }
+body.jv-game main[data-juego="clasifica"] .cl-cesta:focus-visible { outline: none; }
+body.jv-game main[data-juego="clasifica"] .cl-cesta:focus-visible .cl-cesta__rotulo,
+body.jv-game main[data-juego="clasifica"] .ev-btn:focus-visible {
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+
+/* --------------------------------------------------------------------------
+   5. Forma de los recipientes en cada mundo (el color de cada uno: --cl-color)
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="clasifica"] .cl-cesta__forma::before,
+body.jv-game main[data-juego="clasifica"] .cl-cesta__forma::after { content: ""; position: absolute; pointer-events: none; }
+/* Espacio: planeta con anillo */
+body[data-world="espacio"] main[data-juego="clasifica"] .cl-cesta__forma::before {
+  inset: 2px 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--cl-color) 35%, #fff), var(--cl-color) 55%, color-mix(in srgb, var(--cl-color) 55%, #000));
+  box-shadow: 0 0 18px color-mix(in srgb, var(--cl-color) 60%, transparent);
+}
+body[data-world="espacio"] main[data-juego="clasifica"] .cl-cesta__forma::after {
+  left: 0;
+  right: 0;
+  top: 30px;
+  height: 16px;
+  z-index: 1;
+  border: 3px solid rgba(255, 236, 190, 0.85);
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  clip-path: polygon(0 45%, 100% 45%, 100% 100%, 0 100%);
+}
+/* Playa: cofre del tesoro */
+body[data-world="playa"] main[data-juego="clasifica"] .cl-cesta__forma::before {
+  inset: 16px 6px 0;
+  border: 3px solid #f2b632;
+  border-radius: 6px;
+  background: repeating-linear-gradient(90deg, #8a4f22 0 14px, #74401a 14px 16px);
+  box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--cl-color) 70%, transparent), 0 4px 0 rgba(0, 0, 0, 0.3);
+}
+body[data-world="playa"] main[data-juego="clasifica"] .cl-cesta__forma::after {
+  left: 4px;
+  right: 4px;
+  top: 4px;
+  height: 18px;
+  border: 3px solid #f2b632;
+  border-bottom: 0;
+  border-radius: 40px 40px 4px 4px;
+  background: #9a5a28;
+}
+/* Pradera: canasta de mimbre con asa */
+body[data-world="pradera"] main[data-juego="clasifica"] .cl-cesta__forma::before {
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  height: 46px;
+  clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%);
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.18) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(90deg, #d9a35c 0 8px, #b97f3a 8px 10px);
+  box-shadow: inset 0 6px 0 var(--cl-color);
+}
+body[data-world="pradera"] main[data-juego="clasifica"] .cl-cesta__forma::after {
+  left: 20px;
+  right: 20px;
+  top: 0;
+  height: 44px;
+  border: 5px solid #a06a2c;
+  border-bottom: 0;
+  border-radius: 50px 50px 0 0;
+}
+/* Montaña: cabaña con techo nevado */
+body[data-world="montana"] main[data-juego="clasifica"] .cl-cesta__forma::before {
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 40px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(0deg, #8a5a32 0 8px, #6e4524 8px 10px);
+  box-shadow: inset 0 -4px 0 var(--cl-color);
+}
+body[data-world="montana"] main[data-juego="clasifica"] .cl-cesta__forma::after {
+  left: 2px;
+  right: 2px;
+  top: 0;
+  height: 36px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, #ffffff 40%, color-mix(in srgb, var(--cl-color) 70%, #5a3a20) 41%);
+}
+body[data-world="montana"] main[data-juego="clasifica"] .cl-cesta__icono { margin-top: 26px; font-size: 1.5rem; }
+/* Aula: caja de cartón con cinta */
+body[data-world="aula"] main[data-juego="clasifica"] .cl-cesta__forma::before {
+  inset: 10px 8px 0;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent 44%, color-mix(in srgb, var(--cl-color) 75%, #fff) 44% 56%, transparent 56%), linear-gradient(180deg, #d8a96a, #b9874a);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+}
+body[data-world="aula"] main[data-juego="clasifica"] .cl-cesta__forma::after {
+  left: 2px;
+  right: 2px;
+  top: 2px;
+  height: 12px;
+  border-radius: 2px;
+  background: #c99a5e;
+  transform: perspective(60px) rotateX(30deg);
+}
+/* Desierto: vasija de barro */
+body[data-world="desierto"] main[data-juego="clasifica"] .cl-cesta__forma::before {
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 62px;
+  border-radius: 38% 38% 46% 46% / 24% 24% 76% 76%;
+  background:
+    linear-gradient(180deg, transparent 38%, color-mix(in srgb, var(--cl-color) 80%, #fff) 38% 46%, transparent 46%),
+    radial-gradient(circle at 35% 35%, #e08a52, #b55a2a 70%);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.3);
+}
+body[data-world="desierto"] main[data-juego="clasifica"] .cl-cesta__forma::after {
+  left: 30px;
+  right: 30px;
+  top: 4px;
+  height: 10px;
+  border-radius: 4px;
+  background: #8f3f1c;
+}
+
+/* --------------------------------------------------------------------------
+   6. Estados: acierto, error, arrastre, recipiente que recibe o que era el correcto, «+15»
+   -------------------------------------------------------------------------- */
+/* Acierto y error con un halo, sin borrar la forma del objeto del mundo */
+body.jv-game main[data-juego="clasifica"] .cl-carta.is-ok { animation: none; filter: drop-shadow(0 0 8px #6dff9a) drop-shadow(0 0 3px #2fae5b); }
+body.jv-game main[data-juego="clasifica"] .cl-carta.is-bad { animation: none; filter: drop-shadow(0 0 8px #ff4d4d) drop-shadow(0 0 3px #d93b3b) saturate(0.7); }
+body.jv-game main[data-juego="clasifica"] .cl-carta.is-sacude { animation: cl-sacude 0.45s ease; }
+body.jv-game main[data-juego="clasifica"] .cl-carta.is-aplasta .cl-carta__objeto { animation: cl-aplasta 0.4s ease forwards; }
+body.jv-game main[data-juego="clasifica"] .cl-carta.is-arrastrando { z-index: 5; cursor: grabbing; box-shadow: 0 8px 0 rgba(0, 0, 0, 0.2), 0 18px 30px rgba(0, 0, 0, 0.4); }
+body.jv-game main[data-juego="clasifica"] .cl-cesta.is-encima { transform: translateY(-6px) scale(1.08); }
+body.jv-game main[data-juego="clasifica"] .cl-cesta.is-encima .cl-cesta__forma { filter: brightness(1.2) drop-shadow(0 0 10px #fff); }
+body.jv-game main[data-juego="clasifica"] .cl-cesta.is-recibe .cl-cesta__forma { animation: cl-recibe 0.5s var(--ev-spring, ease-out); }
+body.jv-game main[data-juego="clasifica"] .cl-cesta.is-sacude .cl-cesta__forma { animation: cl-sacude 0.45s ease; }
+body.jv-game main[data-juego="clasifica"] .cl-cesta.is-correcta .cl-cesta__forma { filter: drop-shadow(0 0 12px #6dff9a) brightness(1.15); animation: cl-late 0.6s ease 2; }
+body.jv-game main[data-juego="clasifica"] .cl-cesta.is-correcta .cl-cesta__rotulo { border-color: #2fae5b; background: #e5ffe9; }
+body.jv-game main[data-juego="clasifica"] .cl-flota {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 4;
+  color: #ffe066;
+  font: 800 1.5rem/1 var(--ev-font-display);
+  text-shadow: 0 2px 0 #7a3300, 0 0 8px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+  animation: cl-flota 0.9s ease-out forwards;
+}
+@keyframes cl-sacude { 0%, 100% { translate: 0; } 20% { translate: -8px; } 40% { translate: 8px; } 60% { translate: -5px; } 80% { translate: 5px; } }
+@keyframes cl-aplasta { to { transform: scale(1.4, 0.5); opacity: 0.4; } }
+@keyframes cl-recibe { 0% { transform: scale(1); } 40% { transform: scale(1.18, 0.86); } 70% { transform: scale(0.94, 1.06); } 100% { transform: scale(1); } }
+@keyframes cl-flota { from { transform: translate(-50%, 0); opacity: 1; } to { transform: translate(-50%, -54px); opacity: 0; } }
+
+/* Mensaje del resultado de cada respuesta */
+body.jv-game main[data-juego="clasifica"] .np-estado {
+  min-height: 1.6em;
+  margin: var(--ev-space-2) 0 0;
+  font: 700 1rem/1.4 var(--ev-font-display);
+  color: #fff3d6;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+body.jv-game main[data-juego="clasifica"] .np-estado.is-ok { color: #9dffb5; }
+body.jv-game main[data-juego="clasifica"] .np-estado.is-bad { color: #ffb0a6; }
+
+/* --------------------------------------------------------------------------
+   7. Pie (reloj lento, otra categoría), confeti y pantallas estrechas
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="clasifica"] .cl-acciones { display: flex; flex-wrap: wrap; gap: var(--ev-space-2); margin-top: var(--ev-space-2); }
+body.jv-game main[data-juego="clasifica"] #cl-lento:disabled { opacity: 0.55; cursor: not-allowed; }
+body.jv-game main[data-juego="clasifica"] .np-pista { margin: var(--ev-space-2) 0 0; color: #f3e2bf; }
+@media (hover: none) { body.jv-game main[data-juego="clasifica"] .np-pista { display: none; } }
+body.jv-game main[data-juego="clasifica"] .cl-confeti { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
+body.jv-game main[data-juego="clasifica"] .cl-confeti span {
+  position: absolute;
+  top: -12px;
+  left: var(--x);
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  animation: cl-confeti var(--t) ease-in var(--d) forwards;
+}
+@keyframes cl-confeti { to { transform: translate(var(--dx), 600px) rotate(var(--r)); opacity: 0.2; } }
+@media (max-width: 699px) {
+  body.jv-game main[data-juego="clasifica"] .cl-escena { --cl-suelo: 128px; }
+  body.jv-game main[data-juego="clasifica"] .cl-cesta__forma { width: 64px; height: 54px; }
+  body.jv-game main[data-juego="clasifica"] .cl-cesta__icono { font-size: 1.3rem; }
+  body.jv-game main[data-juego="clasifica"] .cl-cesta__rotulo { padding: 1px 5px 1px 2px; font-size: 0.7rem; }
+  body.jv-game main[data-juego="clasifica"] .cl-cesta__tecla { display: none; }
+  body.jv-game main[data-juego="clasifica"] .cl-cesta__nota { font-size: 0.6rem; }
+  body.jv-game main[data-juego="clasifica"] .cl-carta { max-width: min(70%, 260px); }
+  body[data-world="montana"] main[data-juego="clasifica"] .cl-cesta__icono { margin-top: 18px; }
+}
+
+/* --------------------------------------------------------------------------
+   8. Pantallas previas (categoría y nivel) y resultados: la misma mesa del mundo
+      Cada categoría lleva arriba su icono en una ficha que «cae».
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="clasifica"] .jv-prep__panel {
+  --_t: clamp(18px, 2vw, 28px);
+  max-width: 1100px;
+  margin-inline: auto;
+  border: var(--_t) solid #6b4a2b;
+  border-image: var(--cl-marco, none) var(--cl-marco-corte, 29) / var(--_t) round;
+  border-radius: 16px;
+  background: radial-gradient(120% 90% at 50% 30%, rgba(255, 255, 255, 0.1), transparent 60%), var(--cl-tablero, #2a1d12);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: #fff8e6;
+}
+body.jv-game main[data-juego="clasifica"] .jv-prep__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ev-space-2); }
+body.jv-game main[data-juego="clasifica"] .jv-prep__head .ev-eyebrow {
+  padding: 2px 12px;
+  border-radius: 6px 6px 0 0;
+  background: #fff8e6;
+  color: #7a4f26;
+  margin-bottom: calc(-1 * var(--ev-space-2));
+}
+body.jv-game main[data-juego="clasifica"] .jv-prep__head h2,
+body.jv-game main[data-juego="clasifica"] .np-resultados h2 {
+  margin: 0;
+  padding: 4px 16px 6px;
+  border-left: 6px solid var(--cl-acento, #f2a91c);
+  border-radius: 0 8px 8px 8px;
+  background: #fff8e6;
+  color: #3b2410;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+body.jv-game main[data-juego="clasifica"] .np-resultados h2 { border-radius: 8px; }
+body.jv-game main[data-juego="clasifica"] .jv-prep__head .ev-soft { color: #fff3d6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+body.jv-game main[data-juego="clasifica"] .jv-choices--cat { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ev-space-4); }
+body.jv-game main[data-juego="clasifica"] #niveles-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 899px) {
+  body.jv-game main[data-juego="clasifica"] .jv-choices--cat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+body.jv-game main[data-juego="clasifica"] .jv-choice__box {
+  justify-content: center;
+  min-height: 92px;
+  border: 2px solid #d9b98a;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #fffdf6, #f6e9cc);
+  box-shadow: 0 5px 0 #b98d55, 0 10px 18px rgba(0, 0, 0, 0.35);
+  transition: filter 0.2s ease, box-shadow 0.2s ease;
+}
+body.jv-game main[data-juego="clasifica"] .jv-choice:hover .jv-choice__box,
+body.jv-game main[data-juego="clasifica"] .jv-choice:active .jv-choice__box { transform: none; }
+@media (hover: hover) {
+  body.jv-game main[data-juego="clasifica"] .jv-choice:hover .jv-choice__box {
+    filter: brightness(1.04);
+    box-shadow: 0 5px 0 #b98d55, 0 0 0 4px color-mix(in srgb, var(--cl-acento, #f2a91c) 70%, transparent), 0 10px 18px rgba(0, 0, 0, 0.35);
+  }
+}
+body.jv-game main[data-juego="clasifica"] .jv-choice :is(.jv-choice__name, .jv-choice__desc) { color: #3b2410; }
+body.jv-game main[data-juego="clasifica"] .jv-choice__desc { color: #7a4f26; }
+body.jv-game main[data-juego="clasifica"] .jv-choice__stars { color: #e0a21b; }
+body.jv-game main[data-juego="clasifica"] .jv-choice:focus-visible .jv-choice__box {
+  box-shadow: 0 5px 0 #b98d55, 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat .jv-choice__box { align-items: center; justify-content: flex-start; padding: 84px var(--ev-space-3) var(--ev-space-3); text-align: center; }
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat .jv-choice__name { font-size: 1.1rem; }
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat .jv-choice__box::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 18px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(0deg, rgba(255, 170, 60, 0.85), transparent);
+  filter: blur(2px);
+  transform: translateX(-120%) rotate(-25deg);
+}
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat .jv-choice__box::after {
+  content: "🦜" / "";
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 3px solid var(--cl-acento, #f2a91c);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffdf6, #f3e2bf);
+  box-shadow: 0 3px 0 #b98d55;
+  font-size: 1.7rem;
+  line-height: 1;
+  transform: translateX(-50%) rotate(-6deg);
+}
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat:nth-child(2n) .jv-choice__box::after { transform: translateX(-50%) rotate(6deg); }
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat[data-cat="2"] .jv-choice__box::after { content: "🏛️" / ""; }
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat[data-cat="3"] .jv-choice__box::after { content: "🍲" / ""; }
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat[data-cat="4"] .jv-choice__box::after { content: "🥁" / ""; }
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat[data-cat="5"] .jv-choice__box::after { content: "🐾" / ""; }
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat[data-cat="6"] .jv-choice__box::after { content: "🏔️" / ""; }
+body.jv-game main[data-juego="clasifica"] .np-resultado-texto { color: #fff8e6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+@media (max-width: 519px) {
+  body.jv-game main[data-juego="clasifica"] :is(.jv-choices--cat, #niveles-container) { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* --------------------------------------------------------------------------
+   9. Movimiento reducido: la tarjeta no cae ni vuela (juego.js) y no hay sacudidas, rebotes, latidos ni confeti
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main[data-juego="clasifica"] :is(.cl-cesta, .cl-vida, .cl-cesta__forma) { transition: none; }
+  body.jv-game main[data-juego="clasifica"] :is(.cl-cesta:hover, .cl-cesta:active, .cl-cesta.is-encima) { transform: none; }
+  body.jv-game main[data-juego="clasifica"] :is(.cl-racha, .cl-carta, .cl-carta__objeto, .cl-cesta__forma, .cl-flota) { animation: none !important; }
+  body.jv-game main[data-juego="clasifica"] .cl-flota { display: none; }
+  body.jv-game main[data-juego="clasifica"] .cl-confeti { display: none; }
+}

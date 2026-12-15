@@ -64,7 +64,7 @@
         <div class="pv-a11y__row">
             <div>
                 <p class="pv-a11y__label">¿Primera vez aquí?</p>
-                <p class="pv-a11y__hint">Un recorrido guiado por la portada.</p>
+                <p class="pv-a11y__hint">Un recorrido por esta página.</p>
             </div>
             <button type="button" class="pv-btn pv-btn--accent" id="pv-a11y-tour">Empezar tour</button>
         </div>

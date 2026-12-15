@@ -18,6 +18,7 @@
       @section('atributos_html')    (opcional) atributos extra de <html>, p. ej. ` style="…"` (con espacio inicial).
       @section('atributos_body')    (opcional) atributos extra de <body>, con espacio inicial.
       @section('favicon')           (opcional) sustituye al <link rel="shortcut icon"> por defecto; vacío = sin favicon aquí.
+      @section('estilos_base')      (opcional) sustituye tokens.css y accesibilidad.css; la vista debe enlazarlos en otro sitio (portada).
       @section('cabecera')          resto del <head> (hojas de estilo y scripts), en su orden.
       @push('estilos')              <style> propios; se imprimen al final del <head>.
       @section('contenido')         el <body> sin los scripts finales.
@@ -44,10 +45,12 @@
         <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
         <meta name="theme-color" content="#007bff">
         <link rel="apple-touch-icon" href="{{ asset('icons/icono-192.png') }}">
+        @section('estilos_base')
         {{-- Explora vivo: tokens de diseño (solo variables --ev-*, inocuas en páginas antiguas); antes de accesibilidad.css. --}}
         <link rel="stylesheet" href="{{ asset_v('css/ev/tokens.css') }}">
         {{-- Fase 17F-C: enlace de salto, .sr-only, foco visible y movimiento reducido; va ANTES del CSS de la página. --}}
         <link rel="stylesheet" href="{{ asset_v('css/accesibilidad.css') }}">
+        @show
         @yield('cabecera')
 
         @stack('estilos')

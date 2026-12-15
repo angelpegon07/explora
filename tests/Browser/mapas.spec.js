@@ -15,7 +15,7 @@ const PAGINAS = ['index', 'climatico', 'coordilleras', 'etnias', 'parques_natura
  * @param {string} nombre Nombre de la página.
  * @returns {string} Ruta a visitar.
  */
-const ruta = (nombre) => (nombre === 'index' ? '/' : `/${nombre}`);
+const ruta = (nombre) => (nombre === 'index' ? '/explora' : `/${nombre}`);
 
 for (const nombre of PAGINAS) {
     // Comprueba que la página carga, pinta la lista de lugares y que elegir uno muestra su contenido en el tooltip.
@@ -74,7 +74,7 @@ test('el modal de tipo de mapa: / -> /climatico y de vuelta a /', async ({ page 
         await expect(page.locator('#modalOpcionesAtlas')).toBeVisible();
     };
 
-    await page.goto('/');
+    await page.goto('/explora');
     await abrirModalTipoMapa();
     await page.locator('#modalOpcionesAtlas .opcion_atlas.climatico').click();
     await page.waitForURL('**/climatico');
@@ -83,18 +83,18 @@ test('el modal de tipo de mapa: / -> /climatico y de vuelta a /', async ({ page 
 
     await abrirModalTipoMapa();
     await page.locator('#modalOpcionesAtlas .opcion_atlas.general').click();
-    await page.waitForURL((url) => url.pathname === '/');
+    await page.waitForURL((url) => url.pathname === '/explora');
     await expect(page).toHaveTitle('Explora Colombia y aprende');
     expect(redirecciones).toEqual([]);
 });
 
 /**
- * La URL antigua `/index.html` redirige (301) a `/` y conserva la consulta y el hash del deeplinking.
+ * La URL antigua `/index.html` redirige (301) a `/explora` y conserva la consulta y el hash del deeplinking.
  */
-test('la URL antigua /index.html redirige a /', async ({ page }) => {
+test('la URL antigua /index.html redirige a /explora', async ({ page }) => {
     await page.goto('/index.html?x=1#y');
     const url = new URL(page.url());
-    expect(url.pathname).toBe('/');
+    expect(url.pathname).toBe('/explora');
     expect(url.search).toBe('?x=1');
     expect(url.hash).toBe('#y');
     await expect(page).toHaveTitle('Explora Colombia y aprende');
@@ -163,7 +163,7 @@ test('verImagenes usa la carpeta de imágenes de cada mapa', async ({ page }) =>
  * La portada usa la carpeta fija `multimedia/imagenes/` (ahora absoluta, antes relativa) para su carrusel.
  */
 test('verImagenes en la portada usa multimedia/imagenes', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/explora');
     const rutas = await page.evaluate(() => {
         const w = /** @type {any} */ (window);
         const b = document.createElement('button');
@@ -182,7 +182,7 @@ test('verImagenes en la portada usa multimedia/imagenes', async ({ page }) => {
  */
 test('portada: la tarjeta de un departamento sigue abierta tras pulsarlo en el mapa', async ({ page }) => {
     test.setTimeout(60000);
-    await page.goto('/');
+    await page.goto('/explora');
     await expect(page.locator('.mapplic-list-location a').first()).toBeAttached({ timeout: 15000 });
     // El aviso de pantalla completa se abre solo y taparía el mapa.
     try {
@@ -297,7 +297,7 @@ test('portada: la tarjeta de un departamento muestra categoría, capital, datos 
     test.setTimeout(60000);
     // 1366x768: la tarjeta completa cabe sin desplazar el contenido.
     await page.setViewportSize({ width: 1366, height: 768 });
-    await page.goto('/');
+    await page.goto('/explora');
     await expect(page.locator('.mapplic-list-location a').first()).toBeAttached({ timeout: 15000 });
     try {
         await cerrarAvisoInicial(page, { timeout: 5000 });
@@ -356,7 +356,7 @@ test('portada: «Hacer el test» de un departamento muestra #contenedorTest con 
 test('portada 1366x768: la tarjeta de un departamento no tiene scroll interno y «Ver mas» legado no se ve', async ({ page }) => {
     test.setTimeout(90000);
     await page.setViewportSize({ width: 1366, height: 768 });
-    await page.goto('/');
+    await page.goto('/explora');
     await expect(page.locator('.mapplic-list-location a').first()).toBeAttached({ timeout: 15000 });
     try {
         await cerrarAvisoInicial(page, { timeout: 4000 });
@@ -400,7 +400,7 @@ for (const estado of [404, 500]) {
  */
 async function portadaListaBaja(page) {
     await page.setViewportSize({ width: 1280, height: 600 });
-    await page.goto('/');
+    await page.goto('/explora');
     await expect(page.locator('.mapplic-list-location a').first()).toBeAttached({ timeout: 15000 });
     try {
         await cerrarAvisoInicial(page, { timeout: 4000 });

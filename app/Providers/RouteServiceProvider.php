@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 
 /**
- * Registra los limitadores de peticiones (`login` y `api`) y carga routes/api.php (prefijo `/api`) y routes/web.php.
+ * Registra los limitadores de peticiones (`login`, `admin-login`, `resultados` y `api`) y carga routes/api.php (prefijo `/api`),
+ * routes/web.php, routes/admin.php (panel de administración, prefijo `/admin`) y routes/explorador.php (módulo público `/Explorar`).
  */
 class RouteServiceProvider extends ServiceProvider
 {
@@ -53,6 +54,29 @@ class RouteServiceProvider extends ServiceProvider
         });
 
         /*
+         * Límite del inicio de sesión del PANEL (`POST /admin/login`): los mismos topes que `login` (5 por minuto por pareja
+         * usuario+IP y 30 por minuto por IP), pero la respuesta de exceso es una PÁGINA (el formulario del panel con el aviso
+         * y el 429 de estado) y no un JSON, porque quien envía el formulario es un navegador. El campo se llama igual
+         * (`usuario`) y se normaliza igual (ver NormalizaLogin).
+         */
+        RateLimiter::for('admin-login', function (Request $request) {
+            $demasiados = function (Request $r, array $cabeceras) {
+                // flash "now": el mensaje solo vive en esta respuesta (no hay redirección).
+                $r->session()->now('error', 'Demasiados intentos. Espere un momento e inténtelo de nuevo.');
+
+                return response()->view('admin.login', [], 429)->withHeaders($cabeceras);
+            };
+
+            $login = $request->input('usuario');
+            $login = is_string($login) ? NormalizaLogin::clave($login) : '';
+
+            return [
+                Limit::perMinute(5)->by('admin|'.$login.'|'.$request->ip())->response($demasiados),
+                Limit::perMinute(30)->by('admin|'.$request->ip())->response($demasiados),
+            ];
+        });
+
+        /*
          * Límite de partidas guardadas (FUN-09, modo invitado): `explora.resultados_por_minuto` (10) por minuto, por
          * usuario si hay sesión y por IP si es invitado. Frena el relleno masivo del ranking.
          */
@@ -79,6 +103,17 @@ class RouteServiceProvider extends ServiceProvider
 
             Route::middleware('web')
                 ->group(base_path('routes/web.php'));
+
+            // Panel de administración: el prefijo `/admin` y el prefijo de nombres `admin.` se aplican aquí; el grupo `web`
+            // da la sesión y el CSRF que sí necesita (inicio de sesión, token en los fetch de las pantallas).
+            Route::middleware('web')
+                ->prefix('admin')
+                ->name('admin.')
+                ->group(base_path('routes/admin.php'));
+
+            // Módulo público de estudiantes `/Explorar` (sin prefijo; quita la sesión dentro del propio archivo).
+            Route::middleware('web')
+                ->group(base_path('routes/explorador.php'));
         });
     }
 }

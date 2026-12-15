@@ -3,7 +3,7 @@
         "id": "mapa",
         "mapa": "../mapas/marron/politico.png",
         "nombre": "Mapa de Colombia",
-        "imagenes": 10
+        "imagenes": 1
     },
     "etnias": {
         "id": "etnias",
