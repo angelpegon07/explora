@@ -1,5 +1,5 @@
 {{--
-    Secciones comunes de los juegos nuevos (Parejas, Ordena la historia, Clasifica al vuelo): elegir categoría, elegir nivel y resultados.
+    Secciones comunes de los juegos nuevos (Parejas, Ordena la historia, Clasifica al vuelo, Descubre el pueblo): elegir categoría, elegir nivel y resultados.
     Las pinta y las alterna public/juegos/js/ev-partida.js (clase `oculto`); la piel es css/ev/piel-juego-nuevos.css.
     Cada vista añade, junto a este parcial, su propia sección #seccion-juego (con `oculto`).
 

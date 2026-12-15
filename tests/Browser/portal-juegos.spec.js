@@ -24,10 +24,10 @@ const JUEGOS = [
 /** Coincide con la petición del ranking (con o sin `?_=` de caché). */
 const RANKING = /\/api\/v1\/ranking(\?.*)?$/;
 
-test('diez tarjetas, cada una con su enlace canónico (barra final) que responde 200', async ({ page, request }) => {
+test('trece tarjetas, cada una con su enlace canónico (barra final) que responde 200', async ({ page, request }) => {
     await page.goto('/juegos');
     const tarjetas = page.locator('.ev-card--juego');
-    await expect(tarjetas).toHaveCount(10);
+    await expect(tarjetas).toHaveCount(13);
 
     for (const j of JUEGOS) {
         const enlace = page.getByRole('link', { name: j.titulo, exact: true });
@@ -81,20 +81,20 @@ test('filtro por nivel: selección única, aria-pressed, anuncio en role=status 
         await expect(estado).toHaveText(texto);
         await expect(page.locator('.jv-grid__item:not(.is-dim)')).toHaveCount(cuantos);
     };
-    await comprobar('Principiante', 9, 'Se destacan 9 de 10 juegos con nivel Principiante.');
+    await comprobar('Principiante', 12, 'Se destacan 12 de 13 juegos con nivel Principiante.');
     await expect(page.locator('.jv-grid__item[data-id="banderas"]')).toHaveClass(/is-dim/);
-    // Intermedio: Rompecabezas, Sopa de letras, Parejas, Ordena la historia y Clasifica al vuelo.
-    await comprobar('Intermedio', 5, 'Se destacan 5 de 10 juegos con nivel Intermedio.');
+    // Intermedio: Rompecabezas, Sopa de letras, Parejas, Ordena la historia, Clasifica al vuelo, Descubre el pueblo, Haz llegar el agua y Ruta por Colombia.
+    await comprobar('Intermedio', 8, 'Se destacan 8 de 13 juegos con nivel Intermedio.');
     await expect(page.locator('.jv-grid__item[data-id="puzzle"]')).not.toHaveClass(/is-dim/);
-    await comprobar('Experto', 9, 'Se destacan 9 de 10 juegos con nivel Experto.');
-    await comprobar('Normal', 1, 'Se destacan 1 de 10 juegos con nivel Normal.');
+    await comprobar('Experto', 12, 'Se destacan 12 de 13 juegos con nivel Experto.');
+    await comprobar('Normal', 1, 'Se destacan 1 de 13 juegos con nivel Normal.');
     await expect(page.locator('.jv-grid__item[data-id="banderas"]')).not.toHaveClass(/is-dim/);
 
     // Pulsar el chip activo no deja el filtro sin selección.
     await grupo.getByRole('button', { name: 'Normal', exact: true }).click();
     await expect(grupo.getByRole('button', { pressed: true })).toHaveCount(1);
 
-    await comprobar('Todos', 10, 'Mostrando los 10 juegos.');
+    await comprobar('Todos', 13, 'Mostrando los 13 juegos.');
 });
 
 test('el filtro anima (FLIP) y con movimiento reducido no hay animación', async ({ page }) => {
@@ -120,7 +120,7 @@ test('el filtro anima (FLIP) y con movimiento reducido no hay animación', async
 test('ranking: pestañas con roles WAI-ARIA y teclado (flechas, Inicio, Fin)', async ({ page }) => {
     await page.goto('/juegos');
     const lista = page.getByRole('tablist', { name: 'Ranking por juego' });
-    await expect(lista.getByRole('tab')).toHaveCount(10);
+    await expect(lista.getByRole('tab')).toHaveCount(13);
     await expect(lista.getByRole('tab').first()).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel')).toHaveCount(1); // solo el activo es visible
 
@@ -129,7 +129,7 @@ test('ranking: pestañas con roles WAI-ARIA y teclado (flechas, Inicio, Fin)', a
     await expect(lista.getByRole('tab', { name: 'Banderas' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel')).toHaveAccessibleName('Banderas');
     await page.keyboard.press('End');
-    await expect(lista.getByRole('tab', { name: 'Clasifica' })).toHaveAttribute('aria-selected', 'true');
+    await expect(lista.getByRole('tab', { name: 'Ruta' })).toHaveAttribute('aria-selected', 'true');
     await page.keyboard.press('Home');
     await expect(lista.getByRole('tab', { name: 'Navega' })).toHaveAttribute('aria-selected', 'true');
 });
@@ -268,12 +268,12 @@ test('aviso de invitado: solo sin sesión', async ({ page }) => {
     await expect(page.getByRole('complementary', { name: 'Aviso para invitados' })).toHaveCount(0); // oculto: fuera del árbol de accesibilidad
 });
 
-test('cifras del hero: 10 juegos, 3 niveles y los avatares reales, con su texto para lectores de pantalla', async ({ page }) => {
+test('cifras del hero: 13 juegos, 3 niveles y los avatares reales, con su texto para lectores de pantalla', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/juegos');
     const cifras = page.locator('.jv-stat');
     await expect(cifras).toHaveCount(3);
-    await expect(cifras.nth(0)).toHaveText(/10\s*juegos/);
+    await expect(cifras.nth(0)).toHaveText(/13\s*juegos/);
     await expect(cifras.nth(1)).toHaveText(/3\s*niveles/);
     await expect(cifras.nth(2)).toHaveText(/35\s*avatares/);
     // El avatar «35.png» existe y el «36.png» no: la cifra sale de los archivos.
@@ -384,7 +384,7 @@ test('tarjetas: los botones «Jugar» de una misma fila comparten el borde infer
             });
             return Object.values(porFila);
         });
-        expect(filas.flat().length).toBe(10);
+        expect(filas.flat().length).toBe(13);
         for (const bottoms of filas) expect(Math.max(...bottoms) - Math.min(...bottoms), `${ancho}px: ${bottoms.join(',')}`).toBeLessThanOrEqual(1);
     }
 });

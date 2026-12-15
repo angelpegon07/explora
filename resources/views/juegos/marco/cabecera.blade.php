@@ -11,6 +11,10 @@
       #hud-stats     HUD propio de cada juego: lo rellena la vista con @section('hud') o, si no, el script del juego.
       #btn-fs        pantalla completa: nace oculto y el JS lo muestra solo si existe la Fullscreen API.
       #btn-mundo     abre #dlg-mundo.
+      .jv-hud__ctx   nivel y categoría de la partida, bajo el título (EVJuego.contexto(texto)); mientras tiene texto
+                     sustituye al subtítulo «Mundo X». Los juegos con EvPartida ponen aquí su #np-contexto.
+      #btn-reiniciar «Reiniciar», igual en todos los juegos: hace lo que el juego registre con EVJuego.alReiniciar(fn) o,
+                     si no registró nada, recarga la página (volver a empezar desde la elección de tema).
 --}}
 <div class="jv-world" id="mundo-fondo" aria-hidden="true"></div>
 
@@ -25,9 +29,14 @@
         <div class="jv-hud__title">
             <h1>{{ $juego['titulo'] ?? 'Juego' }}</h1>
             <p class="jv-hud__sub" id="hud-sub">Mundo {{ \App\Support\CatalogoJuegos::MUNDOS[$__env->yieldContent('mundo', 'desierto')]['nombre'] }}</p>
+            <p class="jv-hud__ctx" id="hud-ctx"></p>
         </div>
 
         <div class="jv-hud__tools">
+            <button type="button" class="ev-btn ev-btn--secondary ev-btn--sm jv-hud__reiniciar" id="btn-reiniciar" aria-label="Reiniciar la partida">
+                <svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>
+                <span class="jv-hud__reiniciar-txt" aria-hidden="true">Reiniciar</span>
+            </button>
             <button type="button" class="ev-btn ev-btn--secondary ev-btn--sm jv-hud__mundo" id="btn-mundo" aria-haspopup="dialog" data-ev-open-dialog="dlg-mundo">
                 <svg class="ev-icon ev-icon--sm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 19 5.5-9 4 6.2 2.5-3.7L21 19zM17 5.5a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6z"/></svg>
                 <span class="jv-hud__mundo-txt">Mundo</span>

@@ -108,6 +108,7 @@
             if (nivel || !tema) { return; }
             var n = Number(b.getAttribute('data-nivel'));
             nivel = P.NIVELES[n];
+            if (raiz.EVJuego && raiz.EVJuego.contexto) { raiz.EVJuego.contexto(nivel + ' · ' + tema.categoria); } // nivel · tema bajo el título del encabezado
             cerrarModal('ahNivelModal');
             empezar(tema['nivel_' + n]);
         });

@@ -51,9 +51,12 @@ class JuegosPaginasTest extends TestCase
             'juego_ahorcado' => ['juego_ahorcado', 'Adivina la Palabra', ['principal', 'categoria', 'numero', 'intentos', 'racha', 'ah-rescate', 'palabra', 'abcdario', 'ah-descubrir', 'ahTemaModal', 'ahNivelModal'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'arrastra' => ['arrastra', 'Arrastra y Suelta', ['categoryModal', 'categoriesGrid', 'nivelModal', 'ub-lienzo', 'ub-mensaje', 'contador', 'resetGame', 'checkAnswers'], 'vendor/jquery/jquery-3.7.1.min.js', false],
             'completa' => ['completa', 'Completa la Oración', ['cm-principal', 'cm-progreso', 'cm-puntos', 'cm-racha', 'cm-obra', 'cm-hueco', 'cm-carril', 'cm-mitad', 'cm-letra', 'cm-tiempo', 'cmTemaModal', 'cmNivelModal'], 'vendor/jquery/jquery-3.7.1.min.js', false],
-            'parejas' => ['parejas', 'Parejas', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-tablero', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
-            'ordena' => ['ordena', 'Ordena la historia', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-tablero', 'np-comprobar', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
-            'clasifica' => ['clasifica', 'Clasifica al vuelo', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-campo', 'np-regiones', 'np-reiniciar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'parejas' => ['parejas', 'Parejas', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-tablero', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'ordena' => ['ordena', 'Ordena la historia', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-tablero', 'np-comprobar', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'clasifica' => ['clasifica', 'Clasifica al vuelo', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'np-campo', 'np-regiones', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'descubre' => ['descubre', 'Descubre el pueblo', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'dp-tablero', 'dp-preguntas', 'dp-senalar', 'dp-ficha', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'agua' => ['agua', 'Haz llegar el agua', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'ag-tablero', 'ag-rios', 'ag-giros', 'ag-ficha', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
+            'ruta' => ['ruta', 'Ruta por Colombia', ['seccion-categorias', 'categorias-container', 'niveles-container', 'seccion-juego', 'rt-mapa', 'rt-opciones', 'rt-sellos', 'rt-billete', 'rt-ficha', 'np-resultado-texto'], 'vendor/jquery/jquery-3.7.1.min.js', false],
         ];
     }
 
@@ -259,7 +262,7 @@ class JuegosPaginasTest extends TestCase
         $this->assertMatchesRegularExpression('#<header class="jv-hud ev-glass ev-glass--strong" id="hud">#', $html);
         $this->assertStringContainsString('<h1>'.e($catalogo['titulo']).'</h1>', $html, "$slug: el h1 del HUD debe llevar el nombre del catálogo");
         $this->assertMatchesRegularExpression('#<a [^>]*href="[^"]*/juegos"[^>]*aria-label="Volver al portal de juegos"#', $html);
-        foreach (['id="btn-fs"', 'data-ev-theme-toggle', 'id="btn-mundo"', 'id="mundo-fondo"', 'id="hud-sub"'] as $trozo) {
+        foreach (['id="btn-fs"', 'data-ev-theme-toggle', 'id="btn-mundo"', 'id="mundo-fondo"', 'id="hud-sub"', 'id="hud-ctx"', 'id="btn-reiniciar"'] as $trozo) {
             $this->assertStringContainsString($trozo, $html, "$slug: falta $trozo");
         }
         // #sr-live: región role=status.

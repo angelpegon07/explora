@@ -1,0 +1,250 @@
+{
+ "fuentes": [
+  "Ministerio de Cultura de Colombia: Caracterizaciones de los pueblos indígenas de Colombia (2010)",
+  "Organización Nacional Indígena de Colombia (ONIC): fichas de los pueblos indígenas",
+  "DANE: Censo Nacional de Población y Vivienda 2018, población indígena",
+  "UNESCO: Sistema normativo wayuu, aplicado por el pütchipü'ü (palabrero), Patrimonio Cultural Inmaterial (2010)"
+ ],
+ "nota": "Los departamentos son los PRINCIPALES de cada pueblo (muchos viven también en otros). Contenido sensible: debe revisarlo un especialista antes de publicarse.",
+ "categorias": {
+  "Dónde viven": {
+   "icono": "🧭",
+   "desc": "Pregunta por su región, su departamento, su sierra o su río.",
+   "tipos": ["territorio"]
+  },
+  "Cómo viven": {
+   "icono": "🪶",
+   "desc": "Pregunta por su lengua, sus costumbres y sus fiestas.",
+   "tipos": ["cultura"]
+  },
+  "De todo un poco": {
+   "icono": "🔎",
+   "desc": "Preguntas de territorio y de cultura, todas juntas.",
+   "tipos": ["territorio", "cultura"]
+  }
+ },
+ "comienzos": [
+  {"id": "lengua", "icono": "🗣️", "texto": "¿Su lengua es de la familia…"},
+  {"id": "todavia", "icono": "💬", "texto": "¿Todavía habla…"},
+  {"id": "guias", "icono": "🌿", "texto": "¿Su sabiduría está en…"},
+  {"id": "teje", "icono": "🧺", "texto": "¿Teje…"},
+  {"id": "viste", "icono": "👕", "texto": "¿Viste…"},
+  {"id": "celebra", "icono": "🎉", "texto": "¿Celebra…"},
+  {"id": "historia", "icono": "📜", "texto": "¿En su historia…"}
+ ],
+ "preguntas": [
+  { "id": "r-caribe", "deptos": ["guajira", "magdalena", "atlantico", "cesar", "bolivar", "sucre", "cordoba", "san_andres"], "tipo": "territorio", "grupo": "Región", "region": "Caribe", "texto": "¿Vive sobre todo en la región Caribe?" },
+  { "id": "r-andina", "deptos": ["antioquia", "caldas", "risaralda", "quindio", "tolima", "huila", "cundinamarca", "bogota", "boyaca", "santander", "norte_santander", "cauca", "narino", "valle_cauca"], "tipo": "territorio", "grupo": "Región", "region": "Andina", "texto": "¿Vive sobre todo en la región Andina?" },
+  { "id": "r-pacifica", "deptos": ["choco", "valle_cauca", "cauca", "narino"], "tipo": "territorio", "grupo": "Región", "region": "Pacífica", "texto": "¿Vive sobre todo en la región Pacífica?" },
+  { "id": "r-orinoquia", "deptos": ["arauca", "casanare", "meta", "vichada"], "tipo": "territorio", "grupo": "Región", "region": "Orinoquía", "texto": "¿Vive sobre todo en la Orinoquía?" },
+  { "id": "r-amazonia", "deptos": ["amazonas", "caqueta", "guainia", "guaviare", "putumayo", "vaupes"], "tipo": "territorio", "grupo": "Región", "region": "Amazonía", "texto": "¿Vive sobre todo en la Amazonía?" },
+  { "id": "d-la-guajira", "depto": "guajira", "tipo": "territorio", "grupo": "Departamento", "departamento": "La Guajira", "texto": "¿Vive en La Guajira?" },
+  { "id": "d-cesar", "depto": "cesar", "tipo": "territorio", "grupo": "Departamento", "departamento": "Cesar", "texto": "¿Vive en el Cesar?" },
+  { "id": "d-magdalena", "depto": "magdalena", "tipo": "territorio", "grupo": "Departamento", "departamento": "Magdalena", "texto": "¿Vive en el Magdalena?" },
+  { "id": "d-cordoba", "depto": "cordoba", "tipo": "territorio", "grupo": "Departamento", "departamento": "Córdoba", "texto": "¿Vive en Córdoba?" },
+  { "id": "d-choco", "depto": "choco", "tipo": "territorio", "grupo": "Departamento", "departamento": "Chocó", "texto": "¿Vive en el Chocó?" },
+  { "id": "d-cauca", "depto": "cauca", "tipo": "territorio", "grupo": "Departamento", "departamento": "Cauca", "texto": "¿Vive en el Cauca?" },
+  { "id": "d-narino", "depto": "narino", "tipo": "territorio", "grupo": "Departamento", "departamento": "Nariño", "texto": "¿Vive en Nariño?" },
+  { "id": "d-putumayo", "depto": "putumayo", "tipo": "territorio", "grupo": "Departamento", "departamento": "Putumayo", "texto": "¿Vive en el Putumayo?" },
+  { "id": "d-boyaca", "depto": "boyaca", "tipo": "territorio", "grupo": "Departamento", "departamento": "Boyacá", "texto": "¿Vive en Boyacá?" },
+  { "id": "d-norte-de-santander", "depto": "norte_santander", "tipo": "territorio", "grupo": "Departamento", "departamento": "Norte de Santander", "texto": "¿Vive en Norte de Santander?" },
+  { "id": "d-arauca", "depto": "arauca", "tipo": "territorio", "grupo": "Departamento", "departamento": "Arauca", "texto": "¿Vive en Arauca?" },
+  { "id": "d-vichada", "depto": "vichada", "tipo": "territorio", "grupo": "Departamento", "departamento": "Vichada", "texto": "¿Vive en el Vichada?" },
+  { "id": "d-guainia", "depto": "guainia", "tipo": "territorio", "grupo": "Departamento", "departamento": "Guainía", "texto": "¿Vive en el Guainía?" },
+  { "id": "d-guaviare", "depto": "guaviare", "tipo": "territorio", "grupo": "Departamento", "departamento": "Guaviare", "texto": "¿Vive en el Guaviare?" },
+  { "id": "d-vaupes", "depto": "vaupes", "tipo": "territorio", "grupo": "Departamento", "departamento": "Vaupés", "texto": "¿Vive en el Vaupés?" },
+  { "id": "d-amazonas", "depto": "amazonas", "tipo": "territorio", "grupo": "Departamento", "departamento": "Amazonas", "texto": "¿Vive en el departamento del Amazonas?" },
+  { "id": "t-sierra-nevada", "punto": [164, 46], "icono": "🏔️", "lugar": "Sierra Nevada de Santa Marta", "tipo": "territorio", "grupo": "Paisaje", "texto": "¿Vive en la Sierra Nevada de Santa Marta?" },
+  { "id": "t-perija", "punto": [190, 88], "icono": "⛰️", "lugar": "Serranía del Perijá", "tipo": "territorio", "grupo": "Paisaje", "texto": "¿Vive en la serranía del Perijá?" },
+  { "id": "t-macizo", "punto": [108, 287], "icono": "💧", "lugar": "Macizo Colombiano", "tipo": "territorio", "grupo": "Paisaje", "texto": "¿Vive en el Macizo Colombiano, donde nacen grandes ríos?" },
+  { "id": "t-tierradentro", "punto": [84, 254], "icono": "🗿", "lugar": "Tierradentro", "tipo": "territorio", "grupo": "Paisaje", "texto": "¿Vive en Tierradentro, en el Cauca?" },
+  { "id": "t-sibundoy", "punto": [80, 322], "icono": "🌱", "lugar": "Valle de Sibundoy", "tipo": "territorio", "grupo": "Paisaje", "texto": "¿Vive en el valle de Sibundoy?" },
+  { "id": "t-rio-amazonas", "punto": [178, 438], "icono": "🛶", "lugar": "Río Amazonas", "tipo": "territorio", "grupo": "Paisaje", "texto": "¿Vive a orillas del río Amazonas?" },
+  { "id": "t-desierto", "punto": [214, 20], "icono": "🌵", "lugar": "Desierto de La Guajira", "tipo": "territorio", "grupo": "Paisaje", "texto": "¿Vive en un desierto?" },
+  { "id": "t-pais-vecino", "icono": "🌎", "chip": "País vecino", "tipo": "territorio", "grupo": "Paisaje", "texto": "¿Su pueblo vive también en un país vecino?" },
+  { "id": "c-lengua-propia", "inicio": "todavia", "ficha": "su propia lengua", "tipo": "cultura", "grupo": "Lengua", "texto": "¿Todavía habla su propia lengua?" },
+  { "id": "c-chibcha", "inicio": "lengua", "ficha": "chibcha", "tipo": "cultura", "grupo": "Lengua", "texto": "¿Su lengua es de la familia chibcha?" },
+  { "id": "c-arawak", "inicio": "lengua", "ficha": "arawak", "tipo": "cultura", "grupo": "Lengua", "texto": "¿Su lengua es de la familia arawak?" },
+  { "id": "c-choco", "inicio": "lengua", "ficha": "chocó", "tipo": "cultura", "grupo": "Lengua", "texto": "¿Su lengua es de la familia chocó?" },
+  { "id": "c-tukano", "inicio": "lengua", "ficha": "tukano", "tipo": "cultura", "grupo": "Lengua", "texto": "¿Su lengua es de la familia tukano?" },
+  { "id": "c-guahibo", "inicio": "lengua", "ficha": "guahibo", "tipo": "cultura", "grupo": "Lengua", "texto": "¿Su lengua es de la familia guahibo?" },
+  { "id": "c-witoto", "inicio": "lengua", "ficha": "witoto", "tipo": "cultura", "grupo": "Lengua", "texto": "¿Su lengua es de la familia witoto?" },
+  { "id": "c-caribe", "inicio": "lengua", "ficha": "caribe", "tipo": "cultura", "grupo": "Lengua", "texto": "¿Su lengua es de la familia caribe?" },
+  { "id": "c-barbacoa", "inicio": "lengua", "ficha": "barbacoa", "tipo": "cultura", "grupo": "Lengua", "texto": "¿Su lengua es de la familia barbacoa?" },
+  { "id": "c-mamos", "inicio": "guias", "ficha": "mamos", "tipo": "cultura", "grupo": "Costumbres", "texto": "¿Sus guías espirituales se llaman mamos?" },
+  { "id": "c-nomada", "inicio": "historia", "ficha": "era nómada", "tipo": "cultura", "grupo": "Costumbres", "texto": "¿Tradicionalmente va de un lugar a otro (nómada o seminómada)?" },
+  { "id": "c-yage", "inicio": "guias", "ficha": "el yagé", "tipo": "cultura", "grupo": "Costumbres", "texto": "¿Es conocido por su medicina tradicional con yagé?" },
+  { "id": "c-palabrero", "inicio": "guias", "ficha": "un palabrero", "tipo": "cultura", "grupo": "Costumbres", "texto": "¿Resuelve sus conflictos con un palabrero?" },
+  { "id": "c-tutusoma", "inicio": "viste", "ficha": "la tutusoma, gorro blanco", "tipo": "cultura", "grupo": "Costumbres", "texto": "¿Los hombres usan un gorro blanco llamado tutusoma?" },
+  { "id": "c-vueltiao", "inicio": "teje", "ficha": "el sombrero vueltiao", "tipo": "cultura", "grupo": "Costumbres", "texto": "¿Teje el sombrero vueltiao con caña flecha?" },
+  { "id": "c-werregue", "inicio": "teje", "ficha": "canastos de werregue", "tipo": "cultura", "grupo": "Costumbres", "texto": "¿Teje canastos de werregue, una palma de la selva?" },
+  { "id": "c-sek-buy", "inicio": "celebra", "ficha": "el Sek Buy", "tipo": "cultura", "grupo": "Fiestas e historia", "texto": "¿Celebra el Sek Buy, su año nuevo, en junio?" },
+  { "id": "c-perdon", "inicio": "celebra", "ficha": "el Carnaval del Perdón", "tipo": "cultura", "grupo": "Fiestas e historia", "texto": "¿Celebra el Carnaval del Perdón (Bëtscnaté)?" },
+  { "id": "c-pelazon", "inicio": "celebra", "ficha": "la pelazón", "tipo": "cultura", "grupo": "Fiestas e historia", "texto": "¿Celebra la pelazón, el paso de las niñas a la vida adulta?" },
+  { "id": "c-quechua", "inicio": "historia", "ficha": "nombre en quechua", "tipo": "cultura", "grupo": "Fiestas e historia", "texto": "¿Su nombre viene del quechua, la lengua de los incas?" },
+  { "id": "c-petroleo", "inicio": "historia", "ficha": "lucha contra el petróleo", "tipo": "cultura", "grupo": "Fiestas e historia", "texto": "¿Se hizo conocido por defender su territorio del petróleo?" }
+ ],
+ "pueblos": [
+  {
+   "id": "wayuu", "nombre": "Wayuu", "region": "Caribe", "departamentos": ["La Guajira"],
+   "lengua": "Wayuunaiki (familia arawak)",
+   "dato": "Es el pueblo indígena más numeroso de Colombia. Se organiza en clanes que se heredan por la línea de la madre, y el palabrero (pütchipü'ü) resuelve los conflictos con la palabra: ese sistema es Patrimonio Inmaterial de la Humanidad.",
+   "pistas": ["Vivo donde llueve muy poco y el viento sopla fuerte, junto al mar Caribe.", "Mi clan se hereda por la línea de mi madre.", "Cuando hay un conflicto, lo resuelve un palabrero con el diálogo.", "Mis tejedoras son famosas por sus mochilas de muchos colores.", "Somos el pueblo indígena más numeroso de Colombia.", "Mi territorio, en la península más al norte de Sudamérica, sigue en Venezuela."],
+   "rasgos": ["t-desierto", "t-pais-vecino", "c-lengua-propia", "c-arawak", "c-palabrero"]
+  },
+  {
+   "id": "kogui", "nombre": "Kogui", "region": "Caribe", "departamentos": ["Magdalena", "La Guajira", "Cesar"],
+   "lengua": "Kogui o kággaba (familia chibcha)",
+   "dato": "Llaman a la Sierra Nevada «el corazón del mundo» y se consideran los hermanos mayores que cuidan el equilibrio de la naturaleza. Sus mamos guían la vida espiritual de la comunidad.",
+   "pistas": ["Para mi pueblo, la Sierra Nevada es «el corazón del mundo».", "Nos consideramos los «hermanos mayores» que cuidan la naturaleza.", "Nuestros guías espirituales se llaman mamos.", "Muchos de los míos visten ropa de algodón blanco.", "Nuestro territorio baja de la Sierra hacia el mar, en La Guajira y el Magdalena."],
+   "rasgos": ["t-sierra-nevada", "c-lengua-propia", "c-chibcha", "c-mamos"]
+  },
+  {
+   "id": "arhuaco", "nombre": "Arhuaco", "region": "Caribe", "departamentos": ["Cesar", "Magdalena"],
+   "lengua": "Ika o iku (familia chibcha)",
+   "dato": "Se llaman a sí mismos iku. Los hombres usan la tutusoma, un gorro blanco que recuerda los picos nevados de la Sierra, y las mujeres tejen mochilas que cuentan su manera de ver el mundo.",
+   "pistas": ["Los hombres de mi pueblo usan un gorro blanco que recuerda los picos nevados.", "Nos llamamos a nosotros mismos iku.", "Nabusímake, en el Cesar, es un lugar muy importante para mi pueblo.", "Las mujeres tejen mochilas que cuentan nuestra manera de ver el mundo.", "Seguimos el consejo de los mamos y los hombres llevan el poporo."],
+   "rasgos": ["t-sierra-nevada", "c-lengua-propia", "c-chibcha", "c-mamos", "c-tutusoma"]
+  },
+  {
+   "id": "kankuamo", "nombre": "Kankuamo", "region": "Caribe", "departamentos": ["Cesar"],
+   "lengua": "La lengua kankuama se perdió; hoy hablan español",
+   "dato": "Viven en las laderas de la Sierra Nevada, alrededor de Atánquez (Valledupar). Aunque perdieron su lengua, trabajan para recuperar su cultura con la guía de los mamos, y tejen mochilas de fique.",
+   "pistas": ["Mi pueblo vive alrededor de Atánquez, cerca de Valledupar.", "Perdimos nuestra lengua, pero trabajamos para recuperar nuestra cultura.", "Somos uno de los cuatro pueblos de la Sierra Nevada de Santa Marta.", "Tejemos mochilas con fibra de fique.", "Hoy hablamos español, pero seguimos la guía de los mamos."],
+   "rasgos": ["t-sierra-nevada", "c-mamos"]
+  },
+  {
+   "id": "zenu", "nombre": "Zenú", "region": "Caribe", "departamentos": ["Córdoba", "Sucre"],
+   "lengua": "La lengua zenú se perdió; hoy hablan español",
+   "dato": "Son herederos de los antiguos zenúes, que construyeron canales para convivir con las inundaciones y fueron grandes orfebres. Tejen con caña flecha el sombrero vueltiao, símbolo cultural de Colombia.",
+   "pistas": ["Con caña flecha tejemos un sombrero que es símbolo de Colombia.", "Mis antepasados construyeron canales para convivir con las inundaciones.", "Mis antepasados fueron grandes orfebres que trabajaban el oro.", "Vivo en las sabanas de Córdoba y Sucre.", "Un resguardo muy importante de mi pueblo es San Andrés de Sotavento.", "Nuestra lengua antigua se perdió; hoy hablamos español."],
+   "rasgos": ["c-vueltiao"]
+  },
+  {
+   "id": "yukpa", "nombre": "Yukpa", "region": "Caribe", "departamentos": ["Cesar"],
+   "lengua": "Yukpa (familia caribe)",
+   "dato": "Viven en la serranía del Perijá, a ambos lados de la frontera con Venezuela. Cultivan en las laderas de la montaña y su lengua es de la familia caribe.",
+   "pistas": ["Vivo en la serranía del Perijá.", "Mi lengua es de la familia caribe.", "Mi pueblo vive en las montañas de la frontera entre el Cesar y Venezuela.", "Mis comunidades están en las montañas del Cesar.", "Cultivamos en las laderas de la montaña, cerca de la frontera."],
+   "rasgos": ["t-perija", "t-pais-vecino", "c-lengua-propia", "c-caribe"]
+  },
+  {
+   "id": "embera", "nombre": "Emberá", "region": "Pacífica", "departamentos": ["Chocó", "Antioquia", "Risaralda", "Córdoba"],
+   "lengua": "Emberá (familia chocó)",
+   "dato": "Es uno de los pueblos más extendidos del país, y también vive en Panamá. Construyen tambos, casas sobre pilotes junto a los ríos, y se decoran la piel con pinturas de jagua.",
+   "pistas": ["Construimos tambos, casas sobre pilotes junto a los ríos.", "Nos decoramos la piel con pinturas de jagua.", "Mi pueblo también vive en Panamá.", "Somos uno de los pueblos más extendidos: vivimos en el Chocó, Antioquia, Risaralda y Córdoba.", "Las mujeres de mi pueblo hacen collares de chaquiras de colores."],
+   "rasgos": ["t-pais-vecino", "c-lengua-propia", "c-choco"]
+  },
+  {
+   "id": "wounaan", "nombre": "Wounaan", "region": "Pacífica", "departamentos": ["Chocó", "Valle del Cauca"],
+   "lengua": "Woun meu (familia chocó)",
+   "dato": "Viven en las riberas del río San Juan y también en Panamá. Las mujeres tejen canastos de werregue, una palma de la selva, con diseños que cuentan su historia.",
+   "pistas": ["Las mujeres tejen canastos de werregue, una palma de la selva.", "Vivo en las riberas del río San Juan.", "Mi lengua se llama woun meu.", "Mi pueblo también vive en Panamá, junto a nuestros vecinos de la misma familia de lengua.", "Vivo en el Chocó y en el Valle del Cauca, en la región Pacífica."],
+   "rasgos": ["t-pais-vecino", "c-lengua-propia", "c-choco", "c-werregue"]
+  },
+  {
+   "id": "nasa", "nombre": "Nasa", "region": "Andina", "departamentos": ["Cauca", "Huila", "Tolima"],
+   "lengua": "Nasa yuwe",
+   "dato": "También se les conoce como paeces. Son uno de los pueblos más organizados del país: su guardia indígena cuida el territorio con bastones de mando, y celebran el Sek Buy, su año nuevo, en el solsticio de junio.",
+   "pistas": ["También nos llaman paeces.", "Nuestra guardia indígena cuida el territorio con bastones de mando.", "Celebramos el Sek Buy, nuestro año nuevo, en el solsticio de junio.", "Somos uno de los pueblos indígenas más organizados del país.", "Muchos de los míos viven en Tierradentro, en el Cauca."],
+   "rasgos": ["t-tierradentro", "c-lengua-propia", "c-sek-buy"]
+  },
+  {
+   "id": "misak", "nombre": "Misak", "region": "Andina", "departamentos": ["Cauca"],
+   "lengua": "Namtrik (familia barbacoa)",
+   "dato": "También se les llama guambianos. Viven en Silvia (Cauca), se reconocen por su vestido azul y su sombrero, y cultivan papa, cebolla y ulluco en tierras frías.",
+   "pistas": ["También nos llaman guambianos.", "Nos reconocen por nuestro vestido azul y nuestro sombrero.", "Vivo en Silvia, en las montañas del Cauca.", "Mi lengua se llama namtrik.", "Cultivamos papa, cebolla y ulluco en tierras frías."],
+   "rasgos": ["c-lengua-propia", "c-barbacoa"]
+  },
+  {
+   "id": "yanacona", "nombre": "Yanacona", "region": "Andina", "departamentos": ["Cauca"],
+   "lengua": "La lengua propia se perdió; hoy hablan español",
+   "dato": "Viven en el Macizo Colombiano, la «estrella fluvial» donde nacen los ríos Magdalena, Cauca, Caquetá y Patía. Su nombre viene del quechua y significa «servidores».",
+   "pistas": ["Vivo en el Macizo Colombiano, donde nacen grandes ríos.", "Mi nombre viene del quechua y significa «servidores».", "Cerca de mi territorio nacen los ríos Magdalena y Cauca.", "Nuestra lengua propia se perdió; hoy hablamos español.", "Vivo en las montañas del sur del Cauca."],
+   "rasgos": ["t-macizo", "c-quechua"]
+  },
+  {
+   "id": "pasto", "nombre": "Pasto", "region": "Andina", "departamentos": ["Nariño"],
+   "lengua": "La lengua pasto se perdió; hoy hablan español",
+   "dato": "Viven en el altiplano de Nariño y en el norte de Ecuador. Practican la minga, el trabajo colectivo de la comunidad, y cultivan papa y maíz en tierras frías.",
+   "pistas": ["Vivo en el altiplano de Nariño.", "Mi pueblo también vive en el norte de Ecuador.", "Practicamos la minga, el trabajo colectivo de la comunidad.", "Cultivamos papa y maíz en tierras frías.", "Muchos de mis resguardos están cerca de los volcanes Cumbal y Chiles."],
+   "rasgos": ["t-pais-vecino"]
+  },
+  {
+   "id": "kamentsa", "nombre": "Kamëntsá", "region": "Andina", "departamentos": ["Putumayo"],
+   "lengua": "Kamëntsá (lengua sin parientes conocidos)",
+   "dato": "Viven en el valle de Sibundoy. Celebran el Bëtscnaté o Carnaval del Perdón, y sus médicos tradicionales son conocidos por su saber sobre las plantas y el yagé.",
+   "pistas": ["Vivo en el valle de Sibundoy.", "Celebramos el Bëtscnaté, también llamado Carnaval del Perdón.", "Nuestros médicos tradicionales conocen las plantas y el yagé.", "Mi lengua no tiene parientes conocidos: es una lengua aislada.", "Mi valle está en las montañas del Putumayo."],
+   "rasgos": ["t-sibundoy", "c-lengua-propia", "c-yage", "c-perdon"]
+  },
+  {
+   "id": "bari", "nombre": "Barí", "region": "Andina", "departamentos": ["Norte de Santander"],
+   "lengua": "Barí (familia chibcha)",
+   "dato": "Viven en la región del Catatumbo y la serranía del Perijá, a ambos lados de la frontera con Venezuela. Tradicionalmente vivían en grandes casas comunales.",
+   "pistas": ["Vivo en la región del Catatumbo.", "Mi lengua es de la familia chibcha, pero no vivo en la Sierra Nevada.", "Tradicionalmente vivíamos en grandes casas comunales.", "Mi pueblo vive a ambos lados de la frontera con Venezuela.", "Mis comunidades están en Norte de Santander y en la serranía del Perijá."],
+   "rasgos": ["t-perija", "t-pais-vecino", "c-lengua-propia", "c-chibcha"]
+  },
+  {
+   "id": "uwa", "nombre": "U'wa", "region": "Andina", "departamentos": ["Boyacá", "Arauca", "Santander", "Norte de Santander", "Casanare"],
+   "lengua": "Uw cuwa (familia chibcha)",
+   "dato": "Viven alrededor de la Sierra Nevada del Cocuy. En los años noventa se hicieron conocidos en el mundo por defender su territorio de la explotación de petróleo.",
+   "pistas": ["Vivo alrededor de la Sierra Nevada del Cocuy.", "En los años noventa defendimos nuestro territorio de la explotación de petróleo.", "Mi lengua es de la familia chibcha y vivo en la cordillera Oriental.", "Mi territorio toca cinco departamentos, entre ellos Boyacá y Arauca.", "Vivo en las montañas que separan los Andes de los Llanos."],
+   "rasgos": ["c-lengua-propia", "c-chibcha", "c-petroleo"]
+  },
+  {
+   "id": "sikuani", "nombre": "Sikuani", "region": "Orinoquía", "departamentos": ["Vichada", "Meta", "Casanare", "Arauca"],
+   "lengua": "Sikuani (familia guahibo)",
+   "dato": "Es el pueblo indígena más numeroso de los Llanos Orientales y también vive en Venezuela. Tradicionalmente seminómadas, preparan el casabe con yuca brava.",
+   "pistas": ["Somos el pueblo indígena más numeroso de los Llanos Orientales.", "Tradicionalmente íbamos de un lugar a otro por la llanura.", "Preparamos el casabe con yuca brava.", "Mi lengua es de la familia guahibo.", "Vivo en el Vichada, el Meta, el Casanare y Arauca."],
+   "rasgos": ["t-pais-vecino", "c-lengua-propia", "c-guahibo", "c-nomada"]
+  },
+  {
+   "id": "piapoco", "nombre": "Piapoco", "region": "Orinoquía", "departamentos": ["Guainía", "Vichada", "Meta"],
+   "lengua": "Piapoco (familia arawak)",
+   "dato": "Viven junto a los ríos de la Orinoquía, como el Guaviare y el Vichada, y también en Venezuela. Pescan, cultivan yuca y tejen hamacas y cestos.",
+   "pistas": ["Vivo junto a ríos como el Guaviare y el Vichada.", "Mi lengua es de la familia arawak, aunque no vivo en La Guajira.", "Tejemos hamacas y cestos.", "Mi pueblo también vive en Venezuela.", "Vivo en la Orinoquía: en el Guainía, el Vichada y el Meta."],
+   "rasgos": ["t-pais-vecino", "c-lengua-propia", "c-arawak"]
+  },
+  {
+   "id": "puinave", "nombre": "Puinave", "region": "Amazonía", "departamentos": ["Guainía"],
+   "lengua": "Puinave",
+   "dato": "Viven a orillas del río Inírida, en el Guainía, y también en Venezuela. Cultivan en la chagra y fabrican canastos y cerbatanas.",
+   "pistas": ["Vivo a orillas del río Inírida.", "Vivo en el Guainía, en la Amazonía.", "Fabricamos canastos y cerbatanas.", "Cultivamos en la chagra, cerca de nuestras casas.", "Mi pueblo también vive en Venezuela, del otro lado del río."],
+   "rasgos": ["t-pais-vecino", "c-lengua-propia"]
+  },
+  {
+   "id": "nukak", "nombre": "Nukak", "region": "Amazonía", "departamentos": ["Guaviare"],
+   "lengua": "Nukak (familia kakua-nukak)",
+   "dato": "Son nómadas de la selva del Guaviare: tuvieron su primer contacto con el resto del país en 1988. Cazan con cerbatana y conocen cientos de plantas de la selva.",
+   "pistas": ["Tuvimos nuestro primer contacto con el resto del país en 1988.", "Somos nómadas: vamos de un lugar a otro por la selva.", "Cazamos con cerbatana.", "Vivo en la selva del Guaviare.", "Conocemos cientos de plantas de la selva."],
+   "rasgos": ["c-lengua-propia", "c-nomada"]
+  },
+  {
+   "id": "tikuna", "nombre": "Tikuna", "region": "Amazonía", "departamentos": ["Amazonas"],
+   "lengua": "Tikuna (lengua sin parientes conocidos)",
+   "dato": "Viven a orillas del río Amazonas, cerca de Leticia y Puerto Nariño, y también en Perú y Brasil. Su gran ritual es la pelazón, que celebra el paso de las niñas a la vida adulta.",
+   "pistas": ["Vivo a orillas del río Amazonas.", "Mi gran ritual, la pelazón, celebra el paso de las niñas a la vida adulta.", "Vivo cerca de Leticia y Puerto Nariño.", "Mi pueblo también vive en Perú y en Brasil.", "Mi lengua no tiene parientes conocidos y vivo en el sur de Colombia."],
+   "rasgos": ["t-rio-amazonas", "t-pais-vecino", "c-lengua-propia", "c-pelazon"]
+  },
+  {
+   "id": "uitoto", "nombre": "Uitoto", "region": "Amazonía", "departamentos": ["Amazonas", "Caquetá", "Putumayo"],
+   "lengua": "Uitoto (familia witoto)",
+   "dato": "Viven en las cuencas de los ríos Caquetá y Putumayo, y también en Perú. En la maloca, su casa comunal, los mayores comparten la palabra y el conocimiento.",
+   "pistas": ["En la maloca, nuestros mayores comparten la palabra.", "Vivo en las cuencas de los ríos Caquetá y Putumayo.", "Mi lengua es de la familia witoto.", "Mi pueblo también vive en Perú.", "Vivo en tres departamentos: Amazonas, Caquetá y Putumayo."],
+   "rasgos": ["t-pais-vecino", "c-lengua-propia", "c-witoto"]
+  },
+  {
+   "id": "cubeo", "nombre": "Cubeo", "region": "Amazonía", "departamentos": ["Vaupés"],
+   "lengua": "Cubeo (familia tukano)",
+   "dato": "Viven a orillas del río Vaupés, cerca de Mitú, y también en Brasil. Son conocidos por las máscaras de corteza que usan en sus rituales.",
+   "pistas": ["Vivo a orillas del río Vaupés, cerca de Mitú.", "Usamos máscaras de corteza en nuestros rituales.", "Mi lengua es de la familia tukano.", "Mi pueblo también vive en Brasil.", "Vivo en el departamento del Vaupés."],
+   "rasgos": ["t-pais-vecino", "c-lengua-propia", "c-tukano"]
+  },
+  {
+   "id": "cofan", "nombre": "Cofán", "region": "Amazonía", "departamentos": ["Putumayo"],
+   "lengua": "A'ingae (lengua sin parientes conocidos)",
+   "dato": "Viven en el bajo Putumayo y en Ecuador. Sus taitas son reconocidos por su sabiduría sobre las plantas medicinales y el yagé.",
+   "pistas": ["Vivo en el bajo Putumayo.", "Mi pueblo también vive en Ecuador.", "Nuestros taitas conocen las plantas medicinales y el yagé.", "Mi lengua, el a'ingae, no tiene parientes conocidos.", "Vivo en la selva amazónica, cerca de la frontera con Ecuador."],
+   "rasgos": ["t-pais-vecino", "c-lengua-propia", "c-yage"]
+  }
+ ]
+}

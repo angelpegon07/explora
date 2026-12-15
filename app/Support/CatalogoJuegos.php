@@ -12,7 +12,7 @@ namespace App\Support;
  *  - `corto`         etiqueta breve para la pestaña del ranking (los siete títulos largos no caben en una fila).
  *  - `titulo`        nombre que ve la persona (puede diferir del texto que el juego envía a la API).
  *  - `descripcion`   frase de la tarjeta, ajustada a lo que el juego hace de verdad.
- *  - `fondo`         imagen de fondo de la tarjeta (ruta bajo `public/`). Los diez juegos usan una PORTADA
+ *  - `fondo`         imagen de fondo de la tarjeta (ruta bajo `public/`). Los trece juegos usan una PORTADA
  *                    animada a tarjeta completa (juegos/images/portadas/<id>.svg, 2026-12-14): el fondo de su mundo
  *                    (img/mundos/) con las piezas del juego encima; CSS dentro del SVG, quieta con prefers-reduced-motion.
  *  - `ilustracion`   ilustración centrada sobre el fondo (ruta bajo `public/`) o null; `ancha` indica que es apaisada.
@@ -34,8 +34,8 @@ namespace App\Support;
  *  - completa (js/cm-partida.js NIVELES): Principiante, Experto.
  *  - banderas-color (script.js): sin niveles; guarda siempre «Normal».
  * Por tanto solo «Puzzle», «Sopa de letras», «Parejas» (juego.js `PAREJAS`: 6, 8 y 10 parejas), «Ordena la historia»
- * (juego.js `TARJETAS`: 4, 6 y 8 tarjetas) y «Clasifica al vuelo» (juego.js `NIVELES`: 3, 4 y 5 recipientes; los tres
- * 2026-12-14) tienen «Intermedio»
+ * (juego.js `TARJETAS`: 4, 6 y 8 tarjetas), «Clasifica al vuelo» (juego.js `NIVELES`: 3, 4 y 5 recipientes; los tres
+ * 2026-12-14) y «Descubre el pueblo» (juego.js `NIVELES`: 8, 12 y 16 tarjetas; 2026-12-15) tienen «Intermedio»
  * y solo banderas «Normal»; el resto: Principiante y Experto.
  *
  * Las categorías están copiadas de los JSON/JS de cada juego (el valor es el `nombre` que el juego envía a la API);
@@ -168,6 +168,30 @@ class CatalogoJuegos
                 'fondo' => 'juegos/images/portadas/clasifica.svg', 'ilustracion' => null, 'ancha' => false,
                 'niveles' => ['Principiante', 'Intermedio', 'Experto'],
                 'ranking' => ['modos' => [['juego' => 'Clasifica al vuelo', 'etiqueta' => 'Clasifica al vuelo']], 'categorias' => ['Fauna y flora', 'Cultura y lugares', 'Comidas y frutas', 'Fiestas y ritmos', 'Animales por grupo', 'Pisos térmicos']],
+            ],
+            [
+                'slug' => 'descubre', 'id' => 'descubre', 'corto' => 'Descubre', 'titulo' => 'Descubre el pueblo',
+                'descripcion' => 'Haz preguntas de sí o no, descarta tarjetas y descubre cuál es el pueblo indígena secreto.',
+                'fondo' => 'juegos/images/portadas/descubre.svg', 'ilustracion' => null, 'ancha' => false,
+                // juego.js `NIVELES`: 8, 12 y 16 tarjetas (2026-12-15); categorías = claves de datos.json `categorias`.
+                'niveles' => ['Principiante', 'Intermedio', 'Experto'],
+                'ranking' => ['modos' => [['juego' => 'Descubre el pueblo', 'etiqueta' => 'Descubre el pueblo']], 'categorias' => ['Dónde viven', 'Cómo viven', 'De todo un poco']],
+            ],
+            [
+                'slug' => 'agua', 'id' => 'agua', 'corto' => 'Agua', 'titulo' => 'Haz llegar el agua',
+                'descripcion' => 'Gira los tramos del río y lleva el agua desde la montaña hasta su vertiente.',
+                'fondo' => 'juegos/images/portadas/agua.svg', 'ilustracion' => null, 'ancha' => false,
+                // juego.js `NIVELES`: tableros de 4×4, 5×5 y 6×6 (2026-12-15); categorías = claves de datos.json `categorias`.
+                'niveles' => ['Principiante', 'Intermedio', 'Experto'],
+                'ranking' => ['modos' => [['juego' => 'Haz llegar el agua', 'etiqueta' => 'Haz llegar el agua']], 'categorias' => ['Grandes ríos', 'Ríos de las regiones', 'Todos los ríos']],
+            ],
+            [
+                'slug' => 'ruta', 'id' => 'ruta', 'corto' => 'Ruta', 'titulo' => 'Ruta por Colombia',
+                'descripcion' => 'Viaja de un departamento a otro pasando solo por vecinos que comparten límite.',
+                'fondo' => 'juegos/images/portadas/ruta.svg', 'ilustracion' => null, 'ancha' => false,
+                // juego.js `NIVELES`: viajes de 2–3, 4–5 y 5–7 pasos (2026-12-15); categorías = claves de datos.json `categorias`.
+                'niveles' => ['Principiante', 'Intermedio', 'Experto'],
+                'ranking' => ['modos' => [['juego' => 'Ruta por Colombia', 'etiqueta' => 'Ruta por Colombia']], 'categorias' => ['Por el mapa', 'Por su nombre', 'Por su capital']],
             ],
         ];
 

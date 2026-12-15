@@ -43,7 +43,7 @@
                     <div class="cl-insignias">
                         <p class="cl-racha" id="cl-racha" hidden></p>
                         <p class="cl-escudo" id="cl-escudo" hidden><span aria-hidden="true">🛡️</span> Escudo</p>
-                        <p class="cl-vidas" id="np-vidas" role="img" aria-label="Vidas: 3"></p>
+                        <p class="cl-vidas" id="np-vidas" role="img" aria-label="Vidas: 3" data-hud="vidas"></p>
                     </div>
                 </div>
                 <p class="cl-consigna" id="np-consigna"></p>
@@ -54,9 +54,6 @@
                 <p class="np-estado" id="np-estado" role="status" aria-live="polite" aria-atomic="true"></p>
                 <div class="cl-acciones">
                     <button id="cl-lento" type="button" class="ev-btn ev-btn--secondary ev-btn--sm"><span aria-hidden="true">⏳</span> Reloj lento</button>
-                    <button id="np-reiniciar" type="button" class="ev-btn ev-btn--secondary ev-btn--sm">
-                        <svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg> Elegir otra categoría
-                    </button>
                 </div>
                 <p class="np-pista ev-caption">Pulsa el recipiente o su número (<kbd>1</kbd>–<kbd>5</kbd>), o arrastra la tarjeta hasta él.</p>
             </div>

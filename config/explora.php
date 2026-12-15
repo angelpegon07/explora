@@ -24,6 +24,9 @@ return [
         'Parejas',
         'Ordena la historia',
         'Clasifica al vuelo',
+        'Descubre el pueblo',
+        'Haz llegar el agua',
+        'Ruta por Colombia',
     ],
 
     /* Niveles de dificultad que usan los juegos («Normal» lo usan los juegos de banderas, que no tienen niveles). */

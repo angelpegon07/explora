@@ -110,6 +110,7 @@
         b.addEventListener('click', function () {
             if (nivelClave || !tema) { return; }
             nivelClave = b.getAttribute('data-nivel');
+            if (raiz.EVJuego && raiz.EVJuego.contexto) { raiz.EVJuego.contexto(P.NIVELES[nivelClave] + ' · ' + tema.nombre); } // nivel · tema bajo el título del encabezado
             cerrarModal('cmNivelModal');
             empezar(tema[nivelClave] || []);
         });

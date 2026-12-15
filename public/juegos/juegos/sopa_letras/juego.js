@@ -78,6 +78,8 @@ function selectNivel(tiempo) {
   iniciarContador(tiempo);
   // 10 minutos: Principiante · 7: Intermedio · 5: Experto (el nombre se guarda con el resultado).
   nivel_seleccionado = tiempo == 10 ? "Principiante" : (tiempo == 7 ? "Intermedio" : "Experto");
+  // Nivel · tema bajo el título del encabezado.
+  if (window.EVJuego && EVJuego.contexto && categorias[tipo_de_juego]) { EVJuego.contexto(nivel_seleccionado + ' · ' + categorias[tipo_de_juego].nombre); }
 }
 
 

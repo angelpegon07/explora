@@ -25,7 +25,7 @@ const JUEGOS = {
         url: '/juegos/juegos/laberinto/?lab-prueba=1', // expone window.LabDebug
         titulo: 'Navega y aprende',
         /** Ids de la lógica que deben seguir existiendo y verse dentro del HUD. */
-        hud: ['#timer_text', '#marcador1', '#marcador2', '#play_pause', '.replay'],
+        hud: ['#timer_text', '#marcador1', '#marcador2', '#play_pause'], // .replay lo sustituye el «Reiniciar» común del encabezado
         modalCategoria: '#miModal2',
         modalNivel: '#miModal',
         categoria: '#categorias_container button',
@@ -37,7 +37,7 @@ const JUEGOS = {
     puzzle: {
         url: '/juegos/juegos/puzzle/?pz-prueba=1',
         titulo: 'Rompecabezas',
-        hud: ['#tiempo', '#btn_ayuda', '#btn_reiniciar'],
+        hud: ['#tiempo', '#btn_ayuda'], // #btn_reiniciar lo sustituye el «Reiniciar» común del encabezado
         modalCategoria: '#myModal2',
         modalNivel: '#myModal',
         categoria: '#categorias .contenedor_categoria',
@@ -127,6 +127,9 @@ for (const [slug, j] of Object.entries(JUEGOS)) {
                 await expect(stats.locator(sel), `${sel} dentro de #hud-stats`).toBeVisible();
                 await expect(page.locator(sel), `${sel} una sola vez`).toHaveCount(1);
             }
+            // «Reiniciar» común, en las herramientas del encabezado (una sola vez).
+            await expect(page.locator('header#hud .jv-hud__tools #btn-reiniciar')).toBeVisible();
+            await expect(page.locator('#btn-reiniciar')).toHaveCount(1);
             // Un único <h1> en toda la página: el del HUD.
             await expect(page.locator('h1')).toHaveCount(1);
             await expect(page.locator('header#hud h1')).toHaveText(j.titulo);

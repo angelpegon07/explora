@@ -34,11 +34,9 @@
 
         <section id="seccion-juego" class="seccion jv-play oculto" aria-label="Partida">
             <div class="od-marco">
-                <div class="od-cabeza">
-                    <p class="np-contexto" id="np-contexto"></p>
-                    {{-- Corazones = comprobaciones que quedan (juego.js); el nombre accesible lo pone juego.js. --}}
-                    <p class="od-corazones" id="od-corazones" role="img" aria-label="Comprobaciones que quedan"></p>
-                </div>
+                {{-- Contexto y corazones (= comprobaciones que quedan) suben al encabezado del marco (ev-partida.js). --}}
+                <p class="np-contexto" id="np-contexto"></p>
+                <p class="od-corazones" id="od-corazones" role="img" aria-label="Comprobaciones que quedan" data-hud="vidas"></p>
                 <h2 class="od-consigna" id="np-consigna"></h2>
                 {{-- La cuerda: extremos a los lados (arriba/abajo en pantallas estrechas) y las tarjetas colgadas con pinzas. --}}
                 <div class="od-via" id="od-via">
@@ -53,9 +51,6 @@
                     </button>
                     <button id="np-comprobar" type="button" class="ev-btn od-comprobar">
                         <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Comprobar
-                    </button>
-                    <button id="np-reiniciar" type="button" class="ev-btn ev-btn--secondary ev-btn--sm">
-                        <svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg> Elegir otra categoría
                     </button>
                 </div>
                 <p class="np-pista ev-caption">Arrastra cada tarjeta (con el dedo, por su pinza) o muévela con sus botones ◀ ▶ o las flechas. Cuando creas que está bien, pulsa «Comprobar».</p>

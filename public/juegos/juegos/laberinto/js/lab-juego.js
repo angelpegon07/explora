@@ -99,6 +99,7 @@
             .map(function (p) { return Object.assign({}, p, { opciones: raiz.EvAzar.barajar(p.opciones) }); });
         partida = P.crear({ nivel: n, mapa: laberinto.mapa, preguntas: preguntas });
         nivel = n;
+        if (raiz.EVJuego && raiz.EVJuego.contexto) { raiz.EVJuego.contexto(partida.nombreNivel + ' · ' + nombre); } // nivel · tema bajo el título del encabezado
         pintarNaves();
         escuchar();
         cerrarModal('miModal');

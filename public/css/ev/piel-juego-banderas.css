@@ -297,6 +297,8 @@ body.jv-game .swal2-icon.swal2-success :is([class^="swal2-success-circular-line"
 /* Repaso final: diez banderas en dos filas */
 body.jv-game .swal2-popup.bnd-final { width: min(760px, calc(100vw - 2 * var(--ev-space-4))) !important; }
 .bnd-repaso__texto { margin: 0 0 var(--ev-space-4); }
+.bnd-repaso__espera { margin: var(--ev-space-4) 0 0; font-weight: 700; color: var(--jv-accent, #1b5e3a); }
+body.jv-game .swal2-popup.bnd-final .swal2-timer-progress-bar { background: var(--jv-accent, #2a8a4a); }
 .bnd-repaso { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--ev-space-4) var(--ev-space-3); margin: 0; padding: 4px 8px; list-style: none; }
 .bnd-repaso li { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .bnd-repaso__tela { position: relative; display: block; width: 100%; max-width: 112px; aspect-ratio: 3 / 2; border: 3px solid #2a8a4a; border-radius: 8px; }

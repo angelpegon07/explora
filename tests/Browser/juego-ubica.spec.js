@@ -467,7 +467,6 @@ for (const tema of ['light', 'dark']) {
         await medir('#nivelModal .jv-choice__desc');
         await page.locator('#nivelModal .nivel-container').first().click();
         await expect.poll(() => page.evaluate(() => !!(/** @type {any} */ (window).UbDebug.vista)), { timeout: 15_000 }).toBe(true);
-        await medir('#resetGame');
         await medir('#checkAnswers');
         await medir('#contador');
         expect(flojos, `contrastes por debajo de 4,5:1 en tema ${tema}`).toEqual([]);
@@ -482,7 +481,7 @@ for (const [width, height] of [[1366, 768], [1280, 600], [1024, 1366]]) {
         const main = await page.locator('main.jv-stage').evaluate((m) => ({ sobra: m.scrollHeight - m.clientHeight, ancho: document.documentElement.scrollWidth - document.documentElement.clientWidth }));
         expect(main.sobra).toBeLessThanOrEqual(2);
         expect(main.ancho).toBeLessThanOrEqual(0);
-        for (const sel of ['#ub-lienzo canvas', '#zoomIn', '#panDown', '#resetGame', '#checkAnswers']) {
+        for (const sel of ['#ub-lienzo canvas', '#zoomIn', '#panDown', '#checkAnswers']) {
             const r = await page.locator(sel).boundingBox();
             if (!r) throw new Error(sel);
             expect(r.x, sel).toBeGreaterThanOrEqual(0);
@@ -492,7 +491,7 @@ for (const [width, height] of [[1366, 768], [1280, 600], [1024, 1366]]) {
         }
         // Ningún botón tapa una etiqueta colgada
         const etiquetas = await page.evaluate(() => /** @type {any} */ (window).UbDebug.partida.etiquetas.map((/** @type {string} */ id) => /** @type {any} */ (window).UbDebug.vista.etiquetaEnPantalla(id)));
-        for (const sel of ['#resetGame', '#checkAnswers', '#zoomIn', '#zoomOut', '#panUp', '#panDown', '#panLeft', '#panRight']) {
+        for (const sel of ['#checkAnswers', '#zoomIn', '#zoomOut', '#panUp', '#panDown', '#panLeft', '#panRight']) {
             const r = await page.locator(sel).boundingBox();
             if (!r) throw new Error(sel);
             for (const e of etiquetas) expect(e.x > r.x && e.x < r.x + r.width && e.y > r.y && e.y < r.y + r.height, `${sel} tapa una etiqueta`).toBe(false);
@@ -523,7 +522,7 @@ test('ubica: con forced-colors, cursores del sistema', async ({ page }) => {
     await preparar(page);
     await empezar(page);
     expect(await cursorDe(page, '#ub-lienzo canvas')).not.toContain('url(');
-    expect(await cursorDe(page, '#resetGame')).not.toContain('url(');
+    expect(await cursorDe(page, '#checkAnswers')).not.toContain('url(');
 });
 
 for (const [width, height] of [[1366, 768], [1280, 600], [1024, 1366]]) {

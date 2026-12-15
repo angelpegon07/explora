@@ -8,7 +8,10 @@
  * Marcado que espera (resources/views/juegos/partials/partida-nueva.blade.php + la sección #seccion-juego de cada vista):
  *   #seccion-categorias > #categorias-container      #seccion-niveles > #niveles-container
  *   #seccion-juego (con `.oculto` al inicio)         #seccion-resultados > #np-resultado-texto, #np-jugar-de-nuevo
- *   #np-reiniciar (botón dentro de la partida: vuelve a elegir categoría)
+ *   #np-contexto (opcional): se lleva bajo el título del encabezado (.jv-hud__ctx del marco)
+ *   [data-hud="vidas"] (opcional): vidas o comprobaciones; se llevan a la bandeja del encabezado, junto al puntaje
+ *   «Reiniciar» es el botón común del encabezado (#btn-reiniciar): vuelve a empezar con la misma categoría y nivel.
+ *   (2026-12-15: se quitó el botón «Elegir otra categoría» de abajo; otra categoría se elige al terminar.)
  *
  * API (global `EvPartida`):
  *   iniciar({ juegoApi, categorias:[{nombre, desc}], niveles:[{nombre, desc, estrellas}], alEmpezar(categoria, nivel), alCancelar?() })
@@ -17,7 +20,8 @@
  *   terminar(puntaje, mensaje)         cierra la partida: sonido y ventana final (guardar_resultado: estrellas, Top 5,
  *                                      «Jugar de nuevo» y «Volver al portal»). El tablero terminado queda de fondo; el panel
  *                                      #seccion-resultados (2026-12-14) solo sale si esa ventana no está disponible.
- *   cancelar()                         vuelve a elegir categoría sin guardar (reiniciar durante la partida)
+ *   cancelar()                         vuelve a elegir categoría sin guardar
+ *   reiniciar()                        vuelve a empezar con la misma categoría y nivel, sin guardar
  *   categoria() / nivel()              lo elegido
  *
  * Todo el texto se pinta con textContent (los datos nunca van por innerHTML).
@@ -116,9 +120,18 @@
         estado.jugando = false;
     }
 
+    /** Lleva el contexto (nivel · categoría) bajo el título del encabezado, en el sitio de .jv-hud__ctx del marco. */
+    function subirContexto() {
+        var ctx = $('np-contexto'), hueco = document.querySelector('.jv-hud__title .jv-hud__ctx');
+        if (!ctx || !hueco || ctx === hueco) { return; }
+        ctx.className = 'jv-hud__ctx';
+        hueco.parentNode.replaceChild(ctx, hueco);
+    }
+
     function construirHud() {
         var hud = $('hud-stats');
         if (!hud) { return; }
+        var vidas = Array.prototype.slice.call(document.querySelectorAll('main [data-hud="vidas"]'));
         hud.textContent = '';
         el.texto = nodo('p', 'jv-hudtxt');
         var puntaje = nodo('div', 'jv-score');
@@ -134,6 +147,7 @@
         timer.appendChild(el.reloj);
         hud.appendChild(el.texto);
         hud.appendChild(puntaje);
+        vidas.forEach(function (v) { v.classList.add('jv-hud-vidas'); hud.appendChild(v); });
         hud.appendChild(timer);
         el.hud = hud;
     }
@@ -162,6 +176,8 @@
     function volverAElegir() {
         pararReloj();
         if (el.hud) { el.hud.hidden = true; }
+        var ctx = $('np-contexto');
+        if (ctx) { ctx.textContent = ''; } // vuelve a verse «Mundo X» bajo el título
         mostrar('seccion-categorias');
         var primero = el.cats.querySelector('button');
         if (primero) { primero.focus(); }
@@ -171,6 +187,19 @@
         estado.guardado = null; // si había una ventana final pendiente de abrirse, ya no se abre
         if (cfg.alCancelar) { cfg.alCancelar(); }
         volverAElegir();
+    }
+
+    /** «Reiniciar» del encabezado: en plena partida, otra con la misma categoría y nivel; si no, a elegir categoría. */
+    function reiniciar() {
+        var s = $('seccion-juego');
+        estado.guardado = null; // si había una ventana final pendiente de abrirse, ya no se abre
+        if (cfg.alCancelar) { cfg.alCancelar(); }
+        if (estado.nivel && s && !s.classList.contains('oculto')) {
+            empezar(estado.nivel);
+            if (global.EVJuego) { global.EVJuego.anunciar('Partida reiniciada: ' + estado.nivel + ', ' + estado.categoria + '.'); }
+        } else {
+            volverAElegir();
+        }
     }
 
     function sonido(ruta) {
@@ -214,16 +243,16 @@
         el.cats = $('categorias-container');
         el.nivs = $('niveles-container');
         el.resultado = $('np-resultado-texto');
+        subirContexto();
         construirHud();
         if (el.hud) { el.hud.hidden = true; }
+        if (global.EVJuego && global.EVJuego.alReiniciar) { global.EVJuego.alReiniciar(reiniciar); }
         // Como los demás juegos: primero el aviso de pantalla completa (pantalla_completa.js; no pregunta si ya está en
         // pantalla completa, si el navegador no la soporta o si se marcó «No volver a preguntar») y después las categorías.
         mostrar(''); // nada a la vista mientras se pregunta (el marcado ya trae las categorías ocultas)
         var arrancar = function () { pintarCategorias(); mostrar('seccion-categorias'); };
         if (!aviso && typeof global.pantalla_completa === 'function') { aviso = global.pantalla_completa(); }
         if (aviso) { aviso.then(arrancar, arrancar); } else { arrancar(); }
-        var r = $('np-reiniciar');
-        if (r) { r.addEventListener('click', cancelar); }
         var j = $('np-jugar-de-nuevo');
         if (j) { j.addEventListener('click', function () { estado.guardado = null; volverAElegir(); }); }
     }
@@ -234,6 +263,7 @@
         segundos: segundos,
         terminar: terminar,
         cancelar: cancelar,
+        reiniciar: reiniciar,
         categoria: function () { return estado.categoria; },
         nivel: function () { return estado.nivel; }
     };

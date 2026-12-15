@@ -562,71 +562,15 @@ body.jv-game main[data-juego="clasifica"] .cl-confeti span {
 }
 
 /* --------------------------------------------------------------------------
-   8. Pantallas previas (categoría y nivel) y resultados: la misma mesa del mundo
-      Cada categoría lleva arriba su icono en una ficha que «cae».
+   8. Pantallas previas (categoría y nivel) y resultados: el panel y los botones siguen al MUNDO elegido
+      (piel-juego-nuevos.css §9); aquí la rejilla, el icono de cada categoría en una ficha que «cae» (inclinada, con estela).
    -------------------------------------------------------------------------- */
-body.jv-game main[data-juego="clasifica"] .jv-prep__panel {
-  --_t: clamp(18px, 2vw, 28px);
-  max-width: 1100px;
-  margin-inline: auto;
-  border: var(--_t) solid #6b4a2b;
-  border-image: var(--cl-marco, none) var(--cl-marco-corte, 29) / var(--_t) round;
-  border-radius: 16px;
-  background: radial-gradient(120% 90% at 50% 30%, rgba(255, 255, 255, 0.1), transparent 60%), var(--cl-tablero, #2a1d12);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(0, 0, 0, 0.55);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  color: #fff8e6;
-}
-body.jv-game main[data-juego="clasifica"] .jv-prep__head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ev-space-2); }
-body.jv-game main[data-juego="clasifica"] .jv-prep__head .ev-eyebrow {
-  padding: 2px 12px;
-  border-radius: 6px 6px 0 0;
-  background: #fff8e6;
-  color: #7a4f26;
-  margin-bottom: calc(-1 * var(--ev-space-2));
-}
-body.jv-game main[data-juego="clasifica"] .jv-prep__head h2,
-body.jv-game main[data-juego="clasifica"] .np-resultados h2 {
-  margin: 0;
-  padding: 4px 16px 6px;
-  border-left: 6px solid var(--cl-acento, #f2a91c);
-  border-radius: 0 8px 8px 8px;
-  background: #fff8e6;
-  color: #3b2410;
-  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
-}
-body.jv-game main[data-juego="clasifica"] .np-resultados h2 { border-radius: 8px; }
-body.jv-game main[data-juego="clasifica"] .jv-prep__head .ev-soft { color: #fff3d6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
 body.jv-game main[data-juego="clasifica"] .jv-choices--cat { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ev-space-4); }
 body.jv-game main[data-juego="clasifica"] #niveles-container { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 899px) {
   body.jv-game main[data-juego="clasifica"] .jv-choices--cat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-body.jv-game main[data-juego="clasifica"] .jv-choice__box {
-  justify-content: center;
-  min-height: 92px;
-  border: 2px solid #d9b98a;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fffdf6, #f6e9cc);
-  box-shadow: 0 5px 0 #b98d55, 0 10px 18px rgba(0, 0, 0, 0.35);
-  transition: filter 0.2s ease, box-shadow 0.2s ease;
-}
-body.jv-game main[data-juego="clasifica"] .jv-choice:hover .jv-choice__box,
-body.jv-game main[data-juego="clasifica"] .jv-choice:active .jv-choice__box { transform: none; }
-@media (hover: hover) {
-  body.jv-game main[data-juego="clasifica"] .jv-choice:hover .jv-choice__box {
-    filter: brightness(1.04);
-    box-shadow: 0 5px 0 #b98d55, 0 0 0 4px color-mix(in srgb, var(--cl-acento, #f2a91c) 70%, transparent), 0 10px 18px rgba(0, 0, 0, 0.35);
-  }
-}
-body.jv-game main[data-juego="clasifica"] .jv-choice :is(.jv-choice__name, .jv-choice__desc) { color: #3b2410; }
-body.jv-game main[data-juego="clasifica"] .jv-choice__desc { color: #7a4f26; }
-body.jv-game main[data-juego="clasifica"] .jv-choice__stars { color: #e0a21b; }
-body.jv-game main[data-juego="clasifica"] .jv-choice:focus-visible .jv-choice__box {
-  box-shadow: 0 5px 0 #b98d55, 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
-}
-body.jv-game main[data-juego="clasifica"] .jv-choice--cat .jv-choice__box { align-items: center; justify-content: flex-start; padding: 84px var(--ev-space-3) var(--ev-space-3); text-align: center; }
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat .jv-choice__box { justify-content: flex-start; }
 body.jv-game main[data-juego="clasifica"] .jv-choice--cat .jv-choice__name { font-size: 1.1rem; }
 body.jv-game main[data-juego="clasifica"] .jv-choice--cat .jv-choice__box::before {
   content: "";
@@ -636,34 +580,18 @@ body.jv-game main[data-juego="clasifica"] .jv-choice--cat .jv-choice__box::befor
   width: 18px;
   height: 22px;
   border-radius: 50%;
-  background: linear-gradient(0deg, rgba(255, 170, 60, 0.85), transparent);
+  background: linear-gradient(0deg, color-mix(in srgb, var(--pv-acento, #ffaa3c) 85%, transparent), transparent);
   filter: blur(2px);
   transform: translateX(-120%) rotate(-25deg);
 }
-body.jv-game main[data-juego="clasifica"] .jv-choice--cat .jv-choice__box::after {
-  content: "🦜" / "";
-  position: absolute;
-  top: 18px;
-  left: 50%;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border: 3px solid var(--cl-acento, #f2a91c);
-  border-radius: 16px;
-  background: linear-gradient(180deg, #fffdf6, #f3e2bf);
-  box-shadow: 0 3px 0 #b98d55;
-  font-size: 1.7rem;
-  line-height: 1;
-  transform: translateX(-50%) rotate(-6deg);
-}
+body.jv-game main[data-juego="clasifica"] .jv-choice--cat .jv-choice__box::after { content: "🦜" / ""; line-height: 1; transform: translateX(-50%) rotate(-6deg); }
 body.jv-game main[data-juego="clasifica"] .jv-choice--cat:nth-child(2n) .jv-choice__box::after { transform: translateX(-50%) rotate(6deg); }
 body.jv-game main[data-juego="clasifica"] .jv-choice--cat[data-cat="2"] .jv-choice__box::after { content: "🏛️" / ""; }
 body.jv-game main[data-juego="clasifica"] .jv-choice--cat[data-cat="3"] .jv-choice__box::after { content: "🍲" / ""; }
 body.jv-game main[data-juego="clasifica"] .jv-choice--cat[data-cat="4"] .jv-choice__box::after { content: "🥁" / ""; }
 body.jv-game main[data-juego="clasifica"] .jv-choice--cat[data-cat="5"] .jv-choice__box::after { content: "🐾" / ""; }
 body.jv-game main[data-juego="clasifica"] .jv-choice--cat[data-cat="6"] .jv-choice__box::after { content: "🏔️" / ""; }
-body.jv-game main[data-juego="clasifica"] .np-resultado-texto { color: #fff8e6; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+body.jv-game main[data-juego="clasifica"] .np-resultado-texto { color: var(--pv-texto, #fff8e6); }
 @media (max-width: 519px) {
   body.jv-game main[data-juego="clasifica"] :is(.jv-choices--cat, #niveles-container) { grid-template-columns: minmax(0, 1fr); }
 }

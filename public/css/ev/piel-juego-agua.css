@@ -1,0 +1,263 @@
+/* ==========================================================================
+   piel-juego-agua.css — «Haz llegar el agua» (juegos nuevos, 2026-12-15) · estilo «paisaje vivo»
+   --------------------------------------------------------------------------
+   A propósito NO usa la mesa de madera de los otros juegos nuevos: el tablero es un TERRENO visto desde arriba (pasto, tierra
+   y piedra), la fuente es un nevado dibujado y cada vertiente es su propio paisaje (mar Caribe, océano Pacífico, río llanero,
+   selva, lago con relámpagos). El río va en una tarjeta de papel que flota sobre el paisaje. Todo ACOTADO a
+   main[data-juego="agua"]; la base común (HUD, botones, pantallas previas) está en piel-juego-nuevos.css.
+   Variables: --ag-acento (UbTableros.paleta del mundo, lo pone juego.js) · en el tablero --ag-n · en cada tramo --ag-vuelta.
+   Estados: tramo .is-agua (.is-agua-2 = segundo río) · vertiente .is-agua, .is-llega, .is-error · río .is-resuelto
+   · mesa .is-cerrada · ficha .is-ok/.is-bad.
+
+   Índice: 1 Escena y cabeza · 2 Terreno y tarjeta del río · 3 Tramos · 4 Nevado y vertientes · 5 Ficha (postal) · 6 Pie y
+           pantallas estrechas · 7 Pantallas previas · 8 Movimiento reducido
+   ========================================================================== */
+body.jv-game main[data-juego="agua"] [hidden] { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   1. Escena: sin marco; la cabeza (contexto y vidas) flota como chapas sobre el paisaje
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="agua"] .np-escena:has(> #seccion-juego:not(.oculto)) { max-width: 1180px; padding-block: var(--ev-space-3); }
+body.jv-game main[data-juego="agua"] .ag-marco { position: relative; min-width: 0; color: #12324a; }
+body.jv-game main[data-juego="agua"] .ag-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ev-space-2); margin-bottom: var(--ev-space-2); }
+body.jv-game main[data-juego="agua"] .np-contexto {
+  display: inline-block;
+  margin: 0;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #0f5a8a;
+  font: 700 0.8125rem/1.4 var(--ev-font-display);
+  box-shadow: 0 3px 10px rgba(8, 40, 70, 0.25);
+}
+body.jv-game main[data-juego="agua"] .ag-vidas { display: flex; gap: 4px; margin: 0; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); font-size: 1.4rem; line-height: 1; color: #ff4f5e; box-shadow: 0 3px 10px rgba(8, 40, 70, 0.25); }
+body.jv-game main[data-juego="agua"] .ag-vida { transition: transform 0.3s ease, opacity 0.3s ease, color 0.3s ease; }
+body.jv-game main[data-juego="agua"] .ag-vida.is-perdida { color: #b9c3cc; transform: scale(0.8); }
+
+/* --------------------------------------------------------------------------
+   2. El terreno (todo el tablero con su borde) y la tarjeta del río que flota encima, abajo a la derecha
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="agua"] .ag-mesa { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 300px); gap: var(--ev-space-4); align-items: start; }
+body.jv-game main[data-juego="agua"] .ag-lado--tablero {
+  position: relative;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 26px);
+  border-radius: 38px 46px 34px 52px / 44px 34px 50px 38px;
+  background:
+    radial-gradient(28% 22% at 18% 24%, rgba(255, 255, 255, 0.18), transparent 70%),
+    radial-gradient(30% 26% at 80% 78%, rgba(40, 90, 20, 0.28), transparent 70%),
+    radial-gradient(22% 18% at 62% 18%, rgba(190, 150, 80, 0.35), transparent 70%),
+    linear-gradient(160deg, #9fd36a, #6fae46 55%, #5a9a3a);
+  box-shadow: 0 18px 40px rgba(10, 40, 20, 0.35), inset 0 -10px 0 rgba(60, 100, 30, 0.45), inset 0 0 0 4px rgba(255, 255, 255, 0.25);
+}
+body.jv-game main[data-juego="agua"] h2.ag-titulo { margin: 0 0 var(--ev-space-3); font: 700 1.125rem/1.25 var(--ev-font-display); }
+body.jv-game main[data-juego="agua"] .ag-lado--tablero h2.ag-titulo {
+  display: table;
+  margin-inline: auto;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #24521a;
+  box-shadow: 0 3px 0 rgba(36, 82, 26, 0.35);
+}
+/* Tarjeta del río: papel con el borde del color del agua; flota sobre el paisaje. */
+body.jv-game main[data-juego="agua"] .ag-lado--rios {
+  position: sticky;
+  top: var(--ev-space-3);
+  min-width: 0;
+  padding: var(--ev-space-4);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 16px 36px rgba(8, 40, 70, 0.3);
+  transform: rotate(-1deg);
+}
+body.jv-game main[data-juego="agua"] .ag-lado--rios h2.ag-titulo { color: #0f5a8a; }
+body.jv-game main[data-juego="agua"] .ag-rios { display: grid; gap: var(--ev-space-3); margin: 0 0 var(--ev-space-3); padding: 0; list-style: none; }
+body.jv-game main[data-juego="agua"] .ag-rio { position: relative; padding: 10px 12px 10px 16px; border-radius: 14px; background: #eaf5fd; }
+body.jv-game main[data-juego="agua"] .ag-rio::before { content: ""; position: absolute; inset: 8px auto 8px 0; width: 6px; border-radius: 6px; background: #3a8ee8; }
+body.jv-game main[data-juego="agua"] .ag-rio--2 { background: #e5f7f4; }
+body.jv-game main[data-juego="agua"] .ag-rio--2::before { background: #18a999; }
+body.jv-game main[data-juego="agua"] .ag-rio.is-resuelto { background: #e3f9e9; }
+body.jv-game main[data-juego="agua"] p.ag-rio__nombre { margin: 0; font: 700 1.3rem/1.15 var(--ev-font-display); color: #0d3550; }
+body.jv-game main[data-juego="agua"] p.ag-rio__nace { margin: 3px 0 6px; font-size: 0.9375rem; line-height: 1.35; color: #2f5068; }
+body.jv-game main[data-juego="agua"] p.ag-rio__estado { margin: 0; font-weight: 700; font-size: 0.9375rem; color: #a04a00; }
+body.jv-game main[data-juego="agua"] .ag-rio.is-resuelto p.ag-rio__estado { color: #146b34; }
+body.jv-game main[data-juego="agua"] p.ag-giros-caja { display: inline-block; margin: 0 0 var(--ev-space-3); padding: 2px 12px; border-radius: 999px; background: #dff0fb; color: #0f5a8a; font: 700 0.9375rem/1.6 var(--ev-font-display); }
+body.jv-game main[data-juego="agua"] p.ag-ayuda { margin: 0 0 var(--ev-space-2); color: #2f5068; font-size: 0.875rem; line-height: 1.45; }
+@media (hover: none) { body.jv-game main[data-juego="agua"] p.ag-ayuda { display: none; } }
+body.jv-game main[data-juego="agua"] p.ag-nota { margin: 0; color: #5a7385; font-size: 0.8125rem; font-style: italic; }
+body.jv-game main[data-juego="agua"] kbd { background: #fff; color: #0d3550; }
+
+/* --------------------------------------------------------------------------
+   3. Tablero y tramos: (n + 2) × (n + 2) casillas; la corona es el nevado (oeste) y las vertientes (norte, este, sur).
+      Cada tramo es tierra con un cauce de piedra en su forma base que gira con --ag-vuelta (siempre a la derecha).
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="agua"] .ag-tablero {
+  --_c: min(76px, calc((100vh - 290px) / (var(--ag-n, 4) + 2)), calc((100vw - 140px) / (var(--ag-n, 4) + 2)));
+  display: grid;
+  grid-template-columns: repeat(calc(var(--ag-n, 4) + 2), var(--_c));
+  grid-auto-rows: var(--_c);
+  gap: 0;
+  justify-content: center;
+}
+body.jv-game main[data-juego="agua"] .ag-tramo { position: relative; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+body.jv-game main[data-juego="agua"] .ag-tramo__svg { display: block; width: 100%; height: 100%; overflow: hidden; border-radius: 6px; }
+body.jv-game main[data-juego="agua"] .ag-tramo__suelo { fill: #c7a46a; stroke: rgba(90, 60, 20, 0.35); stroke-width: 1.5; }
+body.jv-game main[data-juego="agua"] .ag-tramo:nth-child(odd) .ag-tramo__suelo { fill: #c09a5f; }
+body.jv-game main[data-juego="agua"] .ag-tramo__giro { transform: rotate(calc(var(--ag-vuelta, 0) * 90deg)); transform-origin: 50px 50px; transition: transform 0.2s cubic-bezier(.3, 1.5, .5, 1); }
+body.jv-game main[data-juego="agua"] .ag-tramo__orilla { fill: none; stroke: #7d8a93; stroke-width: 40; stroke-linecap: butt; }
+body.jv-game main[data-juego="agua"] circle.ag-tramo__orilla { fill: #7d8a93; stroke: none; }
+body.jv-game main[data-juego="agua"] .ag-tramo__cauce { fill: none; stroke: #5e4a32; stroke-width: 24; stroke-linecap: butt; transition: stroke 0.25s; }
+body.jv-game main[data-juego="agua"] circle.ag-tramo__cauce { fill: #5e4a32; stroke: none; transition: fill 0.25s; }
+/* Agua: azul con un brillo que corre (dasharray animado). */
+body.jv-game main[data-juego="agua"] .ag-tramo.is-agua path.ag-tramo__cauce { stroke: #2f8ce6; }
+body.jv-game main[data-juego="agua"] .ag-tramo.is-agua circle.ag-tramo__cauce { fill: #2f8ce6; }
+body.jv-game main[data-juego="agua"] .ag-tramo.is-agua-2 path.ag-tramo__cauce { stroke: #14a89a; }
+body.jv-game main[data-juego="agua"] .ag-tramo.is-agua-2 circle.ag-tramo__cauce { fill: #14a89a; }
+body.jv-game main[data-juego="agua"] .ag-tramo.is-agua .ag-tramo__suelo { fill: #8fc75e; }
+@media (hover: hover) {
+  body.jv-game main[data-juego="agua"] .ag-tramo:hover { filter: brightness(1.08); }
+}
+body.jv-game main[data-juego="agua"] .ag-tramo:focus { outline: none; }
+body.jv-game main[data-juego="agua"] .ag-tramo:focus-visible { z-index: 1; box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge); }
+body.jv-game main[data-juego="agua"] .ag-tablero[aria-disabled="true"] .ag-tramo { cursor: default; }
+
+/* --------------------------------------------------------------------------
+   4. El nevado (fuente) y las vertientes: cada una con su paisaje
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="agua"] .ag-borde { position: relative; display: grid; place-items: center; min-width: 0; }
+body.jv-game main[data-juego="agua"] .ag-fuente { align-content: end; overflow: visible; }
+body.jv-game main[data-juego="agua"] .ag-fuente__montana { position: absolute; inset: 0 -4% 12% -20%; width: 124%; height: 88%; overflow: visible; filter: drop-shadow(0 4px 3px rgba(0, 0, 0, 0.25)); }
+body.jv-game main[data-juego="agua"] .ag-fuente__roca { fill: #7b8994; }
+body.jv-game main[data-juego="agua"] .ag-fuente__sombra { fill: #5f6c77; }
+body.jv-game main[data-juego="agua"] .ag-fuente__nieve { fill: #fff; }
+body.jv-game main[data-juego="agua"] .ag-fuente__hilo { fill: none; stroke: #2f8ce6; stroke-width: 6; stroke-linecap: round; }
+body.jv-game main[data-juego="agua"] .ag-fuente--2 .ag-fuente__hilo { stroke: #14a89a; }
+body.jv-game main[data-juego="agua"] .ag-fuente__nombre {
+  position: relative;
+  z-index: 1;
+  max-width: 108%;
+  margin-bottom: 2px;
+  padding: 1px 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #fff;
+  color: #0d3550;
+  font: 700 0.6875rem/1.3 var(--ev-font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+body.jv-game main[data-juego="agua"] .ag-salida {
+  align-content: center;
+  gap: 1px;
+  margin: 3px;
+  border-radius: 40% 46% 42% 48%;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.45), 0 4px 8px rgba(0, 0, 0, 0.25);
+  transition: box-shadow 0.25s, transform 0.25s;
+}
+/* Paisajes: mar Caribe turquesa con olas, Pacífico profundo, río llanero, selva y lago de Maracaibo con relámpagos. */
+body.jv-game main[data-juego="agua"] .ag-salida[data-vertiente="Caribe"] { background: repeating-radial-gradient(circle at 50% 120%, #4fd6d0 0 6px, #2fbfc6 6px 12px); }
+body.jv-game main[data-juego="agua"] .ag-salida[data-vertiente="Pacífico"] { background: repeating-radial-gradient(circle at 50% 130%, #2a6fc4 0 6px, #1d58a6 6px 12px); }
+body.jv-game main[data-juego="agua"] .ag-salida[data-vertiente="Orinoco"] { background: linear-gradient(160deg, #d8b25e 0 30%, #9c7a3c 30% 70%, #d8b25e 70%); }
+body.jv-game main[data-juego="agua"] .ag-salida[data-vertiente="Amazonas"] { background: radial-gradient(circle at 25% 30%, #2f8f3a 0 18%, transparent 19%), radial-gradient(circle at 70% 65%, #2f8f3a 0 20%, transparent 21%), linear-gradient(#1f6b2b, #144d1e); }
+body.jv-game main[data-juego="agua"] .ag-salida[data-vertiente="Catatumbo"] { background: radial-gradient(circle at 50% 40%, #6a5bd0, #34286f); }
+body.jv-game main[data-juego="agua"] .ag-salida__icono { font-size: calc(var(--_c, 64px) * 0.36); line-height: 1; text-shadow: none; }
+body.jv-game main[data-juego="agua"] .ag-salida[data-vertiente="Catatumbo"] .ag-salida__icono { animation: ag-rayo 3.2s steps(1) infinite; }
+@keyframes ag-rayo { 0%, 86%, 92%, 100% { opacity: 1; } 88%, 94% { opacity: 0.25; } }
+body.jv-game main[data-juego="agua"] .ag-salida__nombre { max-width: 100%; overflow: hidden; font: 700 0.6875rem/1.1 var(--ev-font-display); text-overflow: ellipsis; white-space: nowrap; }
+body.jv-game main[data-juego="agua"] .ag-salida.is-agua { box-shadow: inset 0 0 0 3px #bfe3ff, 0 0 0 4px rgba(47, 140, 230, 0.55), 0 4px 8px rgba(0, 0, 0, 0.25); }
+body.jv-game main[data-juego="agua"] .ag-salida.is-llega { box-shadow: inset 0 0 0 3px #fff, 0 0 0 5px #3ecf6e, 0 6px 14px rgba(0, 0, 0, 0.3); transform: scale(1.06); }
+body.jv-game main[data-juego="agua"] .ag-salida.is-error { filter: grayscale(0.7) brightness(0.8); box-shadow: inset 0 0 0 3px #fff, 0 0 0 4px #e8413a; }
+body.jv-game main[data-juego="agua"] :is(.ag-salida.is-error, .ag-salida.is-llega)::after {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  font-weight: 800;
+  font-size: 0.875rem;
+  text-shadow: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+body.jv-game main[data-juego="agua"] .ag-salida.is-error::after { content: "✗" / ""; color: #c0392b; }
+body.jv-game main[data-juego="agua"] .ag-salida.is-llega::after { content: "✓" / ""; color: #1f8a45; }
+
+/* --------------------------------------------------------------------------
+   5. Ficha de los ríos: una postal con el borde de agua (encima del paisaje al cerrar el tablero)
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="agua"] .ag-mesa.is-cerrada > .ag-lado { filter: saturate(0.7) brightness(0.85); pointer-events: none; }
+body.jv-game main[data-juego="agua"] .ag-ficha {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 5;
+  width: min(560px, 94%);
+  max-height: 96%;
+  overflow-y: auto;
+  padding: var(--ev-space-5);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #fff, #eef7fd);
+  box-shadow: 0 0 0 6px #fff, 0 0 0 10px #2f8ce6, 0 24px 50px rgba(8, 40, 70, 0.45);
+  color: #0d3550;
+  transform: translate(-50%, -50%);
+  animation: ag-ficha 0.45s var(--ev-spring, ease-out);
+}
+body.jv-game main[data-juego="agua"] .ag-ficha.is-ok { box-shadow: 0 0 0 6px #fff, 0 0 0 10px #3ecf6e, 0 24px 50px rgba(8, 40, 70, 0.45); }
+body.jv-game main[data-juego="agua"] .ag-ficha.is-bad { box-shadow: 0 0 0 6px #fff, 0 0 0 10px #f2a91c, 0 24px 50px rgba(8, 40, 70, 0.45); }
+@keyframes ag-ficha { from { opacity: 0; scale: 0.9; rotate: -2deg; } to { opacity: 1; scale: 1; rotate: 0deg; } }
+body.jv-game main[data-juego="agua"] p.ag-ficha__eyebrow { margin: 0; font: 700 0.875rem/1.3 var(--ev-font-display); letter-spacing: 0.04em; text-transform: uppercase; color: #0f5a8a; }
+body.jv-game main[data-juego="agua"] .ag-ficha.is-ok p.ag-ficha__eyebrow { color: #146b34; }
+body.jv-game main[data-juego="agua"] h2.ag-ficha__nombre { margin: 6px 0 var(--ev-space-2); font: 700 1.75rem/1.1 var(--ev-font-display); color: #0d3550; }
+body.jv-game main[data-juego="agua"] h2.ag-ficha__nombre:focus { outline: none; }
+body.jv-game main[data-juego="agua"] .ag-ficha__datos { display: grid; grid-template-columns: max-content 1fr; gap: 4px var(--ev-space-3); margin: 0 0 var(--ev-space-2); }
+body.jv-game main[data-juego="agua"] .ag-ficha__datos dt { font-weight: 800; color: #0f5a8a; }
+body.jv-game main[data-juego="agua"] .ag-ficha__datos dd { margin: 0; }
+body.jv-game main[data-juego="agua"] p.ag-ficha__dato { margin: 0 0 var(--ev-space-4); padding: 8px 12px; border-radius: 12px; background: #dff0fb; font-size: 1.0625rem; line-height: 1.45; }
+body.jv-game main[data-juego="agua"] .ag-ficha__seguir { display: flex; margin-inline: auto; }
+
+/* --------------------------------------------------------------------------
+   6. Pie y pantallas estrechas
+   -------------------------------------------------------------------------- */
+/* El mensaje de cada jugada no se ve (el agua y la tarjeta ya lo muestran), pero se anuncia: #np-estado es aria-live. */
+body.jv-game main[data-juego="agua"] .np-estado { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+body.jv-game main[data-juego="agua"] .ag-pie { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ev-space-2); margin-top: var(--ev-space-3); }
+@media (max-width: 899px) {
+  body.jv-game main[data-juego="agua"] .ag-mesa { grid-template-columns: minmax(0, 1fr); }
+  body.jv-game main[data-juego="agua"] .ag-lado--rios { position: static; transform: none; }
+  body.jv-game main[data-juego="agua"] .ag-tablero { --_c: min(76px, calc((100vw - 96px) / (var(--ag-n, 4) + 2))); }
+  body.jv-game main[data-juego="agua"] .ag-ficha { position: fixed; }
+}
+
+/* --------------------------------------------------------------------------
+   7. Pantallas previas (categoría y nivel): el panel y los botones siguen al MUNDO elegido (piel-juego-nuevos.css §9);
+      aquí solo la rejilla de 3 y el icono de cada categoría.
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="agua"] :is(.jv-choices--cat, #niveles-container) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ev-space-4); }
+@media (max-width: 699px) {
+  body.jv-game main[data-juego="agua"] :is(.jv-choices--cat, #niveles-container) { grid-template-columns: minmax(0, 1fr); }
+}
+body.jv-game main[data-juego="agua"] .jv-choice--cat[data-cat="1"] .jv-choice__box::after { content: "🏞️" / ""; }
+body.jv-game main[data-juego="agua"] .jv-choice--cat[data-cat="2"] .jv-choice__box::after { content: "🧭" / ""; }
+body.jv-game main[data-juego="agua"] .jv-choice--cat[data-cat="3"] .jv-choice__box::after { content: "💧" / ""; }
+
+/* --------------------------------------------------------------------------
+   8. Movimiento reducido: los tramos giran sin animación; sin relámpagos ni postal animada
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main[data-juego="agua"] :is(.ag-tramo__giro, .ag-tramo__cauce, .ag-vida, .ag-salida) { transition: none; }
+  body.jv-game main[data-juego="agua"] :is(.ag-ficha, .ag-salida__icono) { animation: none; }
+  body.jv-game main[data-juego="agua"] .ag-lado--rios { transform: none; }
+}
+
+/* Última ficha: sin botón; «Preparando tu resultado…» con una barra que se llena en FIN_ESPERA (3 s, juego.js) y pasa sola. */
+body.jv-game main[data-juego="agua"] p.ag-ficha__cierre { margin: var(--ev-space-3) 0 0; font-weight: 700; text-align: center; }
+body.jv-game main[data-juego="agua"] .ag-ficha__barra { position: relative; display: block; height: 8px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: rgba(0, 0, 0, 0.12); }
+body.jv-game main[data-juego="agua"] .ag-ficha__barra::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #2f8ce6; transform-origin: left; animation: ag-carga 3s linear both; }
+@keyframes ag-carga { from { transform: scaleX(0); } to { transform: scaleX(1); } }

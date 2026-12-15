@@ -64,7 +64,7 @@
             <div class="bnd-letrero">
                 <h2 class="bnd-titulo">Pinta la bandera de <span class="bnd-resalte" id="departamento"></span></h2>
                 <div class="bnd-herramientas">
-                    <button type="button" class="bnd-reiniciar ev-btn ev-btn--secondary ev-btn--sm"><svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg> Reiniciar</button>
+                    <button type="button" class="bnd-reiniciar ev-btn ev-btn--secondary ev-btn--sm" hidden><svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg> Reiniciar</button>
                     <a href="/juegos" class="ev-btn ev-btn--secondary ev-btn--sm"><svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-back"/></svg> Salir</a>
                 </div>
             </div>
@@ -94,7 +94,7 @@
             <div class="bnd-letrero">
                 <h2 class="bnd-titulo">¿Cuál es la bandera de <span class="bnd-resalte" id="departamento_adivinar"></span>?</h2>
                 <div class="bnd-herramientas">
-                    <button type="button" class="bnd-reiniciar ev-btn ev-btn--secondary ev-btn--sm"><svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg> Reiniciar</button>
+                    <button type="button" class="bnd-reiniciar ev-btn ev-btn--secondary ev-btn--sm" hidden><svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg> Reiniciar</button>
                     <a href="/juegos" class="ev-btn ev-btn--secondary ev-btn--sm"><svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-back"/></svg> Salir</a>
                 </div>
             </div>

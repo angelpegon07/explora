@@ -117,6 +117,7 @@
         if (!clave || partida) { return; }
         var cat = categorias[clave], numero = 1 + Math.floor(Math.random() * cat.imagenes);
         partida = P.crear({ n: n });
+        if (raiz.EVJuego && raiz.EVJuego.contexto) { raiz.EVJuego.contexto(P.NIVELES[n] + ' · ' + cat.nombre); } // nivel · tema bajo el título del encabezado
         escuchar(n, cat.nombre);
         cerrarModal('myModal');
         try { sonido('musica', '../sounds/fondo_arrastra.mp3', 0.09, true).play(); } catch (e) { /* sin audio */ }

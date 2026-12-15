@@ -75,10 +75,10 @@ test('Principiante muestra 12 tarjetas, Intermedio 16 y Experto 20', async ({ pa
     await page.goto(URL);
     await empezar(page, 'Departamentos y capitales', 'Principiante', false);
     await expect(page.locator('#np-tablero .pj-carta')).toHaveCount(12);
-    await page.locator('#np-reiniciar').click();
+    await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
     await empezar(page, 'Ciudades y departamentos', 'Intermedio', false);
     await expect(page.locator('#np-tablero .pj-carta')).toHaveCount(16);
-    await page.locator('#np-reiniciar').click();
+    await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
     await empezar(page, 'Ciudades y departamentos', 'Experto', false);
     await expect(page.locator('#np-tablero .pj-carta')).toHaveCount(20);
 });
@@ -90,7 +90,7 @@ test('dos partidas seguidas con el mismo nivel y categoría no repiten parejas n
         await empezar(page, undefined, undefined, false);
         const t = await textos(page);
         vistos.push(t);
-        await page.locator('#np-reiniciar').click();
+        await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
     }
     for (let i = 1; i < vistos.length; i++) {
         // Banco de 31 parejas y 6 por partida: con la memoria de la partida anterior no puede repetirse ninguna carta.
@@ -185,7 +185,7 @@ test('las categorías de croquis dibujan la silueta del departamento', async ({ 
     await empezar(page, 'Departamentos y su croquis', 'Principiante', false);
     await expect(page.locator('#np-tablero .pj-carta--croquis')).toHaveCount(6);
     await expect(page.locator('#np-tablero .pj-croquis path').first()).toBeAttached();
-    await page.locator('#np-reiniciar').click();
+    await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
     await empezar(page, 'Capitales y su croquis', 'Principiante', false);
     await expect(page.locator('#np-tablero .pj-carta--croquis')).toHaveCount(6);
 });

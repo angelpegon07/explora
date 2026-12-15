@@ -1,0 +1,536 @@
+{
+ "fuentes": [
+  "IGAC, «Mapa político de Colombia» (límites departamentales).",
+  "DANE, División Político-Administrativa de Colombia (DIVIPOLA)."
+ ],
+ "nota": "Límites terrestres entre departamentos (Bogotá, D. C., va dentro de Cundinamarca en el mapa). San Andrés, Providencia y Santa Catalina no tiene límites terrestres: queda fuera de las rutas. Pendiente de revisión por un especialista.",
+ "categorias": {
+  "Por el mapa": {
+   "icono": "🗺️",
+   "modo": "mapa",
+   "desc": "Toca en el mapa el departamento vecino al que quieres viajar."
+  },
+  "Por su nombre": {
+   "icono": "🏷️",
+   "modo": "nombre",
+   "desc": "Elige el vecino por su nombre entre las etiquetas de equipaje."
+  },
+  "Por su capital": {
+   "icono": "🏙️",
+   "modo": "capital",
+   "desc": "Viaja de capital en capital: elige la capital del departamento vecino."
+  }
+ },
+ "departamentos": [
+  {
+   "id": "amazonas",
+   "nombre": "Amazonas",
+   "capital": "Leticia",
+   "region": "Amazonía",
+   "vecinos": [
+    "caqueta",
+    "putumayo",
+    "vaupes"
+   ],
+   "punto": [
+    233.2,
+    371.1
+   ]
+  },
+  {
+   "id": "antioquia",
+   "nombre": "Antioquia",
+   "capital": "Medellín",
+   "region": "Andina",
+   "vecinos": [
+    "bolivar",
+    "boyaca",
+    "caldas",
+    "choco",
+    "cordoba",
+    "risaralda",
+    "santander"
+   ],
+   "punto": [
+    122.7,
+    160.5
+   ]
+  },
+  {
+   "id": "arauca",
+   "nombre": "Arauca",
+   "capital": "Arauca",
+   "region": "Orinoquía",
+   "vecinos": [
+    "boyaca",
+    "casanare",
+    "vichada"
+   ],
+   "punto": [
+    252.6,
+    160.4
+   ]
+  },
+  {
+   "id": "atlantico",
+   "nombre": "Atlántico",
+   "capital": "Barranquilla",
+   "region": "Caribe",
+   "vecinos": [
+    "bolivar",
+    "magdalena"
+   ],
+   "punto": [
+    132.2,
+    53
+   ]
+  },
+  {
+   "id": "bolivar",
+   "nombre": "Bolívar",
+   "capital": "Cartagena de Indias",
+   "region": "Caribe",
+   "vecinos": [
+    "antioquia",
+    "atlantico",
+    "cesar",
+    "cordoba",
+    "magdalena",
+    "santander",
+    "sucre"
+   ],
+   "punto": [
+    154.9,
+    116
+   ]
+  },
+  {
+   "id": "boyaca",
+   "nombre": "Boyacá",
+   "capital": "Tunja",
+   "region": "Andina",
+   "vecinos": [
+    "antioquia",
+    "arauca",
+    "casanare",
+    "cundinamarca",
+    "meta",
+    "norte_santander",
+    "santander"
+   ],
+   "punto": [
+    193.4,
+    185
+   ]
+  },
+  {
+   "id": "caldas",
+   "nombre": "Caldas",
+   "capital": "Manizales",
+   "region": "Andina",
+   "vecinos": [
+    "antioquia",
+    "cundinamarca",
+    "risaralda",
+    "tolima"
+   ],
+   "punto": [
+    119.9,
+    197
+   ]
+  },
+  {
+   "id": "caqueta",
+   "nombre": "Caquetá",
+   "capital": "Florencia",
+   "region": "Amazonía",
+   "vecinos": [
+    "amazonas",
+    "cauca",
+    "guaviare",
+    "huila",
+    "meta",
+    "putumayo",
+    "vaupes"
+   ],
+   "punto": [
+    157.2,
+    319.2
+   ]
+  },
+  {
+   "id": "casanare",
+   "nombre": "Casanare",
+   "capital": "Yopal",
+   "region": "Orinoquía",
+   "vecinos": [
+    "arauca",
+    "boyaca",
+    "meta",
+    "vichada"
+   ],
+   "punto": [
+    227.2,
+    192.7
+   ]
+  },
+  {
+   "id": "cauca",
+   "nombre": "Cauca",
+   "capital": "Popayán",
+   "region": "Pacífica",
+   "vecinos": [
+    "caqueta",
+    "huila",
+    "narino",
+    "putumayo",
+    "tolima",
+    "valle_cauca"
+   ],
+   "punto": [
+    76,
+    270.2
+   ]
+  },
+  {
+   "id": "cesar",
+   "nombre": "Cesar",
+   "capital": "Valledupar",
+   "region": "Caribe",
+   "vecinos": [
+    "bolivar",
+    "guajira",
+    "magdalena",
+    "norte_santander",
+    "santander"
+   ],
+   "punto": [
+    175.5,
+    69.9
+   ]
+  },
+  {
+   "id": "choco",
+   "nombre": "Chocó",
+   "capital": "Quibdó",
+   "region": "Pacífica",
+   "vecinos": [
+    "antioquia",
+    "risaralda",
+    "valle_cauca"
+   ],
+   "punto": [
+    81.8,
+    200.2
+   ]
+  },
+  {
+   "id": "cordoba",
+   "nombre": "Córdoba",
+   "capital": "Montería",
+   "region": "Caribe",
+   "vecinos": [
+    "antioquia",
+    "bolivar",
+    "sucre"
+   ],
+   "punto": [
+    112,
+    117
+   ]
+  },
+  {
+   "id": "cundinamarca",
+   "nombre": "Cundinamarca",
+   "capital": "Bogotá",
+   "region": "Andina",
+   "vecinos": [
+    "boyaca",
+    "caldas",
+    "huila",
+    "meta",
+    "tolima"
+   ],
+   "punto": [
+    153.2,
+    206.9
+   ]
+  },
+  {
+   "id": "guainia",
+   "nombre": "Guainía",
+   "capital": "Inírida",
+   "region": "Amazonía",
+   "vecinos": [
+    "guaviare",
+    "vaupes",
+    "vichada"
+   ],
+   "punto": [
+    301.9,
+    267.9
+   ]
+  },
+  {
+   "id": "guajira",
+   "nombre": "La Guajira",
+   "capital": "Riohacha",
+   "region": "Caribe",
+   "vecinos": [
+    "cesar",
+    "magdalena"
+   ],
+   "punto": [
+    188.6,
+    41.5
+   ]
+  },
+  {
+   "id": "guaviare",
+   "nombre": "Guaviare",
+   "capital": "San José del Guaviare",
+   "region": "Amazonía",
+   "vecinos": [
+    "caqueta",
+    "guainia",
+    "meta",
+    "vaupes",
+    "vichada"
+   ],
+   "punto": [
+    211.7,
+    288.2
+   ]
+  },
+  {
+   "id": "huila",
+   "nombre": "Huila",
+   "capital": "Neiva",
+   "region": "Andina",
+   "vecinos": [
+    "caqueta",
+    "cauca",
+    "cundinamarca",
+    "meta",
+    "tolima"
+   ],
+   "punto": [
+    103.5,
+    285.8
+   ]
+  },
+  {
+   "id": "magdalena",
+   "nombre": "Magdalena",
+   "capital": "Santa Marta",
+   "region": "Caribe",
+   "vecinos": [
+    "atlantico",
+    "bolivar",
+    "cesar",
+    "guajira"
+   ],
+   "punto": [
+    151.1,
+    56
+   ]
+  },
+  {
+   "id": "meta",
+   "nombre": "Meta",
+   "capital": "Villavicencio",
+   "region": "Orinoquía",
+   "vecinos": [
+    "boyaca",
+    "caqueta",
+    "casanare",
+    "cundinamarca",
+    "guaviare",
+    "huila",
+    "vichada"
+   ],
+   "punto": [
+    175.2,
+    250.3
+   ]
+  },
+  {
+   "id": "narino",
+   "nombre": "Nariño",
+   "capital": "Pasto",
+   "region": "Pacífica",
+   "vecinos": [
+    "cauca",
+    "putumayo"
+   ],
+   "punto": [
+    51,
+    297.7
+   ]
+  },
+  {
+   "id": "norte_santander",
+   "nombre": "Norte de Santander",
+   "capital": "Cúcuta",
+   "region": "Andina",
+   "vecinos": [
+    "boyaca",
+    "cesar",
+    "santander"
+   ],
+   "punto": [
+    191.4,
+    118.5
+   ]
+  },
+  {
+   "id": "putumayo",
+   "nombre": "Putumayo",
+   "capital": "Mocoa",
+   "region": "Amazonía",
+   "vecinos": [
+    "amazonas",
+    "caqueta",
+    "cauca",
+    "narino"
+   ],
+   "punto": [
+    84,
+    321.4
+   ]
+  },
+  {
+   "id": "quindio",
+   "nombre": "Quindío",
+   "capital": "Armenia",
+   "region": "Andina",
+   "vecinos": [
+    "risaralda",
+    "tolima",
+    "valle_cauca"
+   ],
+   "punto": [
+    112.4,
+    218.4
+   ]
+  },
+  {
+   "id": "risaralda",
+   "nombre": "Risaralda",
+   "capital": "Pereira",
+   "region": "Andina",
+   "vecinos": [
+    "antioquia",
+    "caldas",
+    "choco",
+    "quindio",
+    "tolima",
+    "valle_cauca"
+   ],
+   "punto": [
+    103.9,
+    196.9
+   ]
+  },
+  {
+   "id": "santander",
+   "nombre": "Santander",
+   "capital": "Bucaramanga",
+   "region": "Andina",
+   "vecinos": [
+    "antioquia",
+    "bolivar",
+    "boyaca",
+    "cesar",
+    "norte_santander"
+   ],
+   "punto": [
+    178.4,
+    158.2
+   ]
+  },
+  {
+   "id": "sucre",
+   "nombre": "Sucre",
+   "capital": "Sincelejo",
+   "region": "Caribe",
+   "vecinos": [
+    "bolivar",
+    "cordoba"
+   ],
+   "punto": [
+    133.8,
+    103.1
+   ]
+  },
+  {
+   "id": "tolima",
+   "nombre": "Tolima",
+   "capital": "Ibagué",
+   "region": "Andina",
+   "vecinos": [
+    "caldas",
+    "cauca",
+    "cundinamarca",
+    "huila",
+    "quindio",
+    "risaralda",
+    "valle_cauca"
+   ],
+   "punto": [
+    125,
+    233.9
+   ]
+  },
+  {
+   "id": "valle_cauca",
+   "nombre": "Valle del Cauca",
+   "capital": "Cali",
+   "region": "Pacífica",
+   "vecinos": [
+    "cauca",
+    "choco",
+    "quindio",
+    "risaralda",
+    "tolima"
+   ],
+   "punto": [
+    82.7,
+    243.9
+   ]
+  },
+  {
+   "id": "vaupes",
+   "nombre": "Vaupés",
+   "capital": "Mitú",
+   "region": "Amazonía",
+   "vecinos": [
+    "amazonas",
+    "caqueta",
+    "guainia",
+    "guaviare"
+   ],
+   "punto": [
+    250.8,
+    316
+   ]
+  },
+  {
+   "id": "vichada",
+   "nombre": "Vichada",
+   "capital": "Puerto Carreño",
+   "region": "Orinoquía",
+   "vecinos": [
+    "arauca",
+    "casanare",
+    "guainia",
+    "guaviare",
+    "meta"
+   ],
+   "punto": [
+    295.8,
+    207.4
+   ]
+  }
+ ]
+}

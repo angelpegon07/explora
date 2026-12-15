@@ -1,0 +1,305 @@
+{
+ "fuentes": [
+  "IDEAM: Zonificación y codificación de unidades hidrográficas e hidrogeológicas de Colombia (2013).",
+  "Instituto Geográfico Agustín Codazzi (IGAC): Atlas de Colombia.",
+  "Corte Constitucional, Sentencia T-622 de 2016 (río Atrato como sujeto de derechos).",
+  "Longitudes: las del banco de «Ordena» (longitudes más citadas)."
+ ],
+ "nota": "Vertientes de los textos escolares: Caribe, Pacífico, Orinoco, Amazonas y Catatumbo. El tablero es un esquema: no muestra el trazado real del río. Contenido pendiente de revisión por un especialista.",
+ "categorias": {
+  "Grandes ríos": {
+   "icono": "🏞️",
+   "desc": "Los ríos más largos y conocidos del país.",
+   "grupos": [
+    "grandes"
+   ]
+  },
+  "Ríos de las regiones": {
+   "icono": "🧭",
+   "desc": "Ríos de cada región, menos famosos pero igual de importantes.",
+   "grupos": [
+    "regiones"
+   ]
+  },
+  "Todos los ríos": {
+   "icono": "💧",
+   "desc": "Grandes ríos y ríos de las regiones, todos juntos.",
+   "grupos": [
+    "grandes",
+    "regiones"
+   ]
+  }
+ },
+ "vertientes": {
+  "Caribe": {
+   "corto": "Caribe",
+   "icono": "🏝️",
+   "destino": "el mar Caribe"
+  },
+  "Pacífico": {
+   "corto": "Pacífico",
+   "icono": "🌊",
+   "destino": "el océano Pacífico"
+  },
+  "Orinoco": {
+   "corto": "Orinoco",
+   "icono": "🐊",
+   "destino": "el río Orinoco"
+  },
+  "Amazonas": {
+   "corto": "Amazonas",
+   "icono": "🌳",
+   "destino": "el río Amazonas"
+  },
+  "Catatumbo": {
+   "corto": "Catatumbo",
+   "icono": "⚡",
+   "destino": "el lago de Maracaibo"
+  }
+ },
+ "rios": [
+  {
+   "id": "magdalena",
+   "nombre": "Magdalena",
+   "grupo": "grandes",
+   "vertiente": "Caribe",
+   "nace": "en la laguna de la Magdalena, en el Macizo Colombiano (Huila)",
+   "desemboca": "en el mar Caribe, en Bocas de Ceniza (Barranquilla)",
+   "dato": "Es el río más importante de Colombia: recorre unos 1.500 km de sur a norte entre las cordilleras Central y Oriental."
+  },
+  {
+   "id": "cauca",
+   "nombre": "Cauca",
+   "grupo": "grandes",
+   "vertiente": "Caribe",
+   "nace": "en la laguna del Buey, en el Macizo Colombiano (Cauca)",
+   "desemboca": "en el río Magdalena, en el brazo de Loba (Bolívar)",
+   "dato": "Es el segundo río del país: cruza el valle del Cauca y los cañones de Antioquia, y llega al Caribe a través del Magdalena."
+  },
+  {
+   "id": "atrato",
+   "nombre": "Atrato",
+   "grupo": "grandes",
+   "vertiente": "Caribe",
+   "nace": "en el cerro del Plateado, en la cordillera Occidental (Chocó)",
+   "desemboca": "en el golfo de Urabá, en el mar Caribe",
+   "dato": "Es uno de los ríos más caudalosos del mundo para su tamaño. En 2016 la Corte Constitucional lo reconoció como sujeto de derechos."
+  },
+  {
+   "id": "sinu",
+   "nombre": "Sinú",
+   "grupo": "grandes",
+   "vertiente": "Caribe",
+   "nace": "en el Nudo de Paramillo (Antioquia)",
+   "desemboca": "en el mar Caribe, en Boca de Tinajones (Córdoba)",
+   "dato": "Su valle es de las tierras más fértiles del país; allí el pueblo zenú construyó canales para convivir con las crecientes."
+  },
+  {
+   "id": "san-juan",
+   "nombre": "San Juan",
+   "grupo": "grandes",
+   "vertiente": "Pacífico",
+   "nace": "en el cerro Caramanta, en la cordillera Occidental",
+   "desemboca": "en el océano Pacífico, en un delta entre el Chocó y el Valle del Cauca",
+   "dato": "Es el río más caudaloso de la costa pacífica de Sudamérica."
+  },
+  {
+   "id": "patia",
+   "nombre": "Patía",
+   "grupo": "grandes",
+   "vertiente": "Pacífico",
+   "nace": "en el Macizo Colombiano (Cauca)",
+   "desemboca": "en el océano Pacífico (Nariño)",
+   "dato": "Es el más largo de la vertiente del Pacífico en Colombia y atraviesa la cordillera Occidental por la hoz de Minamá."
+  },
+  {
+   "id": "meta",
+   "nombre": "Meta",
+   "grupo": "grandes",
+   "vertiente": "Orinoco",
+   "nace": "en la cordillera Oriental (Cundinamarca)",
+   "desemboca": "en el río Orinoco, en Puerto Carreño (Vichada)",
+   "dato": "Es el gran río de los Llanos Orientales: es navegable en buena parte de su recorrido y en su tramo final marca la frontera con Venezuela."
+  },
+  {
+   "id": "guaviare",
+   "nombre": "Guaviare",
+   "grupo": "grandes",
+   "vertiente": "Orinoco",
+   "nace": "en la cordillera Oriental, por la unión de los ríos Ariari y Guayabero",
+   "desemboca": "en el río Orinoco, en la frontera con Venezuela",
+   "dato": "Es una frontera natural: separa los Llanos Orientales de la selva amazónica."
+  },
+  {
+   "id": "caqueta",
+   "nombre": "Caquetá",
+   "grupo": "grandes",
+   "vertiente": "Amazonas",
+   "nace": "en el Macizo Colombiano (Cauca)",
+   "desemboca": "en el río Amazonas, ya en Brasil, donde se llama Japurá",
+   "dato": "Es el río más largo de los que nacen en Colombia: unos 2.280 km."
+  },
+  {
+   "id": "putumayo",
+   "nombre": "Putumayo",
+   "grupo": "grandes",
+   "vertiente": "Amazonas",
+   "nace": "en el Nudo de los Pastos (Nariño)",
+   "desemboca": "en el río Amazonas, ya en Brasil, donde se llama Içá",
+   "dato": "Marca la frontera de Colombia con Ecuador y con Perú."
+  },
+  {
+   "id": "amazonas",
+   "nombre": "Amazonas",
+   "grupo": "grandes",
+   "vertiente": "Amazonas",
+   "nace": "en los Andes del Perú",
+   "desemboca": "en el océano Atlántico, en Brasil",
+   "dato": "Es el río más caudaloso del mundo. Colombia tiene unos 116 km de su orilla, donde están Leticia y Puerto Nariño."
+  },
+  {
+   "id": "catatumbo",
+   "nombre": "Catatumbo",
+   "grupo": "grandes",
+   "vertiente": "Catatumbo",
+   "nace": "en el cerro de Jurisdicciones (Norte de Santander)",
+   "desemboca": "en el lago de Maracaibo, en Venezuela",
+   "dato": "Cerca de su desembocadura se forma el relámpago del Catatumbo: tormentas eléctricas casi todas las noches del año."
+  },
+  {
+   "id": "rancheria",
+   "nombre": "Ranchería",
+   "grupo": "regiones",
+   "vertiente": "Caribe",
+   "nace": "en la Sierra Nevada de Santa Marta",
+   "desemboca": "en el mar Caribe, en Riohacha",
+   "dato": "Cruza La Guajira, una de las zonas más secas del país; su agua es vital para las comunidades wayuu."
+  },
+  {
+   "id": "cesar",
+   "nombre": "Cesar",
+   "grupo": "regiones",
+   "vertiente": "Caribe",
+   "nace": "en la Sierra Nevada de Santa Marta",
+   "desemboca": "en la ciénaga de Zapatosa, que vierte sus aguas en el Magdalena",
+   "dato": "Da nombre al departamento del Cesar; la ciénaga de Zapatosa, donde termina, es una de las más grandes del país."
+  },
+  {
+   "id": "san-jorge",
+   "nombre": "San Jorge",
+   "grupo": "regiones",
+   "vertiente": "Caribe",
+   "nace": "en el Nudo de Paramillo (Córdoba)",
+   "desemboca": "en el brazo de Loba del Magdalena, en la depresión momposina",
+   "dato": "Sus ciénagas en La Mojana se llenan y se vacían con las lluvias."
+  },
+  {
+   "id": "baudo",
+   "nombre": "Baudó",
+   "grupo": "regiones",
+   "vertiente": "Pacífico",
+   "nace": "en la serranía del Baudó (Chocó)",
+   "desemboca": "en el océano Pacífico, en Pizarro (Chocó)",
+   "dato": "Corre entre la serranía y el mar, en una de las zonas más lluviosas del mundo."
+  },
+  {
+   "id": "mira",
+   "nombre": "Mira",
+   "grupo": "regiones",
+   "vertiente": "Pacífico",
+   "nace": "en los Andes del Ecuador",
+   "desemboca": "en el océano Pacífico, cerca de Tumaco (Nariño)",
+   "dato": "Nace en Ecuador y en un tramo marca la frontera entre los dos países."
+  },
+  {
+   "id": "dagua",
+   "nombre": "Dagua",
+   "grupo": "regiones",
+   "vertiente": "Pacífico",
+   "nace": "en la cordillera Occidental (Valle del Cauca)",
+   "desemboca": "en la bahía de Buenaventura, en el océano Pacífico",
+   "dato": "Por su cañón pasan la carretera y el antiguo ferrocarril entre Cali y el puerto de Buenaventura."
+  },
+  {
+   "id": "arauca",
+   "nombre": "Arauca",
+   "grupo": "regiones",
+   "vertiente": "Orinoco",
+   "nace": "en la cordillera Oriental (Santander)",
+   "desemboca": "en el río Orinoco, ya en Venezuela",
+   "dato": "En gran parte de su recorrido marca la frontera entre Colombia y Venezuela."
+  },
+  {
+   "id": "vichada",
+   "nombre": "Vichada",
+   "grupo": "regiones",
+   "vertiente": "Orinoco",
+   "nace": "en la llanura del Meta",
+   "desemboca": "en el río Orinoco (Vichada)",
+   "dato": "Nace en plena llanura, no en la montaña, y da nombre al departamento del Vichada."
+  },
+  {
+   "id": "inirida",
+   "nombre": "Inírida",
+   "grupo": "regiones",
+   "vertiente": "Orinoco",
+   "nace": "en la selva del Guaviare",
+   "desemboca": "en el río Guaviare, cerca de Inírida (Guainía)",
+   "dato": "A su orilla se alzan los cerros de Mavecure, rocas de las más antiguas del planeta."
+  },
+  {
+   "id": "casanare",
+   "nombre": "Casanare",
+   "grupo": "regiones",
+   "vertiente": "Orinoco",
+   "nace": "en la cordillera Oriental (Boyacá)",
+   "desemboca": "en el río Meta",
+   "dato": "Da nombre al departamento de Casanare; sus aguas llegan al Orinoco a través del Meta."
+  },
+  {
+   "id": "tomo",
+   "nombre": "Tomo",
+   "grupo": "regiones",
+   "vertiente": "Orinoco",
+   "nace": "en la llanura del Meta",
+   "desemboca": "en el río Orinoco (Vichada)",
+   "dato": "Cruza el Parque Nacional Natural El Tuparro antes de llegar al Orinoco."
+  },
+  {
+   "id": "vaupes",
+   "nombre": "Vaupés",
+   "grupo": "regiones",
+   "vertiente": "Amazonas",
+   "nace": "en la selva del Guaviare",
+   "desemboca": "en el río Negro, ya en Brasil",
+   "dato": "Pasa por Mitú, la capital del Vaupés, y forma raudales entre las rocas."
+  },
+  {
+   "id": "guainia",
+   "nombre": "Guainía",
+   "grupo": "regiones",
+   "vertiente": "Amazonas",
+   "nace": "en la selva del Guainía",
+   "desemboca": "en el río Amazonas, ya en Brasil, con el nombre de río Negro",
+   "dato": "En Venezuela y Brasil cambia de nombre: se llama río Negro por el color oscuro de sus aguas."
+  },
+  {
+   "id": "zulia",
+   "nombre": "Zulia",
+   "grupo": "regiones",
+   "vertiente": "Catatumbo",
+   "nace": "en el páramo de Cachirí (Santander)",
+   "desemboca": "en el río Catatumbo, ya en Venezuela",
+   "dato": "Pasa cerca de Cúcuta y es uno de los principales afluentes del Catatumbo."
+  },
+  {
+   "id": "pamplonita",
+   "nombre": "Pamplonita",
+   "grupo": "regiones",
+   "vertiente": "Catatumbo",
+   "nace": "en el páramo de Fontibón, cerca de Pamplona",
+   "desemboca": "en el río Zulia, ya en Venezuela",
+   "dato": "Atraviesa Pamplona y Cúcuta; sus aguas llegan al lago de Maracaibo por el Zulia y el Catatumbo."
+  }
+ ]
+}

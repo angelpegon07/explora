@@ -75,7 +75,7 @@
             <span class="lab-play__txt lab-play__txt--play">Jugar</span>
             <span class="lab-play__txt lab-play__txt--pause">Pausa</span>
         </button>
-        <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon ev-btn--sm replay" onclick="replay()" aria-label="Reiniciar: volver al menú principal">
+        <button type="button" class="ev-btn ev-btn--secondary ev-btn--icon ev-btn--sm replay" onclick="replay()" aria-label="Reiniciar: volver al menú principal" hidden>
             <svg class="ev-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><use href="#i-refresh"/></svg>
         </button>
     </div>

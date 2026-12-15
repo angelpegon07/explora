@@ -45,7 +45,7 @@
         <button type="button" id="btn_ayuda" class="ev-btn ev-btn--secondary ev-btn--sm pz-btn" aria-label="Ayuda: ver la imagen completa (quedan 3)" disabled>
             <i class="fas fa-eye" aria-hidden="true"></i><span class="pz-btn__txt">Ayuda</span>
         </button>
-        <button type="button" id="btn_reiniciar" class="ev-btn ev-btn--secondary ev-btn--sm pz-btn" aria-label="Reiniciar el rompecabezas">
+        <button type="button" id="btn_reiniciar" class="ev-btn ev-btn--secondary ev-btn--sm pz-btn" aria-label="Reiniciar el rompecabezas" hidden>
             <i class="fas fa-undo" aria-hidden="true"></i><span class="pz-btn__txt">Reiniciar</span>
         </button>
     </div>
