@@ -1,0 +1,420 @@
+/* ==========================================================================
+   EXPLORA VIVO · public/css/ev/piel-juego-descubre.css  («Descubre el pueblo», 2026-12-15)
+   ---------------------------------------------------------------------------
+   Lo común (escenario, preparación, HUD, resultados, foco) está en piel-juego-nuevos.css. Aquí: el marco de madera del mundo,
+   tres columnas (respuestas dadas | mesa con la pista y las tarjetas, que se tumban al descartarse | preguntas que quedan),
+   la ficha del pueblo secreto y las pantallas previas con la misma mesa.
+
+   Variables que pone juego.js en <body>: --dp-marco, --dp-marco-corte (UbTableros.marco), --dp-tablero y --dp-acento
+   (UbTableros.paleta) y --dp-sello (emoji del reverso según el mundo). En cada tarjeta: --dp-color. En el tablero: --dp-n.
+   Estados: tarjeta [aria-pressed="true"] (seleccionada), .is-tumbada, .is-error, .is-acierto · respuesta .is-si/.is-no
+   · mesa .is-cerrada (se ve la ficha) · ficha .is-ok/.is-bad · #dp-restantes .is-agotadas
+   · objetivos de pregunta (departamento, paisaje, ficha, final) [aria-pressed="true"] elegido · .is-hecha .is-si/.is-no respondido
+   · .dp-depto.is-region (resaltado al mirar una región) · .dp-preguntas.is-agotado · .dp-bocadillo.is-lista.
+
+   Índice: 1 Marco y cabeza · 2 Mesa y tablero · 3 Tarjetas · 4 Preguntas e historial · 5 Ficha del pueblo
+           · 6 Pie y pantallas estrechas · 7 Pantallas previas · 8 Movimiento reducido
+   ========================================================================== */
+body.jv-game main[data-juego="descubre"] [hidden] { display: none !important; }
+
+/* --------------------------------------------------------------------------
+   1. Marco del mundo y cabeza (contexto y vidas)
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="descubre"] .np-escena:has(> #seccion-juego:not(.oculto)) { max-width: 1180px; padding-block: var(--ev-space-3); }
+body.jv-game main[data-juego="descubre"] .dp-marco {
+  --_t: clamp(18px, 2vw, 28px);
+  position: relative;
+  min-width: 0;
+  padding: clamp(12px, 1.4vw, 20px);
+  border: var(--_t) solid #6b4a2b;
+  border-image: var(--dp-marco, none) var(--dp-marco-corte, 29) / var(--_t) round;
+  border-radius: 16px;
+  background: radial-gradient(120% 90% at 50% 35%, rgba(255, 255, 255, 0.1), transparent 60%), var(--dp-tablero, #2a1d12);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), inset 0 0 16px rgba(0, 0, 0, 0.55);
+  color: #fff8e6;
+}
+body.jv-game main[data-juego="descubre"] .dp-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ev-space-2) var(--ev-space-3); margin-bottom: var(--ev-space-3); }
+body.jv-game main[data-juego="descubre"] .np-contexto {
+  display: inline-block;
+  margin: 0;
+  padding: 3px 12px;
+  border-radius: 6px;
+  background: #fff8e6;
+  color: #5a3417;
+  font: 700 0.8125rem/1.4 var(--ev-font-display);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+body.jv-game main[data-juego="descubre"] .dp-vidas { display: flex; gap: 4px; margin: 0; font-size: 1.6rem; line-height: 1; color: #ff5a5a; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+body.jv-game main[data-juego="descubre"] .dp-vida { transition: transform 0.3s ease, opacity 0.3s ease, color 0.3s ease; }
+body.jv-game main[data-juego="descubre"] .dp-vida.is-perdida { color: #6b5a4a; opacity: 0.55; transform: scale(0.8); }
+
+/* --------------------------------------------------------------------------
+   2. Mesa en tres columnas: respuestas dadas | tablero (con la pista) | preguntas que quedan. La ficha se pone encima al cerrar
+      el misterio. En pantallas medianas las respuestas bajan bajo las preguntas; en estrechas, todo en una columna.
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="descubre"] .np-escena:has(> #seccion-juego:not(.oculto)) { max-width: 1340px; }
+body.jv-game main[data-juego="descubre"] .dp-mesa {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.58fr) minmax(0, 1.5fr) minmax(280px, 1fr);
+  grid-template-areas: "respuestas mesa preguntas";
+  gap: var(--ev-space-3);
+  align-items: start;
+}
+body.jv-game main[data-juego="descubre"] .dp-lado--respuestas { grid-area: respuestas; }
+body.jv-game main[data-juego="descubre"] .dp-lado--mesa { grid-area: mesa; }
+body.jv-game main[data-juego="descubre"] .dp-lado--preguntas { grid-area: preguntas; }
+/* La pista del misterio: una nota de papel sobre la mesa. */
+body.jv-game main[data-juego="descubre"] p.dp-pista {
+  margin: 0 0 var(--ev-space-3);
+  padding: 8px 12px;
+  border-left: 6px solid var(--dp-acento, #f2a91c);
+  border-radius: 0 10px 10px 0;
+  background: #fff8e6;
+  color: #3b2410;
+  font: 600 1rem/1.4 var(--ev-font-body);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+body.jv-game main[data-juego="descubre"] .dp-pista__etiqueta { font: 700 0.9375rem/1.4 var(--ev-font-display); color: #7a4f26; }
+body.jv-game main[data-juego="descubre"] #dp-pista-texto { font-style: italic; }
+body.jv-game main[data-juego="descubre"] #dp-pista-texto::before { content: "«" / ""; }
+body.jv-game main[data-juego="descubre"] #dp-pista-texto::after { content: "»" / ""; }
+body.jv-game main[data-juego="descubre"] .dp-lado {
+  min-width: 0;
+  padding: var(--ev-space-3);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25), inset 0 6px 14px rgba(0, 0, 0, 0.25);
+}
+body.jv-game main[data-juego="descubre"] h2.dp-titulo {
+  margin: 0 0 var(--ev-space-3);
+  font: 700 1.125rem/1.25 var(--ev-font-display);
+  color: #fff3d6;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+body.jv-game main[data-juego="descubre"] .dp-tablero {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--ev-space-3);
+  perspective: 900px;
+}
+body.jv-game main[data-juego="descubre"] .dp-acciones { display: flex; justify-content: center; margin-top: var(--ev-space-4); }
+body.jv-game main[data-juego="descubre"] .dp-senalar { min-width: 260px; font-size: 1.0625rem; }
+body.jv-game main[data-juego="descubre"] .dp-senalar:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* --------------------------------------------------------------------------
+   3. Tarjetas de los pueblos: cara (nombre y adorno geométrico de su color) y dorso con el sello del mundo
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="descubre"] .dp-carta {
+  position: relative;
+  display: block;
+  min-height: 96px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #2a1d10;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.45s var(--ev-spring, ease-out), filter 0.2s ease;
+}
+body.jv-game main[data-juego="descubre"] :is(.dp-carta__cara, .dp-carta__dorso) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 8px;
+  border-radius: 12px;
+  backface-visibility: hidden;
+}
+body.jv-game main[data-juego="descubre"] .dp-carta__cara {
+  border: 3px solid var(--dp-color, #f2a91c);
+  background: linear-gradient(180deg, #fffdf6, #f6ecd4);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28), 0 8px 14px rgba(0, 0, 0, 0.25);
+}
+/* Adorno geométrico (rombos y franjas) con el color de la tarjeta: decorativo, no representa a ningún pueblo. */
+body.jv-game main[data-juego="descubre"] .dp-carta__adorno {
+  width: 70%;
+  height: 14px;
+  border-radius: 3px;
+  background:
+    linear-gradient(135deg, var(--dp-color) 25%, transparent 25%) -7px 0 / 14px 14px,
+    linear-gradient(225deg, var(--dp-color) 25%, transparent 25%) -7px 0 / 14px 14px,
+    linear-gradient(315deg, var(--dp-color) 25%, transparent 25%) 0 0 / 14px 14px,
+    linear-gradient(45deg, var(--dp-color) 25%, transparent 25%) 0 0 / 14px 14px;
+  opacity: 0.85;
+}
+body.jv-game main[data-juego="descubre"] .dp-carta__nombre { font: 700 1.0625rem/1.15 var(--ev-font-display); text-align: center; overflow-wrap: anywhere; }
+body.jv-game main[data-juego="descubre"] .dp-carta__dorso {
+  border: 3px solid rgba(0, 0, 0, 0.35);
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0 8px, transparent 8px 16px),
+    color-mix(in srgb, var(--dp-acento, #c98a4b) 55%, #3b2410);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+  transform: rotateY(180deg);
+}
+body.jv-game main[data-juego="descubre"] .dp-carta__dorso::before { content: var(--dp-sello, "🔎"); font-size: 1.9rem; opacity: 0.75; }
+@media (hover: hover) {
+  body.jv-game main[data-juego="descubre"] .dp-carta:not(.is-tumbada):hover { transform: translateY(-3px); }
+}
+body.jv-game main[data-juego="descubre"] .dp-carta[aria-pressed="true"] { transform: translateY(-4px) scale(1.04); }
+body.jv-game main[data-juego="descubre"] .dp-carta[aria-pressed="true"] .dp-carta__cara {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.28), 0 0 0 4px #fff3b0, 0 0 22px 6px color-mix(in srgb, var(--dp-acento, #f2a91c) 80%, transparent);
+}
+body.jv-game main[data-juego="descubre"] .dp-carta[aria-pressed="true"] .dp-carta__nombre::before { content: "🔎 " / ""; }
+body.jv-game main[data-juego="descubre"] .dp-carta:focus-visible { outline: none; }
+body.jv-game main[data-juego="descubre"] .dp-carta:focus-visible :is(.dp-carta__cara, .dp-carta__dorso) {
+  box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge);
+}
+body.jv-game main[data-juego="descubre"] .dp-carta.is-tumbada { transform: rotateY(180deg); cursor: default; }
+body.jv-game main[data-juego="descubre"] .dp-carta.is-error .dp-carta__dorso { border-color: #ff5a5a; }
+body.jv-game main[data-juego="descubre"] .dp-carta.is-error .dp-carta__dorso::after {
+  content: "✗" / "";
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  color: #ffb3b3;
+  font: 700 1.1rem/1 var(--ev-font-display);
+}
+body.jv-game main[data-juego="descubre"] .dp-carta.is-error { animation: dp-sacude 0.45s ease; }
+body.jv-game main[data-juego="descubre"] .dp-carta.is-acierto { animation: dp-late 0.6s var(--ev-spring, ease-out); }
+body.jv-game main[data-juego="descubre"] .dp-carta.is-acierto .dp-carta__cara { border-color: #3ecf6e; box-shadow: 0 0 0 4px #b7f5cb, 0 0 24px 8px rgba(62, 207, 110, 0.6); }
+@keyframes dp-sacude { 0%, 100% { translate: 0; } 25% { translate: -6px 0; } 75% { translate: 6px 0; } }
+@keyframes dp-late { 0% { scale: 1; } 50% { scale: 1.12; } 100% { scale: 1; } }
+
+/* --------------------------------------------------------------------------
+   4. Preguntas (pestañas, mapa, fichas de regiones, constructor y bocadillo «Preguntar») y columna de respuestas dadas
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="descubre"] .dp-preguntas-cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--ev-space-2); }
+body.jv-game main[data-juego="descubre"] .dp-restantes {
+  margin: 0 0 var(--ev-space-3);
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #ffe08a;
+  color: #7a3300;
+  font: 700 0.875rem/1.5 var(--ev-font-display);
+}
+body.jv-game main[data-juego="descubre"] .dp-restantes.is-agotadas { background: #ffc9c2; color: #7a1d12; }
+/* Lo elegido va en dorado fijo (no en el acento del mundo, que en algunos es rojo y se confundiría con «No»). */
+body.jv-game main[data-juego="descubre"] { --dp-elegido: #ffcf3f; }
+
+/* Pestañas (solo «De todo un poco») */
+body.jv-game main[data-juego="descubre"] .dp-pestanas { display: flex; gap: 6px; margin: 0 0 var(--ev-space-2); }
+body.jv-game main[data-juego="descubre"] .dp-pestanas[hidden] { display: none; }
+body.jv-game main[data-juego="descubre"] .dp-pestana {
+  flex: 1;
+  min-height: var(--ev-tap, 44px);
+  padding: 6px 10px;
+  border: 2px solid #d9b98a;
+  border-radius: 10px 10px 4px 4px;
+  background: rgba(255, 248, 230, 0.14);
+  color: #fff3d6;
+  font: 700 0.9375rem/1.2 var(--ev-font-display);
+  cursor: pointer;
+}
+body.jv-game main[data-juego="descubre"] .dp-pestana[aria-pressed="true"] { background: linear-gradient(180deg, #fffdf6, #f6e9cc); color: #3b2410; box-shadow: 0 3px 0 #b98d55; }
+body.jv-game main[data-juego="descubre"] .dp-preguntas { display: grid; gap: var(--ev-space-2); }
+body.jv-game main[data-juego="descubre"] .dp-panel[hidden] { display: none; }
+body.jv-game main[data-juego="descubre"] .dp-panel { display: grid; gap: var(--ev-space-2); }
+
+/* El mapa: departamentos con pregunta en crema; el resto, apagados. Respondidos: verde (sí) o rojo (no). */
+body.jv-game main[data-juego="descubre"] .dp-mapa { display: flex; justify-content: center; padding: 6px; border-radius: 12px; background: radial-gradient(circle at 30% 30%, #bfe3f2, #8cc6dd); box-shadow: inset 0 0 0 2px rgba(59, 36, 16, 0.35); }
+body.jv-game main[data-juego="descubre"] .dp-mapa[hidden] { display: none; }
+body.jv-game main[data-juego="descubre"] .dp-mapa__svg { display: block; width: 100%; height: auto; max-height: 34vh; overflow: visible; }
+body.jv-game main[data-juego="descubre"] .dp-depto path { fill: #c9b896; stroke: #6b4a2b; stroke-width: 0.6; stroke-linejoin: round; transition: fill 0.15s; }
+body.jv-game main[data-juego="descubre"] .dp-depto.is-activo path { fill: #fff1c7; }
+body.jv-game main[data-juego="descubre"] .dp-depto.is-activo { cursor: pointer; }
+body.jv-game main[data-juego="descubre"] .dp-depto.is-region path { fill: #ffe08a; }
+body.jv-game main[data-juego="descubre"] .dp-depto.is-activo.is-region path { fill: #ffd04d; }
+body.jv-game main[data-juego="descubre"] .dp-depto[aria-pressed="true"] path { fill: var(--dp-elegido); stroke: #3b2410; stroke-width: 1.4; }
+body.jv-game main[data-juego="descubre"] .dp-depto.is-si path { fill: #3ecf6e; }
+body.jv-game main[data-juego="descubre"] .dp-depto.is-no path { fill: #ff8a7e; }
+body.jv-game main[data-juego="descubre"] .dp-depto:focus { outline: none; }
+body.jv-game main[data-juego="descubre"] .dp-depto:focus-visible path { stroke: #0b2e6b; stroke-width: 2.4; }
+body.jv-game main[data-juego="descubre"] .dp-marca { cursor: pointer; }
+body.jv-game main[data-juego="descubre"] .dp-marca circle { fill: #fffdf6; stroke: #6b4a2b; stroke-width: 1.4; }
+body.jv-game main[data-juego="descubre"] .dp-marca text { font-size: 20px; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+body.jv-game main[data-juego="descubre"] .dp-marca[aria-pressed="true"] circle { fill: var(--dp-elegido); stroke: #3b2410; stroke-width: 2.2; }
+body.jv-game main[data-juego="descubre"] .dp-marca.is-si circle { fill: #3ecf6e; }
+body.jv-game main[data-juego="descubre"] .dp-marca.is-no circle { fill: #ff8a7e; }
+body.jv-game main[data-juego="descubre"] .dp-marca.is-hecha { cursor: default; }
+body.jv-game main[data-juego="descubre"] .dp-marca:focus { outline: none; }
+body.jv-game main[data-juego="descubre"] .dp-marca:focus-visible circle { stroke: #0b2e6b; stroke-width: 3; }
+@media (hover: hover) {
+  body.jv-game main[data-juego="descubre"] .dp-depto.is-activo:not(.is-hecha):hover path { fill: #ffd36b; }
+  body.jv-game main[data-juego="descubre"] .dp-marca:not(.is-hecha):hover circle { stroke-width: 2.6; }
+}
+body.jv-game main[data-juego="descubre"] .dp-preguntas.is-agotado .dp-depto.is-activo:not(.is-hecha) path { fill: #c9b896; }
+body.jv-game main[data-juego="descubre"] .dp-preguntas.is-agotado .dp-marca:not(.is-hecha) { opacity: 0.45; cursor: default; }
+
+/* Fichas bajo el mapa (regiones y frontera) y botones del constructor */
+body.jv-game main[data-juego="descubre"] .dp-chips, body.jv-game main[data-juego="descubre"] .dp-inicios, body.jv-game main[data-juego="descubre"] .dp-finales { display: flex; flex-wrap: wrap; gap: 6px; }
+body.jv-game main[data-juego="descubre"] .dp-chips:empty { display: none; }
+body.jv-game main[data-juego="descubre"] .dp-chip, body.jv-game main[data-juego="descubre"] .dp-inicio, body.jv-game main[data-juego="descubre"] .dp-final {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 2px solid #d9b98a;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fffdf6, #f6e9cc);
+  box-shadow: 0 3px 0 #b98d55;
+  color: #3b2410;
+  font: 700 0.875rem/1.2 var(--ev-font-body);
+  cursor: pointer;
+}
+body.jv-game main[data-juego="descubre"] .dp-inicio { border-radius: 10px; text-align: left; font-weight: 600; }
+body.jv-game main[data-juego="descubre"] .dp-final { border-style: dashed; }
+body.jv-game main[data-juego="descubre"] .dp-final[hidden] { display: none; }
+body.jv-game main[data-juego="descubre"] .dp-chip__icono, body.jv-game main[data-juego="descubre"] .dp-inicio__icono { margin-right: 6px; }
+body.jv-game main[data-juego="descubre"] :is(.dp-chip, .dp-inicio, .dp-final)[aria-pressed="true"] { border-color: #3b2410; background: var(--dp-elegido); color: #2a1606; }
+body.jv-game main[data-juego="descubre"] :is(.dp-chip, .dp-final).is-si { border-style: solid; border-color: #1f8a45; background: #b7f5cb; color: #0b3d1d; opacity: 1; }
+body.jv-game main[data-juego="descubre"] :is(.dp-chip, .dp-final).is-no { border-style: solid; border-color: #c0392b; background: #ffd6d1; color: #4a0c06; opacity: 1; text-decoration: line-through; }
+body.jv-game main[data-juego="descubre"] :is(.dp-chip, .dp-final).is-si::after { content: " ✓"; }
+body.jv-game main[data-juego="descubre"] :is(.dp-chip, .dp-final).is-no::after { content: " ✗"; }
+body.jv-game main[data-juego="descubre"] :is(.dp-chip, .dp-inicio, .dp-final, .dp-pestana):focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ev-focus-gap), 0 0 0 5px var(--ev-focus), 0 0 0 6px var(--ev-focus-edge); }
+body.jv-game main[data-juego="descubre"] :is(.dp-chip, .dp-final):disabled:not(.is-hecha) { opacity: 0.5; cursor: not-allowed; }
+body.jv-game main[data-juego="descubre"] :is(.dp-chip, .dp-final).is-hecha { cursor: default; }
+@media (hover: hover) {
+  body.jv-game main[data-juego="descubre"] :is(.dp-chip, .dp-inicio, .dp-final):not(:disabled):hover { filter: brightness(1.05); box-shadow: 0 3px 0 #b98d55, 0 0 0 3px color-mix(in srgb, var(--dp-acento, #f2a91c) 70%, transparent); }
+}
+body.jv-game main[data-juego="descubre"] p.dp-paso { margin: 0; font: 700 0.75rem/1.3 var(--ev-font-display); letter-spacing: 0.06em; text-transform: uppercase; color: #f3dcae; }
+
+/* La pregunta elegida y su botón «Preguntar» */
+body.jv-game main[data-juego="descubre"] .dp-bocadillo {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 var(--ev-space-2);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 248, 230, 0.12);
+  border: 2px dashed rgba(243, 220, 174, 0.5);
+}
+body.jv-game main[data-juego="descubre"] .dp-bocadillo.is-lista { background: #fff8e6; border: 2px solid var(--dp-elegido); }
+body.jv-game main[data-juego="descubre"] p.dp-bocadillo__lugar { margin: 0; font: 700 0.75rem/1.3 var(--ev-font-display); letter-spacing: 0.06em; text-transform: uppercase; color: #7a4f26; }
+body.jv-game main[data-juego="descubre"] p.dp-bocadillo__lugar:empty { display: none; }
+body.jv-game main[data-juego="descubre"] p.dp-bocadillo__texto { margin: 0; color: #f3dcae; font-size: 0.875rem; line-height: 1.35; }
+body.jv-game main[data-juego="descubre"] .dp-bocadillo.is-lista p.dp-bocadillo__texto { color: #3b2410; font: 700 1rem/1.35 var(--ev-font-body); }
+body.jv-game main[data-juego="descubre"] .dp-preguntar { justify-self: start; }
+body.jv-game main[data-juego="descubre"] .dp-preguntar:disabled { opacity: 0.5; cursor: not-allowed; }
+body.jv-game main[data-juego="descubre"] p.dp-vacio { margin: 0; color: #f3dcae; font-size: 0.875rem; line-height: 1.4; }
+body.jv-game main[data-juego="descubre"] .dp-historial { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+body.jv-game main[data-juego="descubre"] .dp-historial:empty { display: none; }
+body.jv-game main[data-juego="descubre"] .dp-respuesta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--ev-space-2);
+  padding: 6px 10px;
+  line-height: 1.3;
+  border-left: 4px solid;
+  border-radius: 6px;
+  background: rgba(255, 248, 230, 0.12);
+  color: #fff3d6;
+  font-size: 0.875rem;
+}
+body.jv-game main[data-juego="descubre"] .dp-respuesta.is-si { border-color: #3ecf6e; }
+body.jv-game main[data-juego="descubre"] .dp-respuesta.is-no { border-color: #ff7a6e; }
+body.jv-game main[data-juego="descubre"] .dp-respuesta__valor { flex: none; padding: 0 8px; border-radius: 999px; font-weight: 800; }
+body.jv-game main[data-juego="descubre"] .dp-respuesta.is-si .dp-respuesta__valor { background: #3ecf6e; color: #0b3d1d; }
+body.jv-game main[data-juego="descubre"] .dp-respuesta.is-no .dp-respuesta__valor { background: #ff7a6e; color: #4a0c06; }
+
+/* --------------------------------------------------------------------------
+   5. Ficha del pueblo secreto (encima de la mesa al cerrar el misterio)
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="descubre"] .dp-mesa.is-cerrada > .dp-lado { filter: saturate(0.6) brightness(0.75); pointer-events: none; }
+body.jv-game main[data-juego="descubre"] .dp-ficha {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: 5;
+  width: min(560px, 94%);
+  max-height: 96%;
+  overflow-y: auto;
+  padding: var(--ev-space-5);
+  border: 4px solid var(--dp-acento, #f2a91c);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fffdf6, #f6ecd4);
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25), 0 20px 40px rgba(0, 0, 0, 0.45);
+  color: #2a1d10;
+  transform: translate(-50%, -50%);
+  animation: dp-ficha 0.4s var(--ev-spring, ease-out);
+}
+body.jv-game main[data-juego="descubre"] .dp-ficha.is-ok { border-color: #3ecf6e; }
+body.jv-game main[data-juego="descubre"] .dp-ficha.is-bad { border-color: #e8413a; }
+@keyframes dp-ficha { from { opacity: 0; scale: 0.9; } to { opacity: 1; scale: 1; } }
+body.jv-game main[data-juego="descubre"] p.dp-ficha__eyebrow { margin: 0; font: 700 0.875rem/1.3 var(--ev-font-display); letter-spacing: 0.04em; text-transform: uppercase; color: #7a4f26; }
+body.jv-game main[data-juego="descubre"] .dp-ficha.is-ok p.dp-ficha__eyebrow { color: #146b34; }
+body.jv-game main[data-juego="descubre"] h2.dp-ficha__nombre { margin: 2px 0 var(--ev-space-3); font: 700 2rem/1.1 var(--ev-font-display); color: #3b2410; }
+body.jv-game main[data-juego="descubre"] h2.dp-ficha__nombre:focus { outline: none; }
+body.jv-game main[data-juego="descubre"] .dp-ficha__datos { display: grid; grid-template-columns: max-content 1fr; gap: 4px var(--ev-space-3); margin: 0 0 var(--ev-space-3); }
+body.jv-game main[data-juego="descubre"] .dp-ficha__datos dt { font-weight: 800; color: #7a4f26; }
+body.jv-game main[data-juego="descubre"] .dp-ficha__datos dd { margin: 0; }
+body.jv-game main[data-juego="descubre"] p.dp-ficha__dato { margin: 0 0 var(--ev-space-4); font-size: 1.0625rem; line-height: 1.45; color: #2a1d10; }
+body.jv-game main[data-juego="descubre"] .dp-ficha__seguir { display: flex; margin-inline: auto; }
+
+/* --------------------------------------------------------------------------
+   6. Pie (otra categoría y pista) y pantallas estrechas
+   -------------------------------------------------------------------------- */
+/* El mensaje de cada jugada NO se ve bajo el tablero (lo que pasó ya se ve en las tarjetas, la columna de respuestas y la ficha),
+   pero sigue anunciándose a los lectores de pantalla: #np-estado es aria-live. */
+body.jv-game main[data-juego="descubre"] .np-estado {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+body.jv-game main[data-juego="descubre"] .dp-pie { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ev-space-2) var(--ev-space-4); margin-top: var(--ev-space-2); }
+@media (max-width: 1199px) {
+  body.jv-game main[data-juego="descubre"] .dp-mesa {
+    grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+    grid-template-areas: "mesa preguntas" "mesa respuestas";
+  }
+}
+@media (max-width: 1023px) {
+  body.jv-game main[data-juego="descubre"] .dp-mesa { grid-template-columns: minmax(0, 1fr); grid-template-areas: "mesa" "preguntas" "respuestas"; }
+  body.jv-game main[data-juego="descubre"] .dp-mapa__svg { max-height: 60vh; }
+  body.jv-game main[data-juego="descubre"] .dp-ficha { position: fixed; }
+}
+@media (max-width: 699px) {
+  body.jv-game main[data-juego="descubre"] .dp-tablero { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ev-space-2); }
+  body.jv-game main[data-juego="descubre"] .dp-carta { min-height: 72px; }
+  body.jv-game main[data-juego="descubre"] .dp-carta__nombre { font-size: 0.9375rem; }
+  body.jv-game main[data-juego="descubre"] .dp-senalar { min-width: 0; width: 100%; }
+}
+
+/* --------------------------------------------------------------------------
+   7. Pantallas previas (categoría y nivel): el panel y los botones siguen al MUNDO elegido (piel-juego-nuevos.css §9);
+      aquí solo la rejilla de 3 y el icono de cada categoría.
+   -------------------------------------------------------------------------- */
+body.jv-game main[data-juego="descubre"] :is(.jv-choices--cat, #niveles-container) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ev-space-4); }
+@media (max-width: 699px) {
+  body.jv-game main[data-juego="descubre"] :is(.jv-choices--cat, #niveles-container) { grid-template-columns: minmax(0, 1fr); }
+}
+body.jv-game main[data-juego="descubre"] .jv-choice--cat[data-cat="1"] .jv-choice__box::after { content: "🧭" / ""; }
+body.jv-game main[data-juego="descubre"] .jv-choice--cat[data-cat="2"] .jv-choice__box::after { content: "🪶" / ""; }
+body.jv-game main[data-juego="descubre"] .jv-choice--cat[data-cat="3"] .jv-choice__box::after { content: "🔎" / ""; }
+
+/* --------------------------------------------------------------------------
+   8. Movimiento reducido: las tarjetas no giran (se apagan), y no hay sacudidas, latidos ni aparición animada de la ficha
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  body.jv-game main[data-juego="descubre"] .dp-carta,
+  body.jv-game main[data-juego="descubre"] .dp-vida { transition: none; }
+  body.jv-game main[data-juego="descubre"] :is(.dp-carta, .dp-carta.is-error, .dp-carta.is-acierto, .dp-ficha) { animation: none; }
+  body.jv-game main[data-juego="descubre"] .dp-carta[aria-pressed="true"],
+  body.jv-game main[data-juego="descubre"] .dp-carta:hover { transform: none; }
+  body.jv-game main[data-juego="descubre"] .dp-carta.is-tumbada { transform: none; }
+  body.jv-game main[data-juego="descubre"] .dp-carta.is-tumbada .dp-carta__cara { visibility: hidden; }
+  body.jv-game main[data-juego="descubre"] .dp-carta.is-tumbada .dp-carta__dorso { transform: none; }
+}
+
+/* Última ficha: sin botón; «Preparando tu resultado…» con una barra que se llena en FIN_ESPERA (3 s, juego.js) y pasa sola. */
+body.jv-game main[data-juego="descubre"] p.dp-ficha__cierre { margin: var(--ev-space-3) 0 0; font-weight: 700; text-align: center; }
+body.jv-game main[data-juego="descubre"] .dp-ficha__barra { position: relative; display: block; height: 8px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: rgba(0, 0, 0, 0.12); }
+body.jv-game main[data-juego="descubre"] .dp-ficha__barra::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--dp-acento, #f2a91c); transform-origin: left; animation: dp-carga 3s linear both; }
+@keyframes dp-carga { from { transform: scaleX(0); } to { transform: scaleX(1); } }

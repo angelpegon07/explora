@@ -191,8 +191,26 @@ body.jv-game .jv-hud__sub {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* Nivel y categoría de la partida (EVJuego.contexto / #np-contexto): ocupa la línea del subtítulo mientras tiene texto. */
+body.jv-game .jv-hud__ctx {
+  margin: 0;
+  font: 700 var(--ev-fs-caption)/1.3 var(--ev-font-body);
+  color: var(--jv-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.jv-game .jv-hud__ctx:empty { display: none; }
+body.jv-game .jv-hud__title:has(> .jv-hud__ctx:not(:empty)) > .jv-hud__sub { display: none; }
 body.jv-game .jv-hud__tools { display: flex; align-items: center; gap: var(--ev-space-2); }
+/* Vidas de la partida en la bandeja del HUD (los juegos con EvPartida mueven aquí su #np-vidas). */
+body.jv-game #hud-stats .jv-hud-vidas { display: flex; align-items: center; gap: 2px; margin: 0; font-size: 1.35rem; line-height: 1; color: #ff4f5e; text-shadow: none; }
+body.jv-game #hud-stats .jv-hud-vidas > * { display: inline-block; transition: transform 0.3s ease, color 0.3s ease, opacity 0.3s ease; }
+body.jv-game #hud-stats .jv-hud-vidas > .is-perdida { color: var(--ev-text-muted); opacity: 0.45; transform: scale(0.8); }
+@media (prefers-reduced-motion: reduce) { body.jv-game #hud-stats .jv-hud-vidas > * { transition: none; } }
 body.jv-game .jv-hud__tools [hidden] { display: none; }
+/* Reinicios propios que sustituye el «Reiniciar» común del encabezado (arrastra, rompecabezas, banderas, laberinto): ocultos aunque .ev-btn ponga display. */
+body.jv-game :is(#resetGame, #btn_reiniciar, .bnd-reiniciar, .replay)[hidden] { display: none !important; }
 /* Botones del HUD: tamaño táctil ≥44 px (el .ev-btn--sm de la maqueta mide 40 px). */
 body.jv-game .jv-hud .ev-btn { min-height: var(--ev-tap); min-width: var(--ev-tap); }
 body.jv-game .jv-hud .ev-btn--icon { padding: 0; }
@@ -242,8 +260,8 @@ body.jv-game .jv-hud__stats[hidden] { display: none; } /* `display:flex` anular�
 }
 /* PC pequeño y tableta horizontal (900–1199 px): «Mundo» solo con su icono, para dejar sitio a las estadísticas */
 @media (min-width: 900px) and (max-width: 1199px) {
-  body.jv-game .jv-hud__mundo { padding: 0; }
-  body.jv-game .jv-hud__mundo-txt { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  body.jv-game :is(.jv-hud__mundo, .jv-hud__reiniciar) { padding: 0; }
+  body.jv-game :is(.jv-hud__mundo-txt, .jv-hud__reiniciar-txt) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   body.jv-game .jv-hud__stats:not(:empty, [hidden]) { gap: var(--ev-space-3); }
 }
 @media (max-width: 719px) {
@@ -251,8 +269,12 @@ body.jv-game .jv-hud__stats[hidden] { display: none; } /* `display:flex` anular�
   body.jv-game .jv-hud__title h1 { font-size: 1.0625rem; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 }
 @media (max-width: 560px) {
-  body.jv-game .jv-hud__mundo { padding: 0; }
-  body.jv-game .jv-hud__mundo-txt { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Con partida, nivel y categoría pasan a una línea propia a todo el ancho (junto a los botones no cabían). */
+  body.jv-game .jv-hud__main:has(.jv-hud__ctx:not(:empty)) > .jv-hud__title { display: contents; }
+  body.jv-game .jv-hud__main:has(.jv-hud__ctx:not(:empty)) > .jv-hud__title > h1 { flex: 1 1 0; min-width: 0; }
+  body.jv-game .jv-hud__main:has(.jv-hud__ctx:not(:empty)) > .jv-hud__title > .jv-hud__ctx { order: 2; flex: 1 1 100%; margin-top: -2px; text-align: center; }
+  body.jv-game :is(.jv-hud__mundo, .jv-hud__reiniciar) { padding: 0; }
+  body.jv-game :is(.jv-hud__mundo-txt, .jv-hud__reiniciar-txt) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   body.jv-game .jv-hud__main { gap: var(--ev-space-2); }
 }
 /* Horizontal bajo (móvil girado): HUD compacto en una sola fila y sin subtítulo */

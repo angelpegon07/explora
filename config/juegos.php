@@ -30,4 +30,7 @@ return [
     'parejas',
     'ordena',
     'clasifica',
+    'descubre',
+    'agua',
+    'ruta',
 ];

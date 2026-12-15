@@ -5,7 +5,7 @@
  *   BndTela (banderas de tela) · BndTaller (recipientes, pinceles y sonidos) ·
  *   LabFondo (destellos y ondas que reaccionan; el paisaje animado lo pone el marco) · LabArte (materiales de cada mundo para ventanas y letreros) · EvAzar (sorteo)
  *
- * Flujo: pantalla completa → #myModal (elegir juego) → 10 banderas → guardar_resultado() + resumen.
+ * Flujo: pantalla completa → #myModal (elegir juego) → 10 banderas (o reloj agotado) → repaso de unos segundos → guardar_resultado().
  *   Pinta:   elegir color y tocar una franja, o arrastrar el color hasta ella; «Validar». Si falla, se marcan las franjas
  *            equivocadas, la bandera se repinta con sus colores y se pasa con «Siguiente».
  *   Adivina: elegir entre cuatro banderas, con 5 minutos en total. Nunca salen dos banderas iguales en la misma pregunta
@@ -104,17 +104,20 @@
 
     function empezar(tipo) {
         partida = { tipo: tipo, banderas: [], hechas: [], n: 0, correctas: 0, incorrectas: 0, racha: 0, bloqueada: true, segundos: 0 };
+        if (raiz.EVJuego && raiz.EVJuego.contexto) { raiz.EVJuego.contexto('Normal · ' + (tipo === 'pinta' ? 'Pinta la bandera' : 'Adivina la bandera')); } // nivel · tema bajo el título del encabezado
         partida.cronometro = raiz.setInterval(function () { partida.segundos += 1; }, 1000);
         guirnalda();
         sonido.musica('../sounds/fondo.mp3');
     }
-    function terminar() {
+    /** Fin de la partida (diez banderas o reloj agotado): repaso breve y, solo, la ventana final de estrellas y Top 5. */
+    function terminar(sinTiempo) {
         raiz.clearInterval(partida.cronometro); raiz.clearInterval(partida.reloj);
         partida.bloqueada = true;
-        var gano = partida.correctas >= MINIMO;
-        // Primero el repaso de las banderas y, al pulsar «Ver mi puntaje», la ventana final de estrellas y Top 5
-        // (esa ventana ya no se puede cerrar: solo sale con «Jugar de nuevo» o «Volver al portal»).
-        resumen(gano ? '¡Felicidades!' : '¡Casi!', 'Acertaste ' + partida.correctas + ' de ' + TOTAL + ' banderas.', function () {
+        var gano = !sinTiempo && partida.correctas >= MINIMO;
+        var titulo = sinTiempo ? '¡Se acabó el tiempo!' : (gano ? '¡Felicidades!' : '¡Casi!');
+        // Sin botón «Ver mi puntaje»: el repaso se ve unos segundos y luego se abre la ventana final
+        // (esa ya no se puede cerrar: solo sale con «Jugar de nuevo» o «Volver al portal»).
+        resumen(titulo, 'Acertaste ' + partida.correctas + ' de ' + TOTAL + ' banderas.', function () {
             var nombre = partida.tipo === 'pinta' ? 'Pinta la bandera' : 'Adivina la bandera';
             guardar_resultado(nombre, partida.correctas, partida.segundos, 'Normal', 'Categoría Única', partida.correctas / TOTAL);
         });
@@ -123,8 +126,8 @@
             fondo.reaccionar(gano ? 'victoria' : 'derrota');
         }, 350);
     }
-    /** Repaso final: las diez banderas con su nombre y un visto o una equis. */
-    /** Repaso final de las banderas (acertadas y falladas); `despues` se llama al pulsar «Ver mi puntaje». */
+    var REPASO_MS = 4500;   // lo que dura el repaso antes de pasar solo al resultado
+    /** Repaso final de las banderas (acertadas y falladas), con barra de espera; `despues` se llama al cerrarse solo. */
     function resumen(titulo, texto, despues) {
         var caja = crear('div'), lista = crear('ol', 'bnd-repaso');
         partida.hechas.forEach(function (h) {
@@ -133,10 +136,10 @@
             li.append(crear('span', 'bnd-repaso__nombre', h.bandera.nombre), crear('span', 'ev-sr-only', h.bien ? ': acertada' : ': fallada'));
             lista.appendChild(li);
         });
-        caja.append(crear('p', 'bnd-repaso__texto', texto), lista);
+        caja.append(crear('p', 'bnd-repaso__texto', texto), lista, crear('p', 'bnd-repaso__espera', 'Preparando tu resultado…'));
         Swal.fire({
             title: titulo, html: caja, customClass: { popup: 'bnd-final' }, allowOutsideClick: false, allowEscapeKey: false,
-            confirmButtonText: 'Ver mi puntaje'
+            showConfirmButton: false, timer: REPASO_MS, timerProgressBar: true
         }).then(function () { despues(); });
     }
 
@@ -385,10 +388,8 @@
             barra('bnd-barra-adivina', quedan / (MINUTOS * 60));
             id('bnd-reloj').classList.toggle('is-low', quedan <= 60);
             if (quedan > 0) { return; }
-            raiz.clearInterval(partida.reloj); raiz.clearInterval(partida.cronometro);
-            partida.bloqueada = true; partida.n = TOTAL;
-            resumen('error', '¡Se acabó el tiempo!', 'Acertaste ' + partida.correctas + ' banderas. ¡Inténtalo de nuevo!');
-            sonido.archivo('../sounds/game_over.mp3'); fondo.reaccionar('derrota');
+            partida.n = TOTAL;
+            terminar(true);   // antes abría el repaso sin seguir al resultado (y fallaba al cerrarlo)
         }, 1000);
     }
 

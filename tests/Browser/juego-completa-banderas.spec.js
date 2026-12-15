@@ -169,13 +169,30 @@ test.describe('banderas-color', () => {
         });
         await expect(page.locator('.swal2-title')).toContainText('Casi', { timeout: 6000 });
         await expect(page.locator('.bnd-repaso li')).toHaveCount(await page.evaluate(() => window.BndDebug.partida().hechas.length));
-        // El repaso va ANTES de la ventana final: esta se abre al pulsar «Ver mi puntaje».
+        // El repaso va ANTES de la ventana final y pasa solo a ella: no hay botón «Ver mi puntaje».
+        await expect(page.locator('.bnd-repaso__espera')).toHaveText('Preparando tu resultado…');
+        await expect(page.getByRole('button', { name: 'Ver mi puntaje' })).toHaveCount(0);
         expect(await page.evaluate(() => window.guardados)).toHaveLength(0);
-        await page.getByRole('button', { name: 'Ver mi puntaje' }).click();
-        await expect.poll(() => page.evaluate(() => window.guardados.length)).toBe(1);
+        await expect.poll(() => page.evaluate(() => window.guardados.length), { timeout: 8000 }).toBe(1);
         const guardados = await page.evaluate(() => window.guardados);
         expect(guardados).toHaveLength(1);
         expect([guardados[0][0], guardados[0][1], guardados[0][3], guardados[0][4]]).toEqual(['Pinta la bandera', 1, 'Normal', 'Categoría Única']);
+    });
+
+    test('si se acaba el reloj de Adivina también pasa solo al resultado', async ({ page }) => {
+        // Los intervalos de 1 s (reloj de 5 min) corren cada 5 ms; el repaso usa setTimeout y dura lo normal.
+        await page.addInitScript(() => {
+            const original = window.setInterval;
+            window.setInterval = (fn, ms, ...a) => original(fn, ms === 1000 ? 5 : ms, ...a);
+        });
+        await page.goto(`${BANDERAS}?bnd-prueba=1`);
+        await page.evaluate(() => { window.guardados = []; window.guardar_resultado = (...a) => window.guardados.push(a); });
+        await page.locator('#myModal .cajon_juego').nth(0).click();
+        await expect(page.locator('.bandera-adivinar')).toHaveCount(4);
+        await expect(page.locator('.swal2-title')).toContainText('Se acabó el tiempo', { timeout: 10000 });
+        await expect(page.getByRole('button', { name: 'Ver mi puntaje' })).toHaveCount(0);
+        await expect.poll(() => page.evaluate(() => window.guardados.length), { timeout: 8000 }).toBe(1);
+        expect(await page.evaluate(() => window.guardados[0][0])).toBe('Adivina la bandera');
     });
 
     test('Adivina: cuatro banderas distintas, se marca la correcta y una segunda respuesta no cuenta', async ({ page }) => {

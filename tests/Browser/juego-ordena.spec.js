@@ -78,10 +78,10 @@ test('Principiante muestra 4 tarjetas, Intermedio 6 y Experto 8', async ({ page 
     await page.goto(URL);
     await empezar(page, 'Creación de departamentos', 'Principiante');
     await expect(page.locator('#np-tablero .od-item')).toHaveCount(4);
-    await page.locator('#np-reiniciar').click();
+    await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
     await empezar(page, 'Ríos por longitud', 'Intermedio');
     await expect(page.locator('#np-tablero .od-item')).toHaveCount(6);
-    await page.locator('#np-reiniciar').click();
+    await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
     await empezar(page, 'Departamentos por tamaño', 'Experto');
     await expect(page.locator('#np-tablero .od-item')).toHaveCount(8);
 });
@@ -93,7 +93,7 @@ test('el orden inicial nunca es el correcto (12 partidas)', async ({ page }) => 
         await empezar(page);
         const t = await textos(page);
         expect(t).not.toEqual(await ordenCorrecto(page, HISTORIA, t));
-        await page.locator('#np-reiniciar').click();
+        await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
     }
 });
 
@@ -103,7 +103,7 @@ test('dos partidas seguidas con el mismo nivel y categoría muestran hitos disti
     for (let i = 0; i < 4; i++) {
         await empezar(page);
         vistos.push(await textos(page));
-        await page.locator('#np-reiniciar').click();
+        await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
     }
     for (let i = 1; i < vistos.length; i++) {
         // Banco de 37 hechos y 4 por partida: sin repetir lo de la partida anterior no puede coincidir ninguno.
@@ -168,8 +168,9 @@ test('reiniciar y jugar de nuevo no deja estado de la partida anterior', async (
     await empezar(page);
     await page.locator('#np-comprobar').click(); // 1 fallo
     await expect(page.locator('#od-corazones .od-corazon.is-roto')).toHaveCount(1);
-    await page.locator('#np-reiniciar').click();
-    await empezar(page);
+    // «Reiniciar» del encabezado: otra partida con la misma categoría y nivel, sin pasar por las tarjetas.
+    await page.locator('#btn-reiniciar').click();
+    await expect(page.locator('#hud-stats')).toContainText('Intentos 0 de');
     await expect(page.locator('#np-tablero .od-item.is-ok, #np-tablero .od-item.is-bad')).toHaveCount(0);
     await expect(page.locator('#od-corazones .od-corazon.is-roto')).toHaveCount(0);
     await expect(page.locator('#od-pista')).toBeEnabled();
@@ -242,7 +243,7 @@ test('los extremos de la lista dicen qué va arriba y qué va abajo en cada cate
     await empezar(page, HISTORIA);
     await expect(page.locator('#np-extremo-arriba')).toContainText('Más antiguo');
     await expect(page.locator('#np-extremo-abajo')).toContainText('Más reciente');
-    await page.locator('#np-reiniciar').click();
+    await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
     await empezar(page, 'Departamentos por tamaño');
     await expect(page.locator('#np-extremo-arriba')).toContainText('Más grande');
     await expect(page.locator('#np-extremo-abajo')).toContainText('Más pequeño');
@@ -280,7 +281,7 @@ test('nunca salen juntas dos tarjetas con el mismo dato ni a menos de la separac
             for (let k = 1; k < valores.length; k++) {
                 expect(valores[k] - valores[k - 1], `${categoria}: ${valores.join(', ')}`).toBeGreaterThanOrEqual(c.separacion);
             }
-            await page.locator('#np-reiniciar').click();
+            await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
         }
     }
 });

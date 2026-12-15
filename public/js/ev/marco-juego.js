@@ -212,6 +212,21 @@
     cerrar(deId);
   }
 
+  /* «Reiniciar» del encabezado (igual en todos los juegos): lo que el juego registre o, si no, recargar la página. */
+  var alReiniciar = null;
+  var btnReiniciar = document.getElementById('btn-reiniciar');
+  if (btnReiniciar) {
+    btnReiniciar.addEventListener('click', function () {
+      if (typeof alReiniciar === 'function') { alReiniciar(); } else { window.location.reload(); }
+    });
+  }
+
+  /** Línea de nivel y categoría bajo el título (.jv-hud__ctx); vacía, vuelve a verse «Mundo X». */
+  function contexto(texto) {
+    var c = document.querySelector('.jv-hud__ctx');
+    if (c) c.textContent = texto == null ? '' : String(texto);
+  }
+
   window.EVJuego = {
     /** Cambia de ventana Bootstrap sin que el velo oscuro parpadee (ver cambiarVentana). */
     cambiarVentana: cambiarVentana,
@@ -222,7 +237,11 @@
     /** Sustituye el subtítulo del HUD; con null/undefined vuelve al «Mundo X» por defecto. */
     subtitulo: function (texto) { subtituloPropio = texto == null ? null : String(texto); actualizarSubtitulo(); },
     /** Anuncia un texto por la región role=status del marco. */
-    anunciar: anunciar
+    anunciar: anunciar,
+    /** Escribe nivel y categoría bajo el título («Experto · Por su capital»); '' o null lo quita. */
+    contexto: contexto,
+    /** Registra qué hace «Reiniciar» (null: recargar la página). */
+    alReiniciar: function (fn) { alReiniciar = typeof fn === 'function' ? fn : null; }
   };
 
   function init() {

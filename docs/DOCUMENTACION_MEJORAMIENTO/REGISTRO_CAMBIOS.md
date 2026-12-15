@@ -976,3 +976,182 @@ Pedido: cuatro categorías nuevas; al menos 20 tarjetas por categoría; 4, 6 y 8
 - Cada objeto se mece a su ritmo (la hoja más, el cactus menos) con la propiedad `rotate`, que no choca con el `transform` con el que `juego.js` lo hace caer. Deja de mecerse mientras se arrastra y con movimiento reducido.
 - El acierto y el error se marcan con un halo verde o rojo, sin borrar la forma.
 - `juego-clasifica.spec.js`: la prueba de tres partidas seguidas tiene ahora 180 s de límite; tarda unos 90 s y en la tanda completa se pasaba del límite anterior.
+
+## Juego nuevo: «Descubre el pueblo» (2026-12-15)
+
+Primer juego de `PLAN_JUEGOS_NUEVOS.md` (§3.1). Mecánica nueva en el portal: **deducción por descarte**. En la mesa hay varias tarjetas de pueblos indígenas y el juego elige uno en secreto; el jugador hace preguntas de sí o no, las tarjetas que no cumplen se tumban solas y al final señala el pueblo.
+
+Reglas acordadas:
+
+- 5 misterios por partida y 3 vidas para toda la partida.
+- Señalar bien da 20 puntos más 10 por cada pregunta que sobró; señalar mal quita una vida y tumba esa tarjeta.
+- Niveles: Principiante 8 tarjetas y 6 preguntas; Intermedio 12 y 6; Experto 16 y 5.
+- Categorías por tipo de pregunta: «Dónde viven» (región, departamento, sierra, río), «Cómo viven» (lengua, costumbres, fiestas) y «De todo un poco».
+- El descarte es automático: el reto es escoger preguntas que partan bien la mesa y arriesgarse a señalar antes.
+- Solo se ofrecen las preguntas que separan algo en la mesa de ese misterio.
+- Al cerrar cada misterio se muestra la ficha del pueblo: región, departamentos principales, lengua y un dato.
+
+| Pieza | Archivos |
+|---|---|
+| Lógica | `public/juegos/juegos/descubre/juego.js` (usa `EvPartida`, `EvAzar`, `UbTableros` y `LabFondo`) |
+| Banco | `public/juegos/juegos/descubre/datos.json`: 23 pueblos, 50 preguntas (29 de territorio y 21 de cultura), fuentes, nota de revisión y 5 o 6 pistas por pueblo (117) |
+| Vista | `resources/views/juegos/juego/descubre.blade.php` (mundo inicial: Aula) |
+| Piel | `public/css/ev/piel-juego-descubre.css`; `piel-juego-nuevos.css` amplía su ámbito a `descubre` |
+| Portada | `public/juegos/images/portadas/descubre.svg` (fondo del Aula, dos preguntas que tumban tarjetas y la lupa que señala; quieta con movimiento reducido) |
+| Registro | `config/juegos.php`, `public/.htaccess`, `config/explora.php` (lista blanca de la API), `app/Support/CatalogoJuegos.php` |
+| Pruebas | `BancosJuegosNuevosTest::test_descubre_banco`; `tests/Browser/juego-descubre.spec.js` (10 pruebas); listas de juegos de `JuegosPaginasTest`, `JuegosRutasTest`, `JuegosTest`, `juegos-paginas`, `marco-juego`, `recursos`, `juegos-nuevos-pantalla-completa` y `portal-juegos` (ahora 11 juegos) |
+
+Garantía del banco: en **cada** categoría, dos pueblos cualesquiera responden distinto al menos a una pregunta, así que nunca hay que adivinar a ciegas entre dos tarjetas iguales. La prueba del banco lo comprueba, junto con que cada pregunta separe algo y que los rasgos existan.
+
+Simplificación conocida: las preguntas de departamento usan los departamentos **principales** de cada pueblo, y muchos pueblos viven también en otros. La ficha lo dice («Departamentos principales»).
+
+**Pendiente:** el contenido de etnias es sensible y debe revisarlo un especialista antes de publicarse (decisión 3 del plan). La nota de `datos.json` lo recuerda.
+
+Verificación: `phpunit` de bancos, catálogo, páginas y rutas, 76 de 76. `JuegosTest` no se pudo ejecutar porque MySQL no estaba encendido. Playwright contra `php -S` con `EXPLORA_BASE_URL`: el juego, las páginas, los recursos, la pantalla completa y el marco pasan. En el portal fallan 4 pruebas que necesitan MySQL o la `APP_URL` de pruebas: login, ranking con datos, estado de carga y menú radial.
+
+### Descubre el pueblo: pistas y columna de respuestas (2026-12-15)
+
+- **Pista al empezar cada misterio:** una frase en primera persona sobre el pueblo secreto, sin su nombre, sobre el tablero. `datos.json` trae entre 5 y 6 pistas por pueblo (117 en total). `juego.js` `pistaDe` las rota por pueblo con `localStorage` (`ev-descubre-pistas:<id>`): no se repite ninguna hasta haberlas visto todas.
+- **Tres columnas:** respuestas dadas | mesa (pista, tarjetas, «Señalar») | preguntas que quedan. Una pregunta respondida sale de la lista y pasa a «Tus respuestas», así no hay que desplazarse. Entre 1024 y 1199 px las respuestas bajan bajo las preguntas; por debajo de 1024, todo va en una columna.
+- **Sin texto bajo el tablero:** el mensaje de cada jugada (`#np-estado`) queda oculto a la vista, pero se sigue anunciando a los lectores de pantalla. Se quitó la línea de ayuda del pie.
+- **Prueba del banco:** al menos 5 pistas por pueblo, sin el nombre del pueblo y sin repetirse entre pueblos. Encontró y obligó a corregir «nasa yuwe» (delataba el nombre) y tres pistas compartidas entre pueblos.
+- **Prueba de navegador:** 12 pruebas: pista del secreto, rotación sin repetir y pregunta que pasa a la columna de respuestas.
+
+### Descubre el pueblo: preguntas interactivas con mapa y constructor (2026-12-15)
+
+- **Mapa (territorio):** la lista de preguntas se cambia por un mapa de Colombia (`descubre/mapa.svg`, copia del de Parejas). Se toca un departamento o una marca de paisaje (Sierra Nevada, Perijá, desierto, Macizo, Tierradentro, Sibundoy, río Amazonas). Las cinco regiones y «País vecino» son fichas bajo el mapa; al mirar una región se resaltan sus departamentos. Ya respondido, el lugar queda en verde (sí) o rojo (no): el mapa muestra lo que ya sabes.
+- **Constructor (cultura):** se elige un comienzo («¿Su lengua es de la familia…», «¿Celebra…», «¿Teje…»…) y un final («chibcha», «la pelazón»…). El final respondido queda marcado con ✓ o ✗.
+- **«Preguntar»:** la pregunta elegida aparece arriba de la columna (lugar + texto completo) con el botón «Preguntar»; así nunca queda fuera de la pantalla. Lo elegido va en dorado fijo, que no se confunde con el rojo del «No».
+- **Pestañas:** en «De todo un poco», Mapa / Costumbres. Las otras categorías tienen un solo panel.
+- **Datos:** `comienzos` (7) y, en cada pregunta, `depto`, `punto` + `icono` + `lugar`, `deptos` (región) o `chip`; en las de cultura, `inicio` + `ficha`. Si `mapa.svg` no carga, los lugares salen como fichas.
+- **Accesibilidad:** los departamentos y marcas son `<g role="button" tabindex="0">` con `aria-label`, `<title>` e Intro/Espacio.
+- **Pruebas:** el banco exige una forma de tocar cada pregunta y departamentos que existan en `mapa.svg`. El navegador tiene 14 pruebas, con el mapa por teclado y el constructor con pestañas.
+
+### Descubre el pueblo: vidas y preguntas por misterio (2026-12-15)
+
+- Cada misterio empieza de cero: 3 vidas y todas las preguntas de su nivel (6, 6 o 5). Antes las vidas eran para toda la partida. Las preguntas ya se reiniciaban.
+- Perder las 3 vidas de un misterio sigue terminando la partida.
+- Pruebas: una nueva comprueba el reinicio. La de vidas ahora cuenta los errores por misterio. El jugador de prueba `resolver` cuenta también las preguntas ya hechas. Pasan las 15 pruebas del navegador.
+
+## Juego nuevo: «Haz llegar el agua» (2026-12-15)
+
+Segundo juego de `PLAN_JUEGOS_NUEVOS.md` (hidrografía). Mecánica nueva: girar piezas para conectar.
+
+- **Cómo se juega:** el agua nace en un nevado, a la izquierda del tablero. Se tocan los tramos para girarlos 90° y llevar el agua hasta la vertiente del río: Caribe, Pacífico, Orinoco, Amazonas o Catatumbo. El agua corre sola por los tramos conectados. Si llega a una vertiente equivocada, se pierde una vida, solo una vez por vertiente.
+- **Partida:** 5 tableros, y cada uno empieza con 3 vidas. Sin vidas, el juego muestra el camino correcto y pasa al siguiente tablero.
+- **Puntos:** 30 por río, más 20 de bonificación que baja 2 por cada giro de más sobre el mínimo.
+- **Niveles:**
+  - Principiante: 4×4 y 2 vertientes en el borde.
+  - Intermedio: 5×5 y 3 vertientes.
+  - Experto: 6×6, dos ríos a la vez, de vertientes distintas, y 4 vertientes.
+- **Categorías:** Grandes ríos (12), Ríos de las regiones (15) y Todos los ríos.
+- **Tablero:** se genera a partir de una solución (caminos al azar que no se cruzan) y luego se desordena, así que siempre tiene solución y empieza sin agua en ninguna vertiente. En pantalla se avisa que es un esquema, no el trazado real.
+- **Aspecto («paisaje vivo»):** a propósito no usa la mesa de madera de los otros juegos nuevos.
+  - El tablero es un terreno visto desde arriba, con cauces de piedra.
+  - La fuente es un nevado dibujado.
+  - Cada vertiente tiene su propio paisaje: mar turquesa, océano, río llanero, selva y lago con relámpagos.
+  - El río va en una tarjeta flotante, y la ficha final es una postal.
+- **Accesibilidad:** los tramos son botones con foco itinerante (flechas para moverse, Intro o Espacio para girar) y una etiqueta que dice su forma, sus lados abiertos y si llevan agua. Con movimiento reducido no hay animaciones.
+- **Archivos:**
+  - `public/juegos/juegos/agua/` (`datos.json`, `juego.js`, `estilo-pagina.css`)
+  - `resources/views/juegos/juego/agua.blade.php`
+  - `public/css/ev/piel-juego-agua.css`
+  - Portada animada `public/juegos/images/portadas/agua.svg`: un tramo gira y el agua llega al Caribe.
+  - Registro en `config/juegos.php`, `config/explora.php`, `public/.htaccess`, `CatalogoJuegos` y `piel-juego-nuevos.css`.
+- **Contenido:** 27 ríos con nacimiento, desembocadura, dato y fuentes (IDEAM, IGAC). Está **pendiente de revisión por un especialista**.
+- **Pruebas:**
+  - Nueva `test_agua_banco`. Además, cada categoría debe alcanzar para 5 tableros de Experto con parejas de vertientes distintas.
+  - Nueva `tests/Browser/juego-agua.spec.js` (10 pruebas). Su jugador busca el camino con las formas de los tramos.
+  - Las listas generales y los conteos del portal ahora cuentan 12 juegos.
+
+### Ajustes: vertientes siempre posibles y pantallas previas por mundo (2026-12-15)
+
+- **Haz llegar el agua, vertientes:**
+  - Ninguna vertiente se descartaba a simple vista: antes podía quedar una junto al nevado, donde las formas de los tramos no dejaban llegar el agua.
+  - Ahora el generador exige que el agua de cada río **pueda** llegar a todas las vertientes del borde girando tramos. Lo comprueba recorriendo estados casilla + lado de entrada con las 4 posiciones de cada tramo.
+  - Además, ninguna vertiente queda a menos de 3 casillas de una fuente.
+  - El nevado ya no invade la fila de arriba.
+  - En una simulación de 200 tableros por nivel, todos salieron, en menos de 1 ms cada uno.
+- **Pantallas de categoría y nivel temáticas (Clasifica al vuelo, Descubre y Agua):** el panel, los títulos, los botones y la insignia de cada categoría siguen al mundo elegido y cambian al cambiar de mundo. Está en `piel-juego-nuevos.css` §9, con variables `--pv-*`.
+
+  | Mundo | Aspecto |
+  |---|---|
+  | Desierto | Arenisca y dunas |
+  | Espacio | Noche estrellada y botones de cristal con brillo cian |
+  | Playa | Mar y arena |
+  | Pradera | Pasto con flores |
+  | Montaña | Roca y nieve |
+  | Aula | Pizarra con marco de madera, botones de cuaderno y notas adhesivas |
+
+- **Pruebas (`juego-agua.spec.js`):**
+  - Nueva prueba: todas las vertientes son alcanzables y ninguna está junto a la fuente (12 tableros, 4 por nivel).
+  - El jugador automático ahora busca juntos los caminos de los dos ríos.
+
+## Juego nuevo: «Ruta por Colombia» (2026-12-15)
+
+Tercer juego de `PLAN_JUEGOS_NUEVOS.md` (mapa político). Mecánica nueva: planear un recorrido.
+
+- **Cómo se juega:** «Viaja de Caquetá a Magdalena». Se elige un departamento vecino tras otro (que comparta límite) hasta llegar. Elegir uno que no limita quita una vida y no se viaja.
+- **Partida:** 5 viajes, y cada uno empieza con 3 vidas. Sin vidas, el mapa muestra la ruta más corta y se pasa al siguiente viaje.
+- **Puntos:** 30 por llegar, más 20 de bonificación que baja 5 por cada paso de más sobre la ruta más corta.
+- **Niveles:**
+  - Principiante: viajes de 2–3 pasos, todos los nombres en el mapa y los vecinos marcados.
+  - Intermedio: viajes de 4–5 pasos; solo se ven los nombres de la salida, la llegada y lo visitado.
+  - Experto: viajes de 5–7 pasos con una parada obligatoria y sin nombres.
+- **Categorías (forma de elegir):**
+  - Por el mapa: se toca el departamento.
+  - Por su nombre: etiquetas de equipaje con todos los vecinos y 3 que no lo son.
+  - Por su capital: lo mismo, con las capitales; el billete también dice capitales.
+- **Aspecto («diario de viaje»):**
+  - Un cuaderno abierto, con la tapa del color del mundo.
+  - A la izquierda, el billete del viaje y el mapa en papel cuadriculado, donde un bus avanza dejando una línea de tinta.
+  - A la derecha, el pasaporte, con un sello por departamento del color de su región.
+  - Al llegar, una postal con tu ruta y la más corta.
+  - Las pantallas de categoría y nivel siguen al mundo (`piel-juego-nuevos.css` §9).
+- **Datos (`public/juegos/juegos/ruta/datos.json`):**
+  - 31 departamentos con capital, región, vecinos y un punto interior para el bus y los nombres. El punto se calculó en el navegador como el más alejado del borde.
+  - San Andrés queda fuera de las rutas, porque no tiene límites terrestres.
+  - Bogotá, D. C., se juega como parte de Cundinamarca, para no repetir «Bogotá» entre las capitales.
+  - Los límites son recíprocos y el mapa está conectado.
+  - Fuentes: IGAC y DANE (DIVIPOLA). **Pendiente de revisión por un especialista**, sobre todo dos límites dudosos que dejé fuera: Caldas–Boyacá y Arauca–Norte de Santander.
+- **Archivos:**
+  - `public/juegos/juegos/ruta/` (`juego.js`, `datos.json`, `mapa.svg`, `estilo-pagina.css`)
+  - `resources/views/juegos/juego/ruta.blade.php`
+  - `public/css/ev/piel-juego-ruta.css`
+  - Portada animada `portadas/ruta.svg`
+  - Registro en `config/juegos.php`, `config/explora.php`, `public/.htaccess`, `CatalogoJuegos` y `piel-juego-nuevos.css`.
+- **Pruebas:**
+  - Nueva `test_ruta_banco`: recíprocos, conectado, en el mapa y viajes suficientes por nivel.
+  - Nueva `tests/Browser/juego-ruta.spec.js` (12 pruebas). Su jugador busca la ruta más corta con los límites del banco.
+  - Las listas generales y el portal ahora cuentan 13 juegos.
+
+### Ajustes: resultado automático y animaciones de «Ruta por Colombia» (2026-12-15)
+
+- **Sin botón «Ver el resultado» (Descubre, Agua y Ruta):** la última ficha (también al perder todas las vidas en Descubre) no tiene botón. Muestra «Preparando tu resultado…» con una barra que se llena, y a los 3 s (`FIN_ESPERA`) pasa sola al resultado. El reto del explorador del mapa (`mapa.blade.php`) conserva su botón, porque no es uno de estos juegos.
+- **Ruta por Colombia:**
+  - Al elegir un departamento se **traza la carretera** hasta él: un tramo curvo con asfalto, borde y línea blanca en el centro, que se dibuja de un extremo al otro.
+  - El **bus** sigue la curva, mira hacia donde va, rebota y echa humo al andar, respira quieto, salta al llegar y «niega» cuando el departamento no limita.
+  - La postal espera a que el bus llegue.
+  - Las **etiquetas** cuelgan de un cordel en la página del pasaporte, para que el mapa conserve su tamaño. Entran una tras otra balanceándose y se mecen al pasar el ratón. La pregunta va junto a ellas.
+  - Con movimiento reducido no hay nada de esto: el bus aparece en su sitio.
+- **Pruebas:** las de los tres juegos comprueban que la última ficha no tenga botón y que el resultado llegue solo. La de Ruta suma una prueba con animaciones (carretera, bus y etiquetas).
+
+### Encabezado común: nivel y categoría, vidas y «Reiniciar» en los 13 juegos (2026-12-15)
+
+- **Nivel · categoría bajo el título** del encabezado (`.jv-hud__ctx`, p. ej. «Experto · Por su capital»). Mientras hay partida ocupa la línea de «Mundo X»; sin texto vuelve a verse el mundo.
+  - Juegos con EvPartida: `ev-partida.js` lleva allí su `#np-contexto`.
+  - Juegos anteriores: llaman a `EVJuego.contexto(texto)` al elegir el nivel (ahorcado, completa, sopa, arrastra, rompecabezas, laberinto, banderas).
+- **Vidas en la bandeja del encabezado**, junto al puntaje: los elementos con `data-hud="vidas"` (`#np-vidas`; en Ordena los corazones de comprobaciones) se mueven allí con un estilo común (`.jv-hud-vidas`).
+- **«Reiniciar» común** (`#btn-reiniciar`, junto a «Mundo»; solo el icono en pantallas medianas y pequeñas). Hace lo que el juego registre con `EVJuego.alReiniciar(fn)`; si no registra nada, recarga la página.
+  - Juegos con EvPartida: empieza otra partida con la misma categoría y nivel (`EvPartida.reiniciar()`).
+  - Juegos anteriores: recargan, igual que hacían sus botones propios. Esos botones quedan ocultos para no duplicarlo: `#resetGame`, `#btn_reiniciar`, `.bnd-reiniciar` y `.replay` del laberinto.
+- **Se quitó «Elegir otra categoría»** de abajo en Parejas, Ordena, Clasifica, Descubre, Agua y Ruta. Otra categoría se elige al terminar («Jugar de nuevo») o volviendo a abrir el juego.
+- Ruta: la entrada de las etiquetas ya no se queda a medias si el puntero está encima de una (el hover no la cancela y `animationcancel` también quita la clase).
+- **Pruebas:** las que usaban `#np-reiniciar` vuelven a abrir el juego, o usan `#btn-reiniciar` cuando se quería repetir la misma partida. Ruta suma una prueba del encabezado. Ubica y el HUD del laberinto y el rompecabezas miran el botón común.
+
+## Banderas: el resultado sale solo
+
+- Se quitó el botón «Ver mi puntaje» del repaso final (`banderas-color/script.js`, `resumen`). El repaso de las diez banderas se muestra 4,5 s con una barra de espera y el aviso «Preparando tu resultado…», y luego abre solo la ventana de estrellas y Top 5 (`guardar_resultado`).
+- Cuando se agota el reloj de «Adivina la bandera» se usa el mismo camino (`terminar(true)`, título «¡Se acabó el tiempo!»). Antes ese caso abría el repaso sin llegar nunca a guardar el resultado.
+- Estilos: `.bnd-repaso__espera` y la barra de tiempo del popup en `piel-juego-banderas.css`.
+- Pruebas: `juego-completa-banderas.spec.js` comprueba que no hay botón y que el resultado se guarda solo; prueba nueva para el reloj agotado.

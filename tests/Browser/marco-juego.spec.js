@@ -25,6 +25,9 @@ const JUEGOS = [
     { slug: 'parejas', titulo: 'Parejas', mundo: 'pradera' },
     { slug: 'ordena', titulo: 'Ordena la historia', mundo: 'aula' },
     { slug: 'clasifica', titulo: 'Clasifica al vuelo', mundo: 'espacio' },
+    { slug: 'descubre', titulo: 'Descubre el pueblo', mundo: 'aula' },
+    { slug: 'agua', titulo: 'Haz llegar el agua', mundo: 'montana' },
+    { slug: 'ruta', titulo: 'Ruta por Colombia', mundo: 'pradera' },
 ];
 
 /** Errores de JS HEREDADOS de los juegos (ver juegos-paginas.spec.js): el marco no los introduce. */
@@ -137,7 +140,7 @@ async function mostrarEstadisticas(page, slug) {
         // ventanas de Bootstrap: se espera a que cada tarjeta esté visible (fundido) antes de pulsarla
         await page.locator('#cmTemaModal .jv-choice').first().click({ timeout: 15000 });
         await page.locator('#cmNivelModal [data-nivel="nivel1"]').click({ timeout: 15000 });
-    } else if (['parejas', 'ordena', 'clasifica'].includes(slug)) {
+    } else if (['parejas', 'ordena', 'clasifica', 'descubre', 'agua', 'ruta'].includes(slug)) {
         await page.locator('#categorias-container .jv-choice').first().click(); // juegos nuevos: categoría y nivel (ev-partida.js)
         await page.locator('#niveles-container .jv-choice').first().click();
     } else if (slug === 'banderas-color') {

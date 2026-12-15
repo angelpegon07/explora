@@ -147,7 +147,7 @@ test.describe('con movimiento reducido (la tarjeta espera)', () => {
         for (const [nivel, n] of [['Principiante', 3], ['Intermedio', 4], ['Experto', 5]]) {
             await empezar(page, FAUNA, String(nivel));
             await expect(page.locator('#np-regiones .cl-cesta')).toHaveCount(Number(n));
-            await page.locator('#np-reiniciar').click();
+            await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
         }
     });
 
@@ -163,7 +163,7 @@ test.describe('con movimiento reducido (la tarjeta espera)', () => {
                 const t = await responder(page, 'Animales por grupo');
                 await esperarOtra(page, t);
             }
-            await page.locator('#np-reiniciar').click();
+            await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
         }
     });
 
@@ -180,7 +180,7 @@ test.describe('con movimiento reducido (la tarjeta espera)', () => {
         for (let i = 0; i < 12; i++) {
             await empezar(page);
             combos.add((await grupos(page)).slice().sort().join('|'));
-            await page.locator('#np-reiniciar').click();
+            await page.goto(URL); // otra categoría: se vuelve a la portada del juego (ya no hay «Elegir otra categoría»)
         }
         expect(combos.size).toBeGreaterThanOrEqual(3);
     });

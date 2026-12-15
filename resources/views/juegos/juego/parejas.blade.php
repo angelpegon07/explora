@@ -64,9 +64,6 @@
             <div class="pj-pie">
                 <p class="np-estado" id="np-estado" role="status" aria-live="polite" aria-atomic="true"></p>
                 <p class="np-pista ev-caption">Elige dos tarjetas con un clic o con <kbd>Tab</kbd> y <kbd>Enter</kbd>.</p>
-                <button id="np-reiniciar" type="button" class="ev-btn ev-btn--secondary ev-btn--sm">
-                    <svg class="ev-icon ev-icon--sm" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg> Elegir otra categoría
-                </button>
             </div>
             {{-- Capa de efectos (chispas y la ficha que vuela al mapa): decorativa, no recibe el puntero. --}}
             <div class="pj-capa" id="pj-capa" aria-hidden="true"></div>

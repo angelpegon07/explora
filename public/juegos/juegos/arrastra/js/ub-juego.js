@@ -95,6 +95,7 @@
     raiz.selectNivel = function (minutos) {
         if (nivel || !categoria) { return; }
         nivel = P.NIVELES[minutos] || 'Experto';
+        if (raiz.EVJuego && raiz.EVJuego.contexto) { raiz.EVJuego.contexto(nivel + ' · ' + categoria.name); } // nivel · tema bajo el título del encabezado
         cerrarModal('nivelModal');
         empezar(minutos);
     };

@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
  * (#dlg-fs) ANTES de las categorías, y solo después de responderlo aparecen. EvPartida.iniciar (public/juegos/js/ev-partida.js).
  * Sin API: no se llega a jugar.
  */
-const JUEGOS = ['parejas', 'ordena', 'clasifica'];
+const JUEGOS = ['parejas', 'ordena', 'clasifica', 'descubre', 'agua', 'ruta'];
 
 for (const slug of JUEGOS) {
     test(`${slug}: pregunta por pantalla completa antes de mostrar las categorías`, async ({ page }) => {

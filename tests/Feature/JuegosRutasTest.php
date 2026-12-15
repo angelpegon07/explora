@@ -37,6 +37,9 @@ class JuegosRutasTest extends TestCase
         'arrastra' => ['js/ub-juego.js', 'js/ub-escena.js', 'js/ub-tableros.js', 'js/ub-partida.js', 'data.js', 'estilo-pagina.css'],
         'completa' => ['js/cm-juego.js', 'js/cm-partida.js', 'js/cm-obra.js', 'js/cm-carril.js', 'estilo-pagina.css'],
         'clasifica' => ['juego.js', 'estilo-pagina.css'],
+        'descubre' => ['juego.js', 'estilo-pagina.css'],
+        'agua' => ['juego.js', 'estilo-pagina.css'],
+        'ruta' => ['juego.js', 'estilo-pagina.css', 'mapa.svg'],
         'ordena' => ['juego.js', 'estilo-pagina.css'],
         'parejas' => ['juego.js', 'estilo-pagina.css'],
     ];

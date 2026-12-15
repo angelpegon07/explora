@@ -180,7 +180,9 @@ test('arrastra: zoom, desplazamiento, reiniciar y salir son botones ev-btn con n
         expect(caja && caja.width >= 43.5 && caja.height >= 43.5, `${id} debe medir ≥44 px`).toBe(true);
     }
     // Que el zoom y las flechas mueven el mapa lo comprueba juego-ubica.spec.js (la escena de Phaser no se ve desde el DOM).
-    await expect(page.locator('#resetGame')).toHaveText(/Reiniciar/);
+    // El «Reiniciar» propio (#resetGame) queda oculto: lo sustituye el común del encabezado.
+    await expect(page.locator('#resetGame')).toBeHidden();
+    await expect(page.locator('#btn-reiniciar')).toBeVisible();
     await expect(page.locator('#checkAnswers')).toHaveText(/Salir/);
 });
 

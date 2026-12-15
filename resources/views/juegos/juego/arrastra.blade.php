@@ -123,7 +123,7 @@
                 </button>
             </div>
             <div class="ub-menu" role="group" aria-label="Menú del juego">
-                <button type="button" id="resetGame" class="ev-btn ev-btn--accent">
+                <button type="button" id="resetGame" class="ev-btn ev-btn--accent" hidden>
                     <svg class="ev-icon" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg>
                     Reiniciar
                 </button>
